@@ -123,6 +123,7 @@ class TransformerConfig(FrozenModel):
     pooling: Literal["last"]
     norm_first: Literal[True]
     positional: Literal["learned"]
+    pos_init_std: PositiveFloat
 
     @model_validator(mode="after")
     def validate_heads(self) -> Self:
@@ -135,7 +136,14 @@ class FlatMLPConfig(FrozenModel):
     hidden: PositiveInt
 
 
+class ResidualConfig(FrozenModel):
+    space: Literal["allocation"]
+    epsilon: PositiveFloat
+    projection: Literal["euclidean_simplex"]
+
+
 class ModelsConfig(FrozenModel):
+    residual: ResidualConfig
     mlp: MLPConfig
     transformer: TransformerConfig
     mlp_flat: FlatMLPConfig

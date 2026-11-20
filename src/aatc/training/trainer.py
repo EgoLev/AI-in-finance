@@ -51,7 +51,7 @@ def train_model(
     model.train()
     for _ in range(epochs):
         optimizer.zero_grad()
-        loss = allocation_loss(model(x).softmax(-1), Q, R, config, lambda_)
+        loss = allocation_loss(model(x), Q, R, config, lambda_)
         if not torch.isfinite(loss):
             raise ValueError("non-finite training objective")
         loss.backward()  # type: ignore[no-untyped-call]
@@ -65,7 +65,7 @@ def predict(model: ResidualPolicy, x: torch.Tensor) -> torch.Tensor:
     """Evaluate supplied decision inputs with dropout disabled, without fitting any statistics."""
     model.eval()
     with torch.no_grad():
-        return cast(torch.Tensor, model(x)).softmax(-1).detach().clone()
+        return cast(torch.Tensor, model(x)).detach().clone()
 
 
 def seed_ensemble(allocations: list[torch.Tensor]) -> torch.Tensor:

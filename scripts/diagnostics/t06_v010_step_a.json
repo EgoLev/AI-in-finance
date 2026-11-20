@@ -1,0 +1,214 @@
+{
+  "step": "A",
+  "protocol_sha256": "45ce3bb7e48dac71cd94f2696fc4953ac8e412cc8e06f964f652c7d336003e14",
+  "residual": {
+    "space": "allocation",
+    "epsilon": 1.0,
+    "projection": "euclidean_simplex"
+  },
+  "transformer": {
+    "d_model": 32,
+    "n_heads": 4,
+    "ff": 64,
+    "n_layers": 1,
+    "dropout": 0.1,
+    "pooling": "last",
+    "norm_first": true,
+    "positional": "learned"
+  },
+  "control_pytest_exit_code": 1,
+  "control_wall_seconds": 1013.85,
+  "control_artifacts": {
+    "tests_integration_test_controls_py__test_negative_noise": {
+      "deltas": [
+        -0.10975812838839394,
+        -0.4357308819832668,
+        0.014150178520813794,
+        -0.14131227692189471,
+        -0.2476558255673469,
+        -0.26107931639560245,
+        -0.21714814275336597,
+        -0.20429981842563527,
+        -0.3901919654607924,
+        -0.010338154194474314,
+        -0.08171609729140883,
+        -0.0018981151463107748,
+        0.09963986455681961,
+        -0.020982545398381236,
+        0.05288347767519652,
+        0.026457217683492518,
+        0.06414857191295353,
+        -0.058009003904788026,
+        0.07947438770678447,
+        0.12142195095422781
+      ],
+      "mean": -0.08609723114106867,
+      "se": 0.03604284218823668
+    },
+    "tests_integration_test_controls_py__test_overfit_check_linear_": {
+      "name": "linear",
+      "static_loss": -0.004177423331876596,
+      "learned_loss": -0.013941719978073776
+    },
+    "tests_integration_test_controls_py__test_overfit_check_linear_flat_": {
+      "name": "linear_flat",
+      "static_loss": -0.004177423331876596,
+      "learned_loss": -0.01499191992411247
+    },
+    "tests_integration_test_controls_py__test_overfit_check_mlp_": {
+      "name": "mlp",
+      "static_loss": -0.004177423331876596,
+      "learned_loss": -0.01484660529822985
+    },
+    "tests_integration_test_controls_py__test_overfit_check_mlp_flat_": {
+      "name": "mlp_flat",
+      "static_loss": -0.004177423331876596,
+      "learned_loss": -0.004177698780949755
+    },
+    "tests_integration_test_controls_py__test_overfit_check_transformer_": {
+      "name": "transformer",
+      "static_loss": -0.004177423331876596,
+      "learned_loss": -0.004177698780949755
+    },
+    "tests_integration_test_controls_py__test_positive_last_day_linear_": {
+      "model": "linear",
+      "delta_sharpe": 4.362600806139436
+    },
+    "tests_integration_test_controls_py__test_positive_last_day_mlp_": {
+      "model": "mlp",
+      "delta_sharpe": 5.4979512149268
+    },
+    "tests_integration_test_controls_py__test_positive_sequence": {
+      "transformer_delta_sharpe": -2.4052067797042387e-05,
+      "mlp_delta_sharpe": -2.4052067797042387e-05
+    }
+  },
+  "synthetic_static_logits": [
+    5.632637755573944,
+    -4.531285786285186,
+    -4.268694760883159
+  ],
+  "synthetic_static_allocation": [
+    0.9999113642145661,
+    3.853235879223235e-05,
+    5.010342664167602e-05
+  ],
+  "init_allocation_logit_jacobian": [
+    [
+      0.22222222222222224,
+      -0.11111111111111112,
+      -0.11111111111111112
+    ],
+    [
+      -0.11111111111111112,
+      0.22222222222222224,
+      -0.11111111111111112
+    ],
+    [
+      -0.11111111111111112,
+      -0.11111111111111112,
+      0.22222222222222224
+    ]
+  ],
+  "init_allocation_logit_jacobian_norm": 0.4714045207910317,
+  "former_logit_residual_jacobian_norm": 0.00014084891052854197,
+  "lambda_calibration": {
+    "lambda": 0.5,
+    "target_vol_annual": 0.1,
+    "grid": [
+      {
+        "lambda": 0.5,
+        "volatility": 0.08555542782899689,
+        "logits": [
+          5.314340756679955,
+          3.2448481162821072,
+          -4.510119878764404
+        ],
+        "distance_to_target": 0.014444572171003117
+      },
+      {
+        "lambda": 1.0,
+        "volatility": 0.07147769276112372,
+        "logits": [
+          4.515423605100245,
+          4.6384526176417245,
+          -4.57439862974698
+        ],
+        "distance_to_target": 0.02852230723887629
+      },
+      {
+        "lambda": 2.0,
+        "volatility": 0.06731370633394233,
+        "logits": [
+          3.8368969074272283,
+          4.9162075526726,
+          -4.445375442567225
+        ],
+        "distance_to_target": 0.03268629366605767
+      },
+      {
+        "lambda": 4.0,
+        "volatility": 0.06622951653242463,
+        "logits": [
+          3.1724623369991547,
+          4.930479331252172,
+          -4.295890278253022
+        ],
+        "distance_to_target": 0.03377048346757537
+      },
+      {
+        "lambda": 8.0,
+        "volatility": 0.06593625511836884,
+        "logits": [
+          2.561649519564857,
+          4.865658605791888,
+          -4.125413443426201
+        ],
+        "distance_to_target": 0.034063744881631164
+      },
+      {
+        "lambda": 16.0,
+        "volatility": 0.06586454304446783,
+        "logits": [
+          2.090651262364819,
+          4.785363949625507,
+          -3.9620063185580965
+        ],
+        "distance_to_target": 0.034135456955532176
+      },
+      {
+        "lambda": 32.0,
+        "volatility": 0.06584620637397226,
+        "logits": [
+          1.7608707769639378,
+          4.724663379162328,
+          -3.8313706094797433
+        ],
+        "distance_to_target": 0.034153793626027745
+      },
+      {
+        "lambda": 64.0,
+        "volatility": 0.06584179227664576,
+        "logits": [
+          1.5528653447041607,
+          4.686983647251214,
+          -3.7432424072754498
+        ],
+        "distance_to_target": 0.03415820772335425
+      }
+    ],
+    "dev_end": "2012-12-31",
+    "last_exit": "2012-12-31",
+    "periods": 390,
+    "risk_matched_spy_weight": 0.44258954151191454
+  },
+  "source_sha256": {
+    "tests/integration/test_controls.py": "e87bacad8552b0a7cb8f3437ceb8a1b8bd0819643c1850d5f171ccbeb5f4131c",
+    "src/aatc/models/allocation.py": "d0f350d821401562006d00e2ab7c0ce15913f1b1cbb2bb7c85db9c3543a9a95a",
+    "src/aatc/models/residual.py": "035c87a29f0a77f3a44c4345416f458a95e424a8208064bfc4921893a3e9b48f",
+    "src/aatc/training/trainer.py": "8b9ae522e26697ff0035b23de442409f27b874bce50a1fc56a20721829042c1e",
+    "src/aatc/models/static.py": "253c0a5717c01d91a23416f16b1590f3d92a4b06bd822afed29a87a971346f9e",
+    "src/aatc/training/loss.py": "c121a7a637520e60112b79396e2a21cc7eaf818d5c7fd3efaeb8953d5b57091e",
+    "src/aatc/portfolio/simulator.py": "814eec9b0039f271562b8addd166fd41d147b46a436f5288ce3cef9af7c1fe1f"
+  }
+}

@@ -52,6 +52,7 @@ def test_shapes_counts_init_and_decay(name):
     grouped = {id(p) for group in optimizer.param_groups for p in group["params"]}
     assert grouped == {id(p) for p in model.g.parameters()}
     assert not model.b_star.requires_grad and id(model.b_star) not in grouped
+    assert not model.a_star.requires_grad and id(model.a_star) not in grouped
     assert all(
         group["weight_decay"] == config.training.weight_decay for group in optimizer.param_groups
     )
@@ -70,7 +71,7 @@ def test_deterministic_training_and_gradients(name):
     for key in a.state_dict():
         torch.testing.assert_close(a.state_dict()[key], same.state_dict()[key], atol=0, rtol=0)
     a.zero_grad()
-    allocation_loss(a(x).softmax(-1), Q, R, config, 0.5).backward()
+    allocation_loss(a(x), Q, R, config, 0.5).backward()
     for name_, parameter in a.named_parameters():
         assert parameter.grad is not None, name_
         assert torch.isfinite(parameter.grad).all() and parameter.grad.abs().sum() > 0, name_

@@ -101,11 +101,17 @@ and `reference/share_simulator.py` (explicit share counts and cash, costs paid i
 
 ## 7. Models — `tests/unit/test_models.py`
 
-- Output shapes; softmax rows sum to 1; logits are finite.
+- Output shapes; allocations are finite, nonnegative and sum to 1.
 - **Residual init:** at init every learned model outputs exactly static-optimal allocations.
+- Euclidean simplex projection: known values, feasible identity/idempotence, random inputs against
+  brute-force active-set enumeration, and gradcheck away from active-set boundaries.
+- Near the synthetic saturated anchor (logits [5.63,-4.53,-4.27]), allocation/logit Jacobian norm
+  at init is at least 0.1; simulator loss gives finite, nonzero gradients to g's output layer.
 - Optimizer param groups: weight decay applies to g_θ only; `b*` is frozen (no grad).
 - Determinism: same seed → identical parameters after N steps; different seeds → different parameters.
 - Parameter counts match PROTOCOL §7 (computed, logged, asserted within ±1 %).
+- Transformer learned positions initialize with mean near zero and std near configured 0.02,
+  remaining nonzero and trainable (predeclared v0.10 Step B).
 - Gradient flows to every trainable parameter.
 
 ## 8. Training sanity and controls — `tests/integration/test_controls.py`

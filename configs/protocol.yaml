@@ -1,4 +1,4 @@
-version: "0.9-draft"
+version: "0.10"
 frozen: false
 
 data:
@@ -57,9 +57,10 @@ training:
   dtype: float64
 
 models:
+  residual: {space: allocation, epsilon: 1.0, projection: euclidean_simplex}
   mlp: {hidden: 32, dropout: 0.1}
   transformer: {d_model: 32, n_heads: 4, ff: 64, n_layers: 1, dropout: 0.1,
-                pooling: last, norm_first: true, positional: learned}
+                pooling: last, norm_first: true, positional: learned, pos_init_std: 0.02}
   mlp_flat: {hidden: 8}
 
 calibration:

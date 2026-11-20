@@ -145,3 +145,37 @@ in particular the allowed normal(0,0.02) initializer is not selected based on co
 Evidence and the complete checkpoint table live in docs/plans/T06-diagnosis.md and its linked JSON.
 The user-requested full control file (without fail-fast) and fast suite are final verification only;
 T06 remains blocked and T07 is not authorized to start while the sequence control fails.
+
+**D-024 · 2026-11-20 · Accepted · Human-authorized v0.10 allocation-space amendment; supersedes D-004.**
+The human rejects D-023's classification (c) as final and identifies a design defect: the synthetic
+sequence anchor is [0.99991136,0.00003853,0.00005010], so the former residual softmax has a nearly
+vanishing Jacobian. Evidence: docs/plans/T06-diagnosis.md (preserved unchanged). All learned models
+and placebo policies now use `Π(a* + epsilon*(softmax(g or u)-1/3))`, epsilon 1.0, with sort-based
+Euclidean simplex projection (Duchi et al. 2008). Same-fold a* is frozen, the output head remains
+zero-initialized, and only g receives weight decay. Static fitting and the lambda rule are unchanged.
+This amendment is **decided before any OOS data; control unchanged** (OOS here means real research
+data; all inspected held-out outcomes so far are synthetic controls). The prior diagnostic evidence
+and D-023 remain historical records; the human-authorized design-defect interpretation supersedes
+that classification. Step A is mandatory; Step B, normal(0,0.02) learned-position initialization,
+is authorized in advance only if Step A still fails the sequence control. No other changes or
+retries are authorized. Required-step and verification results will be recorded below after execution.
+
+Step A completed: 5 passed, 4 failed in 1013.85 s, including the sequence control (Transformer and
+MLP both delta Sharpe -0.000024052067797042387), Transformer/MLP-flat overfit and the two-sided noise
+criterion. Near-anchor sensitivity is restored to 0.471404520791, but acceptance still fails.
+This triggers the predeclared Step B: learned positions now initialize normal(0,0.02), with
+`models.transformer.pos_init_std: 0.02` in protocol/config and an initialization-scale regression.
+The diagnosis measured positional RMS 0.99 versus content RMS 0.12. Step A evidence is archived in
+scripts/diagnostics/t06_v010_step_a.json; no further fix is authorized after this Step B execution.
+
+Step B final: all nine unchanged controls executed once in disjoint process groups (seven overfit/
+last-day checks, sequence, noise), **7 passed, 2 failed**. Sequence Transformer delta Sharpe is
+**2.084977977774355** versus MLP **-0.000024052067797042387**; Transformer overfit loss improves to
+**-0.014859334998012102**. Both A and conditional B were needed for the sequence pass. MLP-flat
+overfit remains **-0.004177698780949755** versus static **-0.004177423331876596**; noise mean is
+**-0.08609723114106867**, SE **0.03604284218823668**, outside the unchanged two-sided ±2 SE bound.
+Those failures prevent T06 completion even though sequence now passes. Step B evidence is in
+scripts/diagnostics/t06_v010_step_b.json and docs/plans/T06-amendment.md. Final fast suite: 145 passed
+in 49.26 s; targeted model/projection/init/gradient tests: 24 passed. Lambda rerun remains 0.5,
+byte-identical. No other fixes or retries, no frozen-judge edits and no real OOS evaluation.
+Keep BLOCKED and stop before T07, as explicitly required by the human's final A/B branch.

@@ -1,6 +1,6 @@
 # Research Protocol (Pre-registration) — Adaptive AI Trading Strategy Controller
 
-**Status: PRE-REGISTERED v0.9 — defaults accepted; frozen automatically by task T08 after the dev-period calibration (§9), before any out-of-sample run.**
+**Status: PRE-REGISTERED v0.10 — human-authorized allocation-space amendment before freeze and any real OOS evaluation; frozen automatically by task T08 after dev calibration (§9).**
 
 Freeze record (filled by T08):
 date `____` · λ `____` · epochs `____` · tag `protocol-freeze`
@@ -120,7 +120,14 @@ and `sdd126_k` (drawdown of the shadow index from its trailing 126-day maximum),
   the SPY weight is chosen on dev data so that its dev volatility equals static-optimal's dev volatility.
   All are rebalanced weekly in the same simulator at the same κ.
 
-### 7.2 Learned controllers (residual policies, z = b* + g_θ(x))
+### 7.2 Learned controllers (allocation-space residual policies)
+
+For every learned model, `a_t = Π(a* + ε·(softmax(g_θ(x_t)) − 1/3·𝟙))`, where
+`a* = softmax(b*)` is the frozen static-optimal allocation fitted on the same fold and ε = 1.0.
+Π is Euclidean projection onto the probability simplex using the sort-based algorithm of
+Duchi et al. (2008), differentiable almost everywhere. Static-optimal fitting is unchanged.
+This human-authorized v0.10 amendment addresses saturation of the former logit-space residual;
+see D-024 and docs/plans/T06-diagnosis.md. It was decided before any real OOS data was used.
 
 | Model | g_θ | Input | Params (F = 35) |
 |---|---|---|---|
@@ -129,6 +136,9 @@ and `sdd126_k` (drawdown of the shadow index from its trailing 126-day maximum),
 | Transformer | Linear(35→32) + learned positional embedding (60×32) → 1 pre-LN encoder layer (d = 32, 4 heads, ff = 64, dropout 0.1) → last token → Linear(32→32) · ReLU · Linear(32→3) | sequence | ≈ 12.8 k |
 
 The final layer of g_θ is zero-initialized (weights and bias). Parameter counts are computed and logged by code.
+After Step A failed the unchanged sequence control, the predeclared Step B initializes learned
+positional embeddings with N(0, 0.02²), `pos_init_std: 0.02` (GPT-2 convention). This is the only
+additional change authorized; widths, heads, layers, dropout, pooling and training settings stay fixed.
 
 ### 7.3 Secondary (flattened sequence input)
 
@@ -183,7 +193,9 @@ path once (continuous drift; first week zero turnover). This applies to every po
 
 - **Paired stationary bootstrap** (Politis–Romano) on weekly (model, benchmark) return pairs; mean block
   8 weeks (sensitivity 4 and 13); 5,000 draws; percentile 95 % CI for ΔSharpe and ΔCEQ; RNG seed 12345.
-- **Placebo null:** per fold, 1,000 random policies `z_t = b* + u_t`, `u_t = φ u_{t−1} + σ ε_t`,
+- **Placebo null:** per fold, 1,000 random policies
+  `a_t = Π(a* + ε·(softmax(u_t) − 1/3·𝟙))`, using the same allocation map and ε = 1.0 as §7.2;
+  `u_t = φ u_{t−1} + σ ε_t`,
   φ = 0.9, σ = 0.5·√(1 − φ²) (stationary sd 0.5), ε ~ N(0, I₃), RNG seed 2026. Report the percentile of
   the Transformer's ΔSharpe and ΔCEQ within the placebo distribution. A variant matched ex post to the
   Transformer's allocation volatility may be shown only if labeled descriptive.
@@ -208,7 +220,7 @@ selected after seeing out-of-sample results. Every deviation from this protocol 
 ## Appendix A — `configs/protocol.yaml`
 
 ```yaml
-version: "0.9-draft"
+version: "0.10"
 frozen: false
 
 data:
@@ -267,9 +279,10 @@ training:
   dtype: float64
 
 models:
+  residual: {space: allocation, epsilon: 1.0, projection: euclidean_simplex}
   mlp: {hidden: 32, dropout: 0.1}
   transformer: {d_model: 32, n_heads: 4, ff: 64, n_layers: 1, dropout: 0.1,
-                pooling: last, norm_first: true, positional: learned}
+                pooling: last, norm_first: true, positional: learned, pos_init_std: 0.02}
   mlp_flat: {hidden: 8}
 
 calibration:

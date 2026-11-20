@@ -10,6 +10,7 @@ from torch import nn
 
 from aatc import ASSETS, SLEEVES
 from aatc.config import Protocol
+from aatc.models.allocation import residual_allocation
 
 LOGGER = logging.getLogger(__name__)
 ModelName = Literal["linear", "mlp", "transformer", "linear_flat", "mlp_flat"]
@@ -30,6 +31,7 @@ class SequenceResidual(nn.Module):
         spec = config.models.transformer
         self.projection = nn.Linear(features, spec.d_model)
         self.position = nn.Embedding(config.features.lookback_days, spec.d_model)
+        nn.init.normal_(self.position.weight, mean=0.0, std=spec.pos_init_std)
         layer = nn.TransformerEncoderLayer(
             d_model=spec.d_model,
             nhead=spec.n_heads,
@@ -59,6 +61,8 @@ class ResidualPolicy(nn.Module):
         self.register_buffer(
             "b_star", b_star.detach().clone().to(dtype=torch.float64, device="cpu")
         )
+        self.register_buffer("a_star", cast(torch.Tensor, self.b_star).softmax(-1))
+        self.epsilon = config.models.residual.epsilon
         features = feature_dimension(config)
         outputs = len(SLEEVES)
         self.g: nn.Module
@@ -96,10 +100,10 @@ class ResidualPolicy(nn.Module):
         )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        """Output decision logits from supplied causal features; never read market frames."""
+        """Output decision allocations from supplied causal features; never read market frames."""
         if self.name in ("linear", "mlp") and x.ndim == 3:
             x = x[:, -1]
         elif self.name in ("linear_flat", "mlp_flat"):
             x = x.flatten(start_dim=1)
         residual = cast(torch.Tensor, self.g(x))
-        return cast(torch.Tensor, self.b_star) + residual
+        return residual_allocation(cast(torch.Tensor, self.a_star), residual, self.epsilon)

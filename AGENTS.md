@@ -143,8 +143,10 @@ If you believe a frozen test is wrong, that is a hard stop.
 
 ## Modeling conventions
 
-- Controllers output logits `z_t ∈ ℝ³`; `a_t = softmax(z_t)`.
-- Residual policy `z_t = b* + g_θ(x_t)`: `b*` = static-optimal logits of the same fold (frozen);
+- Static-optimal outputs logits `b*`; learned controllers output allocations directly.
+- Residual policy `a_t = Π(a* + ε·(softmax(g_θ(x_t)) − 1/3·𝟙))`: `a* = softmax(b*)` is the
+  static-optimal allocation of the same fold (frozen), ε = 1.0 from config, and Π is sort-based
+  Euclidean projection onto the probability simplex (Duchi et al. 2008), differentiable a.e.;
   last layer of `g_θ` zero-initialized; weight decay on `g_θ` only. At init every learned model
   reproduces static-optimal exactly (tested).
 - Full-batch training on the fold's chronological training decisions. Smoothed `|x|` in training only.

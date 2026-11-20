@@ -1,34 +1,31 @@
 ## ⛔ BLOCKED
 
-**Diagnosis update (2026-11-20): classification (c), no demonstrated defect in the fixed sequence
-pathway.** The direct-lag oracle reaches OOS delta Sharpe +3.2433654317648593. Information/order,
-train-only normalization/clipping audit, eval batch independence, nonzero trainable positional
-embeddings and gradient connectivity pass. Static-optimal starts 99.9911 % in one sleeve; gradients
-are weak and attention does not focus on the planted position. The unchanged Transformer reproduces
-the failure at 1,000 epochs. All 100/300/1000 diagnostic results are preserved, without selecting one,
-in `docs/plans/T06-diagnosis.md` and `scripts/diagnostics/t06_sequence.json`.
-No source, initializer, protocol, generator or threshold has been changed. The fast suite passes
-(132 tests, 46.38 s). The full control file including noise finishes with **8 passed, 1 failed in
-861.05 s**, the sequence assertion being the only failure. Noise mean delta Sharpe is
-**-0.09268476894287789**, SE **0.04688568969572983**, within the fixed ±2 SE bound (pass).
-All 20 noise results and other outcomes are preserved in `scripts/diagnostics/t06_controls.json`.
-The blocker remains active under the user's cause-(c) branch; no T07 work is started.
+**2026-11-20 · T06 · human-authorized v0.10 design-defect amendment (D-024).**
+The human superseded D-023's classification (c) and authorized allocation-space residuals (Step A),
+then positional normal(0,0.02) only if sequence still failed (Step B). No real OOS data was used.
 
-**2026-11-20 · T06 · AGENTS.md hard stop 3: sequence positive control failed.**
-The registered Transformer did not beat the last-day MLP when the planted signal was ten days
-before the decision and absent from the last-day vector. Synthetic OOS delta Sharpe versus the
-same-training-sample static-optimal was **-0.00002402868599715724** for Transformer and
-**-0.000023233712254225325** for MLP. The required `transformer > mlp` assertion failed.
+Step A restored near-vertex initial sensitivity to **0.471404520791** but the full unchanged control
+file finished **5 passed, 4 failed in 1013.85 s**: Transformer and MLP-flat overfit, sequence positive,
+and noise. Sequence Transformer and MLP deltas were both **-0.000024052067797042387**.
+Noise mean **-0.08609723114106867**, SE **0.03604284218823668**, fails the fixed two-sided ±2 SE
+criterion (negative result, not positive alpha). Evidence: scripts/diagnostics/t06_v010_step_a.json.
 
-Original command: `uv run pytest tests/integration/test_controls.py -q -x --tb=short`:
-**7 passed, 1 failed in 539.48 s**. All five overfit checks and both last-day positive controls
-passed first. That original fail-fast run stopped before the noise control; the later diagnosis
-verification executed it as recorded above. No model, hyperparameter, signal generator, threshold or protocol was
-changed after this result. No epoch calibration, protocol freeze or real OOS run was started.
+Step B is complete: **7 passed, 2 failed** across every unchanged control, executed once in three
+independent groups (7 overfit/last-day, 1 sequence, 1 noise). Sequence now PASSES: Transformer delta
+Sharpe **+2.084977977774355** vs MLP **-0.000024052067797042387**. Transformer overfit also passes.
+**Remaining failures:** MLP-flat overfit loss **-0.004177698780949755** vs static
+**-0.004177423331876596** (required improvement >0.001), and noise mean/SE exactly as in Step A.
+Evidence: scripts/diagnostics/t06_v010_step_b.json and docs/plans/T06-amendment.md. All seven
+non-Transformer control artifacts match Step A exactly. No further fixes or retries were tried.
+Final fast suite: **145 passed in 49.26 s**; targeted model/projection/init/gradient checks:
+**24 passed in 20.66 s**. Format/lint/strict mypy pass.
+Lambda recalibration is byte-identical: **0.5**, boundary selection, 8.56 % < 10 % target.
 
-**Resume condition:** review the failed sequence pathway and its preserved test under the registered
-design. Do not mark T06 done, tune to the failed control, or proceed to T07 while this blocker remains.
-The implementation and failing test are committed for inspection; all frozen T02/T05 tests are intact.
+**Stop condition reached:** the human explicitly required BLOCKED, commit, push and stop if any
+control still fails after Step B. T06 is NOT done; do not start T07, repeat controls to seek a pass,
+or try further changes. A new human instruction is needed to authorize further work on this blocker.
+Preserved original evidence: docs/plans/T06-diagnosis.md and scripts/diagnostics/t06_sequence.json,
+t06_controls.json. Frozen T02/T05 tests, generator, seeds, thresholds, sizes and optimizer are intact.
 
 # HANDOVER
 
@@ -41,8 +38,8 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 ## Current state
 
 - **Last updated:** 2026-11-20 by Codex (GPT-6)
-- **Next task:** BLOCKED at T06 — failed sequence positive control; do not proceed to T07
-- **Protocol:** pre-registered v0.9, not frozen (frozen automatically in T08)
+- **Next task:** BLOCKED after T06 v0.10 A+B — MLP-flat overfit and noise fail; stop before T07
+- **Protocol:** pre-registered v0.10, not frozen (frozen automatically in T08)
 - **Data snapshot:** downloaded and verified; ETF dates 2005-01-03 through 2026-11-13 (5,502 each)
 - **Latest run_id:** —
 
@@ -56,7 +53,7 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 | T03 | Schedule + simulator: implementation | done | tag m2 | frozen judges pass |
 | T04 | Sleeves, static policies, dev diagnostics, λ | done | tag m3 | lambda 0.5; dev diagnostics committed |
 | T05 | Features + normalizer (test-first) | done | frozen 4e2ae9d; implementation follows | sample start 2006-04-07 |
-| T06 | Models, trainer, controls | BLOCKED | 07938f9; diagnosis in latest commit | cause (c); sequence fails, other controls pass |
+| T06 | Models, trainer, controls | BLOCKED | original 07938f9; diagnosis bab99b1; v0.10 amendment in this commit | A+B sequence passes; MLP-flat overfit/noise fail |
 | T07 | Epoch calibration | todo | | |
 | T08 | Protocol freeze | todo | | tag protocol-freeze |
 | T09 | Walk-forward implementation | todo | | runtime estimate |
@@ -74,9 +71,22 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 
 ## Key numbers (filled as they become available)
 
+- Real dev-period static-optimal at calibrated lambda 0.5: logits
+  [5.314340756679955, 3.2448481162821072, -4.510119878764404]; allocation (A, B, C)
+  [0.8878598150181337, 0.11209214140223, 0.00004804357963629638]. The lambda rule selected the
+  lower grid boundary (0.5): 8.555542782899689 % net volatility < 10 % target. This is the real
+  dev fit, distinct from the nearly vertex-valued synthetic sequence-control anchor.
+- v0.10 controls (T06 amendment): Step A 5 pass/4 fail; Step B 7 pass/2 fail. Sequence Transformer
+  delta Sharpe changes from -0.000024052067797042387 (A, tied with MLP) to +2.084977977774355 (A+B);
+  MLP stays -0.000024052067797042387. Transformer overfit loss changes from -0.004177698780949755
+  to -0.014859334998012102. MLP-flat overfit stays -0.004177698780949755 (fails >0.001 improvement).
+  Last-day deltas pass unchanged between A/B: Linear 4.362600806139436, MLP 5.4979512149268.
+  Noise (20 datasets) mean -0.08609723114106867, SE 0.03604284218823668, fails the fixed ±2 SE
+  criterion in both steps. All five overfit losses and all individual noise results are preserved
+  in docs/plans/T06-amendment.md and scripts/diagnostics/t06_v010_step_{a,b}.json. No real OOS results.
 - Sample start date (T05): 2006-04-07 (first complete Friday sequence, computed from snapshot);
   1,076 complete Friday windows of shape [60,35] including non-evaluable terminal decisions.
-- Control results (T06): all five overfit checks passed (static loss -0.004177423331876596):
+- Original v0.9 control results (T06, historical): all five overfit checks passed (static loss -0.004177423331876596):
   Linear -0.015786350801046158; MLP -0.025372202153835347;
   Transformer -0.025376931450972917; Linear-flat -0.021370694726209036;
   MLP-flat -0.02516721825891949.
@@ -87,7 +97,8 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
   All numbers are synthetic controls only; see T06-diagnosis.md for oracle and checkpoint results.
 - λ and epochs (T04, T07, frozen in T08): lambda 0.5 selected mechanically from the fixed grid;
   dev static net volatility 8.5555 %; risk-matched passive SPY weight 0.44258954151191454;
-  epochs pending. Protocol YAML remains unchanged until T08.
+  epochs pending. Lambda/epoch calibration values are copied to protocol YAML only in T08;
+  the human-authorized residual amendment has already updated the design to v0.10.
 - Runtime estimate (T09) / actual wall time (T10):
 - Primary estimates, neutral wording (T11):
 
@@ -99,6 +110,33 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-20 · T06 v0.10 amendment BLOCKED · Codex / GPT-6
+- **Done:** human-authorized allocation-space residual for every learned model and shared placebo
+  map, sort-based Euclidean simplex projection, frozen same-fold a*, unchanged zero output heads
+  and g-only decay. Updated protocol/config/schema/AGENTS/TEST_PLAN; recorded real dev static logits,
+  allocation and lambda's lower-boundary selection. Step A sequence failed, triggering only the
+  predeclared Step B normal(0,0.02) positional initialization. D-024 supersedes D-004 and the human
+  supersedes D-023's classification; the original diagnosis/evidence is preserved unchanged.
+- **Files changed:** models/allocation.py and residual.py, trainer.py, config.py, protocol YAML,
+  PROTOCOL/TEST_PLAN/DECISIONS/AGENTS, non-frozen model/allocation unit tests, T06-amendment plan,
+  diagnostic evidence archiver plus separate immutable A/B JSON archives, and this handover.
+- **Verification:** lambda CLI completed byte-identically (0.5); projection brute-force comparisons,
+  feasible identity, gradcheck, init sensitivity 0.471404520791 (former logit map 0.000140848910529),
+  exact static init and near-vertex loss gradients pass. Step A full file: 5 passed/4 failed in
+  1013.85 s. Step B whole file in disjoint groups: 7 passed/2 failed (group durations 217.76,
+  361.98, 428.85 s). Sequence passes only after B (+2.08497798); MLP-flat overfit and noise still fail.
+  Targeted tests: 24 passed/20.66 s; final fast suite: 145 passed/49.26 s; training future poisoning:
+  1 passed/21.71 s. Ruff format/lint, strict mypy, whitespace, Appendix A/config equality and both
+  frozen-judge comparisons pass. All seven non-Transformer A/B control artifacts are identical.
+- **Self-review:** R1–R10 checked; only the explicit pre-freeze human amendment changes design.
+  No generator/seeds/thresholds/sizes/lr/weight-decay/epochs/lambda-rule/frozen-test changes, no
+  real OOS data, no acceptance weakening or additional fixes/retries. Stop per the final A/B branch;
+  T07, freeze and walk-forward remain unstarted.
+- **LLM use (course declaration):** Codex / GPT-6 generated the amendment, implementation, regression
+  tests, plan and evidence archive; verified with independent active-set enumeration, autograd
+  gradcheck, simulator-loss gradients, unchanged synthetic controls, dev-only calibration and
+  prescribed quality gates. Human authorized the design amendment and conditional positional fix.
 
 ### 2026-11-20 · T06 diagnosis BLOCKED · Codex / GPT-6
 - **Done:** all seven user-requested synthetic diagnostics, with no source edits. The direct-lag
