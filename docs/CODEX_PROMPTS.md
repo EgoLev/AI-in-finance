@@ -1,5 +1,9 @@
 # Codex prompts — Adaptive AI Trading Strategy Controller
 
+> **Autopilot:** ak chceš, aby Codex prešiel viac úloh za sebou a zastavil sa len na štyroch ľudských
+> kontrolách, použi `docs/AUTOPILOT.md`. Prompty nižšie zostávajú zadaniami jednotlivých úloh
+> v oboch režimoch.
+
 ## Ako to používať (pre tím)
 
 Postup: **Spec → Context → Plan → Small tasks → Tests → Review.**

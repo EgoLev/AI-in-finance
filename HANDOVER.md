@@ -12,15 +12,16 @@ history goes into the session log (append-only, newest first).
 - **Phase:** M0 scaffold implemented; human sync/tests/lint passed. Final checks and commit pending.
 - **Protocol:** DRAFT, not frozen. `[CONFIRM]` items are still open (see Open questions).
 - **Data snapshot:** not downloaded.
-- **Branch:** `m0-scaffold`; implementation is uncommitted. Nothing merged or pushed.
+- **Branch:** `m0-scaffold`; existing scaffold commit `07844b3`. Local-cache follow-up pending.
 - **Health:** human fast suite: 49 passed, 100% data coverage; ruff lint passed. Two formatting
-  issues corrected; format recheck, mypy and pre-commit pending. Agent uv cache access remains denied.
+  issues corrected; final checks pending. Workspace-local uv cache configured; awaiting human sync.
 
 ## Next action (exact)
 
-> Finish M0 acceptance checks in a normal terminal, update this status, and commit on
-> `m0-scaffold` only after they pass. The next implementation milestone is **M1 — Data**
-> from `docs/CODEX_PROMPTS.md`; no M1 work has started.
+> Human: run `uv sync --all-extras` and pre-commit in the terminal, then reply **synced**.
+> Only after that reply, Codex runs format, lint, mypy and fast tests. If all pass, mark M0
+> done and commit all M0 follow-up changes (including pre-commit edits) on `m0-scaffold`.
+> Next implementation milestone: **M1 — Data**. Do not merge or push.
 
 ## Milestones
 
@@ -54,11 +55,12 @@ static-optimal, seed-ensemble, bootstrap + placebo.
 5. Who runs `aatc data download` (Codex sandbox may have no network)? → `<name>`.
 6. Ask Prof. Gonon at the feedback session: is the notebook-report format fine with results loaded
    from `results/final/` (training not re-run inside the notebook)?
-7. **Agent-side M0 verification blocked:** uv cannot initialize
+7. **Agent-side M0 verification awaiting human sync:** uv previously could not initialize
    `C:\Users\Levashenko\AppData\Local\uv\cache`: opening `sdists-v9\.git` returns
-   `Access is denied (os error 5)`. Per machine rules no cache relocation or copying was attempted.
-   The human successfully ran sync, fast tests and lint outside the sandbox. Run the remaining
-   checks there too; commit only after all checks pass.
+   `Access is denied (os error 5)`. The human now explicitly requested `.uv-cache` in
+   `pyproject.toml` and `.gitignore` as an exception to the default no-workaround rule.
+   No existing cache was copied. Await human sync and pre-commit, then the **synced** reply
+   before running agent checks or committing. See D-017.
 
 ## Known issues
 
@@ -108,6 +110,19 @@ uv run aatc data verify            # after M1
 - **Next action:**
 - **LLM use (for the course declaration):** tool + model · what it generated · what a human reviewed or changed
 -->
+
+### 2026-11-20 · M0 local uv cache · Codex (GPT-6)
+- **Goal:** apply the human-requested workspace cache configuration, then stop for human sync.
+- **Done:** added `[tool.uv] cache-dir = ".uv-cache"` and ignored `.uv-cache/`.
+  Recorded the explicit cache-policy exception and the required **synced** checkpoint.
+  Found existing scaffold commit `07844b3`; no history changed.
+- **Files changed:** `pyproject.toml`, `.gitignore`, `HANDOVER.md`, `docs/DECISIONS.md`.
+- **Verification:** none run, as requested; waiting for the human terminal steps.
+- **Decisions made:** D-017 (human-requested workspace-local uv cache).
+- **Next action:** human sync/pre-commit and **synced** reply; then agent format, lint, mypy
+  and fast tests. Only after all pass: mark M0 done, commit locally, next milestone M1.
+- **LLM use:** Codex / GPT-6 generated configuration and documentation edits from explicit
+  human instructions. Human validation pending. No subagents used; no merge or push.
 
 ### 2026-11-20 · M0 formatting follow-up · Codex (GPT-6)
 - **Goal:** resolve the human-reported formatter failure and finish M0 verification/commit.

@@ -167,7 +167,8 @@ Fixed orderings everywhere: `ASSETS = ("SPY", "IEF", "GLD", "SHY")`, `SLEEVES = 
 2. For changes > ~200 lines, or any change to `data/`, `schedule.py`, `strategies/`, `portfolio/`,
    `features/`, `walkforward.py`: post a short plan (files, functions, tests) and wait for approval.
    Match ceremony to risk: plots, notebook formatting and docs need no plan; anything touching
-   returns, timing or data does.
+   returns, timing or data does. **In autopilot mode** (`docs/AUTOPILOT.md`) write the plan to
+   `docs/plans/<task>.md` instead of waiting, and obey the hard stops listed there.
 3. Work in small steps; run the fast suite after each step.
 4. Before finishing: run all checks, then update `HANDOVER.md` (session-log entry, next action,
    open questions) and `docs/DECISIONS.md` for any design choice the protocol did not dictate.
@@ -176,14 +177,16 @@ Fixed orderings everywhere: `ASSETS = ("SPY", "IEF", "GLD", "SHY")`, `SLEEVES = 
 ## Git
 
 - Conventional Commits: `feat(portfolio): …`, `test(leakage): …`, `fix`, `refactor`, `docs`, `chore`.
-- One branch per milestone (e.g. `m2-simulator`); humans merge after review.
-  Never force-push, rewrite history, or commit directly to `main`.
+- One branch per task in manual mode (e.g. `m2b-sim-impl`), or one branch per autopilot segment
+  (`auto/s1` … `auto/s4`, at least one commit per task, task id in the commit scope; see `docs/AUTOPILOT.md`).
+  Humans merge after review. Never force-push, rewrite history, or commit directly to `main`.
 - Commit the data snapshot and `results/final/`. Never commit `results/runs/`, `.env`, caches,
   or notebooks with large outputs.
 
 ## Security and scope
 
 - No credentials, API keys, broker connections or live-trading code. Out of scope.
-- Network access only for `aatc data download`. Add dependencies with `uv add` and note them in `HANDOVER.md`.
+- Network access only for dependency installation (`uv sync`, `uv add`) and `aatc data download`.
+  Add dependencies only with `uv add`, and note them in `HANDOVER.md`.
 - The course requires disclosure of LLM use: every `HANDOVER.md` session-log entry records the
   agent/model, what it generated, and who reviewed it.
