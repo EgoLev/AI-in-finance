@@ -15,7 +15,9 @@ runner = CliRunner()
 
 def test_lock_refuses_draft(tmp_path):
     path = tmp_path / "protocol.yaml"
-    path.write_bytes(Path("configs/protocol.yaml").read_bytes())
+    raw = yaml.safe_load(Path("configs/protocol.yaml").read_text(encoding="utf-8"))
+    raw["frozen"] = False
+    path.write_text(yaml.safe_dump(raw), encoding="utf-8")
     result = runner.invoke(app, ["protocol", "lock", "--config", str(path)])
     assert result.exit_code != 0
     assert "frozen: true" in result.output

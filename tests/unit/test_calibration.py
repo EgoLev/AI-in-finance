@@ -17,7 +17,10 @@ pytestmark = pytest.mark.unit
 def tiny():
     config = load_protocol()
     config = config.model_copy(
-        update={"training": config.training.model_copy(update={"epoch_grid": (1, 2, 3)})}
+        update={
+            "frozen": False,
+            "training": config.training.model_copy(update={"epoch_grid": (1, 2, 3)}),
+        }
     )
     rng = torch.Generator().manual_seed(29)
     x = torch.randn((6, 60, 35), generator=rng, dtype=torch.float64)
@@ -131,7 +134,10 @@ def test_grid_writer_completes_once_and_refuses_output_overwrite(tmp_path, monke
     output = tmp_path / "calibration.json"
     report = calibration.write_training_calibration(None, config, 0.5, output)
     assert set(report["selected"]) == {"linear"}
-    assert report["execution"] == {
+    assert {
+        k: report["execution"][k]
+        for k in ("workers", "torch_threads_per_worker", "device", "dtype")
+    } == {
         "workers": 1,
         "torch_threads_per_worker": 1,
         "device": "cpu",

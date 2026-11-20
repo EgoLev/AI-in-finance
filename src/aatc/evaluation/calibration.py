@@ -19,6 +19,7 @@ from joblib import Parallel, delayed, parallel_config
 from aatc.config import CPU_THREADS, ModelName, Protocol
 from aatc.data.development import development_market
 from aatc.data.view import MarketData
+from aatc.execution import choose_workers, estimated_worker_peak
 from aatc.features.daily import daily_features
 from aatc.features.normalizer import Normalizer
 from aatc.features.sequences import build_inputs
@@ -198,12 +199,15 @@ def write_training_calibration(
             config.calibration.calib_seeds,
         )
     )
+    execution = choose_workers(
+        estimated_worker_peak(len(data.train[0])), max_workers=config.calibration.n_jobs
+    )
     LOGGER.info(
-        "Registered calibration: %d trajectories; %d workers", len(tasks), config.calibration.n_jobs
+        "Registered calibration: %d trajectories; %d workers", len(tasks), execution.workers
     )
     with parallel_config(backend="loky", inner_max_num_threads=CPU_THREADS):
         records = Parallel(
-            n_jobs=config.calibration.n_jobs,
+            n_jobs=execution.workers,
             max_nbytes=None,
             temp_folder=str(output.parent / ".joblib_tmp"),
             verbose=10,
@@ -214,12 +218,7 @@ def write_training_calibration(
     rows, choices = aggregate_grid(records, config)
     report = {
         "lambda": lambda_,
-        "execution": {
-            "workers": config.calibration.n_jobs,
-            "torch_threads_per_worker": CPU_THREADS,
-            "device": "cpu",
-            "dtype": config.training.dtype,
-        },
+        "execution": asdict(execution),
         "signature": signature,
         "split": data.metadata,
         "selected": choices,

@@ -16,7 +16,14 @@ pytestmark = pytest.mark.unit
 def test_protocol_schema_and_immutability():
     config = load_protocol()
     assert config.assets == ("SPY", "IEF", "GLD", "SHY")
-    assert config.training.lambda_ is None
+    if config.frozen:
+        assert config.training.lambda_ in config.training.lambda_grid
+        for name in type(config.training.epochs).model_fields:
+            if name not in config.models.excluded:
+                assert getattr(config.training.epochs, name) in config.training.epoch_grid
+                assert getattr(config.training.optimizers, name) is not None
+    else:
+        assert config.training.lambda_ is None
     assert config.data.cutoff.isoformat() == "2026-11-13"
     assert config.features.mom_windows == (21, 63, 126)
     with pytest.raises(ValidationError, match="frozen"):
@@ -49,6 +56,7 @@ def test_invalid_designs_rejected():
         with pytest.raises(ValidationError):
             Protocol.model_validate(invalid)
     raw["frozen"] = True
+    raw["training"]["lambda"] = None
     with pytest.raises(ValidationError, match="calibrated"):
         Protocol.model_validate(raw)
 

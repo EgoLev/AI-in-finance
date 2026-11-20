@@ -16,6 +16,9 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--pytest-exit-code", type=int, required=True)
     parser.add_argument("--wall-seconds", type=float, required=True)
+    parser.add_argument(
+        "--wall-scope", choices=("control-file", "full-suite"), default="control-file"
+    )
     args = parser.parse_args()
     if args.output.exists():
         raise FileExistsError(args.output)
@@ -31,6 +34,7 @@ def main() -> None:
             "git_sha": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
             "pytest_exit_code": args.pytest_exit_code,
             "wall_seconds": args.wall_seconds,
+            "wall_scope": args.wall_scope,
             "source_sha256": {
                 str(path).replace("\\", "/"): hashlib.sha256(path.read_bytes()).hexdigest()
                 for root in (Path("src/aatc"), Path("tests/integration"))

@@ -2,6 +2,7 @@
 
 import json
 import math
+from dataclasses import asdict
 from pathlib import Path
 
 import numpy as np
@@ -10,6 +11,7 @@ import torch
 from joblib import Parallel, delayed, parallel_config
 
 from aatc.config import CPU_THREADS, load_protocol
+from aatc.execution import choose_workers
 from aatc.models.allocation import project_simplex, simplex_vertex_mask
 from aatc.models.eligibility import assess_controls
 from aatc.models.residual import MODEL_NAMES
@@ -30,12 +32,7 @@ def control_context(pytestconfig):
         "metrics": {},
         "selected": calibration["selected"] if calibration else {},
         "calibration": path,
-        "execution": {
-            "workers": load_protocol().calibration.n_jobs,
-            "torch_threads_per_worker": CPU_THREADS,
-            "device": "cpu",
-            "dtype": "float64",
-        },
+        "execution": asdict(choose_workers(max_workers=load_protocol().calibration.n_jobs)),
     }
 
 
@@ -148,10 +145,9 @@ def test_positive_last_day(name, tmp_path, control_context):
 
 
 def test_positive_sequence(tmp_path, control_context):
-    config = load_protocol()
     names = ("transformer", "lstm")
     with parallel_config(backend="loky", inner_max_num_threads=CPU_THREADS):
-        values = Parallel(n_jobs=config.calibration.n_jobs)(
+        values = Parallel(n_jobs=control_context["execution"]["workers"])(
             delayed(control_fit)(name, "sequence", selected=control_context["selected"])
             for name in names
         )
@@ -173,9 +169,8 @@ def test_positive_sequence(tmp_path, control_context):
 
 @pytest.mark.parametrize("name", ["linear", "lstm"])
 def test_negative_noise(name, tmp_path, control_context):
-    config = load_protocol()
     with parallel_config(backend="loky", inner_max_num_threads=CPU_THREADS):
-        deltas = Parallel(n_jobs=config.calibration.n_jobs)(
+        deltas = Parallel(n_jobs=control_context["execution"]["workers"])(
             delayed(control_fit)(name, "noise", seed=seed, selected=control_context["selected"])
             for seed in range(20)
         )

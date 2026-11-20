@@ -9,12 +9,25 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 ## Current state
 
 - **Last updated:** 2026-11-20 by Codex (GPT-6)
-- **Next task:** T08 — mechanically freeze the calibrated protocol after the passed control gate
-- **Protocol:** pre-registered v0.11, not frozen (frozen automatically in T08)
+- **Next task:** T09 — walk-forward implementation, mini worker equivalence, real-fold timing
+- **Protocol:** FROZEN v1.0; tag protocol-freeze; never edit protocol/YAML/lock
 - **Data snapshot:** downloaded and verified; ETF dates 2005-01-03 through 2026-11-13 (5,502 each)
 - **Latest run_id:** —
 
-### T07 calibration and final control gate
+### T08 freeze complete
+
+T07 is complete and pushed as 1bdb958 (tag m4). T08 mechanically copied lambda and all four
+optimizer/epoch selections, keeping prior exclusions. Full suite: **193 passed in 393.73 s**;
+fast: 161 passed/16.38 s; format/lint/strict mypy pass. Lock SHA256:
+`f185880f943fedd5fd583e6ded6407b745af73a7ac963a1000f7b790615133f9`.
+No real OOS evaluation. Latest human worker steering maximizes the pool within available RAM,
+ceiling 11, 25% worker headroom and 1 GiB reserve (D-035). T08 controls used nine workers; every
+raw metric is bit-identical to T07's eight-worker run. results/controls/t08.json records actual
+execution/memory metadata and full-suite wall scope. T09 must measure real-fold memory, test
+full mini worker equivalence and enforce the >8h estimated full-runtime hard stop. Protocol, YAML
+and lock are frozen from publication; no further edits.
+
+### Archived T07 calibration and final control gate
 
 Implementation commit `bf5989d` is pushed. Calibration completed 2026-11-20 18:32:05 local time:
 all 72 trajectories and 72 seed-mean candidate rows saved; 49.9 minutes in joblib, four workers.
@@ -32,13 +45,13 @@ Do not repeat calibration, try runner-up settings or retry failed models. T08 ma
 Human worker amendment (2026-11-20 18:29): Win32_ComputerSystem.TotalPhysicalMemory =
 16,780,496,896 bytes (15.628 GiB); installed modules total 17,179,869,184 bytes (16 GiB).
 Initially chose the conservative below-16-GiB fallback N=6. The human then asked for 8/10 safely;
-measured worker peak working sets were 517-520 MiB, with 5.745 GiB RAM free. **Use N = 8**
-following that steering, CPU, float64, one torch thread per worker; 10 leaves less memory reserve.
-Check the larger walk-forward fold memory before launching all workers.
+measured worker peak working sets were 517-520 MiB, with 5.745 GiB RAM free. Eight was used for
+T07 controls. Latest human steering maximizes workers within RAM (D-035), ceiling eleven,
+CPU/float64/one torch thread. Check larger walk-forward fold memory before launching the pool.
 The then-active 70/72 calibration finished with its original four workers: cached signatures include
 the worker setting and source hashes, and exclusive JSON writes are not atomic, so changing the
 setup cannot safely resume this active run without a provenance migration. No process interruption
-or result deletion. n_jobs=8 is now set in YAML/Appendix; execution metadata is in new calibration
+or result deletion. The YAML ceiling is now eleven with a runtime RAM budget; execution metadata is in new calibration
 reports and controls. Saved cheap Linear trajectory replay with eight workers was **bit-identical**
 in every train/validation checkpoint loss (worker_replay.json), CPU/float64/one torch thread checked.
 New two-seed Transformer unit regression verifies bit-identical allocations with one/two workers;
@@ -57,7 +70,7 @@ change; no research setting was changed to gain admission.
 | T05 | Features + normalizer (test-first) | done | frozen 4e2ae9d; implementation follows | sample start 2006-04-07 |
 | T06 | Models, trainer, controls | done | afc801d | MLP-flat/LSTM excluded; four admitted models; controls archived |
 | T07 | Optimizer and epoch calibration | done | tag m4; implementation bf5989d | full grid retained; calibrated gate passed with four admitted models |
-| T08 | Protocol freeze | todo | | tag protocol-freeze |
+| T08 | Protocol freeze | done | tag protocol-freeze | v1.0 locked; full suite 193 passed; no real OOS evaluation |
 | T09 | Walk-forward implementation | todo | | runtime estimate |
 | T10 | Walk-forward real run | todo | | run_id |
 | T11 | Primary evaluation | todo | | |
@@ -123,24 +136,43 @@ change; no research setting was changed to gain admission.
   All numbers are synthetic controls only; see T06-diagnosis.md for oracle and checkpoint results.
 - λ and epochs (T04, T07, frozen in T08): lambda 0.5 selected mechanically from the fixed grid;
   dev static net volatility 8.5555 %; risk-matched passive SPY weight 0.44258954151191454;
-  epoch/optimizer selections above passed the control gate. Calibration values are copied to protocol YAML only in T08;
-  the human-authorized amendments have updated the design to v0.11.
+  epoch/optimizer selections above passed the control gate and were mechanically frozen in T08;
+  the final protocol is v1.0 after the human-authorized pre-freeze amendments.
 - Runtime estimate (T09) / actual wall time (T10):
 - Primary estimates, neutral wording (T11):
 
 ## Open issues (non-blocking)
 
 - T07 numerical calibration and its single post-calibration control gate are complete. Do not
-  rerun calibration or try runner-up settings. T08 may freeze the recorded choices and exclusions.
+  rerun calibration, try runner-up settings or change frozen protocol/YAML/lock. T09 is next.
 - D-034 full synthetic mini-walk-forward one/two-worker regression belongs to T09 (not implemented
   yet). The underlying trained Transformer allocation regression and saved Linear replay already
-  pass bit for bit. Larger real folds need their memory measured before a full eight-worker pool.
+  pass bit for bit. Larger real folds need their memory measured before a RAM-bounded pool.
 - Frozen accounting property tests emit 30 pandas weekday deprecation warnings; intentionally
   unchanged. T06 is complete under the v0.11 exclusion rule; the two failed candidates remain excluded.
 
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-20 · T08 freeze and RAM-maximized workers · Codex / GPT-6
+- **Done:** mechanically froze v1.0 with lambda .5, four selected optimizer/epoch settings and
+  unchanged MLP-flat/LSTM exclusions; wrote raw-byte lock and freeze record (D-036). Human D-035
+  supersedes fixed eight: maximize pool, ceiling eleven, measured peak plus 25% headroom and 1 GiB
+  reserve, CPU/float64/one torch thread. Added portable psutil/typing dependency, budget tests and
+  actual memory/worker manifest fields. Fold estimates scale with rows, to be checked in T09.
+- **Verification:** fast 161 passed/16.38 s; full 193 passed/393.73 s; format/lint/strict mypy (31
+  source files) pass. Nine-worker T08 controls are bit-identical to eight-worker T07; all outcomes,
+  memory plan and full-suite wall scope archived in results/controls/t08.json. Appendix/YAML/lock
+  agree; frozen judges unchanged. No real OOS evaluation or new selection.
+- **Self-review:** R1-R10 checked. Mechanical calibrated values and the authorized operational
+  amendment were recorded before final freeze. Non-frozen draft/global-default fixtures now
+  exercise explicit draft/selected-optimizer contracts. No frozen-core/tolerance changes. No
+  further protocol edits; T09 follows after commit/tag/push.
+- **LLM use (course declaration):** Codex / GPT-6 generated freeze, execution helper/tests and
+  documentation; verified hash, full suite, original grid/source provenance, bitwise controls
+  across worker counts and self-review. Human authorized worker maximization; calibration still
+  uses pre-2013 data and predefined mean-loss selection only.
 
 ### 2026-11-20 · T07 calibration, calibrated controls and worker amendment · Codex / GPT-6
 - **Done:** all 72 registered dev trajectories once, three checkpoints each, full 72-row seed-mean

@@ -1,0 +1,475 @@
+{
+  "outcomes": {
+    "linear": {
+      "overfit": true,
+      "last_day": true,
+      "noise": true
+    },
+    "mlp": {
+      "overfit": true,
+      "last_day": true
+    },
+    "transformer": {
+      "overfit": true,
+      "sequence": true
+    },
+    "linear_flat": {
+      "overfit": true
+    },
+    "mlp_flat": {
+      "overfit": false
+    },
+    "lstm": {
+      "overfit": false,
+      "sequence": false,
+      "noise": true
+    }
+  },
+  "metrics": {
+    "linear": {
+      "overfit": {
+        "passed": true,
+        "name": "linear",
+        "static_loss": -0.004177423331876596,
+        "learned_loss": -0.014015674889373603
+      },
+      "last_day": {
+        "passed": true,
+        "delta_sharpe": 4.406756259603891
+      },
+      "noise": {
+        "passed": true,
+        "deltas": [
+          -0.16081895715325,
+          -0.4134601796013102,
+          0.04582253822270144,
+          -0.17453576271442886,
+          -0.1711514831324985,
+          -0.23793683531964693,
+          -0.18905763163570266,
+          -0.11908441872775355,
+          -0.2694735326332468,
+          -0.06761200816236607,
+          -0.16277519789796346,
+          -0.09167429329649124,
+          0.13370911368778265,
+          0.005738825900976616,
+          0.061336960608842084,
+          0.027175901934904073,
+          -0.03360923777307234,
+          -0.1693259727050611,
+          -0.0004123431690256918,
+          0.16130060911043786
+        ],
+        "mean": -0.09129219522280864,
+        "se": 0.031988398250234036
+      }
+    },
+    "mlp": {
+      "overfit": {
+        "passed": true,
+        "name": "mlp",
+        "static_loss": -0.004177423331876596,
+        "learned_loss": -0.014859005597001228
+      },
+      "last_day": {
+        "passed": true,
+        "delta_sharpe": 5.514910500569823
+      }
+    },
+    "transformer": {
+      "overfit": {
+        "passed": true,
+        "name": "transformer",
+        "static_loss": -0.004177423331876596,
+        "learned_loss": -0.014859334738165373
+      },
+      "sequence": {
+        "passed": true,
+        "delta_sharpe": 1.972597250926261,
+        "mlp_delta_sharpe": -2.4052067797042387e-05
+      }
+    },
+    "linear_flat": {
+      "overfit": {
+        "passed": true,
+        "name": "linear_flat",
+        "static_loss": -0.004177423331876596,
+        "learned_loss": -0.014729957813151234
+      }
+    },
+    "mlp_flat": {
+      "overfit": {
+        "passed": false,
+        "name": "mlp_flat",
+        "static_loss": -0.004177423331876596,
+        "learned_loss": -0.004177698780949755,
+        "exact_vertex_share": 1.0,
+        "projection_jacobian_ranks": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "lstm": {
+      "overfit": {
+        "passed": false,
+        "name": "lstm",
+        "static_loss": -0.004177423331876596,
+        "learned_loss": -0.004177698780949755
+      },
+      "sequence": {
+        "passed": false,
+        "delta_sharpe": -2.4052067797042387e-05,
+        "mlp_delta_sharpe": -2.4052067797042387e-05
+      },
+      "noise": {
+        "passed": true,
+        "deltas": [
+          2.7062337289995853e-06,
+          -2.2635648126989594e-05,
+          -8.401447947303797e-05,
+          0.13174018683012884,
+          -0.48825698578882326,
+          -1.2787562497562632e-05,
+          1.2294627582926099e-05,
+          -1.528169110264273,
+          3.2313999294819595e-05,
+          -2.9697788599708508e-05,
+          -5.952641867490449e-05,
+          -4.1257114610782075e-05,
+          -3.0773010992635186e-05,
+          -0.0001345996208828859,
+          -0.19909432776267488,
+          -8.022324110223966e-05,
+          -0.0001031279303574939,
+          -4.3452884222361376e-05,
+          -3.8635447637935805e-05,
+          -7.19689281354352e-05
+        ],
+        "mean": -0.1042242811100175,
+        "se": 0.07969408262740277
+      }
+    }
+  },
+  "selected": {},
+  "calibration": null,
+  "execution": {
+    "workers": 9,
+    "available_bytes": 7246397440,
+    "total_bytes": 16780496896,
+    "per_worker_budget_bytes": 681574400,
+    "reserve_bytes": 1073741824,
+    "max_workers": 11,
+    "torch_threads_per_worker": 1,
+    "device": "cpu",
+    "dtype": "float64"
+  },
+  "included": [
+    "linear",
+    "mlp",
+    "transformer",
+    "linear_flat"
+  ],
+  "excluded": [
+    "mlp_flat",
+    "lstm"
+  ],
+  "hard_stops": [],
+  "protocol_sha256": "f185880f943fedd5fd583e6ded6407b745af73a7ac963a1000f7b790615133f9",
+  "protocol": {
+    "version": "1.0",
+    "frozen": true,
+    "data": {
+      "tickers": [
+        "SPY",
+        "IEF",
+        "GLD",
+        "SHY"
+      ],
+      "risk_free_ticker": "^IRX",
+      "start": "2005-01-01",
+      "cutoff": "2026-11-13",
+      "snapshot_dir": "data\\snapshot",
+      "max_irx_stale_days": 5
+    },
+    "assets": [
+      "SPY",
+      "IEF",
+      "GLD",
+      "SHY"
+    ],
+    "sleeves_order": [
+      "A",
+      "B",
+      "C"
+    ],
+    "schedule": {
+      "primary_weekday": 4,
+      "robustness_weekdays": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "sleeves": {
+      "momentum_window": 126,
+      "vol_window": 63,
+      "cap": 0.6,
+      "a_eligible": [
+        "SPY",
+        "IEF",
+        "GLD"
+      ],
+      "a_excess_to": "SHY",
+      "b_eligible": [
+        "SPY",
+        "IEF",
+        "GLD"
+      ],
+      "b_cap_method": "waterfill"
+    },
+    "features": {
+      "lookback_days": 60,
+      "mom_windows": [
+        21,
+        63,
+        126
+      ],
+      "vol_windows": [
+        21,
+        63
+      ],
+      "corr_window": 63,
+      "rel_window": 63,
+      "shadow_mom_window": 63,
+      "shadow_dd_window": 126,
+      "annualize_daily": 252,
+      "zscore_clip": 5.0
+    },
+    "costs": {
+      "kappa_bps_primary": 5.0,
+      "kappa_bps_sensitivity": [
+        2.0,
+        10.0
+      ]
+    },
+    "training": {
+      "lambda": 0.5,
+      "lambda_grid": [
+        0.5,
+        1.0,
+        2.0,
+        4.0,
+        8.0,
+        16.0,
+        32.0,
+        64.0
+      ],
+      "target_vol_annual": 0.1,
+      "gamma": 0.0,
+      "optimizer": "adamw",
+      "lr": 0.001,
+      "weight_decay": 0.01,
+      "grad_clip_norm": 1.0,
+      "optimizers": {
+        "linear": {
+          "lr": 0.01,
+          "weight_decay": 0.01
+        },
+        "mlp": {
+          "lr": 0.01,
+          "weight_decay": 0.01
+        },
+        "transformer": {
+          "lr": 0.001,
+          "weight_decay": 0.0001
+        },
+        "linear_flat": {
+          "lr": 0.001,
+          "weight_decay": 0.0001
+        },
+        "mlp_flat": null,
+        "lstm": null
+      },
+      "lr_grid": [
+        0.01,
+        0.001,
+        0.0001
+      ],
+      "weight_decay_grid": [
+        0.0001,
+        0.01
+      ],
+      "epochs": {
+        "linear": 100,
+        "mlp": 1000,
+        "transformer": 1000,
+        "linear_flat": 100,
+        "mlp_flat": null,
+        "lstm": null
+      },
+      "epoch_grid": [
+        100,
+        300,
+        1000
+      ],
+      "smooth_abs_eps": 1e-12,
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "static_optimal": {
+        "lr": 0.05,
+        "steps": 3000
+      },
+      "dtype": "float64"
+    },
+    "models": {
+      "excluded": [
+        "mlp_flat",
+        "lstm"
+      ],
+      "residual": {
+        "space": "allocation",
+        "epsilon": 1.0,
+        "projection": "euclidean_simplex"
+      },
+      "mlp": {
+        "hidden": 32,
+        "dropout": 0.1
+      },
+      "transformer": {
+        "d_model": 32,
+        "n_heads": 4,
+        "ff": 64,
+        "n_layers": 1,
+        "dropout": 0.1,
+        "pooling": "last",
+        "norm_first": true,
+        "positional": "learned",
+        "pos_init_std": 0.02
+      },
+      "mlp_flat": {
+        "hidden": 8
+      },
+      "lstm": {
+        "hidden": 32,
+        "n_layers": 1,
+        "batch_first": true,
+        "dropout": 0.1
+      }
+    },
+    "calibration": {
+      "dev_end": "2012-12-31",
+      "dev_train_end": "2010-12-31",
+      "calib_seeds": [
+        0,
+        1,
+        2
+      ],
+      "n_jobs": 11
+    },
+    "walkforward": {
+      "first_test_year": 2013,
+      "last_test_year": 2026
+    },
+    "evaluation": {
+      "annualization": 52,
+      "bootstrap": {
+        "method": "stationary",
+        "mean_block": 8,
+        "block_sensitivity": [
+          4,
+          13
+        ],
+        "draws": 5000,
+        "seed": 12345
+      },
+      "placebo": {
+        "n": 1000,
+        "phi": 0.9,
+        "stationary_sd": 0.5,
+        "seed": 2026
+      },
+      "concentration_top_k": 5,
+      "case_study_year": 2022
+    }
+  },
+  "git_sha": "1bdb95865fb1574145a2786bd520e063772a1c2b",
+  "pytest_exit_code": 0,
+  "wall_seconds": 393.73,
+  "wall_scope": "full-suite",
+  "source_sha256": {
+    "src/aatc/__init__.py": "5ea2dc5b9f47ec146f6116e1fbff25b94641f6f5d5307e40ca89b78647668e00",
+    "src/aatc/cli.py": "80f6b199e60f719fb6ed66be0b20d6a6b1ae301924a3a898eabe3315ccf77088",
+    "src/aatc/config.py": "2fe52ba4af19ff142051bd6c6a687dba2a7508661fd38b3c2347f947239227d5",
+    "src/aatc/data/__init__.py": "c9ee26c0dc79c88dbacf54557734b2ad7d429d9fcf15173f21e61459227d2cac",
+    "src/aatc/data/calendar.py": "7708a22bfde43c53f71e34dafbdfdf5a7d733b1881de88c2d891e0e81edd42ad",
+    "src/aatc/data/development.py": "220e3e5424ca6f6f1b0c6f4178fcd7b3186deab98339d6f7f4f45590d09d4895",
+    "src/aatc/data/returns.py": "dd990354b38e2f0b5bcfaffc363272bf9f2f44f662c1dcce33033e404c50acc3",
+    "src/aatc/data/snapshot.py": "bdf25ed90b67afe7a93eae6476394d3facd2c2fa1caa5fd113570d04a8f0e930",
+    "src/aatc/data/verify.py": "9657a82c0838172ed956ed8f2a70099c84e97a363cca74905463ff5366e1603b",
+    "src/aatc/data/view.py": "c6893489aa58253d0cad04d2ef7a28af06afd4cf612b2fdce6edb983dcc0faf0",
+    "src/aatc/evaluation/__init__.py": "4d6a90a29d1f119a292e65d968153f3e243d573a96dca5804d093f1294692329",
+    "src/aatc/evaluation/calibration.py": "b967016c67ad97374702badd881f7801189ea70ecd6dd8fd4e5c7a4bc6ac8cfa",
+    "src/aatc/evaluation/development.py": "a50d81655a0b11ab0338206396364a0f1c428cc70899bd8825e8241d52884f16",
+    "src/aatc/execution.py": "f3711b432aa29bb1330e1a007ae91e56dc951ce4c8e7285fc6e21056916e0ba3",
+    "src/aatc/features/__init__.py": "77d08678c54ebaa384aed1fdc86360dcf876377002b092bf4cabe315507f6126",
+    "src/aatc/features/daily.py": "72b1b7c98cb7298252811ca9b49cfd7801a0263dc9b99bb9c8cb3864964b8d93",
+    "src/aatc/features/normalizer.py": "4dd9160c69bc94c35ee292d51d38c25f537a7f160fbe74917f86fbc61adb6e8f",
+    "src/aatc/features/sequences.py": "3087cdedf6f977a71587622d4654a707d612f06eac7ea749d8d7cfe284163ca3",
+    "src/aatc/models/__init__.py": "6db0e7d0cff26bfc5cd4715922ffa69a6b80d8f45c02b1197fd3eed7f4a269d2",
+    "src/aatc/models/allocation.py": "579e819e4b08c39e39dc4ff522672729a12ad054a4da1c2fd4b216647d4e2e0d",
+    "src/aatc/models/eligibility.py": "7663dc0e5c36ea0655f95c09eb398d87b846db63e827d94b47d3d79a2277fb9b",
+    "src/aatc/models/residual.py": "984ec3f0f4da3622384138150f93db3c235866ba6c1b9bb9e950286ddfef4ff0",
+    "src/aatc/models/static.py": "253c0a5717c01d91a23416f16b1590f3d92a4b06bd822afed29a87a971346f9e",
+    "src/aatc/portfolio/__init__.py": "238b469fe2a047a0f267298fe5623122f9d15df0dffd3ff71e109f95b65ad1ea",
+    "src/aatc/portfolio/simulator.py": "814eec9b0039f271562b8addd166fd41d147b46a436f5288ce3cef9af7c1fe1f",
+    "src/aatc/schedule.py": "ff06950438f1ebfd62c92ee051fd97cf912d006995c00996fae829d3b26c2be1",
+    "src/aatc/strategies/__init__.py": "a1d6e7dff6f4ee6100f0c743a553af74d815aab1244c4e2c7d93efc202430c79",
+    "src/aatc/strategies/sleeves.py": "e653ff008e26b3b350078c75e1a2ee6b6017083ec2ee04854c8c759a6130cad3",
+    "src/aatc/training/__init__.py": "7b9018e2563d70fe4a5672ee8f13bb7140bb00514971659133d114f2c60fe3ed",
+    "src/aatc/training/loss.py": "ed175d2eadf719cc0625e382c3a1c52c86dd728382aa6bc6e991c45b3180e3e8",
+    "src/aatc/training/trainer.py": "974983de5c53edb5ab06325d349f188473de09e8915be5c008d704bcfea950ec",
+    "tests/integration/test_controls.py": "6a4287750c391f74f0466cb66a58bab241e3c796eaa3599fee3f35958cd269c0"
+  }
+}

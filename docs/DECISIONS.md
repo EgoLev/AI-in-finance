@@ -279,3 +279,33 @@ the full configuration (including n_jobs) and source. Following the human's expl
 fallback, leave this run on four workers until completion rather than interrupt it, alter saved
 evidence or weaken provenance. All following jobs use N=8. Verify a saved cheap Linear trajectory
 under the new setup for exact numerical equality, without overwriting or selecting another result.
+
+**D-035 · 2026-11-20 · Accepted · Human follow-up: maximize CPU workers within RAM.**
+Supersedes D-034's fixed eight for future pools. Before the final T08 freeze commit/tag and any real
+OOS evaluation, the human requested maximizing worker count by available RAM. Use a ceiling of 11,
+one torch thread, CPU/float64. [auto] Reserve 1 GiB for the system, budget measured worker peak plus
+25% headroom, choose the largest fitting integer pool, and record the full memory plan. Measured
+reference peak is 520 MiB for 246 training rows; conservatively model 256 MiB process overhead plus
+the remaining allocation proportional to fold rows. Re-measure larger real-fold peaks in T09 and
+reduce the pool if needed; never change research settings. Insufficient RAM for even one budgeted
+worker raises a clear resource error rather than launching an unsafe pool. The operational ceiling
+is recorded before final freeze/lock publication. The original calibration (four) and successful
+T07 controls (eight) remain immutable and are not repeated to seek admission. Unit tests require
+the maximal pool under a supplied memory budget and bitwise worker-count independence; T09 also
+tests full synthetic mini-walk-forward equivalence.
+
+**D-036 · 2026-11-20 · Accepted · Protocol frozen v1.0 (T08).**
+Before any real OOS evaluation, mechanically copy lambda .5 and loss-selected training values:
+Linear lr .01/wd .01/100 epochs; MLP .01/.01/1000; Transformer .001/.0001/1000;
+Linear-flat .001/.0001/100. Exclusions remain MLP-flat (overfit) and LSTM (overfit/sequence).
+Selections: results/calibration/{lambda.json,epochs.json}; T07 calibrated gate passed once
+(12 tests/365.91 s), all raw outcomes in results/controls/t07.json. No runner-up or failed-model
+repair. D-035's operational RAM ceiling/rule was recorded before final publication. Raw-byte
+SHA256: f185880f943fedd5fd583e6ded6407b745af73a7ac963a1000f7b790615133f9; tag protocol-freeze.
+From this commit no protocol/YAML/lock edits are allowed.
+
+Full T08 suite: 193 passed/393.73 s; fast 161 passed/16.38 s; format/lint/strict mypy pass.
+The required full suite repeated already successful selected settings as freeze verification,
+not to seek admission; results/controls/t08.json records full-suite wall scope and nine workers.
+Every raw metric is bit-identical to T07's eight-worker result. Draft/global-default unit fixtures
+were adapted to explicit draft/selected-optimizer contracts; frozen core judges unchanged.

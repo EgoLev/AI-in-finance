@@ -54,9 +54,11 @@ def test_shapes_counts_init_and_decay(name):
     assert grouped == {id(p) for p in model.g.parameters()}
     assert not model.b_star.requires_grad and id(model.b_star) not in grouped
     assert not model.a_star.requires_grad and id(model.a_star) not in grouped
-    assert all(
-        group["weight_decay"] == config.training.weight_decay for group in optimizer.param_groups
-    )
+    selected = getattr(config.training.optimizers, name)
+    decay = selected.weight_decay if selected is not None else config.training.weight_decay
+    rate = selected.lr if selected is not None else config.training.lr
+    assert all(group["weight_decay"] == decay for group in optimizer.param_groups)
+    assert all(group["lr"] == rate for group in optimizer.param_groups)
     assert feature_dimension(config) == 35
 
 

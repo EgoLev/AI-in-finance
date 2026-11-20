@@ -1,12 +1,22 @@
 # Research Protocol (Pre-registration) — Adaptive AI Trading Strategy Controller
 
-**Status: PRE-REGISTERED v0.11 — human-authorized T06 resolution and course-based training amendment, before freeze and any real OOS evaluation. Freeze remains task T08 after §9 calibration and controls.**
+**Status: FROZEN v1.0 — T08, 2026-11-20; before any real OOS evaluation.**
 
-Freeze record (filled by T08):
-date `____` · λ `____` · epochs `____` · tag `protocol-freeze`
+Freeze record:
+date `2026-11-20` · λ `0.5` · tag `protocol-freeze`
 
-Defaults marked *(default)* were accepted by the team on 2026-11-20. λ and per-model lr, weight decay and epochs remain open;
-they are set mechanically by the rules of §9. After the freeze the protocol is never edited (AGENTS.md R4).
+| Admitted model | lr | Weight decay | Epochs |
+|---|---:|---:|---:|
+| Linear | 0.01 | 0.01 | 100 |
+| MLP | 0.01 | 0.01 | 1000 |
+| Transformer | 0.001 | 0.0001 | 1000 |
+| Linear-flat | 0.001 | 0.0001 | 100 |
+
+Excluded before freeze: MLP-flat (overfit), LSTM (overfit and sequence). Mechanical selections:
+results/calibration/{lambda.json,epochs.json}; post-calibration gate: results/controls/t07.json.
+
+Defaults marked *(default)* were accepted by the team on 2026-11-20. λ and per-model lr, weight decay
+and epochs were set mechanically by §9. The protocol is never edited after freeze (AGENTS.md R4).
 `configs/protocol.yaml` (Appendix A) is the machine-readable source of truth; this document explains it.
 
 ---
@@ -184,8 +194,9 @@ cannot reenter through another control run. No model is excluded or promoted usi
   this is early stopping on a fixed, pre-specified validation window. Eval disables dropout, does not
   advance RNG, and training resumes without resetting optimizer state. Normalizer and static anchor
   fit dev-train only. Parallelize configurations with joblib, one torch thread per worker.
-  Execution amendment D-034: eight CPU workers after measured RAM review, float64, with actual
-  worker/thread/device/dtype metadata in run manifests. Results must be worker-count independent.
+  Execution amendments D-034/D-035: CPU/float64, at most eleven workers, actual pool maximized
+  from available RAM with 25% headroom per estimated worker and 1 GiB system reserve. Record
+  worker/thread/device/dtype and memory budgets in manifests. Results are worker-count independent.
   The already active T07 grid finished with four workers under the explicit safe-resume exception.
   Exact ties choose fewer epochs, larger weight decay, then smaller lr (conservative, decided before
   any validation result). Record every configuration/seed/checkpoint. Rerun the entire control file
@@ -252,8 +263,8 @@ negative pure-noise overfitting cost, control exclusions and fixed-window traini
 ## Appendix A — `configs/protocol.yaml`
 
 ```yaml
-version: "0.11"
-frozen: false
+version: "1.0"
+frozen: true
 
 data:
   tickers: [SPY, IEF, GLD, SHY]
@@ -295,18 +306,24 @@ costs:
   kappa_bps_sensitivity: [2, 10]
 
 training:
-  lambda: null                  # set from calibrate lambda --dev-only, then frozen
+  lambda: 0.5                   # mechanically selected on the dev period, then frozen
   lambda_grid: [0.5, 1, 2, 4, 8, 16, 32, 64]
   target_vol_annual: 0.10
   gamma: 0.0
   optimizer: adamw
   lr: 1.0e-3
   weight_decay: 1.0e-2
-  optimizers: {linear: null, mlp: null, transformer: null, linear_flat: null, mlp_flat: null, lstm: null}
+  optimizers:
+    linear: {lr: 1.0e-2, weight_decay: 1.0e-2}
+    mlp: {lr: 1.0e-2, weight_decay: 1.0e-2}
+    transformer: {lr: 1.0e-3, weight_decay: 1.0e-4}
+    linear_flat: {lr: 1.0e-3, weight_decay: 1.0e-4}
+    mlp_flat: null
+    lstm: null
   lr_grid: [1.0e-2, 1.0e-3, 1.0e-4]
   weight_decay_grid: [1.0e-4, 1.0e-2]
   grad_clip_norm: 1.0
-  epochs: {linear: null, mlp: null, transformer: null, linear_flat: null, mlp_flat: null, lstm: null}
+  epochs: {linear: 100, mlp: 1000, transformer: 1000, linear_flat: 100, mlp_flat: null, lstm: null}
   epoch_grid: [100, 300, 1000]
   smooth_abs_eps: 1.0e-12
   seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
@@ -326,7 +343,7 @@ calibration:
   dev_end: "2012-12-31"
   dev_train_end: "2010-12-31"
   calib_seeds: [0, 1, 2]
-  n_jobs: 8
+  n_jobs: 11                   # execution ceiling; actual pool bounded by available RAM (D-035)
 
 walkforward:
   first_test_year: 2013
