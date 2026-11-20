@@ -9,10 +9,28 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 ## Current state
 
 - **Last updated:** 2026-11-20 by Codex (GPT-6)
-- **Next task:** T09 — walk-forward implementation, mini worker equivalence, real-fold timing
+- **Next task:** T09 runtime gate — read results/cache/t09_active.json before launching any probe
 - **Protocol:** FROZEN v1.0; tag protocol-freeze; never edit protocol/YAML/lock
 - **Data snapshot:** downloaded and verified; ETF dates 2005-01-03 through 2026-11-13 (5,502 each)
 - **Latest run_id:** —
+
+### T09 implementation complete; runtime gate next
+
+Implementation and acceptance are committed before real fitting. Next command on a clean tree:
+`uv run aatc walkforward --fold 2013`. This creates a scratch immutable run; do not inspect OOS
+performance. First check ignored results/cache/t09_active.json: if it records a still-active PID,
+wait instead of starting another process; it will contain tool session/PID/run_id when launched.
+If interrupted, resume matching SHA/protocol/data with `--resume <run_id> --fold 2013`; completed
+seeds/folds are skipped atomically. After the single scratch fold finishes:
+`uv run python scripts/diagnostics/estimate_walkforward.py --run <run_id> --output results/runtime_estimate.json`.
+Do not overwrite an existing estimate. Use recorded all-seed timing/peak memory and D-039's
+predeclared expanding-row/RAM-concurrency estimate, no OOS metrics. >8h: top BLOCKED, commit/push,
+stop. Otherwise mark T09 done/commit/push and immediately T10 on a fresh clean run.
+
+Acceptance: targeted guards/mini/poisoning/runtime tests **8 passed/78.65 s**, walkforward.py
+coverage **93%**; fast **166 passed/49.45 s** (concurrent targeted jobs), format/lint/strict mypy
+(32 source files) pass. Full mini allocations are bit-identical with one/two workers; golden has
+20 synthetic policies, unchanged in subsequent checks. Frozen judges/protocol/lock untouched.
 
 ### T08 freeze complete
 
@@ -55,7 +73,7 @@ or result deletion. The YAML ceiling is now eleven with a runtime RAM budget; ex
 reports and controls. Saved cheap Linear trajectory replay with eight workers was **bit-identical**
 in every train/validation checkpoint loss (worker_replay.json), CPU/float64/one torch thread checked.
 New two-seed Transformer unit regression verifies bit-identical allocations with one/two workers;
-T09 must additionally test full synthetic mini-walk-forward equality. D-034 records the execution
+T09's full synthetic mini-walk-forward equality now passes. D-034 records the execution
 change; no research setting was changed to gain admission.
 
 ## Tasks
@@ -71,7 +89,7 @@ change; no research setting was changed to gain admission.
 | T06 | Models, trainer, controls | done | afc801d | MLP-flat/LSTM excluded; four admitted models; controls archived |
 | T07 | Optimizer and epoch calibration | done | tag m4; implementation bf5989d | full grid retained; calibrated gate passed with four admitted models |
 | T08 | Protocol freeze | done | tag protocol-freeze | v1.0 locked; full suite 193 passed; no real OOS evaluation |
-| T09 | Walk-forward implementation | todo | | runtime estimate |
+| T09 | Walk-forward implementation | in progress | implementation in this commit | mini/guards/golden pass; real-fold runtime gate pending |
 | T10 | Walk-forward real run | todo | | run_id |
 | T11 | Primary evaluation | todo | | |
 | T12 | Robustness + 2022 case study | todo | | |
@@ -145,15 +163,36 @@ change; no research setting was changed to gain admission.
 
 - T07 numerical calibration and its single post-calibration control gate are complete. Do not
   rerun calibration, try runner-up settings or change frozen protocol/YAML/lock. T09 is next.
-- D-034 full synthetic mini-walk-forward one/two-worker regression belongs to T09 (not implemented
-  yet). The underlying trained Transformer allocation regression and saved Linear replay already
-  pass bit for bit. Larger real folds need their memory measured before a RAM-bounded pool.
+- Full synthetic mini-walk-forward one/two-worker regression is implemented and bit-identical,
+  alongside the Transformer unit regression and saved Linear replay. The real scratch fold's
+  measured memory/time and >8h estimate gate remain before T10; check active status before launch.
 - Frozen accounting property tests emit 30 pandas weekday deprecation warnings; intentionally
   unchanged. T06 is complete under the v0.11 exclusion rule; the two failed candidates remain excluded.
 
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-20 · T09 implementation (real runtime gate pending) · Codex / GPT-6
+- **Done:** frozen/clean/SHA/data guards, expanding purged folds, train-only normalization/static
+  anchor, fixed model/seed fitting, atomically exclusive per-seed/fold outputs and immutable resume.
+  Complete learned/ensemble/sleeve/passive targets stitch before one continuous simulator call per
+  policy. Manifests record initial actual workers plus per-fold memory/time; immutable command and
+  completion records supply actual total timing. Idle pool memory is released before sizing the
+  next fold. Added explicit synthetic mini design, initial golden and predeclared runtime estimator
+  (D-037-D-039). Real OOS fitting/performance not performed yet.
+- **Verification:** final targeted guards/full mini/poisoning/runtime tests 8 passed/78.65 s,
+  walk-forward coverage 93%; fast 166 passed/49.45 s; format/lint/strict mypy pass. Full one/two-worker
+  allocations bit-identical; seed ensembles equal allocation means; prior files retain hashes on
+  partial/full resume; future data cannot change train arrays/normalizer/static anchor. Boundary
+  executions retain next-year exits; stitched returns match one continuous simulator. Golden has
+  20 policies and was created once with --update-golden, then verified without updating.
+- **Self-review:** R1-R10 checked; frozen source-of-truth files and core judges unchanged. No
+  second accounting engine, fold-boundary free trade, seed selection or research-parameter change.
+  Commit before scratch fold 2013, then apply the >8h gate without changing frozen training.
+- **LLM use (course declaration):** Codex / GPT-6 generated runner, CLI, atomic I/O, resource timing
+  estimator and tests/golden/plan; verified with future poisoning, accounting comparison, exact
+  worker equality, immutable hashes, guard failures and required quality gates.
 
 ### 2026-11-20 · T08 freeze and RAM-maximized workers · Codex / GPT-6
 - **Done:** mechanically froze v1.0 with lambda .5, four selected optimizer/epoch settings and

@@ -92,10 +92,20 @@ def lock(config: Path = Path("configs/protocol.yaml")) -> None:
 
 @app.command()
 def walkforward(
-    fold: int | None = None, resume: str | None = None, synthetic: bool = False
+    fold: int | None = None,
+    resume: str | None = None,
+    synthetic: bool = False,
+    workers: int | None = None,
 ) -> None:
     """Fit annual folds and stitch their out-of-sample allocations."""
-    _pending("T09")
+    from aatc.walkforward import run_walkforward
+
+    logging.basicConfig(level=logging.INFO)
+    try:
+        run_id = run_walkforward(fold=fold, resume=resume, synthetic=synthetic, workers=workers)
+    except (ValueError, OSError) as error:
+        raise typer.BadParameter(str(error)) from error
+    logging.getLogger(__name__).info("run_id=%s", run_id)
 
 
 @app.command()

@@ -309,3 +309,35 @@ The required full suite repeated already successful selected settings as freeze 
 not to seek admission; results/controls/t08.json records full-suite wall scope and nine workers.
 Every raw metric is bit-identical to T07's eight-worker result. Draft/global-default unit fixtures
 were adapted to explicit draft/selected-optimizer contracts; frozen core judges unchanged.
+
+**D-037 · 2026-11-20 · Accepted · [auto] Immutable walk-forward publication and timing.**
+T09 publishes complete seed/fold arrays and JSON by atomic exclusive hard link from a sibling
+cache staging directory, never overwriting a result. Resume verifies clean source SHA, frozen
+protocol hash, full data hash and exact effective configuration, skips completed seeds/folds,
+and checks repeated metadata/arrays for equality. The immutable launch manifest records the first
+actual pool and references subsequent per-fold worker/memory records. Its wall time is explicitly
+pending until immutable per-command/fold timing records and completion.json exist; final completion
+reports actual command/preparation plus stitching time rather than modifying the launch manifest.
+This reconciles R8's immutable artifacts with a run assembled by multiple CLI commands. Test folds
+are assigned by execution year, including late-December holdings whose exit is in the following
+year. Stitch all targets first, then simulate once; never restart turnover at fold boundaries.
+Synthetic CLI mode explicitly records its three-fold/two-seed/two-epoch fixture design and cannot
+be confused with a real run. No frozen research file is changed.
+
+**D-038 · 2026-11-20 · Accepted · Initial synthetic mini golden (T09).**
+Create tests/golden/mini_metrics.json once via the explicit --update-golden option. Deterministic
+synthetic seed 713 and the documented mini design generate 20 policy paths; retain mean/std weekly
+net return, final wealth and mean turnover from the single simulator. Compare absolute 1e-9,
+never loosen tolerance; changes require a new decision and explicit flag. The same complete mini
+must have bit-identical allocations with one/two workers, including ensemble arithmetic and
+immutable partial/full resume. This records synthetic accounting, never a favorable real result.
+
+**D-039 · 2026-11-20 · Accepted · [auto] Runtime extrapolation before real timing.**
+Before T09's scratch fold, fix the resource-only extrapolation: all-seed mean time per model,
+scale with purged training-row count, schedule the registered model/seed order on RAM-bounded
+worker slots. Scale measured per-worker memory above 256 MiB process overhead with rows, bounded
+below by D-035's profile estimate. Use no more available RAM than the measured first-fold budget.
+Scale non-worker overhead with rows, add measured preparation time per command and a 25% timing
+margin. Sum all 14 fold estimates; >8 hours is AGENTS hard stop 6. No OOS returns, Sharpe, seed
+performance or alternative setting enters the estimate. Record actual peak memory and per-fold
+worker budgets; the estimate may stop the study, never change its frozen training design.

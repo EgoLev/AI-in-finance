@@ -23,6 +23,9 @@ TMP_ROOT = ROOT / ".pytest_tmp"
 
 def pytest_addoption(parser):
     parser.addoption(
+        "--update-golden", action="store_true", help="explicitly record synthetic golden metrics"
+    )
+    parser.addoption(
         "--control-calibration",
         default=None,
         help="T07 calibration JSON for the single pre-freeze calibrated control run",

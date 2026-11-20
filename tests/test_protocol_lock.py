@@ -50,7 +50,6 @@ def test_frozen_lock_hash(tmp_path):
 @pytest.mark.parametrize(
     "command,task",
     [
-        (["walkforward"], "T09"),
         (["evaluate", "--run", "test"], "T11"),
     ],
 )
