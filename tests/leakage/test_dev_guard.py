@@ -25,6 +25,6 @@ def test_dev_only_guard(synthetic_market):
         view.row("SPY", "2013-01-01")
     dev = development_market(market, config)
     assert dev.calendar.max() <= pd.Timestamp(config.calibration.dev_end)
-    for command in [["sleeves", "report"], ["calibrate", "lambda"]]:
+    for command in [["sleeves", "report"], ["calibrate", "lambda"], ["calibrate", "epochs"]]:
         result = CliRunner().invoke(app, command)
         assert result.exit_code != 0 and "--dev-only is required" in result.output

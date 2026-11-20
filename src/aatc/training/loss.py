@@ -18,13 +18,19 @@ def mean_variance(result: SimResult, lambda_: float, gamma: float) -> torch.Tens
 
 
 def allocation_loss(
-    alloc: torch.Tensor, Q: torch.Tensor, R: torch.Tensor, config: Protocol, lambda_: float
+    alloc: torch.Tensor,
+    Q: torch.Tensor,
+    R: torch.Tensor,
+    config: Protocol,
+    lambda_: float,
+    *,
+    training: bool = True,
 ) -> torch.Tensor:
-    """Train only on supplied chronological outcomes with no future/validation observations."""
+    """Score supplied chronological outcomes; smooth turnover only in gradient-based training."""
     result = simulate(
         combine(alloc, Q),
         R,
         config.costs.kappa_bps_primary / 10000,
-        smooth_eps=config.training.smooth_abs_eps,
+        smooth_eps=config.training.smooth_abs_eps if training else None,
     )
     return mean_variance(result, lambda_, config.training.gamma)

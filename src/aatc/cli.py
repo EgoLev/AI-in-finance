@@ -1,5 +1,7 @@
 """Command-line entry points; I/O belongs at this boundary."""
 
+import json
+import logging
 from pathlib import Path
 
 import typer
@@ -67,7 +69,16 @@ def calibrate_lambda(dev_only: bool = False) -> None:
 @calibrate_app.command(name="epochs")
 def calibrate_epochs(dev_only: bool = False) -> None:
     """Calibrate training duration on development observations only."""
-    _pending("T07")
+    if not dev_only:
+        raise typer.BadParameter("--dev-only is required")
+    from aatc.evaluation.calibration import write_training_calibration
+
+    config = load_protocol()
+    calibration = json.loads(Path("results/calibration/lambda.json").read_text(encoding="utf-8"))
+    logging.basicConfig(level=logging.INFO)
+    write_training_calibration(
+        load_snapshot(config.data.snapshot_dir), config, float(calibration["lambda"])
+    )
 
 
 @protocol_app.command()

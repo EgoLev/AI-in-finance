@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import random
+from dataclasses import dataclass
 from typing import cast
 
 import numpy as np
@@ -82,6 +83,60 @@ def predict(model: ResidualPolicy, x: torch.Tensor) -> torch.Tensor:
     model.eval()
     with torch.no_grad():
         return cast(torch.Tensor, model(x)).detach().clone()
+
+
+@dataclass(frozen=True)
+class Checkpoint:
+    epochs: int
+    train_loss: float
+    val_loss: float
+
+
+def train_checkpoints(
+    name: ModelName,
+    b_star: torch.Tensor,
+    train: tuple[torch.Tensor, torch.Tensor, torch.Tensor],
+    validation: tuple[torch.Tensor, torch.Tensor, torch.Tensor],
+    config: Protocol,
+    *,
+    lambda_: float,
+    seed: int,
+    lr: float,
+    weight_decay: float,
+) -> tuple[ResidualPolicy, tuple[Checkpoint, ...]]:
+    """Evaluate fixed dev checkpoints along one training trajectory, never fitting on validation.
+
+    Eval/no_grad consumes no RNG and preserves optimizer state. The caller supplies already purged
+    chronological train/validation arrays, with normalizer/static anchor fitted on train only.
+    """
+    x, Q, R = train
+    vx, vQ, vR = validation
+    if len(x) != len(Q) or len(x) != len(R) or len(vx) != len(vQ) or len(vx) != len(vR):
+        raise ValueError("checkpoint arrays must align")
+    seed_everything(seed)
+    model = ResidualPolicy(name, b_star, config)
+    optimizer = make_optimizer(model, config, lr=lr, weight_decay=weight_decay)
+    checkpoints = []
+    model.train()
+    for epoch in range(1, max(config.training.epoch_grid) + 1):
+        optimizer.zero_grad()
+        loss = allocation_loss(model(x), Q, R, config, lambda_)
+        if not torch.isfinite(loss):
+            raise ValueError("non-finite calibration training objective")
+        loss.backward()  # type: ignore[no-untyped-call]
+        torch.nn.utils.clip_grad_norm_(model.g.parameters(), config.training.grad_clip_norm)
+        optimizer.step()
+        if epoch in config.training.epoch_grid:
+            model.eval()
+            with torch.no_grad():
+                train_loss = allocation_loss(model(x), Q, R, config, lambda_, training=False)
+                val_loss = allocation_loss(model(vx), vQ, vR, config, lambda_, training=False)
+            if not torch.isfinite(train_loss) or not torch.isfinite(val_loss):
+                raise ValueError("non-finite calibration checkpoint objective")
+            checkpoints.append(Checkpoint(epoch, float(train_loss), float(val_loss)))
+            model.train()
+    model.eval()
+    return model, tuple(checkpoints)
 
 
 def seed_ensemble(allocations: list[torch.Tensor]) -> torch.Tensor:

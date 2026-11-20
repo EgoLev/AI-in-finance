@@ -249,3 +249,13 @@ LSTM fails overfit (loss -0.004177698780949755 versus static -0.0041774233318765
 models: Linear, MLP, Transformer, Linear-flat; exclusions: MLP-flat and LSTM. Full raw evidence and
 source/config provenance: results/controls/t06.json. YAML/Appendix exclusions are updated mechanically
 after this report. T07 may calibrate only the four admitted models; no real OOS data was used.
+
+**D-033 · 2026-11-20 · Accepted · [auto] T07 timing, checkpoint and resume mechanics.**
+Decided before any OOS data and before the numerical validation grid. Static anchor fits the same
+complete-sequence dev-train decisions as the controllers; normalization uses complete daily rows
+through train end. Validation loss uses exact turnover; only gradient training uses smoothing, as
+already specified. Checkpoint eval/no-grad preserves optimizer state and RNG; separate-prefix tests
+verify exact equivalence. Immutable per-trajectory JSON records permit matching-input/config/source/
+Torch-version resume after interruption and refuse changed provenance or overwrite. Every registered
+seed/checkpoint is retained. These implement v0.11; no grid, metric, seed or timing parameter changes.
+Rationale: docs/COURSE_CONCEPTS.md concepts 2, 4–6 and AGENTS R10.

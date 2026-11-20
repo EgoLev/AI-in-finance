@@ -9,7 +9,7 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 ## Current state
 
 - **Last updated:** 2026-11-20 by Codex (GPT-6)
-- **Next task:** T07 optimizer/epoch calibration on dev data; T06 v0.11 complete
+- **Next task:** T07 in progress — execute/resume registered dev calibration, then controls once
 - **Protocol:** pre-registered v0.11, not frozen (frozen automatically in T08)
 - **Data snapshot:** downloaded and verified; ETF dates 2005-01-03 through 2026-11-13 (5,502 each)
 - **Latest run_id:** —
@@ -24,8 +24,8 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 | T03 | Schedule + simulator: implementation | done | tag m2 | frozen judges pass |
 | T04 | Sleeves, static policies, dev diagnostics, λ | done | tag m3 | lambda 0.5; dev diagnostics committed |
 | T05 | Features + normalizer (test-first) | done | frozen 4e2ae9d; implementation follows | sample start 2006-04-07 |
-| T06 | Models, trainer, controls | done | this v0.11 commit | MLP-flat/LSTM excluded; four admitted models; controls archived |
-| T07 | Optimizer and epoch calibration | todo | | registered grid, post-calibration controls once |
+| T06 | Models, trainer, controls | done | afc801d | MLP-flat/LSTM excluded; four admitted models; controls archived |
+| T07 | Optimizer and epoch calibration | in progress | implementation in this commit | numerical grid and post-calibration controls pending |
 | T08 | Protocol freeze | todo | | tag protocol-freeze |
 | T09 | Walk-forward implementation | todo | | runtime estimate |
 | T10 | Walk-forward real run | todo | | run_id |
@@ -85,12 +85,41 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 
 ## Open issues (non-blocking)
 
+- T07 implementation is tested; the numerical calibration is next. Command:
+  `uv run aatc calibrate epochs --dev-only`. It trains 72 registered trajectories (four admitted
+  models × three learning rates × two decays × seeds 0–2), each once to 1000 epochs with fixed
+  100/300/1000 checkpoints. Four joblib workers, one torch thread each. Completed files under
+  results/calibration/trajectories/ are immutable and reused only with identical input/config/source
+  signatures; after interruption, use the same command without changing source/config or deleting
+  records. If results/calibration/epochs.json already exists, do not rerun calibration.
+  Then execute the entire control file once with
+  `uv run pytest tests/integration/test_controls.py -q --tb=short --no-cov --control-calibration results/calibration/epochs.json`,
+  archive its final gate artifact with scripts/diagnostics/archive_controls.py to results/controls/t07.json,
+  and apply the model-exclusion/critical-stop rule. No runner-up settings or repeated attempts to
+  regain admission. Do not freeze until that gate passes. See docs/plans/T07.md.
 - Frozen accounting property tests emit 30 pandas weekday deprecation warnings; intentionally
   unchanged. T06 is complete under the v0.11 exclusion rule; the two failed candidates remain excluded.
 
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-20 · T07 implementation (numerical run pending) · Codex / GPT-6
+- **Done:** registered dev-only optimizer/epoch calibration CLI, train-only normalizer/static anchor,
+  purged fixed validation split, one trajectory with eval/no-grad checkpoint losses, exhaustive
+  seed-mean grid and conservative tie-break. Joblib workers use one torch thread; completed
+  trajectories have exclusive immutable files and input/config/source/Torch-version signatures.
+- **Verification:** targeted checkpoint/grid/cache/dev-guard/poisoning tests: 6 passed in 28.73 s;
+  additional writer-once/refuse-overwrite regression in the fast suite. Final fast suite:
+  159 passed, 32 deselected in 48.85 s. Format/lint/strict mypy pass. Checkpoints match independent
+  training prefixes and final RNG/state exactly; post-train poisoning cannot change training
+  arrays/anchor/normalizer; post-dev poisoning cannot change any calibration input or metadata.
+- **Self-review:** R1–R10 checked; exact validation turnover, smoothing only for gradient training,
+  no validation gradients/Sharpe, complete registered seed means, excluded models omitted, no
+  real OOS access or numerical calibration performed yet. Frozen judge paths unchanged.
+- **LLM use (course declaration):** Codex / GPT-6 generated runner, checkpoint helper, tests and plan;
+  verified with prefix/RNG equality, future poisoning, exhaustive-grid/tie cases, immutable-cache
+  tests and quality gates. Human supplied the v0.11 search design and course rationale.
 
 ### 2026-11-20 · T06 v0.11 resolution · Codex / GPT-6
 - **Done:** preserved the human's course concepts verbatim; human-authorized one-sided noise rule,
