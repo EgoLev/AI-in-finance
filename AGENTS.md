@@ -179,9 +179,12 @@ Fixed orderings everywhere: `ASSETS = ("SPY", "IEF", "GLD", "SHY")`, `SLEEVES = 
 
 ## Git
 
+- Agents never run git add/commit/push/merge/tag (.git is read-only in the sandbox). At the end
+  of every task, append the proposed commit(s) — exact file list and Conventional Commit message —
+  to 'Pending commits' in HANDOVER.md. The human commits.
 - Conventional Commits: `feat(portfolio): …`, `test(leakage): …`, `fix`, `refactor`, `docs`, `chore`.
 - One branch per task in manual mode (e.g. `m2b-sim-impl`), or one branch per autopilot segment
-  (`auto/s1` … `auto/s4`, at least one commit per task, task id in the commit scope; see `docs/AUTOPILOT.md`).
+  (`auto/s1` … `auto/s4`, at least one proposed commit per task, task id in the commit scope; see `docs/AUTOPILOT.md`).
   Humans merge after review. Never force-push, rewrite history, or commit directly to `main`.
 - Commit the data snapshot and `results/final/`. Never commit `results/runs/`, `.env`, caches,
   or notebooks with large outputs.

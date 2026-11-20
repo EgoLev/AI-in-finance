@@ -87,8 +87,8 @@ Decision: configure `[tool.uv] cache-dir = ".uv-cache"` in `pyproject.toml` and 
 `.uv-cache/`. The human explicitly authorized this exception to the machine's default
 no-workaround rule after uv could not access its default cache. No existing cache was copied.
 Rationale: let uv use a writable cache inside this workspace without changing research settings.
-Consequences: the original HANDOVER sync/pre-commit and **synced** checkpoint is historical;
-the human's M0 fix-up request now explicitly authorizes checks and commits on `auto/s1`.
+Consequences: Inside the sandbox, uv runs with --offline;
+when dependencies or the build backend change, a human runs uv sync --all-extras.
 Provenance: reconstructed from HANDOVER.md; `git log -S "D-017" --oneline --all` finds only
 the kit v1.2 commit adding HANDOVER references, not a committed D-017 decision entry.
 
@@ -110,3 +110,20 @@ vectorized code. No research parameter, return calculation, or finance model is 
 Recovery note: restored verbatim from `07844b3` except the identifier. Kit v1.2 (`af15ce5`)
 overwrote the original M0 D-016 with the autopilot D-016, which remains unchanged above.
 Historical M0 session-log references to D-016 refer to this recovered D-018.
+
+**D-019 · 2026-11-20 · Accepted · Windows sandbox: workspace-local test temp dirs without 0o700.**
+Decision: override `tmp_path` with `.pytest_tmp/<sanitized node id>`, remove stale contents before
+each test, create directories with plain `Path.mkdir(parents=True)`, and retain them afterward.
+Remove pytest's `--basetemp` option and disable the cache provider; keep `.pytest_tmp/` ignored.
+Rationale: Python 3.12.4+ on Windows gives mode 0o700 directories owner-only ACLs that the sandbox
+token cannot access. Pytest's default temp fixtures and cache temp directories use that mode.
+Consequences: test bodies remain unchanged; workspace-local temp files remain available for inspection.
+
+**D-020 · 2026-11-20 · Accepted · Agents do not write to git; humans commit at stops; M5 stops before the real run.**
+Decision: agents never run git add/commit/push/merge/tag. Each task records proposed commits with
+exact file lists and Conventional Commit messages under `Pending commits` in HANDOVER.md.
+Humans run those commands and clear the section at each stop. M5 stops after implementation and
+the synthetic mini run pass; the human commits before the real run continues in a new thread.
+Rationale: `.git` is read-only in the sandbox, and walkforward refuses a dirty tree.
+Consequences: autopilot records at least one proposed commit per task. This supersedes D-016's
+four-stop count by adding the mandatory M5 stop before the real run; segment boundaries remain.

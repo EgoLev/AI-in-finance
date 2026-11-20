@@ -41,8 +41,8 @@ git checkout main; git merge --no-ff <branch>; git checkout -b <next-branch>
 
 Prompty sú po anglicky, lebo repo, kód aj report sú po anglicky. Pred každý prompt daj túto úvodnú vetu:
 ```text
-We are on branch <branch>. When all acceptance checks pass, commit on this branch using Conventional
-Commits. Do not merge into main and do not push.
+We are on branch <branch>. When all acceptance checks pass, record the proposed commits under
+'Pending commits' in HANDOVER.md. Never run git write commands.
 ```
 
 ---
