@@ -1,10 +1,16 @@
 # ASCII only; compatible with Windows PowerShell 5.1. No persistent power changes.
+param([switch]$Stop)
+
 $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $exitCode = 1
 $sleepHeld = $false
 Push-Location -LiteralPath $repoRoot
 try {
+    if ($Stop) {
+        & "$repoRoot\.venv\Scripts\python.exe" -B scripts/t10_runtime.py --stop
+        $exitCode = $LASTEXITCODE
+    } else {
     $tree = & git status --porcelain
     if ($LASTEXITCODE -ne 0) { throw "Cannot inspect git status." }
     if ($tree) { throw "Git tree must be clean. Commit or restore local edits first." }
@@ -42,8 +48,10 @@ public static class T10ExecutionState {
     Write-Host "Starting/resuming T10. Ctrl+C stops safely; rerun this script to resume."
     Write-Host "Progress log: results/cache/t10-progress.log"
     # Python appends UTF-8 logging itself; no PowerShell file redirection or Tee-Object.
-    & uv run aatc t10
+    # The supervisor owns a kill-on-close Windows Job Object for the complete process tree.
+    & "$repoRoot\.venv\Scripts\python.exe" -B -u scripts/t10_runtime.py
     $exitCode = $LASTEXITCODE
+    }
 } catch {
     Write-Host ("T10 stopped: " + $_.Exception.Message)
     $exitCode = 1
@@ -61,7 +69,7 @@ public static class T10ExecutionState {
         } else {
             Write-Host ("Jobs remaining: {0}/{1}; run_id={2}" -f `
                 $status.remaining_jobs, $status.total_jobs, $status.run_id)
-            Write-Host "Run the same script to resume."
+            Write-Host "safe to resume: run the same command again"
         }
     } catch {
         Write-Host $_.Exception.Message

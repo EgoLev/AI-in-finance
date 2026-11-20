@@ -162,6 +162,11 @@ These are the "does the machine work at all" experiments, run on synthetic data 
   fold-2013 allocation byte mismatch must stop before any 2014 output, including on resume.
   Test read-only preflight/status never starts fitting; launcher is ASCII/PowerShell 5.1 and uses
   temporary sleep inhibition with finally cleanup. No real T10 launch during preparation.
+- D-041: native Windows tests with synthetic sleeper trees verify Ctrl+C/event stop, killed-owner
+  cleanup (no orphan descendants/resource trackers), duplicate-launch refusal and stale-state
+  recovery, including PID reuse protection. Read-only status must preserve every result byte and
+  modification time, report overall/per-fold counts, active state, elapsed time and rough ETA.
+  Both PowerShell entry points are ASCII and parse with Windows PowerShell 5.1.
 
 ## 10. Metrics and inference — `tests/unit/test_metrics.py`, `tests/slow/test_bootstrap_coverage.py`
 

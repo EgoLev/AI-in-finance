@@ -1,6 +1,11 @@
 """Execution-only T10 guards, saved-measurement estimates and launcher contract."""
 
+import hashlib
 import json
+import platform
+import runpy
+import sys
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -258,3 +263,129 @@ def test_launcher_ascii_and_session_only_sleep_inhibition():
     assert "powercfg" not in text.lower()
     assert "--preflight" in text and "--status" in text
     assert "Read-Host" in text and "free_ram_gib -lt 6" in text
+    assert "t10_runtime.py" in text and "param([switch]$Stop)" in text
+    status = Path("scripts/t10_status.ps1").read_bytes().decode("ascii")
+    assert "--status" in status and "--stop" not in status
+
+
+def test_status_details_are_read_only(tmp_path, monkeypatch):
+    config = wf.mini_design(wf.load_protocol())
+    store = wf.RunStore(tmp_path / "runs/t10", tmp_path / "publication")
+    store.json(
+        "manifest.json", {"purpose": "t10", "config": config.model_dump(mode="json", by_alias=True)}
+    )
+    store.npz("folds/2013/seeds/linear_0.npz", {"allocations": np.array([[1.0, 0.0, 0.0]])})
+    store.json("sessions/done/start.json", {"start_utc": "2026-11-20T00:00:00+00:00"})
+    store.json("sessions/done/end.json", {"wall_seconds": 13.0})
+    cache = wf.RunStore(tmp_path / "cache", tmp_path / "publication")
+    cache.json(
+        "t10-launcher.json",
+        {"pid": 999999999, "create_time": 0, "host": platform.node(), "state": "running"},
+    )
+    before = {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in tmp_path.rglob("*") if p.is_file()}
+    result = wf.t10_status(tmp_path / "runs")
+    assert result["run_id"] == "t10" and result["finished_jobs"] == 1 and result["total_jobs"] == 24
+    assert result["per_fold"] == [
+        {"year": y, "finished_jobs": int(y == 2013), "total_jobs": 8, "complete": False}
+        for y in (2013, 2014, 2015)
+    ]
+    assert result["current_fold"] == 2013 and result["elapsed_seconds"] == 13
+    assert not result["active"] and result["stale_launcher"]
+    assert before == {
+        p: (p.read_bytes(), p.stat().st_mtime_ns) for p in tmp_path.rglob("*") if p.is_file()
+    }
+    with wf.t10_lock(tmp_path / "cache/t10.lock"):
+        assert wf.t10_process_state(tmp_path / "cache")["active"]
+
+
+def test_elapsed_counts_only_verified_live_process_time(tmp_path, monkeypatch):
+    import psutil
+
+    start = datetime.now(UTC)
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return start + timedelta(seconds=60)
+
+    monkeypatch.setattr(wf, "datetime", Clock)
+    process = psutil.Process()
+    record = {
+        "pid": process.pid,
+        "process_create_time": process.create_time(),
+        "host": platform.node(),
+        "start_utc": start.isoformat(),
+    }
+    live = wf.RunStore(tmp_path / "live", tmp_path / "cache")
+    live.json("sessions/live/start.json", record)
+    assert wf.t10_elapsed(live.folder, {"active": True}) == (60.0, True)
+    stale = wf.RunStore(tmp_path / "stale", tmp_path / "cache")
+    stale.json(
+        "sessions/reused/start.json",
+        {**record, "process_create_time": record["process_create_time"] - 1},
+    )
+    assert wf.t10_elapsed(stale.folder, {"active": True}) == (0.0, False)
+
+
+def test_status_counts_remain_consistent_when_run_finishes_during_poll(tmp_path, monkeypatch):
+    config = wf.mini_design(wf.load_protocol())
+    config = config.model_copy(
+        update={"walkforward": config.walkforward.model_copy(update={"last_test_year": 2013})}
+    )
+    store = wf.RunStore(tmp_path / "runs/t10", tmp_path / "cache/publication")
+    store.json(
+        "manifest.json", {"purpose": "t10", "config": config.model_dump(mode="json", by_alias=True)}
+    )
+    allocations = np.array([[1.0, 0.0, 0.0]])
+    store.npz("folds/2013/seeds/linear_0.npz", {"allocations": allocations})
+    read = wf.read_npz
+    published = False
+
+    def finish_during_read(path):
+        nonlocal published
+        if not published:
+            published = True
+            hashes = {}
+            for name in wf.study_models(config):
+                for seed in config.training.seeds:
+                    store.npz(f"folds/2013/seeds/{name}_{seed}.npz", {"allocations": allocations})
+                    hashes[f"{name}_{seed}"] = hashlib.sha256(allocations.tobytes()).hexdigest()
+            store.json(
+                "folds/2013/complete.json",
+                {"artifact_hashes": wf.artifact_hashes(store.folder / "folds/2013")},
+            )
+            store.json("checks/fold2013.json", {"passed": True, "allocation_sha256": hashes})
+            store.json("completion.json", {"artifact_hashes": {}})
+        return read(path)
+
+    monkeypatch.setattr(wf, "read_npz", finish_during_read)
+    first = wf.t10_status(tmp_path / "runs")
+    assert first["finished_jobs"] == sum(f["finished_jobs"] for f in first["per_fold"]) == 8
+    assert not first["complete"]
+    second = wf.t10_status(tmp_path / "runs")
+    assert second["complete"] and second["per_fold"][0]["complete"]
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows launcher locking contract")
+def test_stale_pid_reuse_is_not_killed_or_mistaken_for_owner(tmp_path):
+    runtime = runpy.run_path("scripts/t10_runtime.py")
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    import psutil
+
+    process = psutil.Process()
+    owner = {
+        "pid": process.pid,
+        "create_time": process.create_time() - 1,
+        "host": platform.node(),
+        "state": "running",
+    }
+    runtime["atomic_owner"](cache, owner)
+    assert not runtime["owner_alive"](owner)
+    with runtime["launcher_lock"](cache):
+        assert runtime["lock_active"](cache / "t10-launcher.lock")
+    owner["create_time"] = process.create_time()
+    runtime["atomic_owner"](cache, owner)
+    with pytest.raises(RuntimeError, match="still alive"), runtime["launcher_lock"](cache):
+        pytest.fail("live owner cleared")
+    assert process.is_running()

@@ -12,7 +12,7 @@ import subprocess
 import time
 import uuid
 from collections.abc import Callable, Generator, Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from importlib import import_module
@@ -651,6 +651,7 @@ def run_walkforward(
             "start_utc": command_started_utc,
             "host": platform.node(),
             "pid": os.getpid(),
+            "process_create_time": psutil.Process().create_time(),
             "free_ram_bytes": int(memory.available),
             "total_ram_bytes": int(memory.total),
             "git_sha": sha,
@@ -941,11 +942,15 @@ def remaining_runtime(folder: Path, available_bytes: int) -> float | None:
 
 
 @contextmanager
-def t10_lock(path: Path) -> Iterator[None]:
+def t10_lock(path: Path, *, create: bool = True) -> Iterator[None]:
     """OS-held exclusive lock; automatically released even when the process crashes."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("a+b") as handle:
-        if path.stat().st_size == 0:
+    if not create and not path.exists():
+        yield
+        return
+    if create:
+        path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a+b" if create else "rb") as handle:
+        if create and path.stat().st_size == 0:
             handle.write(b"\0")
             handle.flush()
         handle.seek(0)
@@ -974,6 +979,61 @@ def t10_lock(path: Path) -> Iterator[None]:
                 fcntl.flock(handle, fcntl.LOCK_UN)
 
 
+def t10_process_state(cache: Path) -> dict[str, Any]:
+    """Inspect leases and PID creation identity without creating/clearing any files."""
+    active = False
+    for name in ("t10.lock", "t10-launcher.lock"):
+        try:
+            with t10_lock(cache / name, create=False):
+                pass
+        except ValueError:
+            active = True
+    path = cache / "t10-launcher.json"
+    owner = json.loads(path.read_text("utf-8")) if path.exists() else {}
+    alive = False
+    if owner.get("host") == platform.node() and "pid" in owner:
+        with suppress(psutil.NoSuchProcess, psutil.AccessDenied):
+            alive = psutil.Process(owner["pid"]).create_time() == owner.get("create_time")
+    return {
+        "active": active,
+        "launcher_pid": owner.get("pid") if alive else None,
+        "stale_launcher": owner.get("state") == "running" and not alive,
+        "launcher_start_utc": owner.get("start_utc") if active and alive else None,
+    }
+
+
+def t10_elapsed(folder: Path | None, state: dict[str, Any]) -> tuple[float, bool]:
+    """Sum recorded active-session time; idle gaps and unknown crash durations are not invented."""
+    now = datetime.now(UTC)
+    elapsed = 0.0
+    known = True
+    starts = list((folder / "sessions").glob("*/start.json")) if folder else []
+    for path in starts:
+        end = path.with_name("end.json")
+        if end.exists():
+            elapsed += float(json.loads(end.read_text("utf-8"))["wall_seconds"])
+        else:
+            start = json.loads(path.read_text("utf-8"))
+            live = False
+            if state["active"] and start.get("host") == platform.node():
+                try:
+                    born = psutil.Process(start["pid"]).create_time()
+                    live = born == start.get("process_create_time")
+                except (psutil.NoSuchProcess, psutil.AccessDenied):
+                    pass
+            if live:
+                elapsed += max(
+                    0, (now - datetime.fromisoformat(start["start_utc"])).total_seconds()
+                )
+            else:
+                known = False
+    if not starts and state.get("launcher_start_utc"):
+        elapsed = max(
+            0, (now - datetime.fromisoformat(state["launcher_start_utc"])).total_seconds()
+        )
+    return elapsed, known
+
+
 def find_t10(root: Path) -> Path | None:
     """Find the sole T10 manifest; never mistake the scratch probe for a production run."""
     candidates = [
@@ -998,9 +1058,15 @@ def t10_status(root: Path = Path("results/runs")) -> dict[str, Any]:
     jobs = [(name, seed) for name in study_models(config) for seed in config.training.seeds]
     finished = 0
     folds = []
+    per_fold = []
+    # A completion marker published during this poll is picked up on the next poll. This avoids
+    # comparing a new completion marker with older partial counts while training finishes.
+    complete = folder is not None and (folder / "completion.json").exists()
     if folder is not None:
         for year in years:
             fold_folder = folder / f"folds/{year}"
+            fold_complete = (fold_folder / "complete.json").exists()
+            count = 0
             for name, seed in jobs:
                 path = fold_folder / f"seeds/{name}_{seed}.npz"
                 if path.exists():
@@ -1013,12 +1079,26 @@ def t10_status(root: Path = Path("results/runs")) -> dict[str, Any]:
                     ):
                         raise ValueError(f"invalid completed seed output: {path}")
                     finished += 1
-            if (fold_folder / "complete.json").exists():
+                    count += 1
+            if fold_complete:
                 record = verify_fold(fold_folder)
                 expected = {f"seeds/{name}_{seed}.npz" for name, seed in jobs}
                 if not expected.issubset(record["artifact_hashes"]):
                     raise ValueError(f"fold {year} seed hashes incomplete")
                 folds.append(year)
+            per_fold.append(
+                {
+                    "year": year,
+                    "finished_jobs": count,
+                    "total_jobs": len(jobs),
+                    "complete": fold_complete,
+                }
+            )
+    else:
+        per_fold = [
+            {"year": year, "finished_jobs": 0, "total_jobs": len(jobs), "complete": False}
+            for year in years
+        ]
     check_path = folder / f"checks/fold{years[0]}.json" if folder else None
     checked = False
     if check_path is not None and check_path.exists():
@@ -1035,13 +1115,22 @@ def t10_status(root: Path = Path("results/runs")) -> dict[str, Any]:
         checked = check["passed"] is True and check["allocation_sha256"] == expected_hashes
         if not checked:
             raise ValueError("fold-2013 reproducibility check is invalid")
-    complete = folder is not None and (folder / "completion.json").exists()
     if complete:
         assert folder is not None
         completion = json.loads((folder / "completion.json").read_text("utf-8"))
         verify_hashes(folder, completion["artifact_hashes"])
         if folds != years or finished != len(years) * len(jobs) or not checked:
             raise ValueError("T10 completion is missing folds, seeds or the 2013 check")
+    state = t10_process_state(root.parent / "cache")
+    elapsed, elapsed_known = t10_elapsed(folder, state)
+    try:
+        eta = (
+            remaining_runtime(folder, int(psutil.virtual_memory().available))
+            if folder
+            else saved_runtime(int(psutil.virtual_memory().available))["estimated_seconds"]
+        )
+    except MemoryError:
+        eta = None
     return {
         "run_id": folder.name if folder else None,
         "complete": complete,
@@ -1051,12 +1140,22 @@ def t10_status(root: Path = Path("results/runs")) -> dict[str, Any]:
         "completed_folds": folds,
         "fold2013_check_passed": checked,
         "hashes_verified": complete,
+        "per_fold": per_fold,
+        "current_fold": next((r["year"] for r in per_fold if not r["complete"]), None)
+        if folder
+        else None,
+        "elapsed_seconds": elapsed,
+        "elapsed_time_complete": elapsed_known,
+        "rough_eta_seconds": 0.0 if complete else eta,
+        **state,
     }
 
 
 def t10_preflight() -> dict[str, Any]:
     """Read-only lock/source/RAM/estimate check; never starts a walk-forward or a new probe."""
     check_protocol(Path("configs/protocol.yaml"))
+    if t10_process_state(Path("results/cache"))["active"]:
+        raise ValueError("another T10 process is active; refusing to start")
     if repository_state()[1]:
         raise ValueError("T10 requires a clean git tree")
     memory = psutil.virtual_memory()

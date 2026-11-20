@@ -381,3 +381,27 @@ the raw arrays and stop clearly on any mismatch; compute no performance metric f
 The agent prepares/tests/commits/pushes the launcher and then stops without launching real T10.
 Only after the human says "T10 finished" may the agent verify all fold/model/seed/hash coverage
 and the 2013 check, record run_id, mark T10 done/tag m5 and resume T11-T13 autopilot.
+
+**D-041 · 2026-11-20 · Accepted · [human] T10 status and process-lifetime additions.**
+The human requests a read-only ASCII/PowerShell 5.1 status script, explicit single-instance/stale
+lock handling and whole-worker-tree cleanup on Ctrl+C/window close. Execution only; no frozen
+research file or numerical training behavior changes. `t10_status.ps1` reads validated overall/
+per-fold counts, active OS leases/PID creation identity, known session duration and saved-measurement
+ETA; it does not create or clear state. Uncatchable crash time remains explicitly unknown.
+
+The Windows supervisor holds a non-inheritable kill-on-close Job Object. Create the controller
+suspended, assign it before resuming, and prohibit breakaway; every descendant, including loky
+resource trackers, belongs to the job. Ctrl+C/Break, console close and the explicit -Stop kernel
+event terminate that job. If the supervisor is killed without a Python finally, Windows closes
+its sole job handle and kills the descendants. Remaining counts/resume instructions are printed;
+the console-close callback also copies its message to ignored cache before the window disappears.
+A forcibly killed process cannot print; the read-only status command supplies the next check.
+
+A separate OS-held launcher lease prevents concurrent supervisors; the original controller lease
+remains authoritative for direct CLI starts. Persistent lease files are never deleted (avoids a
+two-inode race). Only a new lease owner may replace stale launcher metadata, after checking host,
+PID and OS creation time and refusing an active controller or live prior owner. A reused PID is
+neither trusted nor killed. -Stop signals the validated owner's random kernel event, never a PID
+from stale metadata. Log/cache/session records remain execution metadata; immutable run arrays
+are retained for same-run resume. Real T10 remains human-launched after these additions are tested,
+committed and pushed; T11 still waits for "T10 finished" and completeness/reproducibility checks.

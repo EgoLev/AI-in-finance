@@ -10,11 +10,40 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\_Programming\_GitHub
 ```
 
 The same command starts a new T10 or resumes its existing run_id, skipping complete seeds/folds.
-Ctrl+C is safe; rerun the same command after freeing RAM or after a crash. Keep the source tree
-clean and at the same commit until T10 finishes. The wrapper checks the lock, prints live free
+Keep the source tree clean and at the same commit until T10 finishes. The wrapper checks the
+lock, prints live free
 RAM/estimated hours, waits for Enter below 6 GiB, temporarily prevents idle system sleep and
-restores normal sleep when it exits. Progress: `results/cache/t10-progress.log`. Status without
-training: `uv run aatc t10 --status`. The wrapper prints DONE or the number of remaining jobs.
+restores normal sleep when it exits. A second active controller/launcher is refused. A stale
+owner record is recovered only after acquiring the OS lease and checking PID creation identity;
+the persistent lock file is never deleted. Progress: `results/cache/t10-progress.log`.
+
+**Stop:** press Ctrl+C in the running window, close that window, or from another PowerShell run:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\_Programming\_GitHub\AI in finance\scripts\run_t10.ps1" -Stop
+```
+
+The supervisor stops dispatch by terminating its Windows Job Object, including every worker
+and resource tracker. The controller joins the job while suspended, before executing any code;
+the non-inherited job handle also kills the full tree if the supervisor itself is killed.
+Complete atomic outputs survive. The remaining-job count and
+`safe to resume: run the same command again` are printed. Window-close reporting is also copied
+to `results/cache/t10-last-stop.txt` before the console disappears (a forced process kill cannot
+run a reporting callback). No unrelated Python processes are terminated.
+
+**Resume:** repeat the exact start command above; completed seeds/folds are skipped.
+
+**Status (read-only; safe in another window):**
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\_Programming\_GitHub\AI in finance\scripts\t10_status.ps1"
+```
+
+This prints run_id, overall/per-fold counts, current fold, active-process state, known elapsed
+session time and rough ETA from saved measurements/current free RAM. It never creates/clears a
+lock or modifies an output. Unknown crash time is labeled as a lower bound. DONE requires full
+completion, hashes and the 2013 check; all seed jobs finished before stitching is shown as
+`JOBS DONE; final stitching/verification pending`. JSON status: `uv run aatc t10 --status`.
 
 After the human writes **"T10 finished"**, the agent must first verify all 14 folds x 4 admitted
 models x 10 seeds (560 jobs), hashes, stitching and the successful fold-2013 byte comparison.
@@ -76,12 +105,17 @@ free-RAM budget replaces the old 3.616-GiB cap; no new probe. Total RAM saved in
 RAM, not promises; real free RAM and actual N are recorded anew each session/fold. The original
 35.24090156-hour estimate and probe files remain unchanged.
 
-T10 preparation acceptance: **28 targeted tests passed/233.50 s**, walkforward.py coverage **96%**;
+Initial T10 preparation acceptance (88dae24): **28 targeted tests passed/233.50 s**, coverage **96%**;
 fast **181 passed/57.86 s**. Format/lint/strict mypy (32 source files), PowerShell parser and
 ASCII checks pass. Synthetic tests cover serial/parallel interruption, OOM, immutable same-run
 resume, one/two-worker byte identity, mismatch stops, hashes, session recovery and continuous
 stitching/golden/future poisoning. One expected joblib warning reports cancelled in-flight jobs
 in the explicit abort test. The existing 30 pandas weekday deprecation warnings are unchanged.
+
+Current launcher additions (D-041): **185 fast tests passed/23.02 s**, **36 targeted tests
+passed/196.81 s**, walkforward.py coverage **96%**. Native Windows process-tree tests, concurrent
+reader/owner updates, consistent status during completion, ASCII/PowerShell 5.1 parser,
+format/lint/strict mypy and immutable-output checks pass. Real T10 is still unstarted.
 
 Historical T09 acceptance before D-040: guards/mini/poisoning/runtime tests **8 passed/78.65 s**, walkforward.py
 coverage **93%**; fast **166 passed/49.45 s** (concurrent targeted jobs), format/lint/strict mypy
@@ -231,6 +265,26 @@ change; no research setting was changed to gain admission.
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-20 · T10 launcher additions (D-041) · Codex / GPT-6
+- **Done:** read-only ASCII/PowerShell 5.1 status entry point with per-fold/overall progress,
+  activity, elapsed time and saved-measurement ETA. Native Windows supervisor assigns a suspended
+  controller to a non-inheritable kill-on-close job before resuming; Ctrl+C/Break, -Stop and window
+  close terminate the full tree, including idle resource trackers. Explicit launcher/controller
+  leases, safe stale-owner recovery and PID reuse protection; start/stop/resume/status commands
+  documented above. No real T10 launch, new timing probe or frozen research change.
+- **Verification:** 185 fast tests passed/23.02 s; 36 combined execution/session/native-process/
+  mini/golden/poisoning tests passed/196.81 s; walkforward.py coverage 96%. Native sleeper trees
+  verify event/SIGINT stop, actual supervisor death, no surviving descendants, duplicate refusal
+  and stale-owner recovery. A direct PowerShell status check preserved every result byte and
+  modification time. ASCII/PS5.1 parsers, format/lint/strict mypy and diff checks pass.
+- **Defects found and fixed:** Windows readers briefly deny atomic owner-record replacement:
+  bounded sharing retries prevent a status poll from interrupting the run. A completion published
+  during polling is confirmed on the next poll; overall/per-fold counts share one scan. Both have
+  regression tests. Atomic run outputs, frozen tests/protocol/lock, saved measurements and golden
+  unchanged. Self-review R1-R10/TASKS checked; no new probe, real OOS metric or T10 launch.
+- **LLM use:** Codex / GPT-6 generated status/supervisor code, process/status tests and docs;
+  verified with native kernel process trees, immutable result snapshots and quality gates.
 
 ### 2026-11-20 · T09 human resolution / T10 execution preparation · Codex / GPT-6
 - **Done:** D-040 [human] resolves hard stop 6 for T10 only; T09 done. Prepared one start/resume
