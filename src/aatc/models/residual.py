@@ -3,18 +3,30 @@
 from __future__ import annotations
 
 import logging
-from typing import Literal, cast
+from typing import cast
 
 import torch
 from torch import nn
 
 from aatc import ASSETS, SLEEVES
+from aatc.config import ModelName as ModelName
 from aatc.config import Protocol
 from aatc.models.allocation import residual_allocation
 
 LOGGER = logging.getLogger(__name__)
-ModelName = Literal["linear", "mlp", "transformer", "linear_flat", "mlp_flat"]
-MODEL_NAMES: tuple[ModelName, ...] = ("linear", "mlp", "transformer", "linear_flat", "mlp_flat")
+MODEL_NAMES: tuple[ModelName, ...] = (
+    "linear",
+    "mlp",
+    "transformer",
+    "linear_flat",
+    "mlp_flat",
+    "lstm",
+)
+
+
+def study_models(config: Protocol) -> tuple[ModelName, ...]:
+    """Return only models not excluded by the pre-freeze control rule; no metric selection."""
+    return tuple(name for name in MODEL_NAMES if name not in config.models.excluded)
 
 
 def feature_dimension(config: Protocol) -> int:
@@ -54,6 +66,26 @@ class SequenceResidual(nn.Module):
         return cast(torch.Tensor, self.head(encoded[:, -1]))
 
 
+class LSTMResidual(nn.Module):
+    def __init__(self, features: int, config: Protocol):
+        super().__init__()
+        spec = config.models.lstm
+        self.recurrence = nn.LSTM(
+            features, spec.hidden, num_layers=spec.n_layers, batch_first=spec.batch_first
+        )
+        self.head = nn.Sequential(
+            nn.Linear(spec.hidden, spec.hidden),
+            nn.ReLU(),
+            nn.Dropout(spec.dropout),
+            nn.Linear(spec.hidden, len(SLEEVES)),
+        )
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        """Consume past-through-decision rows in order and pool the last recurrent hidden state."""
+        _, (hidden, _) = self.recurrence(x)
+        return cast(torch.Tensor, self.head(hidden[-1]))
+
+
 class ResidualPolicy(nn.Module):
     def __init__(self, name: ModelName, b_star: torch.Tensor, config: Protocol):
         super().__init__()
@@ -89,6 +121,10 @@ class ResidualPolicy(nn.Module):
             sequence = SequenceResidual(features, config)
             self.g = sequence
             final = sequence.head[-1]
+        elif name == "lstm":
+            recurrent = LSTMResidual(features, config)
+            self.g = recurrent
+            final = recurrent.head[-1]
         else:
             raise ValueError(f"unknown model: {name}")
         assert isinstance(final, nn.Linear)

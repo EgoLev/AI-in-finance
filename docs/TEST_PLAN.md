@@ -118,15 +118,27 @@ and `reference/share_simulator.py` (explicit share counts and cash, costs paid i
 
 These are the "does the machine work at all" experiments, run on synthetic data where the truth is known.
 
-- **Overfit check:** on ~30 synthetic weeks, the loss of every learned model drops well below static-optimal
+- **Overfit check:** on ~30 synthetic weeks, the loss of every admitted learned model drops well below static-optimal
   (proves the optimization pipeline works; Gonon DL Essentials, tuning recipe step 2).
 - **Positive control (last-day signal):** one sleeve's next-week return depends on an observable last-day
   feature. Linear and MLP must reach OOS ΔSharpe vs static-optimal > 0.5.
 - **Positive control (sequence signal):** the signal sits in a feature value 10 days before the decision and
   is absent from the last-day vector. The Transformer must beat the last-day MLP. If it cannot, the sequence
-  pathway is broken, and a null result on real data would mean nothing.
+  pathway is broken. Test both Transformer and LSTM versus the same last-day MLP; failing models
+  are excluded. At least one sequence model must survive all its applicable controls.
 - **Negative control (pure noise):** returns independent of the features over 20 synthetic datasets.
-  The mean OOS ΔSharpe must be within ±2 SE of zero. A clear positive mean signals leakage.
+  Fail only if mean OOS ΔSharpe > +2 SE. A clear positive mean signals leakage. A negative mean
+  measures the overfitting cost on pure noise and is reported. Apply to Linear and the new LSTM.
+- **Exclusion gate:** any model failing an applicable control is excluded with its raw failure
+  recorded, without skip/xfail or repeated attempts. Hard stop only for Linear/MLP failure or no
+  surviving sequence model. Previously excluded MLP-flat stays excluded; its single overfit run
+  records exact vertex share and every end-of-training projection Jacobian rank, without a fix.
+- LSTM unit tests: shape, static init, all-parameter gradient flow, eval batch independence and
+  parameter count 9,987; recurrence is one layer, batch_first, hidden 32, no positional embedding.
+- T07: checkpoint-prefix identity, unchanged RNG across eval, exhaustive registered optimizer grid,
+  deterministic conservative tie-breaking, joblib workers with one torch thread, dev-only guard and
+  training/normalizer future poisoning. Run the whole control file once again with the calibrated
+  per-model settings before T08, apply the exclusion gate, never select another config to seek a pass.
 - **Feature-permutation control** (real data, optional, evaluation stage): permute feature rows across time
   within each fold. Performance must fall to the placebo level.
 
@@ -149,6 +161,8 @@ These are the "does the machine work at all" experiments, run on synthetic data 
 - Coverage (slow, optional): on simulated AR(1) pairs with a known ΔSharpe, the 95 % CI covers the truth in
   roughly 90–97 % of 200 simulations.
 - Placebo: reproducible with its seed; u has stationary sd ≈ 0.5; placebo allocations are valid.
+- Report exact simplex-vertex share per learned model's OOS path; excluded model rows give reasons
+  and unavailable metrics, with no replacement primary estimand.
 
 ## 11. Reproducibility and protocol — `tests/integration/test_reproducibility.py`, `tests/test_protocol_lock.py`
 

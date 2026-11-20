@@ -30,9 +30,12 @@ Precedence on conflict: PROTOCOL.md > AGENTS.md > TASKS.md > HANDOVER.md.
 
 1. An acceptance check still fails after 3 genuine fix attempts.
 2. Continuing would require modifying a frozen test (see "Frozen tests") or the protocol after T08.
-3. A positive control fails (T06) — the pipeline cannot learn a planted signal.
-4. A result looks too good to be true: any out-of-sample ΔSharpe > 0.5 vs static-optimal, a placebo
-   percentile > 99 %, or a negative control showing "alpha".
+3. Linear or MLP (last-day) fails any applicable control, or no sequence model survives its
+   applicable controls including sequence positive. Any other learned model failing a control is
+   excluded and reported as excluded; never tune or repeat controls to reinstate it.
+4. A result looks too good to be true: any real research out-of-sample ΔSharpe > 0.5 vs static-optimal, a placebo
+   percentile > 99 %. Synthetic learned-model noise controls use item 3's exclusion/stop rule;
+   their one-sided failure criterion is mean delta Sharpe > +2 SE (PROTOCOL v0.11).
 5. Data download fails after 3 attempts with backoff (T01).
 6. The estimated full walk-forward runtime exceeds 8 hours (T09).
 7. The spec is contradictory and no conservative reading exists (see R10).
@@ -151,7 +154,9 @@ If you believe a frozen test is wrong, that is a hard stop.
   reproduces static-optimal exactly (tested).
 - Full-batch training on the fold's chronological training decisions. Smoothed `|x|` in training only.
 - float64 everywhere; seeds for python/numpy/torch; `torch.use_deterministic_algorithms(True)`; CPU.
-- No hyperparameter search in `src/`; values come from the protocol.
+- Only registered dev-only calibration may search hyperparameters: per-model lr × weight decay
+  × epoch checkpoints from config, seeds 0–2, fixed chronological validation window, mean val loss.
+  Joblib workers use one torch thread. No other search; walk-forward uses frozen per-model settings.
 
 ## Code style
 

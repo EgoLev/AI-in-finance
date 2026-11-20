@@ -8,7 +8,7 @@ from typing import cast
 import numpy as np
 import torch
 
-from aatc.config import CPU_THREADS, Protocol
+from aatc.config import CPU_THREADS, OptimizerConfig, Protocol
 from aatc.models.residual import ModelName, ResidualPolicy
 from aatc.training.loss import allocation_loss
 
@@ -22,11 +22,25 @@ def seed_everything(seed: int) -> None:
     torch.set_num_threads(CPU_THREADS)
 
 
-def make_optimizer(model: ResidualPolicy, config: Protocol) -> torch.optim.AdamW:
+def make_optimizer(
+    model: ResidualPolicy,
+    config: Protocol,
+    *,
+    lr: float | None = None,
+    weight_decay: float | None = None,
+) -> torch.optim.AdamW:
     """Decay only g parameters; the frozen same-fold b_star buffer is never optimized."""
+    selected = cast(OptimizerConfig | None, getattr(config.training.optimizers, model.name))
+    rate = selected.lr if selected is not None else config.training.lr
+    decay = selected.weight_decay if selected is not None else config.training.weight_decay
     return torch.optim.AdamW(
-        [{"params": list(model.g.parameters()), "weight_decay": config.training.weight_decay}],
-        lr=config.training.lr,
+        [
+            {
+                "params": list(model.g.parameters()),
+                "weight_decay": decay if weight_decay is None else weight_decay,
+            }
+        ],
+        lr=rate if lr is None else lr,
     )
 
 
@@ -41,13 +55,15 @@ def train_model(
     lambda_: float,
     epochs: int,
     seed: int,
+    lr: float | None = None,
+    weight_decay: float | None = None,
 ) -> ResidualPolicy:
     """Train on one supplied chronological fold batch for a fixed duration, without validation."""
     if len(x) != len(Q) or len(x) != len(R) or epochs <= 0:
         raise ValueError("training arrays must align and epochs must be positive")
     seed_everything(seed)
     model = ResidualPolicy(name, b_star, config)
-    optimizer = make_optimizer(model, config)
+    optimizer = make_optimizer(model, config, lr=lr, weight_decay=weight_decay)
     model.train()
     for _ in range(epochs):
         optimizer.zero_grad()

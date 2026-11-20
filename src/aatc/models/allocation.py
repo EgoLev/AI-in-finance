@@ -35,3 +35,8 @@ def residual_allocation(
     """Map causal controller logits or placebo innovations around a frozen same-fold allocation."""
     centered = innovations.softmax(-1) - 1 / innovations.shape[-1]
     return project_simplex(a_star + epsilon * centered)
+
+
+def simplex_vertex_mask(allocation: torch.Tensor) -> torch.Tensor:
+    """Identify exact simplex vertices per supplied decision row, without a tuned tolerance."""
+    return (allocation == 1).any(-1) & ((allocation == 0).sum(-1) == allocation.shape[-1] - 1)

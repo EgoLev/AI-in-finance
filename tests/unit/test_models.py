@@ -45,6 +45,7 @@ def test_shapes_counts_init_and_decay(name):
         "transformer": 12800,
         "linear_flat": 6303,
         "mlp_flat": 16835,
+        "lstm": 9987,
     }
     count = sum(p.numel() for p in model.parameters())
     assert abs(count - expected[name]) / expected[name] <= 0.01
@@ -75,7 +76,7 @@ def test_deterministic_training_and_gradients(name):
     for name_, parameter in a.named_parameters():
         assert parameter.grad is not None, name_
         assert torch.isfinite(parameter.grad).all() and parameter.grad.abs().sum() > 0, name_
-    if name in ("mlp", "mlp_flat", "transformer"):
+    if name in ("mlp", "mlp_flat", "transformer", "lstm"):
         different = train_model(name, b, x, Q, R, config, lambda_=0.5, epochs=3, seed=9)
         assert any(
             not torch.equal(left, right)
@@ -89,3 +90,19 @@ def test_seed_ensemble_is_mean():
     torch.testing.assert_close(seed_ensemble([a, b]), (a + b) / 2, atol=0, rtol=0)
     with pytest.raises(ValueError):
         seed_ensemble([])
+
+
+@pytest.mark.parametrize("name", ["transformer", "lstm"])
+def test_sequence_batch_independence_with_nonzero_head(name):
+    config = load_protocol()
+    seed_everything(9)
+    model = ResidualPolicy(name, torch.zeros(3, dtype=torch.float64), config)
+    last = [m for m in model.g.modules() if isinstance(m, torch.nn.Linear)][-1]
+    with torch.no_grad():
+        last.weight.normal_(0, 0.01)
+    x, _, _ = inputs()
+    batch = predict(model, x)
+    for i in range(len(x)):
+        torch.testing.assert_close(
+            predict(model, x[i : i + 1]), batch[i : i + 1], atol=1e-12, rtol=0
+        )

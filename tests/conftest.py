@@ -21,6 +21,14 @@ ROOT = Path(__file__).resolve().parents[1]
 TMP_ROOT = ROOT / ".pytest_tmp"
 
 
+def pytest_addoption(parser):
+    parser.addoption(
+        "--control-calibration",
+        default=None,
+        help="T07 calibration JSON for the single pre-freeze calibrated control run",
+    )
+
+
 @pytest.fixture(scope="session", autouse=True)
 def single_thread_cpu():
     """Match deterministic training's CPU thread count and avoid tiny-tensor thread overhead."""

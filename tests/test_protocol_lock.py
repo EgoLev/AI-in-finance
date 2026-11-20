@@ -30,6 +30,13 @@ def test_frozen_lock_hash(tmp_path):
     raw["training"]["epochs"] = dict.fromkeys(
         raw["training"]["epochs"], raw["training"]["epoch_grid"][0]
     )
+    raw["training"]["optimizers"] = {
+        name: {
+            "lr": raw["training"]["lr_grid"][0],
+            "weight_decay": raw["training"]["weight_decay_grid"][0],
+        }
+        for name in raw["training"]["optimizers"]
+    }
     path.write_text(yaml.safe_dump(raw), encoding="utf-8")
     original = path.read_bytes()
     result = runner.invoke(app, ["protocol", "lock", "--config", str(path)])

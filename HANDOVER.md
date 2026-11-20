@@ -1,32 +1,3 @@
-## ⛔ BLOCKED
-
-**2026-11-20 · T06 · human-authorized v0.10 design-defect amendment (D-024).**
-The human superseded D-023's classification (c) and authorized allocation-space residuals (Step A),
-then positional normal(0,0.02) only if sequence still failed (Step B). No real OOS data was used.
-
-Step A restored near-vertex initial sensitivity to **0.471404520791** but the full unchanged control
-file finished **5 passed, 4 failed in 1013.85 s**: Transformer and MLP-flat overfit, sequence positive,
-and noise. Sequence Transformer and MLP deltas were both **-0.000024052067797042387**.
-Noise mean **-0.08609723114106867**, SE **0.03604284218823668**, fails the fixed two-sided ±2 SE
-criterion (negative result, not positive alpha). Evidence: scripts/diagnostics/t06_v010_step_a.json.
-
-Step B is complete: **7 passed, 2 failed** across every unchanged control, executed once in three
-independent groups (7 overfit/last-day, 1 sequence, 1 noise). Sequence now PASSES: Transformer delta
-Sharpe **+2.084977977774355** vs MLP **-0.000024052067797042387**. Transformer overfit also passes.
-**Remaining failures:** MLP-flat overfit loss **-0.004177698780949755** vs static
-**-0.004177423331876596** (required improvement >0.001), and noise mean/SE exactly as in Step A.
-Evidence: scripts/diagnostics/t06_v010_step_b.json and docs/plans/T06-amendment.md. All seven
-non-Transformer control artifacts match Step A exactly. No further fixes or retries were tried.
-Final fast suite: **145 passed in 49.26 s**; targeted model/projection/init/gradient checks:
-**24 passed in 20.66 s**. Format/lint/strict mypy pass.
-Lambda recalibration is byte-identical: **0.5**, boundary selection, 8.56 % < 10 % target.
-
-**Stop condition reached:** the human explicitly required BLOCKED, commit, push and stop if any
-control still fails after Step B. T06 is NOT done; do not start T07, repeat controls to seek a pass,
-or try further changes. A new human instruction is needed to authorize further work on this blocker.
-Preserved original evidence: docs/plans/T06-diagnosis.md and scripts/diagnostics/t06_sequence.json,
-t06_controls.json. Frozen T02/T05 tests, generator, seeds, thresholds, sizes and optimizer are intact.
-
 # HANDOVER
 
 Living status document. The agent reads it at the start of every session and updates it after
@@ -38,8 +9,8 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 ## Current state
 
 - **Last updated:** 2026-11-20 by Codex (GPT-6)
-- **Next task:** BLOCKED after T06 v0.10 A+B — MLP-flat overfit and noise fail; stop before T07
-- **Protocol:** pre-registered v0.10, not frozen (frozen automatically in T08)
+- **Next task:** T07 optimizer/epoch calibration on dev data; T06 v0.11 complete
+- **Protocol:** pre-registered v0.11, not frozen (frozen automatically in T08)
 - **Data snapshot:** downloaded and verified; ETF dates 2005-01-03 through 2026-11-13 (5,502 each)
 - **Latest run_id:** —
 
@@ -53,8 +24,8 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 | T03 | Schedule + simulator: implementation | done | tag m2 | frozen judges pass |
 | T04 | Sleeves, static policies, dev diagnostics, λ | done | tag m3 | lambda 0.5; dev diagnostics committed |
 | T05 | Features + normalizer (test-first) | done | frozen 4e2ae9d; implementation follows | sample start 2006-04-07 |
-| T06 | Models, trainer, controls | BLOCKED | original 07938f9; diagnosis bab99b1; v0.10 amendment in this commit | A+B sequence passes; MLP-flat overfit/noise fail |
-| T07 | Epoch calibration | todo | | |
+| T06 | Models, trainer, controls | done | this v0.11 commit | MLP-flat/LSTM excluded; four admitted models; controls archived |
+| T07 | Optimizer and epoch calibration | todo | | registered grid, post-calibration controls once |
 | T08 | Protocol freeze | todo | | tag protocol-freeze |
 | T09 | Walk-forward implementation | todo | | runtime estimate |
 | T10 | Walk-forward real run | todo | | run_id |
@@ -71,6 +42,16 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 
 ## Key numbers (filled as they become available)
 
+- T06 v0.11: 12 tests passed in the single full-file run (1451.85 s), with failed optional-model
+  outcomes preserved as exclusions. Admitted: Linear, MLP, Transformer, Linear-flat. Excluded:
+  MLP-flat (overfit), LSTM (overfit and sequence). MLP-flat exact vertex share 1.0 (30/30), all
+  projection Jacobian ranks 0. Transformer sequence delta Sharpe +2.084977977774355; LSTM and
+  last-day MLP -0.000024052067797042387. LSTM noise mean -0.1042242811100175, SE
+  0.07969408262740277 (one-sided pass). Full raw results: results/controls/t06.json.
+  Final fast suite after recording exclusions: 155 passed in 45.47 s. T07 calibrates four models.
+- Pure-noise finding (v0.10, retained under v0.11): mean delta Sharpe -0.08609723114106867,
+  SE 0.03604284218823668 over 20 synthetic datasets: **overfitting cost on pure noise**. The
+  human-authorized one-sided leakage criterion accepts this negative result; it is not erased.
 - Real dev-period static-optimal at calibrated lambda 0.5: logits
   [5.314340756679955, 3.2448481162821072, -4.510119878764404]; allocation (A, B, C)
   [0.8878598150181337, 0.11209214140223, 0.00004804357963629638]. The lambda rule selected the
@@ -98,18 +79,44 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 - λ and epochs (T04, T07, frozen in T08): lambda 0.5 selected mechanically from the fixed grid;
   dev static net volatility 8.5555 %; risk-matched passive SPY weight 0.44258954151191454;
   epochs pending. Lambda/epoch calibration values are copied to protocol YAML only in T08;
-  the human-authorized residual amendment has already updated the design to v0.10.
+  the human-authorized amendments have updated the design to v0.11.
 - Runtime estimate (T09) / actual wall time (T10):
 - Primary estimates, neutral wording (T11):
 
 ## Open issues (non-blocking)
 
 - Frozen accounting property tests emit 30 pandas weekday deprecation warnings; intentionally
-  unchanged. The blocking T06 failure is described at the top of this file.
+  unchanged. T06 is complete under the v0.11 exclusion rule; the two failed candidates remain excluded.
 
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-20 · T06 v0.11 resolution · Codex / GPT-6
+- **Done:** preserved the human's course concepts verbatim; human-authorized one-sided noise rule,
+  model exclusions, LSTM candidate, per-model optimizer/epoch calibration specification and T11
+  exact-vertex reporting requirement. Updated protocol/schema/YAML/AGENTS/TASKS/TEST_PLAN and
+  DECISIONS D-025–D-032. Reconciled the incoming stale M0 handover from git history/chat, preserving
+  its complete incoming contents in docs/plans/T06-v011-incoming-handover.md.
+- **Controls:** one full-file run, 12 passed in 1451.85 s; optional raw failures are retained and
+  test the exclusion gate. Transformer sequence +2.084977977774355 passes; Linear/MLP required
+  controls pass; Linear-flat retained. MLP-flat excluded: 30/30 exact vertices and all projection
+  Jacobians rank 0; no fix attempted. LSTM excluded: overfit loss -0.004177698780949755 versus static
+  -0.004177423331876596 and sequence tied with MLP at -0.000024052067797042387. Both 20-dataset
+  noise results pass one-sided; Linear reproduces v0.10 exactly. Full evidence/provenance archived
+  without overwriting old artifacts in results/controls/t06.json, then exclusions copied mechanically
+  to protocol/YAML. No failed candidate was repaired or retried.
+- **Verification:** targeted model/projection/eligibility tests 34 passed/27.52 s; optimizer-settings
+  regression added; final fast suite after exclusions 155 passed/45.47 s. Ruff format/lint and
+  strict mypy pass. Frozen judges, unchanged control-generator AST, Appendix equality and verbatim
+  course block verified. Schema's non-frozen lock fixture now supplies optimizer fields.
+- **Self-review:** R1–R10 checked. Before freeze and real OOS evaluation; existing sizes, features,
+  generator, seeds, lambda rule, projection and initializers unchanged. Only the explicit v0.11
+  design/acceptance changes apply. Historical evidence/logs retained; no skip/xfail or seed selection.
+- **LLM use (course declaration):** Codex / GPT-6 generated implementation, schema/spec updates,
+  tests, plans and evidence archive; the human supplied the course text and amendment decisions.
+  Verified against exact static init, gradients, batch independence, counts, simulator controls,
+  independent projection oracle/gradcheck, model-exclusion tests and the prescribed quality gates.
 
 ### 2026-11-20 · T06 v0.10 amendment BLOCKED · Codex / GPT-6
 - **Done:** human-authorized allocation-space residual for every learned model and shared placebo

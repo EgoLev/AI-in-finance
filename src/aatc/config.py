@@ -15,6 +15,7 @@ from aatc import ASSETS, SLEEVES
 PositiveInt = Annotated[int, Field(gt=0)]
 PositiveFloat = Annotated[float, Field(gt=0, allow_inf_nan=False)]
 Weekday = Annotated[int, Field(ge=0, le=4)]
+ModelName = Literal["linear", "mlp", "transformer", "linear_flat", "mlp_flat", "lstm"]
 
 # Integrity thresholds fixed by TEST_PLAN section 1, not tunable research choices.
 BOND_DAILY_RETURN_LIMIT = 0.20
@@ -85,6 +86,21 @@ class EpochsConfig(FrozenModel):
     transformer: PositiveInt | None
     linear_flat: PositiveInt | None
     mlp_flat: PositiveInt | None
+    lstm: PositiveInt | None
+
+
+class OptimizerConfig(FrozenModel):
+    lr: PositiveFloat
+    weight_decay: Annotated[float, Field(ge=0, allow_inf_nan=False)]
+
+
+class ModelOptimizers(FrozenModel):
+    linear: OptimizerConfig | None
+    mlp: OptimizerConfig | None
+    transformer: OptimizerConfig | None
+    linear_flat: OptimizerConfig | None
+    mlp_flat: OptimizerConfig | None
+    lstm: OptimizerConfig | None
 
 
 class StaticOptimalConfig(FrozenModel):
@@ -101,6 +117,9 @@ class TrainingConfig(FrozenModel):
     lr: PositiveFloat
     weight_decay: Annotated[float, Field(ge=0, allow_inf_nan=False)]
     grad_clip_norm: PositiveFloat
+    optimizers: ModelOptimizers
+    lr_grid: tuple[PositiveFloat, ...]
+    weight_decay_grid: tuple[Annotated[float, Field(ge=0, allow_inf_nan=False)], ...]
     epochs: EpochsConfig
     epoch_grid: tuple[PositiveInt, ...]
     smooth_abs_eps: PositiveFloat
@@ -136,6 +155,13 @@ class FlatMLPConfig(FrozenModel):
     hidden: PositiveInt
 
 
+class LSTMConfig(FrozenModel):
+    hidden: PositiveInt
+    n_layers: Literal[1]
+    batch_first: Literal[True]
+    dropout: Annotated[float, Field(ge=0, lt=1)]
+
+
 class ResidualConfig(FrozenModel):
     space: Literal["allocation"]
     epsilon: PositiveFloat
@@ -143,16 +169,19 @@ class ResidualConfig(FrozenModel):
 
 
 class ModelsConfig(FrozenModel):
+    excluded: tuple[ModelName, ...]
     residual: ResidualConfig
     mlp: MLPConfig
     transformer: TransformerConfig
     mlp_flat: FlatMLPConfig
+    lstm: LSTMConfig
 
 
 class CalibrationConfig(FrozenModel):
     dev_end: date
     dev_train_end: date
     calib_seeds: tuple[int, ...]
+    n_jobs: PositiveInt
 
 
 class WalkforwardConfig(FrozenModel):
@@ -213,9 +242,18 @@ class Protocol(FrozenModel):
             raise ValueError("dev end must precede cutoff")
         if self.frozen and (
             self.training.lambda_ is None
-            or any(value is None for value in self.training.epochs.model_dump().values())
+            or any(
+                value is None
+                for name, value in self.training.epochs.model_dump().items()
+                if name not in self.models.excluded
+            )
+            or any(
+                value is None
+                for name, value in self.training.optimizers.model_dump().items()
+                if name not in self.models.excluded
+            )
         ):
-            raise ValueError("frozen protocols require calibrated lambda and all epoch values")
+            raise ValueError("frozen protocols require calibrated lambda, epochs and optimizers")
         return self
 
 

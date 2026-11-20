@@ -1,11 +1,11 @@
 # Research Protocol (Pre-registration) — Adaptive AI Trading Strategy Controller
 
-**Status: PRE-REGISTERED v0.10 — human-authorized allocation-space amendment before freeze and any real OOS evaluation; frozen automatically by task T08 after dev calibration (§9).**
+**Status: PRE-REGISTERED v0.11 — human-authorized T06 resolution and course-based training amendment, before freeze and any real OOS evaluation. Freeze remains task T08 after §9 calibration and controls.**
 
 Freeze record (filled by T08):
 date `____` · λ `____` · epochs `____` · tag `protocol-freeze`
 
-Defaults marked *(default)* were accepted by the team on 2026-11-20. Only λ and the epochs remain open;
+Defaults marked *(default)* were accepted by the team on 2026-11-20. λ and per-model lr, weight decay and epochs remain open;
 they are set mechanically by the rules of §9. After the freeze the protocol is never edited (AGENTS.md R4).
 `configs/protocol.yaml` (Appendix A) is the machine-readable source of truth; this document explains it.
 
@@ -134,6 +134,7 @@ see D-024 and docs/plans/T06-diagnosis.md. It was decided before any real OOS da
 | Linear | Linear(35→3) | last day | 108 |
 | MLP | Linear(35→32) · ReLU · Dropout 0.1 · Linear(32→3) | last day | 1,251 |
 | Transformer | Linear(35→32) + learned positional embedding (60×32) → 1 pre-LN encoder layer (d = 32, 4 heads, ff = 64, dropout 0.1) → last token → Linear(32→32) · ReLU · Linear(32→3) | sequence | ≈ 12.8 k |
+| LSTM | 1-layer LSTM(35→32, batch_first) → last hidden state → Linear(32→32) · ReLU · Dropout 0.1 · Linear(32→3), no positional encoding | sequence | 9,987 |
 
 The final layer of g_θ is zero-initialized (weights and bias). Parameter counts are computed and logged by code.
 After Step A failed the unchanged sequence control, the predeclared Step B initializes learned
@@ -142,7 +143,22 @@ additional change authorized; widths, heads, layers, dropout, pooling and traini
 
 ### 7.3 Secondary (flattened sequence input)
 
-Linear-flat: Linear(2100→3). MLP-flat: Linear(2100→8) · ReLU · Linear(8→3). Reported, never primary.
+Linear-flat: Linear(2100→3), retained as the flattened-input check. MLP-flat:
+Linear(2100→8) · ReLU · Linear(8→3), **excluded from the study** after its overfit sanity-check
+failure; preserve its architecture only for diagnosis and historical evidence. Record the exact
+vertex share and projection Jacobian ranks at the end of its existing fixed overfit experiment.
+
+### 7.4 Control eligibility (human-authorized v0.11)
+
+Any learned model failing any applicable control is excluded and reported with its failure.
+Hard stop only if Linear or MLP (last-day) fails, or no sequence model survives its applicable
+controls including sequence positive. Retain failed results; do not retry or change configuration
+to regain admission. MLP-flat remains excluded. LSTM must pass overfit, sequence positive and
+20-dataset noise controls to enter. Linear retains the 20-dataset noise control. Noise failure is
+one-sided: mean synthetic OOS delta Sharpe > +2 SE. A negative mean is reported as the overfitting
+cost on pure noise. Existing negative noise results are retained, not rerun to seek a pass.
+Apply this rule after T06 and once after T07 calibration, before T08. A previously excluded model
+cannot reenter through another control run. No model is excluded or promoted using real OOS results.
 
 ## 8. Training
 
@@ -150,7 +166,8 @@ Linear-flat: Linear(2100→3). MLP-flat: Linear(2100→8) · ReLU · Linear(8→
   `L = −mean(r) + λ·var(r) + γ·mean(T)`, where r = weekly net returns from the simulator at κ = 5 bp.
   **γ = 0**, because costs are already inside r. *(default)*
 - λ comes from §9. The same λ is used for all models and for CEQ.
-- AdamW, lr 1e-3, weight decay 1e-2 on g_θ only, gradient-norm clip 1.0, epochs `E_model` from §9.
+- AdamW, per-model lr/weight decay/epochs from §9; before calibration only, controls use the
+  existing lr 1e-3 and weight decay 1e-2. Weight decay applies to g_θ only; gradient-norm clip 1.0.
   No early stopping during walk-forward.
 - Turnover smoothing ε = 1e-12, training only.
 - Seeds 0–9 for every learned model and fold. **Primary = seed-ensemble**: mean of a_t across the 10 seeds.
@@ -160,9 +177,16 @@ Linear-flat: Linear(2100→3). MLP-flat: Linear(2100→8) · ReLU · Linear(8→
 
 - **λ:** grid {0.5, 1, 2, 4, 8, 16, 32, 64}. Fit static-optimal on all dev decisions and pick the λ whose
   static-optimal annualized net volatility is closest to **10 %** (ties → larger λ). *(default target)*
-- **Epochs:** per model class; dev-train = decisions with exit ≤ 2010-12-31; dev-val = decisions in
-  2011–2012 with exit ≤ 2012-12-31; seeds 0–2; choose E ∈ {100, 300, 1000} minimizing mean dev-val
-  **loss** (never Sharpe).
+- **Training calibration:** per eligible model class; dev-train = decisions with exit ≤ 2010-12-31;
+  dev-val = decisions in 2011–2012 with exit ≤ 2012-12-31; seeds 0–2. Exhaustively evaluate
+  lr ∈ {1e-2,1e-3,1e-4} × weight_decay ∈ {1e-4,1e-2} × E ∈ {100,300,1000}, selecting mean dev-val
+  **loss** (never Sharpe). Epochs are checkpoints of one 1000-epoch run per optimizer setting/seed;
+  this is early stopping on a fixed, pre-specified validation window. Eval disables dropout, does not
+  advance RNG, and training resumes without resetting optimizer state. Normalizer and static anchor
+  fit dev-train only. Parallelize configurations with joblib, one torch thread per worker.
+  Exact ties choose fewer epochs, larger weight decay, then smaller lr (conservative, decided before
+  any validation result). Record every configuration/seed/checkpoint. Rerun the entire control file
+  once with selected settings before T08; apply §7.4, never try the runner-up to regain eligibility.
 - Output goes to `results/calibration/`; task T08 copies the values into `protocol.yaml` and freezes it.
 
 ## 10. Walk-forward and evaluation
@@ -188,6 +212,9 @@ path once (continuous drift; first week zero turnover). This applies to every po
 - Also: CAGR, volatility, max drawdown, Sortino, average turnover, total costs, average exposure per asset,
   allocation std per sleeve, and concentration (contribution of the top and bottom 5 weeks of the
   paired return difference).
+- For every learned model, report the share of OOS weeks exactly at a simplex vertex. Excluded
+  models are listed with reasons and unavailable metrics. If Transformer is excluded, its primary
+  estimands are unavailable; another sequence model is never promoted to primary.
 
 ### 10.4 Inference
 
@@ -214,13 +241,15 @@ path once (continuous drift; first week zero turnover). This applies to every po
 
 All models, folds, seeds, weekdays and κ levels are reported. No metric, period, seed or universe is
 selected after seeing out-of-sample results. Every deviation from this protocol is listed in the report with its date.
+The report references docs/COURSE_CONCEPTS.md and explains concepts 1–8 where used, including the
+negative pure-noise overfitting cost, control exclusions and fixed-window training calibration.
 
 ---
 
 ## Appendix A — `configs/protocol.yaml`
 
 ```yaml
-version: "0.10"
+version: "0.11"
 frozen: false
 
 data:
@@ -270,8 +299,11 @@ training:
   optimizer: adamw
   lr: 1.0e-3
   weight_decay: 1.0e-2
+  optimizers: {linear: null, mlp: null, transformer: null, linear_flat: null, mlp_flat: null, lstm: null}
+  lr_grid: [1.0e-2, 1.0e-3, 1.0e-4]
+  weight_decay_grid: [1.0e-4, 1.0e-2]
   grad_clip_norm: 1.0
-  epochs: {linear: null, mlp: null, transformer: null, linear_flat: null, mlp_flat: null}
+  epochs: {linear: null, mlp: null, transformer: null, linear_flat: null, mlp_flat: null, lstm: null}
   epoch_grid: [100, 300, 1000]
   smooth_abs_eps: 1.0e-12
   seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
@@ -279,16 +311,19 @@ training:
   dtype: float64
 
 models:
+  excluded: [mlp_flat, lstm]
   residual: {space: allocation, epsilon: 1.0, projection: euclidean_simplex}
   mlp: {hidden: 32, dropout: 0.1}
   transformer: {d_model: 32, n_heads: 4, ff: 64, n_layers: 1, dropout: 0.1,
                 pooling: last, norm_first: true, positional: learned, pos_init_std: 0.02}
   mlp_flat: {hidden: 8}
+  lstm: {hidden: 32, n_layers: 1, batch_first: true, dropout: 0.1}
 
 calibration:
   dev_end: "2012-12-31"
   dev_train_end: "2010-12-31"
   calib_seeds: [0, 1, 2]
+  n_jobs: 4
 
 walkforward:
   first_test_year: 2013

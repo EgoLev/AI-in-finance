@@ -123,26 +123,36 @@ Accept: checks pass; sample start date recorded in HANDOVER.
 
 Read PROTOCOL §7–§8; TEST_PLAN §7–§8; DECISIONS D-004, D-005, D-009.
 
-1. `models/`: residual wrapper `z = b* + g(x)` (frozen b*, zero-initialized last layer); g variants
+1. `models/`: allocation-space residual wrapper per PROTOCOL v0.11 (frozen a*, zero last layer); g variants
    linear, mlp, transformer (pre-LN, learned positional embedding, last-token pooling), linear_flat,
-   mlp_flat — exactly PROTOCOL §7. Log parameter counts.
+   mlp_flat and LSTM — exactly PROTOCOL §7. Log parameter counts. MLP-flat is excluded, retained
+   only for its failed sanity check and vertex/projection-Jacobian diagnosis.
 2. `training/`: full-batch trainer (AdamW, weight decay on g only, grad clip, fixed epochs, smoothed
    turnover), deterministic seeding, seed-ensemble (mean allocation).
 3. Tests of TEST_PLAN §7–§8 (overfit check, both positive controls, negative control) and the training
    poisoning test (§3). Record control results (numbers) in HANDOVER.
 
-A failing positive control is a hard stop — never tune the model to pass it.
+A model failing any applicable control is excluded and reported. Hard stop only if Linear or MLP
+fails or no sequence model passes its applicable controls including sequence positive. Never retry
+to seek admission. Noise fails only for mean delta Sharpe > +2 SE. Record negative noise fitting cost.
 
 ## T07 — Epoch calibration  · tag `m4`
 
 `aatc calibrate epochs --dev-only` exactly as PROTOCOL §9 → `results/calibration/epochs.json`
-(committed). Test that it cannot read data after 2012-12-31. Run it; record the table in HANDOVER.
+(committed): per eligible model lr {1e-2,1e-3,1e-4} × weight_decay {1e-4,1e-2}, seeds 0–2,
+epochs {100,300,1000} as checkpoints of one 1000-epoch trajectory per configuration/seed. Select
+mean dev-val loss on the fixed split, never Sharpe. Parallelize configurations with joblib, one
+torch thread per worker. Test the dev-only guard and checkpoint-prefix equivalence. Run once;
+record the full table. Then run the complete control file once with the selected parameters,
+record further exclusions using T06's rule, without trying another configuration to regain admission.
 
 ## T08 — Protocol freeze (automated, mechanical)  · tag `protocol-freeze`
 
 The values are fixed by the pre-registered rules of PROTOCOL §9; this task only records them.
 
-1. Copy λ from `lambda.json` and the epochs from `epochs.json` into `configs/protocol.yaml`;
+1. Require T07's post-calibration controls and exclusion gate first. Copy λ from `lambda.json`,
+   per-model lr/weight-decay and epochs from `epochs.json`, and the final pre-freeze exclusions
+   into `configs/protocol.yaml`;
    set `version: "1.0"` and `frozen: true`. Change nothing else.
 2. `docs/PROTOCOL.md`: set the status line to "FROZEN v1.0" and fill the freeze record
    (date, λ, epochs, "tag protocol-freeze"). Mirror the values in Appendix A.
@@ -183,7 +193,9 @@ Read PROTOCOL §1, §10.3–§10.4; TEST_PLAN §10.
 paired stationary bootstrap for ΔSharpe and ΔCEQ (Transformer-ensemble vs static-optimal = primary; all
 adjacent ladder pairs; block lengths 4/8/13); placebo null and percentiles (§10.4). Write
 `results/final/`: ladder table (CSV + Markdown), CI table, placebo histogram, wealth curves. Tests of
-TEST_PLAN §10. Report the primary estimates in neutral language in HANDOVER.
+TEST_PLAN §10. Report the primary estimates in neutral language in HANDOVER. For every learned
+model report the share of OOS weeks exactly on a simplex vertex. List excluded models with reasons
+and unavailable metrics; do not promote a replacement to primary.
 
 ## T12 — Robustness and 2022 case study  · tag `m6`
 
@@ -197,7 +209,8 @@ shift, exposures for Transformer-ensemble vs static-optimal vs linear). All into
 1. `notebooks/report.ipynb`, loading `results/final/` only: question, data, sleeves, models, protocol
    and integrity measures, results (ladder, CIs, placebo), robustness, 2022 case study, limitations,
    deviations (from DECISIONS, incl. every `[auto]` entry), reproduction. Execute it headless with
-   nbclient (`scripts/run_report.py`) and commit it with outputs.
+   nbclient (`scripts/run_report.py`) and commit it with outputs. Reference docs/COURSE_CONCEPTS.md
+   and explain concepts 1–8 where used, including the recorded pure-noise overfitting cost/exclusions.
 2. `README.md`: one-command reproduction from the committed snapshot; results summary.
 3. `docs/LLM_USE.md`: compile the LLM-use fields of all HANDOVER session-log entries.
 4. Final review: run the self-review checklist over the whole repository; run `uv run pytest -q`; fix

@@ -179,3 +179,73 @@ scripts/diagnostics/t06_v010_step_b.json and docs/plans/T06-amendment.md. Final 
 in 49.26 s; targeted model/projection/init/gradient tests: 24 passed. Lambda rerun remains 0.5,
 byte-identical. No other fixes or retries, no frozen-judge edits and no real OOS evaluation.
 Keep BLOCKED and stop before T07, as explicitly required by the human's final A/B branch.
+
+**D-025 · 2026-11-20 · Accepted · v0.11 human amendment: one-sided noise criterion.**
+Decided before any OOS data (real research data). Fail only if mean synthetic OOS delta Sharpe >
++2 SE, matching the stated leakage purpose. Keep the existing mean -0.08609723114106867 and SE
+0.03604284218823668 as the finding "overfitting cost on pure noise", not a result to rerun for a
+pass. Rationale: docs/COURSE_CONCEPTS.md concepts 1, 2 and 4 (noise, validation, regularisation).
+
+**D-026 · 2026-11-20 · Accepted · v0.11 human amendment: exclude MLP-flat without fixing it.**
+Decided before any OOS data. Supersedes D-005's inclusion of this secondary model: its overfit
+sanity check fails. Preserve its failure, diagnose exact simplex-vertex share and projection
+Jacobian rank at training end, and retain Linear-flat as the flattened-input check. No repair or
+attempt to regain admission. Rationale: docs/COURSE_CONCEPTS.md concept 5 step 2 and concept 6.
+
+**D-027 · 2026-11-20 · Accepted · v0.11 human amendment: control failures exclude models.**
+Decided before any OOS data. Any learned model failing an applicable control is excluded and
+reported. Hard stop only for Linear/MLP failure or no sequence model surviving all its applicable
+controls including sequence positive. This replaces AGENTS hard stop 3 and clarifies that optional
+synthetic noise failures follow exclusion rather than a contradictory blanket hard stop 4.
+Rationale: docs/COURSE_CONCEPTS.md concepts 2, 5 and 6; do not tune failures away.
+
+**D-028 · 2026-11-20 · Accepted · v0.11 human amendment: report vertex concentration.**
+Decided before any OOS data. T11 reports the share of OOS weeks exactly at a simplex vertex for
+every learned model, with excluded-model rows explicitly unavailable. Rationale:
+docs/COURSE_CONCEPTS.md concepts 1 and 7; expose saturation/concentration rather than hide it.
+
+**D-029 · 2026-11-20 · Accepted · v0.11 human amendment: per-model optimizer/checkpoint grid.**
+Decided before any OOS data. T07 evaluates lr {1e-2,1e-3,1e-4} × weight decay {1e-4,1e-2} and
+epoch checkpoints {100,300,1000} on the existing fixed dev split, seeds 0–2, selected by mean
+validation loss only. One 1000-epoch trajectory per setting/seed, joblib configurations in parallel,
+one torch thread per worker. Weight decay 1e-2 was PyTorch's AdamW default; in this residual design
+decay shrinks g towards zero and hence pulls the policy towards static, directly limiting timing.
+Rationale: docs/COURSE_CONCEPTS.md concepts 3–5; fixed-window early stopping and ensembling.
+
+**D-030 · 2026-11-20 · Accepted · v0.11 human amendment: LSTM candidate.**
+Decided before any OOS data. Add one-layer batch-first LSTM hidden 32 over [60,35], last hidden
+state, Linear32→32/ReLU/Dropout0.1/Linear32→3, zero output head, allocation-space residual,
+no positional encoding. It enters only if overfit, sequence and noise controls pass. Shape,
+static-init, gradients, batch independence and 9,987-parameter tests are required. Rationale:
+docs/COURSE_CONCEPTS.md concept 8 and the course's sequence/baseline comparison.
+
+**D-031 · 2026-11-20 · Accepted · v0.11 human amendment: post-calibration controls once.**
+Decided before any OOS data. After T07 rerun the entire control file once using each model's
+selected lr/decay/epochs, before T08. Apply D-027, record exclusions, never choose the runner-up
+or repeat to seek admission. Rationale: docs/COURSE_CONCEPTS.md concepts 2, 5 and 6. T13 references
+the verbatim course document and explains all eight concepts where used.
+
+**D-032 · 2026-11-20 · Accepted · [auto] Conservative mechanics of v0.11.**
+Decided before any OOS data or new validation results. Exact calibration ties choose fewer epochs,
+larger decay, then smaller lr. Previously excluded models cannot reenter; if Transformer is excluded,
+its primary estimands stay unavailable rather than promoting LSTM. Four joblib workers (one torch
+thread each) bound resource use without changing research parameters. Optional-model control tests
+retain raw failures and test the exclusion gate; they are not skipped/xfail. The final gate requires
+the last-day baselines and a surviving sequence model. MLP-flat diagnosis uses its single mandated
+overfit fit, avoiding a duplicate fit. Preserve the incoming stale M0 handover in
+docs/plans/T06-v011-incoming-handover.md and reconcile HANDOVER from committed history/chat, as the
+human explicitly requested. Rationale: docs/COURSE_CONCEPTS.md concepts 2, 4–6 and AGENTS R10.
+The too-good-to-be-true OOS threshold concerns real research OOS, as already required by the
+synthetic positives' predefined >0.5 success threshold; this clarification does not change that
+threshold or authorize selecting real OOS results.
+
+v0.11 T06 verification: one full file run, **12 tests passed in 1451.85 s**, with raw failed-model
+outcomes retained by the exclusion tests/gate. MLP-flat has exact vertex share 1.0 (30/30) and all
+30 end-of-training projection Jacobian ranks 0, confirming the dead projection region for this fit.
+LSTM fails overfit (loss -0.004177698780949755 versus static -0.004177423331876596) and sequence
+(ties MLP at -0.000024052067797042387), so it is excluded without repair or retry. Its noise mean
+-0.1042242811100175, SE 0.07969408262740277, passes one-sided. Transformer sequence reproduces
++2.084977977774355. Linear noise reproduces the retained overfitting-cost finding exactly. Admitted
+models: Linear, MLP, Transformer, Linear-flat; exclusions: MLP-flat and LSTM. Full raw evidence and
+source/config provenance: results/controls/t06.json. YAML/Appendix exclusions are updated mechanically
+after this report. T07 may calibrate only the four admitted models; no real OOS data was used.
