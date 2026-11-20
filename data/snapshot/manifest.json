@@ -1,0 +1,43 @@
+{
+  "downloaded_at_utc": "2026-11-20T12:12:20.268470+00:00",
+  "yfinance_version": "1.8.0",
+  "start": "2005-01-01",
+  "cutoff": "2026-11-13",
+  "files": {
+    "SPY.parquet": {
+      "ticker": "SPY",
+      "rows": 5502,
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "sha256": "ebab1e3882a6e019c02aa622f8fb0075dbc2cd3fef9665a98a5b52d0ef36504d"
+    },
+    "IEF.parquet": {
+      "ticker": "IEF",
+      "rows": 5502,
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "sha256": "dae28c324636fe9c4e871ffe762ac0886deac40de36f936d9fc4e6ed0c9efb47"
+    },
+    "GLD.parquet": {
+      "ticker": "GLD",
+      "rows": 5502,
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "sha256": "33f3e7b2b6c1337100f17d907055cc55a3a8f9066f26e08a36fc32e887a9dbcb"
+    },
+    "SHY.parquet": {
+      "ticker": "SHY",
+      "rows": 5502,
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "sha256": "2b51e0cbb18858e3fa9c1ef913b424c92cf196556ee1a8a09b8fc664ba144579"
+    },
+    "IRX.parquet": {
+      "ticker": "^IRX",
+      "rows": 5497,
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "sha256": "5fe485b5c69b6f0a5d1681b7325e844148126ec5ce163161a16ba8a57e5e789f"
+    }
+  }
+}

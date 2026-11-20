@@ -5,6 +5,8 @@ from pathlib import Path
 import typer
 
 from aatc.config import load_protocol, protocol_sha256
+from aatc.data.snapshot import download_snapshot, load_snapshot
+from aatc.data.verify import verify_market
 
 app = typer.Typer(no_args_is_help=True)
 data_app = typer.Typer(no_args_is_help=True)
@@ -24,13 +26,20 @@ def _pending(task: str) -> None:
 @data_app.command()
 def download(force: bool = False) -> None:
     """Download and commit a verifiable market snapshot."""
-    _pending("T01")
+    try:
+        download_snapshot(load_protocol(), force=force)
+    except (ValueError, RuntimeError, FileExistsError) as error:
+        raise typer.BadParameter(str(error)) from error
 
 
 @data_app.command()
 def verify() -> None:
     """Verify snapshot hashes and accounting conventions."""
-    _pending("T01")
+    config = load_protocol()
+    try:
+        verify_market(load_snapshot(config.data.snapshot_dir), config)
+    except (ValueError, OSError) as error:
+        raise typer.BadParameter(str(error)) from error
 
 
 @sleeves_app.command()

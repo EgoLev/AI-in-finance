@@ -9,9 +9,9 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 ## Current state
 
 - **Last updated:** 2026-11-20 by Codex (GPT-6)
-- **Next task:** T01 — Data (see `docs/TASKS.md`)
+- **Next task:** T02 — Schedule + simulator tests first (see `docs/TASKS.md`)
 - **Protocol:** pre-registered v0.9, not frozen (frozen automatically in T08)
-- **Data snapshot:** not downloaded yet (T01)
+- **Data snapshot:** downloaded and verified; ETF dates 2005-01-03 through 2026-11-13 (5,502 each)
 - **Latest run_id:** —
 
 ## Tasks
@@ -19,7 +19,7 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 | Task | Title | Status | Commit | Notes |
 |---|---|---|---|---|
 | T00 | Foundation | done | tag m0 | config, guarded views, CLI and fixtures |
-| T01 | Data | todo | | |
+| T01 | Data | done | tag m1 | verified committed snapshot, 5,497 IRX rows |
 | T02 | Schedule + simulator: tests first | todo | | frozen test commit |
 | T03 | Schedule + simulator: implementation | todo | | |
 | T04 | Sleeves, static policies, dev diagnostics, λ | todo | | |
@@ -55,6 +55,20 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-20 · T01 · Codex / GPT-6
+- **Done:** raw-price/dividend close/open total returns and logs, common calendar/next day,
+  offline verification including closures and adjusted-close cross-check, three-attempt downloader,
+  hash-verified loader, CLI commands and real snapshot (download succeeded first attempt).
+- **Files changed:** data/calendar.py, returns.py, snapshot.py, verify.py, CLI, config integrity
+  constants, fixtures, unit/slow tests, docs/plans/T01.md, data/snapshot/*.
+- **Verification:** `uv run aatc data download` and `uv run aatc data verify` passed;
+  formatting, lint and `uv run mypy src` passed; `uv run pytest -q`: 71 passed in 9.85 s;
+  fast suite: 63 passed; returns and verification modules 100 % coverage; `git diff --check` passed.
+- **Self-review:** ex-date at start excluded, at exit included; no adjusted prices in production TR;
+  no calendar intersection, future fill, network tests or protocol changes; vendor cache workspace-local.
+- **LLM use (course declaration):** Codex / GPT-6 generated code, synthetic/real validation tests and
+  plan; verified against hand arithmetic, tampering/retry tests and downloaded snapshot checks.
 
 ### 2026-11-20 · T00 · Codex / GPT-6
 - **Done:** frozen complete protocol schema, byte hash and lock command, guarded copied DataView,

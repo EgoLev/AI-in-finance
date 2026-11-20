@@ -16,6 +16,12 @@ PositiveInt = Annotated[int, Field(gt=0)]
 PositiveFloat = Annotated[float, Field(gt=0, allow_inf_nan=False)]
 Weekday = Annotated[int, Field(ge=0, le=4)]
 
+# Integrity thresholds fixed by TEST_PLAN section 1, not tunable research choices.
+BOND_DAILY_RETURN_LIMIT = 0.20
+OTHER_DAILY_RETURN_LIMIT = 0.30
+ADJCLOSE_ANNUAL_TOLERANCE = 0.001
+CALENDAR_DAYS_PER_YEAR = 365.25
+
 
 class FrozenModel(BaseModel):
     """Base for complete, immutable protocol sections (including nested sequences)."""

@@ -41,8 +41,6 @@ def test_frozen_lock_hash(tmp_path):
 @pytest.mark.parametrize(
     "command,task",
     [
-        (["data", "download"], "T01"),
-        (["data", "verify"], "T01"),
         (["sleeves", "report", "--dev-only"], "T04"),
         (["calibrate", "lambda", "--dev-only"], "T04"),
         (["calibrate", "epochs", "--dev-only"], "T07"),

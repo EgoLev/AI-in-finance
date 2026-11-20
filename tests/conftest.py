@@ -90,3 +90,15 @@ def poison_after(market: MarketData, t_star: str | pd.Timestamp, seed: int = 0) 
             frame.loc[mask, column] = rng.uniform(1, 1000, mask.sum()).astype(dtype)
         frames[ticker] = frame
     return MarketData(frames)
+
+
+@pytest.fixture
+def real_snapshot(request):
+    """Load the committed snapshot only for explicitly slow tests; never download in tests."""
+    from aatc.data.snapshot import load_snapshot
+
+    if request.node.get_closest_marker("slow") is None:
+        raise RuntimeError("real_snapshot is restricted to slow tests")
+    if not (ROOT / "data/snapshot/manifest.json").exists():
+        pytest.skip("real snapshot missing; run aatc data download (T01)")
+    return load_snapshot(ROOT / "data/snapshot")
