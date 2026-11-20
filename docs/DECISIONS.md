@@ -118,6 +118,14 @@ identical return arithmetic while retaining bit-identical poisoning/truncation c
 equivalent log-index expression for shadow drawdown to avoid overflow on deliberately poisoned
 future data. No feature, signal window, statistic or research parameter changes.
 
+**D-022 · 2026-11-20 · Accepted · [auto] Seed determinism and control scope.**
+The zero-initialized linear models have no stochastic layers, so changing their seed cannot change
+their fit. Test different-seed differences on models with randomly initialized hidden layers;
+test same-seed identity on every model. Controls use fixed synthetic generators, the existing
+optimizer/model design and the largest pre-registered epoch candidate. Expensive controls and
+training-poisoning tests are marked slow and run explicitly. The 20-dataset noise control exercises
+the linear timing pathway (the optional real-data feature permutation remains an evaluation check).
+
 **D-018 · 2026-11-20 · Accepted · [auto] Turnover smoothing and output conventions.**
 The unspecified smooth absolute function is sqrt(x² + epsilon²), with the first turnover forced to
 zero. This is differentiable and converges to exact accounting without changing evaluation costs.

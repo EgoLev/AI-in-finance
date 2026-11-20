@@ -1,0 +1,75 @@
+"""Deterministic CPU full-batch optimization, with no validation-based stopping."""
+
+from __future__ import annotations
+
+import random
+from typing import cast
+
+import numpy as np
+import torch
+
+from aatc.config import CPU_THREADS, Protocol
+from aatc.models.residual import ModelName, ResidualPolicy
+from aatc.training.loss import allocation_loss
+
+
+def seed_everything(seed: int) -> None:
+    """Set all stochastic sources before a model is created; no time-dependent randomness."""
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    torch.use_deterministic_algorithms(True)
+    torch.set_num_threads(CPU_THREADS)
+
+
+def make_optimizer(model: ResidualPolicy, config: Protocol) -> torch.optim.AdamW:
+    """Decay only g parameters; the frozen same-fold b_star buffer is never optimized."""
+    return torch.optim.AdamW(
+        [{"params": list(model.g.parameters()), "weight_decay": config.training.weight_decay}],
+        lr=config.training.lr,
+    )
+
+
+def train_model(
+    name: ModelName,
+    b_star: torch.Tensor,
+    x: torch.Tensor,
+    Q: torch.Tensor,
+    R: torch.Tensor,
+    config: Protocol,
+    *,
+    lambda_: float,
+    epochs: int,
+    seed: int,
+) -> ResidualPolicy:
+    """Train on one supplied chronological fold batch for a fixed duration, without validation."""
+    if len(x) != len(Q) or len(x) != len(R) or epochs <= 0:
+        raise ValueError("training arrays must align and epochs must be positive")
+    seed_everything(seed)
+    model = ResidualPolicy(name, b_star, config)
+    optimizer = make_optimizer(model, config)
+    model.train()
+    for _ in range(epochs):
+        optimizer.zero_grad()
+        loss = allocation_loss(model(x).softmax(-1), Q, R, config, lambda_)
+        if not torch.isfinite(loss):
+            raise ValueError("non-finite training objective")
+        loss.backward()  # type: ignore[no-untyped-call]
+        torch.nn.utils.clip_grad_norm_(model.g.parameters(), config.training.grad_clip_norm)
+        optimizer.step()
+    model.eval()
+    return model
+
+
+def predict(model: ResidualPolicy, x: torch.Tensor) -> torch.Tensor:
+    """Evaluate supplied decision inputs with dropout disabled, without fitting any statistics."""
+    model.eval()
+    with torch.no_grad():
+        return cast(torch.Tensor, model(x)).softmax(-1).detach().clone()
+
+
+def seed_ensemble(allocations: list[torch.Tensor]) -> torch.Tensor:
+    """Mean the allocations of all pre-specified seeds for matching decision rows."""
+    if not allocations or any(value.shape != allocations[0].shape for value in allocations):
+        raise ValueError("ensemble members must be nonempty and have matching shapes")
+    return torch.stack(allocations).mean(0)

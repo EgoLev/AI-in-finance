@@ -1,3 +1,21 @@
+## ⛔ BLOCKED
+
+**2026-11-20 · T06 · AGENTS.md hard stop 3: sequence positive control failed.**
+The registered Transformer did not beat the last-day MLP when the planted signal was ten days
+before the decision and absent from the last-day vector. Synthetic OOS delta Sharpe versus the
+same-training-sample static-optimal was **-0.00002402868599715724** for Transformer and
+**-0.000023233712254225325** for MLP. The required `transformer > mlp` assertion failed.
+
+Command: `uv run pytest tests/integration/test_controls.py -q -x --tb=short`:
+**7 passed, 1 failed in 539.48 s**. All five overfit checks and both last-day positive controls
+passed first. The 20-dataset noise control was not executed because the run stopped immediately
+at the failed positive. No model, hyperparameter, signal generator, threshold or protocol was
+changed after this result. No epoch calibration, protocol freeze or real OOS run was started.
+
+**Resume condition:** review the failed sequence pathway and its preserved test under the registered
+design. Do not mark T06 done, tune to the failed control, or proceed to T07 while this blocker remains.
+The implementation and failing test are committed for inspection; all frozen T02/T05 tests are intact.
+
 # HANDOVER
 
 Living status document. The agent reads it at the start of every session and updates it after
@@ -9,7 +27,7 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 ## Current state
 
 - **Last updated:** 2026-11-20 by Codex (GPT-6)
-- **Next task:** T06 — Models, trainer and controls (see `docs/TASKS.md`)
+- **Next task:** BLOCKED at T06 — failed sequence positive control; do not proceed to T07
 - **Protocol:** pre-registered v0.9, not frozen (frozen automatically in T08)
 - **Data snapshot:** downloaded and verified; ETF dates 2005-01-03 through 2026-11-13 (5,502 each)
 - **Latest run_id:** —
@@ -24,7 +42,7 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 | T03 | Schedule + simulator: implementation | done | tag m2 | frozen judges pass |
 | T04 | Sleeves, static policies, dev diagnostics, λ | done | tag m3 | lambda 0.5; dev diagnostics committed |
 | T05 | Features + normalizer (test-first) | done | frozen 4e2ae9d; implementation follows | sample start 2006-04-07 |
-| T06 | Models, trainer, controls | todo | | |
+| T06 | Models, trainer, controls | BLOCKED | blocker commit for this session | sequence positive fails; implementation preserved |
 | T07 | Epoch calibration | todo | | |
 | T08 | Protocol freeze | todo | | tag protocol-freeze |
 | T09 | Walk-forward implementation | todo | | runtime estimate |
@@ -44,7 +62,13 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 
 - Sample start date (T05): 2006-04-07 (first complete Friday sequence, computed from snapshot);
   1,076 complete Friday windows of shape [60,35] including non-evaluable terminal decisions.
-- Control results (T06):
+- Control results (T06): all five overfit checks passed (static loss -0.004177423331876596):
+  Linear -0.015786350801046158; MLP -0.025372202153835347;
+  Transformer -0.025376931450972917; Linear-flat -0.021370694726209036;
+  MLP-flat -0.02516721825891949.
+  Last-day OOS delta Sharpe: Linear 2.722311517869211; MLP 17.142429133185182 (both pass >0.5).
+  Sequence OOS delta Sharpe: Transformer -0.00002402868599715724 vs MLP
+  -0.000023233712254225325 (FAIL). Noise control not run. These are synthetic controls only.
 - λ and epochs (T04, T07, frozen in T08): lambda 0.5 selected mechanically from the fixed grid;
   dev static net volatility 8.5555 %; risk-matched passive SPY weight 0.44258954151191454;
   epochs pending. Protocol YAML remains unchanged until T08.
@@ -53,11 +77,32 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 
 ## Open issues (non-blocking)
 
-- none
+- Frozen accounting property tests emit 30 pandas weekday deprecation warnings; intentionally
+  unchanged. The blocking T06 failure is described at the top of this file.
 
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-20 · T06 BLOCKED · Codex / GPT-6
+- **Done:** five fixed residual architectures, frozen b-star buffer, zero-initialized output layers,
+  deterministic CPU trainer/AdamW/gradient clipping, seed-allocation mean, and required control tests.
+  Parameter counts: Linear 108, MLP 1,251, Transformer 12,771, Linear-flat 6,303, MLP-flat 16,835.
+- **Files changed:** models/residual.py, training/trainer.py, unit model tests, training-poisoning test,
+  synthetic controls, docs/plans/T06.md, D-022 and this handover. No protocol or frozen test changes.
+- **Verification:** `uv run ruff check .` and `uv run mypy src` passed; new Python files formatted.
+  `uv run pytest tests/unit/test_models.py -q --tb=short`: 11 passed in 20.07 s, covering exact residual
+  initialization, counts, optimizer groups, same-seed identity and gradient flow.
+  `uv run pytest tests/leakage/test_training_poisoning.py -q --tb=short`: 1 passed in 22.96 s,
+  trained parameters and allocations bit-identical after poisoning post-training observations.
+  `uv run pytest tests/integration/test_controls.py -q -x --tb=short`: 7 passed, sequence positive
+  failed, 539.48 s. Values recorded above. T06 full/fast suite not completed after the hard stop.
+  Before the blocker commit, `git diff --check` and both frozen-path checks (HEAD and working tree)
+  passed. Expensive multi-model gradient/determinism checks are marked slow and were run explicitly.
+- **Decisions:** D-022 [auto]. Hard stop 3 applied immediately; no tuning, retry or subsequent task.
+- **LLM use (course declaration):** Codex / GPT-6 generated implementation, fixed synthetic controls,
+  unit/leakage tests and plan; verified architecture/training properties and recorded the failed
+  sequence experiment without altering its judge. T00–T05 complete; T06 incomplete; T07–T13 untouched.
 
 ### 2026-11-20 · T05 step 2 · Codex / GPT-6
 - **Done:** 35 causal daily features, strict prior-decision sleeve shadows, complete-window inputs,
