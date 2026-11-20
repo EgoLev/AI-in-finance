@@ -23,7 +23,7 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 | T02 | Schedule + simulator: tests first | done | see frozen table | 20 expected stub failures |
 | T03 | Schedule + simulator: implementation | done | tag m2 | frozen judges pass |
 | T04 | Sleeves, static policies, dev diagnostics, λ | done | tag m3 | lambda 0.5; dev diagnostics committed |
-| T05 | Features + normalizer (test-first) | todo | | frozen test commit |
+| T05 | Features + normalizer (test-first) | tests frozen; implementation next | see frozen table | 11 expected stub failures |
 | T06 | Models, trainer, controls | todo | | |
 | T07 | Epoch calibration | todo | | |
 | T08 | Protocol freeze | todo | | tag protocol-freeze |
@@ -57,6 +57,16 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-20 · T05 step 1 · Codex / GPT-6
+- **Done:** feature/sequence/normalizer stubs and judges for all 35 feature columns, prior-decision
+  shadow timing, complete windows, normalization arithmetic, poisoning/truncation and a leaky canary.
+- **Verification:** format/lint/mypy passed; targeted feature suite: 1 canary passed, 11 failures,
+  all NotImplementedError in the stubs; no feature implementation yet. T02 frozen diff empty.
+- **Files changed:** features APIs, tests/unit/test_features.py,
+  tests/leakage/test_feature_poisoning.py, docs/plans/T05.md and this handover.
+- **LLM use (course declaration):** Codex / GPT-6 generated test-first specifications and hand values;
+  verified the canary detects next-day leakage and the production APIs fail before implementation.
 
 ### 2026-11-20 · T04 · Codex / GPT-6
 - **Done:** exact fixed sleeves and waterfill, EW/passive/static-optimal policies, shared mean-variance
