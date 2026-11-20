@@ -1,15 +1,29 @@
 ## ⛔ BLOCKED
 
+**Diagnosis update (2026-11-20): classification (c), no demonstrated defect in the fixed sequence
+pathway.** The direct-lag oracle reaches OOS delta Sharpe +3.2433654317648593. Information/order,
+train-only normalization/clipping audit, eval batch independence, nonzero trainable positional
+embeddings and gradient connectivity pass. Static-optimal starts 99.9911 % in one sleeve; gradients
+are weak and attention does not focus on the planted position. The unchanged Transformer reproduces
+the failure at 1,000 epochs. All 100/300/1000 diagnostic results are preserved, without selecting one,
+in `docs/plans/T06-diagnosis.md` and `scripts/diagnostics/t06_sequence.json`.
+No source, initializer, protocol, generator or threshold has been changed. The fast suite passes
+(132 tests, 46.38 s). The full control file including noise finishes with **8 passed, 1 failed in
+861.05 s**, the sequence assertion being the only failure. Noise mean delta Sharpe is
+**-0.09268476894287789**, SE **0.04688568969572983**, within the fixed ±2 SE bound (pass).
+All 20 noise results and other outcomes are preserved in `scripts/diagnostics/t06_controls.json`.
+The blocker remains active under the user's cause-(c) branch; no T07 work is started.
+
 **2026-11-20 · T06 · AGENTS.md hard stop 3: sequence positive control failed.**
 The registered Transformer did not beat the last-day MLP when the planted signal was ten days
 before the decision and absent from the last-day vector. Synthetic OOS delta Sharpe versus the
 same-training-sample static-optimal was **-0.00002402868599715724** for Transformer and
 **-0.000023233712254225325** for MLP. The required `transformer > mlp` assertion failed.
 
-Command: `uv run pytest tests/integration/test_controls.py -q -x --tb=short`:
+Original command: `uv run pytest tests/integration/test_controls.py -q -x --tb=short`:
 **7 passed, 1 failed in 539.48 s**. All five overfit checks and both last-day positive controls
-passed first. The 20-dataset noise control was not executed because the run stopped immediately
-at the failed positive. No model, hyperparameter, signal generator, threshold or protocol was
+passed first. That original fail-fast run stopped before the noise control; the later diagnosis
+verification executed it as recorded above. No model, hyperparameter, signal generator, threshold or protocol was
 changed after this result. No epoch calibration, protocol freeze or real OOS run was started.
 
 **Resume condition:** review the failed sequence pathway and its preserved test under the registered
@@ -42,7 +56,7 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 | T03 | Schedule + simulator: implementation | done | tag m2 | frozen judges pass |
 | T04 | Sleeves, static policies, dev diagnostics, λ | done | tag m3 | lambda 0.5; dev diagnostics committed |
 | T05 | Features + normalizer (test-first) | done | frozen 4e2ae9d; implementation follows | sample start 2006-04-07 |
-| T06 | Models, trainer, controls | BLOCKED | blocker commit for this session | sequence positive fails; implementation preserved |
+| T06 | Models, trainer, controls | BLOCKED | 07938f9; diagnosis in latest commit | cause (c); sequence fails, other controls pass |
 | T07 | Epoch calibration | todo | | |
 | T08 | Protocol freeze | todo | | tag protocol-freeze |
 | T09 | Walk-forward implementation | todo | | runtime estimate |
@@ -68,7 +82,9 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
   MLP-flat -0.02516721825891949.
   Last-day OOS delta Sharpe: Linear 2.722311517869211; MLP 17.142429133185182 (both pass >0.5).
   Sequence OOS delta Sharpe: Transformer -0.00002402868599715724 vs MLP
-  -0.000023233712254225325 (FAIL). Noise control not run. These are synthetic controls only.
+  -0.000023233712254225325 (FAIL). Noise control (diagnosis verification, 20 datasets): mean
+  -0.09268476894287789, SE 0.04688568969572983 (within ±2 SE, pass).
+  All numbers are synthetic controls only; see T06-diagnosis.md for oracle and checkpoint results.
 - λ and epochs (T04, T07, frozen in T08): lambda 0.5 selected mechanically from the fixed grid;
   dev static net volatility 8.5555 %; risk-matched passive SPY weight 0.44258954151191454;
   epochs pending. Protocol YAML remains unchanged until T08.
@@ -83,6 +99,31 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-20 · T06 diagnosis BLOCKED · Codex / GPT-6
+- **Done:** all seven user-requested synthetic diagnostics, with no source edits. The direct-lag
+  oracle has OOS delta Sharpe +3.2433654317648593; train-only normalization/clipping preserves the
+  signal, sequence order is correct, batch independence in eval passes within 1.8e-15, positional
+  embeddings are nonzero/trainable, and gradients reach every group after the first update.
+  Checkpoints 100/300/1000 and all per-position attention weights are recorded. Classification (c):
+  weak sequence learning around a saturated static allocation, with no demonstrated fixable defect.
+- **Files changed:** scripts/diagnostics/{t06_sequence.py,t06_sequence.json,render_t06_attention.py,
+  t06_attention.csv,t06_attention.png,t06_controls.json}, docs/plans/T06-diagnosis.md,
+  DECISIONS D-023, and this handover. Source, tests, protocol and snapshot remain unchanged.
+- **Verification:** diagnostic replay reproduces the failed 1,000-epoch result exactly and verifies
+  identical before/after source hash maps; all 60 attention positions archived and chart inspected.
+  `uv run ruff format --check .`: 69 formatted; `uv run ruff check .`: passed;
+  `uv run mypy src`: 27 files passed. Fast suite: 132 passed, 27 deselected in 46.38 s.
+  Full control file without fail-fast: 8 passed, 1 failed in 861.05 s; only sequence positive fails.
+  Noise: mean -0.09268476894287789, SE 0.04688568969572983, passes ±2 SE; all 20 values retained.
+  Frozen checks, source/protocol/test diff and whitespace checks pass.
+- **Decisions:** D-023; no initializer, architecture, optimizer, budget, signal, seed or threshold
+  alternative was tried. No source fix or regression test is warranted under classification (c).
+  User-requested disposition: preserve BLOCKED, commit, push and stop; T07 remains untouched.
+- **LLM use (course declaration):** Codex / GPT-6 generated diagnostic/export scripts, evidence
+  tables/plot and analysis; verified with exact replay, oracle, structural/value checks, full controls,
+  fast suite and static analysis. Optimization-conditioning explanation is an inference from these
+  measurements, not a claim of universal architectural inability.
 
 ### 2026-11-20 · T06 BLOCKED · Codex / GPT-6
 - **Done:** five fixed residual architectures, frozen b-star buffer, zero-initialized output layers,

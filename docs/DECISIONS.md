@@ -131,3 +131,17 @@ The unspecified smooth absolute function is sqrt(x² + epsilon²), with the firs
 zero. This is differentiable and converges to exact accounting without changing evaluation costs.
 Simulator wealth contains the initial value 1 followed by cumulative net growth. Schedule rows keep
 unavailable execution/exit dates as NaT and mark them unevaluable rather than inventing future dates.
+
+**D-023 · 2026-11-20 · Accepted · T06 diagnosis classified (c); preserve the blocker.**
+The user authorized a source-preserving synthetic diagnostic replay before protocol freeze.
+The signal survives ordering and a train-only normalization/clipping audit; the direct-lag linear
+oracle has OOS delta Sharpe +3.2433654317648593. Batch independence, eval mode, trainable nonzero
+positions and gradient connectivity pass. All registered Transformer checkpoints retain negligible
+timing variation. The static starting allocation is 99.9911 % in one sleeve; weak upstream gradients
+and diffuse attention support poor learning under the fixed design, rather than a demonstrated
+implementation or control defect. Classification is exactly (c), limited to this fixed control.
+No source, initializer, generator, threshold, architecture, optimizer or protocol change is made;
+in particular the allowed normal(0,0.02) initializer is not selected based on control performance.
+Evidence and the complete checkpoint table live in docs/plans/T06-diagnosis.md and its linked JSON.
+The user-requested full control file (without fail-fast) and fast suite are final verification only;
+T06 remains blocked and T07 is not authorized to start while the sequence control fails.
