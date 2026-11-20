@@ -88,3 +88,16 @@ with workspace-local directories created with the default mode; pytest cache pro
 pre-commit hooks and no CI workflow. Rationale: Python 3.12.4+ on Windows gives 0o700 directories an
 owner-only ACL that sandboxed processes cannot access, and every extra tool is one more failure point.
 Quality gates are ruff format, ruff check, mypy --strict and pytest, run by the agent after every step.
+
+**D-018 · 2026-11-20 · Accepted · [auto] Explicit smoothing and simulator result conventions.**
+The unspecified smooth absolute value is `sqrt(x*x + epsilon*epsilon)` with epsilon from the
+protocol. The first week's turnover remains exactly zero. Evaluation always uses exact absolute
+values. `costs` is the wealth fraction `kappa * turnover`; `wealth` contains the initial unit value
+followed by each period-end value. Rationale: preserves the mandated first-period accounting,
+converges to exact turnover, and makes return and wealth indexing explicit without altering design.
+
+**D-018 · 2026-11-20 · Accepted · [auto] Turnover smoothing and output conventions.**
+The unspecified smooth absolute function is sqrt(x² + epsilon²), with the first turnover forced to
+zero. This is differentiable and converges to exact accounting without changing evaluation costs.
+Simulator wealth contains the initial value 1 followed by cumulative net growth. Schedule rows keep
+unavailable execution/exit dates as NaT and mark them unevaluable rather than inventing future dates.

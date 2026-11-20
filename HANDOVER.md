@@ -9,7 +9,7 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 ## Current state
 
 - **Last updated:** 2026-11-20 by Codex (GPT-6)
-- **Next task:** T03 — Schedule + simulator implementation (see `docs/TASKS.md`)
+- **Next task:** T04 — Sleeves, static policies and dev calibration (see `docs/TASKS.md`)
 - **Protocol:** pre-registered v0.9, not frozen (frozen automatically in T08)
 - **Data snapshot:** downloaded and verified; ETF dates 2005-01-03 through 2026-11-13 (5,502 each)
 - **Latest run_id:** —
@@ -21,7 +21,7 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 | T00 | Foundation | done | tag m0 | config, guarded views, CLI and fixtures |
 | T01 | Data | done | tag m1 | verified committed snapshot, 5,497 IRX rows |
 | T02 | Schedule + simulator: tests first | done | see frozen table | 20 expected stub failures |
-| T03 | Schedule + simulator: implementation | todo | | |
+| T03 | Schedule + simulator: implementation | done | tag m2 | frozen judges pass |
 | T04 | Sleeves, static policies, dev diagnostics, λ | todo | | |
 | T05 | Features + normalizer (test-first) | todo | | frozen test commit |
 | T06 | Models, trainer, controls | todo | | |
@@ -55,6 +55,21 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-20 · T03 · Codex / GPT-6
+- **Done:** ISO-week decision/next-open schedule, evaluable holding returns, float64 vectorized
+  simplex combination, drift, turnover, net/gross returns, costs and wealth with gradient flow.
+- **Files changed:** schedule.py, portfolio/simulator.py, config tolerance, additional non-frozen
+  input-validation tests, docs/plans/T03.md and D-018 smoothing/result conventions.
+- **Verification:** all quality gates passed; full frozen-judge suite: 92 passed; after extra
+  validation tests, fast suite: 94 passed, 9 deselected in 29.45 s. Simulator and schedule each 100 %
+  coverage; differential agreement 1e-12; frozen-path diff empty; `git diff --check` passed.
+- **Decisions:** D-018 [auto]. Frozen property tests emit 30 pandas weekday deprecation warnings;
+  left untouched as required, production uses the replacement API.
+- **Self-review:** no Python loop over portfolio time, exact multiplicative costs, first period zero
+  turnover and continuous fold-boundary drift, no protocol changes or duplicate production returns.
+- **LLM use (course declaration):** Codex / GPT-6 generated implementation and rejection tests;
+  independently frozen loop/share judges and hand arithmetic verified the implementation.
 
 ### 2026-11-20 · T02 · Codex / GPT-6
 - **Done:** API stubs, independent sequential-weight and share/cash accounting references, frozen
