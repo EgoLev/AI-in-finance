@@ -8,8 +8,8 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 
 ## Current state
 
-- **Last updated:** 2026-11-20 by setup (kit v2)
-- **Next task:** T00 — Foundation (see `docs/TASKS.md`)
+- **Last updated:** 2026-11-20 by Codex (GPT-6)
+- **Next task:** T01 — Data (see `docs/TASKS.md`)
 - **Protocol:** pre-registered v0.9, not frozen (frozen automatically in T08)
 - **Data snapshot:** not downloaded yet (T01)
 - **Latest run_id:** —
@@ -18,7 +18,7 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 
 | Task | Title | Status | Commit | Notes |
 |---|---|---|---|---|
-| T00 | Foundation | todo | | |
+| T00 | Foundation | done | tag m0 | config, guarded views, CLI and fixtures |
 | T01 | Data | todo | | |
 | T02 | Schedule + simulator: tests first | todo | | frozen test commit |
 | T03 | Schedule + simulator: implementation | todo | | |
@@ -55,6 +55,19 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-20 · T00 · Codex / GPT-6
+- **Done:** frozen complete protocol schema, byte hash and lock command, guarded copied DataView,
+  CLI command tree with task stubs, deterministic synthetic market and future-poison helper.
+- **Files changed:** config.py, data/view.py, cli.py, shared fixtures, config/guard/lock tests,
+  docs/plans/T00.md and this handover.
+- **Verification:** `uv run ruff format --check .`, `uv run ruff check .`, `uv run mypy src`
+  passed; `uv run pytest -m "not slow" -q`: 33 passed in 3.88 s; DataView coverage 98 %;
+  `uv run aatc --help` shows all commands; `git diff --check` passed.
+- **Self-review:** R1–R10 checked; no protocol changes, market decisions or research outputs;
+  all returned histories are copied and bounded; no frozen tests yet.
+- **LLM use (course declaration):** Codex / GPT-6 generated implementation, fixtures, tests and plan;
+  verified with value assertions, future-access rejection tests and the quality gates above.
 
 <!-- Template — one entry per task or session
 
