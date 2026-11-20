@@ -38,7 +38,7 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 | Task | Commit | Test files |
 |---|---|---|
 | T02 | c6f429dff1033afd2021104039ab1c8bfbb846cc | tests/unit/test_schedule.py; tests/unit/test_simulator.py; tests/property/test_accounting.py; tests/slow/test_real_schedule.py; tests/reference/__init__.py; tests/reference/loop_simulator.py; tests/reference/share_simulator.py |
-| T05 | | |
+| T05 | 4e2ae9df2b170323ef4ee85cddcf6b8d808ec287 | tests/unit/test_features.py; tests/leakage/test_feature_poisoning.py |
 
 ## Key numbers (filled as they become available)
 
