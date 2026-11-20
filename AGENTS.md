@@ -36,6 +36,9 @@ pytest · hypothesis · ruff · mypy · pre-commit. `yfinance` is used **only** 
 - Everything must be cross-platform: scripts in Python (`pathlib`), never bash-only scripts.
 - The repo path contains spaces — always quote paths in commands.
 - Line endings are LF everywhere (enforced by `.gitattributes`); never change that file.
+- Inside the Codex sandbox there is no network: run uv with `--offline`
+  (e.g. `uv run --offline pytest -m "not slow" -q`). If uv still needs the network
+  (new dependency, missing build backend), hard stop and ask the human to run `uv sync --all-extras`.
 
 ## Commands
 
