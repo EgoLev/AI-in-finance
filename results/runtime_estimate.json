@@ -1,0 +1,243 @@
+{
+  "method": "all-seed mean time; linear rows; RAM-bounded slots; 25% timing margin",
+  "mean_seed_seconds": {
+    "linear": 1.860730090009747,
+    "mlp": 8.89816708000726,
+    "transformer": 442.81599218999617,
+    "linear_flat": 0.29883919000276365
+  },
+  "observed_peak_bytes": 712560640,
+  "setup_seconds_per_command": 3.6710715000074288,
+  "folds": [
+    {
+      "year": 2013,
+      "train_rows": 351,
+      "execution": {
+        "workers": 3,
+        "available_bytes": 3882336256,
+        "total_bytes": 16780496896,
+        "per_worker_budget_bytes": 890700800,
+        "reserve_bytes": 1073741824,
+        "max_workers": 11,
+        "torch_threads_per_worker": 1,
+        "device": "cpu",
+        "dtype": "float64"
+      },
+      "estimated_seconds": 2259.014664712554
+    },
+    {
+      "year": 2014,
+      "train_rows": 403,
+      "execution": {
+        "workers": 2,
+        "available_bytes": 3882336256,
+        "total_bytes": 16780496896,
+        "per_worker_budget_bytes": 972946204,
+        "reserve_bytes": 1073741824,
+        "max_workers": 11,
+        "torch_threads_per_worker": 1,
+        "device": "cpu",
+        "dtype": "float64"
+      },
+      "estimated_seconds": 3261.5530951737346
+    },
+    {
+      "year": 2015,
+      "train_rows": 455,
+      "execution": {
+        "workers": 2,
+        "available_bytes": 3882336256,
+        "total_bytes": 16780496896,
+        "per_worker_budget_bytes": 1055191609,
+        "reserve_bytes": 1073741824,
+        "max_workers": 11,
+        "torch_threads_per_worker": 1,
+        "device": "cpu",
+        "dtype": "float64"
+      },
+      "estimated_seconds": 3681.8065475348612
+    },
+    {
+      "year": 2016,
+      "train_rows": 507,
+      "execution": {
+        "workers": 2,
+        "available_bytes": 3882336256,
+        "total_bytes": 16780496896,
+        "per_worker_budget_bytes": 1137437013,
+        "reserve_bytes": 1073741824,
+        "max_workers": 11,
+        "torch_threads_per_worker": 1,
+        "device": "cpu",
+        "dtype": "float64"
+      },
+      "estimated_seconds": 4102.059999895987
+    },
+    {
+      "year": 2017,
+      "train_rows": 559,
+      "execution": {
+        "workers": 2,
+        "available_bytes": 3882336256,
+        "total_bytes": 16780496896,
+        "per_worker_budget_bytes": 1219682418,
+        "reserve_bytes": 1073741824,
+        "max_workers": 11,
+        "torch_threads_per_worker": 1,
+        "device": "cpu",
+        "dtype": "float64"
+      },
+      "estimated_seconds": 4522.313452257114
+    },
+    {
+      "year": 2018,
+      "train_rows": 611,
+      "execution": {
+        "workers": 2,
+        "available_bytes": 3882336256,
+        "total_bytes": 16780496896,
+        "per_worker_budget_bytes": 1301927822,
+        "reserve_bytes": 1073741824,
+        "max_workers": 11,
+        "torch_threads_per_worker": 1,
+        "device": "cpu",
+        "dtype": "float64"
+      },
+      "estimated_seconds": 4942.5669046182375
+    },
+    {
+      "year": 2019,
+      "train_rows": 664,
+      "execution": {
+        "workers": 2,
+        "available_bytes": 3882336256,
+        "total_bytes": 16780496896,
+        "per_worker_budget_bytes": 1385754869,
+        "reserve_bytes": 1073741824,
+        "max_workers": 11,
+        "torch_threads_per_worker": 1,
+        "device": "cpu",
+        "dtype": "float64"
+      },
+      "estimated_seconds": 5370.902154140156
+    },
+    {
+      "year": 2020,
+      "train_rows": 716,
+      "execution": {
+        "workers": 1,
+        "available_bytes": 3882336256,
+        "total_bytes": 16780496896,
+        "per_worker_budget_bytes": 1468000273,
+        "reserve_bytes": 1073741824,
+        "max_workers": 11,
+        "torch_threads_per_worker": 1,
+        "device": "cpu",
+        "dtype": "float64"
+      },
+      "estimated_seconds": 11577.722373627565
+    },
+    {
+      "year": 2021,
+      "train_rows": 768,
+      "execution": {
+        "workers": 1,
+        "available_bytes": 3882336256,
+        "total_bytes": 16780496896,
+        "per_worker_budget_bytes": 1550245678,
+        "reserve_bytes": 1073741824,
+        "max_workers": 11,
+        "torch_threads_per_worker": 1,
+        "device": "cpu",
+        "dtype": "float64"
+      },
+      "estimated_seconds": 12418.229278349812
+    },
+    {
+      "year": 2022,
+      "train_rows": 820,
+      "execution": {
+        "workers": 1,
+        "available_bytes": 3882336256,
+        "total_bytes": 16780496896,
+        "per_worker_budget_bytes": 1632491082,
+        "reserve_bytes": 1073741824,
+        "max_workers": 11,
+        "torch_threads_per_worker": 1,
+        "device": "cpu",
+        "dtype": "float64"
+      },
+      "estimated_seconds": 13258.73618307206
+    },
+    {
+      "year": 2023,
+      "train_rows": 872,
+      "execution": {
+        "workers": 1,
+        "available_bytes": 3882336256,
+        "total_bytes": 16780496896,
+        "per_worker_budget_bytes": 1714736487,
+        "reserve_bytes": 1073741824,
+        "max_workers": 11,
+        "torch_threads_per_worker": 1,
+        "device": "cpu",
+        "dtype": "float64"
+      },
+      "estimated_seconds": 14099.243087794308
+    },
+    {
+      "year": 2024,
+      "train_rows": 924,
+      "execution": {
+        "workers": 1,
+        "available_bytes": 3882336256,
+        "total_bytes": 16780496896,
+        "per_worker_budget_bytes": 1796981892,
+        "reserve_bytes": 1073741824,
+        "max_workers": 11,
+        "torch_threads_per_worker": 1,
+        "device": "cpu",
+        "dtype": "float64"
+      },
+      "estimated_seconds": 14939.74999251655
+    },
+    {
+      "year": 2025,
+      "train_rows": 977,
+      "execution": {
+        "workers": 1,
+        "available_bytes": 3882336256,
+        "total_bytes": 16780496896,
+        "per_worker_budget_bytes": 1880808938,
+        "reserve_bytes": 1073741824,
+        "max_workers": 11,
+        "torch_threads_per_worker": 1,
+        "device": "cpu",
+        "dtype": "float64"
+      },
+      "estimated_seconds": 15796.420491560393
+    },
+    {
+      "year": 2026,
+      "train_rows": 1029,
+      "execution": {
+        "workers": 1,
+        "available_bytes": 3882336256,
+        "total_bytes": 16780496896,
+        "per_worker_budget_bytes": 1963054343,
+        "reserve_bytes": 1073741824,
+        "max_workers": 11,
+        "torch_threads_per_worker": 1,
+        "device": "cpu",
+        "dtype": "float64"
+      },
+      "estimated_seconds": 16636.92739628264
+    }
+  ],
+  "estimated_seconds": 126867.24562153597,
+  "estimated_hours": 35.24090156153777,
+  "hard_stop_over_8h": true,
+  "scratch_run_id": "20261120T181513865292Z_3894da2",
+  "source_git_sha": "3894da2a487b90a6c00e043fb768f5cf15592a4f",
+  "first_fold_wall_seconds": 1694.1814064999926
+}

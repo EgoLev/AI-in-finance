@@ -341,3 +341,10 @@ Scale non-worker overhead with rows, add measured preparation time per command a
 margin. Sum all 14 fold estimates; >8 hours is AGENTS hard stop 6. No OOS returns, Sharpe, seed
 performance or alternative setting enters the estimate. Record actual peak memory and per-fold
 worker budgets; the estimate may stop the study, never change its frozen training design.
+
+T09 verification: clean source 3894da2, scratch run 20261120T181513865292Z_3894da2, one real
+fold completed in 1694.1814065 s using three RAM-bounded workers. All 40 seed timing/peak records
+and launch/command metadata are archived in results/runtime_probe.json. The single predefined
+extrapolation is 35.24090156 h, exceeding eight hours; hard stop 6 honored, T10-T13 unstarted.
+results/runtime_estimate.json preserves the full expanding-row/resource table. No OOS metric or
+alternative research setting was inspected/selected; the frozen protocol is unchanged.

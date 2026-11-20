@@ -1,3 +1,23 @@
+## ⛔ BLOCKED — T09 hard stop 6: estimated full walk-forward exceeds 8 hours
+
+2026-11-20: the single real scratch fold 2013 completed in **1694.1814065 s (28m 14s)**.
+The predeclared D-039 estimate is **35.24090156 hours > 8 hours**. Stop; T10-T13 remain unstarted.
+No further automatic probe, full run, calibration, model/epoch change or frozen-protocol edit.
+
+Scratch run: `20261120T181513865292Z_3894da2`, source `3894da2`; 351 train decisions, 52 test,
+all four admitted models x seeds 0-9 completed once. The RAM-maximized launch pool used **3**
+CPU/float64 workers, one torch thread each: 3.616 GiB free at planning, 1 GiB system reserve,
+25% per-worker headroom, ceiling 11. Observed worker peak 712,560,640 bytes (679.55 MiB).
+Available RAM fluctuated with other applications; pool size is chosen at pool creation. Larger
+folds and measured memory yield 1-3 workers under the conservative initial/current RAM budget.
+No real OOS performance metric was computed or inspected; all research parameters remain frozen.
+
+Committed evidence: `results/runtime_estimate.json` (every fold's time/memory/worker estimate)
+and `results/runtime_probe.json` (launch manifest, all 40 seed timings/peaks, command timing).
+Original immutable allocations/data remain locally under results/runs/ (intentionally gitignored).
+T06-T08 are done; T09 implementation/mini tests pass but its required runtime gate is blocked.
+The same autopilot prompt does not authorize bypassing this hard stop. Await human resolution.
+
 # HANDOVER
 
 Living status document. The agent reads it at the start of every session and updates it after
@@ -9,23 +29,17 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 ## Current state
 
 - **Last updated:** 2026-11-20 by Codex (GPT-6)
-- **Next task:** T09 runtime gate — read results/cache/t09_active.json before launching any probe
+- **Next task:** BLOCKED at T09 runtime gate; no automatic continuation
 - **Protocol:** FROZEN v1.0; tag protocol-freeze; never edit protocol/YAML/lock
 - **Data snapshot:** downloaded and verified; ETF dates 2005-01-03 through 2026-11-13 (5,502 each)
-- **Latest run_id:** —
+- **Latest run_id:** 20261120T181513865292Z_3894da2 (scratch timing only; fold 2013 complete)
 
-### T09 implementation complete; runtime gate next
+### T09 implementation complete; runtime gate blocked
 
-Implementation and acceptance are committed before real fitting. Next command on a clean tree:
-`uv run aatc walkforward --fold 2013`. This creates a scratch immutable run; do not inspect OOS
-performance. First check ignored results/cache/t09_active.json: if it records a still-active PID,
-wait instead of starting another process; it will contain tool session/PID/run_id when launched.
-If interrupted, resume matching SHA/protocol/data with `--resume <run_id> --fold 2013`; completed
-seeds/folds are skipped atomically. After the single scratch fold finishes:
-`uv run python scripts/diagnostics/estimate_walkforward.py --run <run_id> --output results/runtime_estimate.json`.
-Do not overwrite an existing estimate. Use recorded all-seed timing/peak memory and D-039's
-predeclared expanding-row/RAM-concurrency estimate, no OOS metrics. >8h: top BLOCKED, commit/push,
-stop. Otherwise mark T09 done/commit/push and immediately T10 on a fresh clean run.
+Implementation commit 3894da2 is pushed. The single scratch fold and the single predeclared
+resource-only extrapolation both completed; >8h hard stop 6 applies (see top BLOCKED). Do not
+repeat the probe, overwrite evidence, resume the scratch run or launch T10 automatically.
+No process remains active; ignored results/cache/t09_active.json records its finished status.
 
 Acceptance: targeted guards/mini/poisoning/runtime tests **8 passed/78.65 s**, walkforward.py
 coverage **93%**; fast **166 passed/49.45 s** (concurrent targeted jobs), format/lint/strict mypy
@@ -89,7 +103,7 @@ change; no research setting was changed to gain admission.
 | T06 | Models, trainer, controls | done | afc801d | MLP-flat/LSTM excluded; four admitted models; controls archived |
 | T07 | Optimizer and epoch calibration | done | tag m4; implementation bf5989d | full grid retained; calibrated gate passed with four admitted models |
 | T08 | Protocol freeze | done | tag protocol-freeze | v1.0 locked; full suite 193 passed; no real OOS evaluation |
-| T09 | Walk-forward implementation | in progress | implementation in this commit | mini/guards/golden pass; real-fold runtime gate pending |
+| T09 | Walk-forward implementation | BLOCKED | implementation 3894da2 | code/mini pass; 35.24h estimate exceeds 8h runtime gate |
 | T10 | Walk-forward real run | todo | | run_id |
 | T11 | Primary evaluation | todo | | |
 | T12 | Robustness + 2022 case study | todo | | |
@@ -156,7 +170,10 @@ change; no research setting was changed to gain admission.
   dev static net volatility 8.5555 %; risk-matched passive SPY weight 0.44258954151191454;
   epoch/optimizer selections above passed the control gate and were mechanically frozen in T08;
   the final protocol is v1.0 after the human-authorized pre-freeze amendments.
-- Runtime estimate (T09) / actual wall time (T10):
+- Runtime estimate (T09): 35.24090156153777 h (>8h hard stop), first fold 1694.1814064999926 s;
+  all-seed mean seconds: Linear 1.86073009, MLP 8.89816708, Transformer 442.81599219,
+  Linear-flat 0.29883919. Worker peak 679.55 MiB; initial 3 workers, projected 1-3 under measured
+  RAM. Full method and fold table in results/runtime_estimate.json. T10 not started.
 - Primary estimates, neutral wording (T11):
 
 ## Open issues (non-blocking)
@@ -164,14 +181,34 @@ change; no research setting was changed to gain admission.
 - T07 numerical calibration and its single post-calibration control gate are complete. Do not
   rerun calibration, try runner-up settings or change frozen protocol/YAML/lock. T09 is next.
 - Full synthetic mini-walk-forward one/two-worker regression is implemented and bit-identical,
-  alongside the Transformer unit regression and saved Linear replay. The real scratch fold's
-  measured memory/time and >8h estimate gate remain before T10; check active status before launch.
+  alongside the Transformer unit regression and saved Linear replay. T09's real runtime estimate
+  now triggers hard stop 6; see top BLOCKED. No automatic T10 launch or repeated timing probe.
 - Frozen accounting property tests emit 30 pandas weekday deprecation warnings; intentionally
   unchanged. T06 is complete under the v0.11 exclusion rule; the two failed candidates remain excluded.
 
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-20 · T09 runtime BLOCKED · Codex / GPT-6
+- **Done:** implementation committed/pushed before the one real fold-2013 probe. All 40 frozen
+  model/seed fits completed once on 351 train/52 test decisions. Actual pool three CPU/float64
+  workers, one torch thread, under available RAM at launch. Fold 1694.1814065 s; peak worker
+  712,560,640 bytes. Single predeclared all-seed/time/size/RAM estimate: 35.24090156 h, hard stop 6.
+  Preserved original ignored run; archived manifest, every seed timing/peak and command time in
+  results/runtime_probe.json; full extrapolation in results/runtime_estimate.json. No real OOS
+  performance inspected, no alternate settings tried. T10-T13 remain unstarted.
+- **Verification:** implementation acceptance before probe: targeted 8 passed/78.65 s, walk-forward
+  coverage 93%; fast 166 passed/49.45 s, format/lint/strict mypy pass. Full mini one/two-worker
+  allocations exact, immutable resume/ensembles/anchors/golden/poisoning/continuous drift verified.
+  Frozen protocol/lock/core judges unchanged. Source tree remained clean throughout real fitting.
+- **Self-review:** R1-R10 checked; runtime estimator D-039 was committed before any real timing,
+  uses every seed mean, expanding training size, measured peak RAM and 25% margin. Initial/current
+  memory bound and 1 GiB reserve are explicit; results are not selected by OOS performance. Stop
+  prescribed by AGENTS; no protocol or budget adjustment attempted to bypass the runtime gate.
+- **LLM use (course declaration):** Codex / GPT-6 generated walk-forward, tests/golden, resource
+  estimate and evidence archive; verified deterministic full mini, poisoning, atomic resume,
+  exact simulator accounting and quality gates, then recorded actual timing and honored the stop.
 
 ### 2026-11-20 · T09 implementation (real runtime gate pending) · Codex / GPT-6
 - **Done:** frozen/clean/SHA/data guards, expanding purged folds, train-only normalization/static

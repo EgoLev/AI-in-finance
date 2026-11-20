@@ -1,0 +1,548 @@
+{
+  "run_id": "20261120T181513865292Z_3894da2",
+  "purpose": "T09 scratch runtime and memory only; no real OOS metrics inspected",
+  "launch_manifest": {
+    "config": {
+      "assets": [
+        "SPY",
+        "IEF",
+        "GLD",
+        "SHY"
+      ],
+      "calibration": {
+        "calib_seeds": [
+          0,
+          1,
+          2
+        ],
+        "dev_end": "2012-12-31",
+        "dev_train_end": "2010-12-31",
+        "n_jobs": 11
+      },
+      "costs": {
+        "kappa_bps_primary": 5.0,
+        "kappa_bps_sensitivity": [
+          2.0,
+          10.0
+        ]
+      },
+      "data": {
+        "cutoff": "2026-11-13",
+        "max_irx_stale_days": 5,
+        "risk_free_ticker": "^IRX",
+        "snapshot_dir": "data\\snapshot",
+        "start": "2005-01-01",
+        "tickers": [
+          "SPY",
+          "IEF",
+          "GLD",
+          "SHY"
+        ]
+      },
+      "evaluation": {
+        "annualization": 52,
+        "bootstrap": {
+          "block_sensitivity": [
+            4,
+            13
+          ],
+          "draws": 5000,
+          "mean_block": 8,
+          "method": "stationary",
+          "seed": 12345
+        },
+        "case_study_year": 2022,
+        "concentration_top_k": 5,
+        "placebo": {
+          "n": 1000,
+          "phi": 0.9,
+          "seed": 2026,
+          "stationary_sd": 0.5
+        }
+      },
+      "features": {
+        "annualize_daily": 252,
+        "corr_window": 63,
+        "lookback_days": 60,
+        "mom_windows": [
+          21,
+          63,
+          126
+        ],
+        "rel_window": 63,
+        "shadow_dd_window": 126,
+        "shadow_mom_window": 63,
+        "vol_windows": [
+          21,
+          63
+        ],
+        "zscore_clip": 5.0
+      },
+      "frozen": true,
+      "models": {
+        "excluded": [
+          "mlp_flat",
+          "lstm"
+        ],
+        "lstm": {
+          "batch_first": true,
+          "dropout": 0.1,
+          "hidden": 32,
+          "n_layers": 1
+        },
+        "mlp": {
+          "dropout": 0.1,
+          "hidden": 32
+        },
+        "mlp_flat": {
+          "hidden": 8
+        },
+        "residual": {
+          "epsilon": 1.0,
+          "projection": "euclidean_simplex",
+          "space": "allocation"
+        },
+        "transformer": {
+          "d_model": 32,
+          "dropout": 0.1,
+          "ff": 64,
+          "n_heads": 4,
+          "n_layers": 1,
+          "norm_first": true,
+          "pooling": "last",
+          "pos_init_std": 0.02,
+          "positional": "learned"
+        }
+      },
+      "schedule": {
+        "primary_weekday": 4,
+        "robustness_weekdays": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "sleeves": {
+        "a_eligible": [
+          "SPY",
+          "IEF",
+          "GLD"
+        ],
+        "a_excess_to": "SHY",
+        "b_cap_method": "waterfill",
+        "b_eligible": [
+          "SPY",
+          "IEF",
+          "GLD"
+        ],
+        "cap": 0.6,
+        "momentum_window": 126,
+        "vol_window": 63
+      },
+      "sleeves_order": [
+        "A",
+        "B",
+        "C"
+      ],
+      "training": {
+        "dtype": "float64",
+        "epoch_grid": [
+          100,
+          300,
+          1000
+        ],
+        "epochs": {
+          "linear": 100,
+          "linear_flat": 100,
+          "lstm": null,
+          "mlp": 1000,
+          "mlp_flat": null,
+          "transformer": 1000
+        },
+        "gamma": 0.0,
+        "grad_clip_norm": 1.0,
+        "lambda": 0.5,
+        "lambda_grid": [
+          0.5,
+          1.0,
+          2.0,
+          4.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0
+        ],
+        "lr": 0.001,
+        "lr_grid": [
+          0.01,
+          0.001,
+          0.0001
+        ],
+        "optimizer": "adamw",
+        "optimizers": {
+          "linear": {
+            "lr": 0.01,
+            "weight_decay": 0.01
+          },
+          "linear_flat": {
+            "lr": 0.001,
+            "weight_decay": 0.0001
+          },
+          "lstm": null,
+          "mlp": {
+            "lr": 0.01,
+            "weight_decay": 0.01
+          },
+          "mlp_flat": null,
+          "transformer": {
+            "lr": 0.001,
+            "weight_decay": 0.0001
+          }
+        },
+        "seeds": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "smooth_abs_eps": 1e-12,
+        "static_optimal": {
+          "lr": 0.05,
+          "steps": 3000
+        },
+        "target_vol_annual": 0.1,
+        "weight_decay": 0.01,
+        "weight_decay_grid": [
+          0.0001,
+          0.01
+        ]
+      },
+      "version": "1.0",
+      "walkforward": {
+        "first_test_year": 2013,
+        "last_test_year": 2026
+      }
+    },
+    "data_hash": "8780f8b6ae867138557c0182354508ad8a2559b9579932f052d90faca1f92735",
+    "dirty": false,
+    "execution": {
+      "actual_workers_records": "folds/*/complete.json",
+      "available_bytes": 3882336256,
+      "device": "cpu",
+      "dtype": "float64",
+      "max_workers": 11,
+      "per_worker_budget_bytes": 829270167,
+      "requested_workers": null,
+      "reserve_bytes": 1073741824,
+      "scope": "initial fold pool; subsequent actual counts are in per-fold records",
+      "torch_threads_per_worker": 1,
+      "total_bytes": 16780496896,
+      "workers": 3
+    },
+    "git_sha": "3894da2a487b90a6c00e043fb768f5cf15592a4f",
+    "protocol_hash": "f185880f943fedd5fd583e6ded6407b745af73a7ac963a1000f7b790615133f9",
+    "python": "3.12.14",
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "started_utc": "2026-11-20T18:15:13.720370+00:00",
+    "synthetic": false,
+    "versions": {
+      "joblib": "1.6.0",
+      "numpy": "2.5.5",
+      "pandas": "3.1.1",
+      "psutil": "7.2.2",
+      "torch": "2.15.0"
+    },
+    "wall_seconds": null,
+    "wall_time_record": "completion.json; commands/*.json and per-fold complete.json while incomplete"
+  },
+  "first_fold": {
+    "execution": {
+      "available_bytes": 3882336256,
+      "device": "cpu",
+      "dtype": "float64",
+      "max_workers": 11,
+      "per_worker_budget_bytes": 829270167,
+      "reserve_bytes": 1073741824,
+      "torch_threads_per_worker": 1,
+      "total_bytes": 16780496896,
+      "workers": 3
+    },
+    "seed_timings": [
+      {
+        "model": "linear",
+        "peak_bytes": 368496640,
+        "seconds": 4.479053699993528,
+        "seed": 0
+      },
+      {
+        "model": "linear",
+        "peak_bytes": 368529408,
+        "seconds": 4.496639399963897,
+        "seed": 1
+      },
+      {
+        "model": "linear",
+        "peak_bytes": 369295360,
+        "seconds": 4.440382200002205,
+        "seed": 2
+      },
+      {
+        "model": "linear",
+        "peak_bytes": 383070208,
+        "seconds": 0.7346392999752425,
+        "seed": 3
+      },
+      {
+        "model": "linear",
+        "peak_bytes": 382271488,
+        "seconds": 0.7325660000205971,
+        "seed": 4
+      },
+      {
+        "model": "linear",
+        "peak_bytes": 381968384,
+        "seconds": 0.7285621000337414,
+        "seed": 5
+      },
+      {
+        "model": "linear",
+        "peak_bytes": 383070208,
+        "seconds": 0.724480900040362,
+        "seed": 6
+      },
+      {
+        "model": "linear",
+        "peak_bytes": 382271488,
+        "seconds": 0.7247735999990255,
+        "seed": 7
+      },
+      {
+        "model": "linear",
+        "peak_bytes": 382021632,
+        "seconds": 0.7343566000345163,
+        "seed": 8
+      },
+      {
+        "model": "linear",
+        "peak_bytes": 383496192,
+        "seconds": 0.8118471000343561,
+        "seed": 9
+      },
+      {
+        "model": "mlp",
+        "peak_bytes": 383078400,
+        "seconds": 8.724757899995893,
+        "seed": 0
+      },
+      {
+        "model": "mlp",
+        "peak_bytes": 382976000,
+        "seconds": 8.711475300020538,
+        "seed": 1
+      },
+      {
+        "model": "mlp",
+        "peak_bytes": 383496192,
+        "seconds": 8.62593919999199,
+        "seed": 2
+      },
+      {
+        "model": "mlp",
+        "peak_bytes": 383078400,
+        "seconds": 8.698723200010136,
+        "seed": 3
+      },
+      {
+        "model": "mlp",
+        "peak_bytes": 383012864,
+        "seconds": 8.77049279998755,
+        "seed": 4
+      },
+      {
+        "model": "mlp",
+        "peak_bytes": 383660032,
+        "seconds": 8.752361200051382,
+        "seed": 5
+      },
+      {
+        "model": "mlp",
+        "peak_bytes": 383098880,
+        "seconds": 8.717682600021362,
+        "seed": 6
+      },
+      {
+        "model": "mlp",
+        "peak_bytes": 384552960,
+        "seconds": 8.729393400019035,
+        "seed": 7
+      },
+      {
+        "model": "mlp",
+        "peak_bytes": 385163264,
+        "seconds": 8.68130509997718,
+        "seed": 8
+      },
+      {
+        "model": "mlp",
+        "peak_bytes": 383102976,
+        "seconds": 10.569540099997539,
+        "seed": 9
+      },
+      {
+        "model": "transformer",
+        "peak_bytes": 710778880,
+        "seconds": 766.4769568999764,
+        "seed": 0
+      },
+      {
+        "model": "transformer",
+        "peak_bytes": 712146944,
+        "seconds": 766.1205878999899,
+        "seed": 1
+      },
+      {
+        "model": "transformer",
+        "peak_bytes": 711626752,
+        "seconds": 759.5972056000028,
+        "seed": 2
+      },
+      {
+        "model": "transformer",
+        "peak_bytes": 712044544,
+        "seconds": 320.9536817999906,
+        "seed": 3
+      },
+      {
+        "model": "transformer",
+        "peak_bytes": 712560640,
+        "seconds": 320.34188810002524,
+        "seed": 4
+      },
+      {
+        "model": "transformer",
+        "peak_bytes": 711933952,
+        "seconds": 322.06844699999783,
+        "seed": 5
+      },
+      {
+        "model": "transformer",
+        "peak_bytes": 712560640,
+        "seconds": 311.3206144000287,
+        "seed": 6
+      },
+      {
+        "model": "transformer",
+        "peak_bytes": 712044544,
+        "seconds": 308.53230520000216,
+        "seed": 7
+      },
+      {
+        "model": "transformer",
+        "peak_bytes": 711933952,
+        "seconds": 309.05128049995983,
+        "seed": 8
+      },
+      {
+        "model": "transformer",
+        "peak_bytes": 712044544,
+        "seconds": 243.69695449998835,
+        "seed": 9
+      },
+      {
+        "model": "linear_flat",
+        "peak_bytes": 712560640,
+        "seconds": 0.29800449998583645,
+        "seed": 0
+      },
+      {
+        "model": "linear_flat",
+        "peak_bytes": 712560640,
+        "seconds": 0.28223830001661554,
+        "seed": 1
+      },
+      {
+        "model": "linear_flat",
+        "peak_bytes": 712560640,
+        "seconds": 0.29592200001934543,
+        "seed": 2
+      },
+      {
+        "model": "linear_flat",
+        "peak_bytes": 712560640,
+        "seconds": 0.3097443000297062,
+        "seed": 3
+      },
+      {
+        "model": "linear_flat",
+        "peak_bytes": 712560640,
+        "seconds": 0.33128709997981787,
+        "seed": 4
+      },
+      {
+        "model": "linear_flat",
+        "peak_bytes": 712560640,
+        "seconds": 0.30902360001346096,
+        "seed": 5
+      },
+      {
+        "model": "linear_flat",
+        "peak_bytes": 712560640,
+        "seconds": 0.3031986000132747,
+        "seed": 6
+      },
+      {
+        "model": "linear_flat",
+        "peak_bytes": 712560640,
+        "seconds": 0.2857320999610238,
+        "seed": 7
+      },
+      {
+        "model": "linear_flat",
+        "peak_bytes": 712560640,
+        "seconds": 0.28909670002758503,
+        "seed": 8
+      },
+      {
+        "model": "linear_flat",
+        "peak_bytes": 711933952,
+        "seconds": 0.28414469998097047,
+        "seed": 9
+      }
+    ],
+    "test_rows": 52,
+    "train_end": "2012-12-31",
+    "train_last_exit": "2012-12-31",
+    "train_rows": 351,
+    "wall_seconds": 1694.1814064999926,
+    "year": 2013
+  },
+  "command_timings": [
+    {
+      "scope": "data preparation and fold fitting; stitching timed separately",
+      "started_utc": "2026-11-20T18:15:13.720370+00:00",
+      "wall_seconds": 1697.8556638999726,
+      "workers_by_fold": {
+        "2013": 3
+      }
+    }
+  ]
+}
