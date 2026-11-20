@@ -24,6 +24,14 @@ def array_hashes(root):
 
 def test_full_mini_one_two_workers_resume_ensembles_and_golden(tmp_path, monkeypatch, request):
     monkeypatch.setattr(wf, "repository_state", lambda: ("abc1234", False))
+    original_workers = wf.choose_workers
+    monkeypatch.setattr(
+        wf,
+        "choose_workers",
+        lambda peak, **kwargs: original_workers(
+            peak, **{**kwargs, "available_bytes": 16 * 1024**3, "total_bytes": 16 * 1024**3}
+        ),
+    )
     root = tmp_path / "runs"
     serial_id = wf.run_walkforward(root=root, synthetic=True, workers=1)
     parallel_id = wf.run_walkforward(root=root, synthetic=True, workers=2, fold=2013)

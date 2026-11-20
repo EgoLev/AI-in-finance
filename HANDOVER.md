@@ -1,22 +1,25 @@
-## ⛔ BLOCKED — T09 hard stop 6: estimated full walk-forward exceeds 8 hours
+## HUMAN ACTION: run T10
 
-2026-11-20: the single real scratch fold 2013 completed in **1694.1814065 s (28m 14s)**.
-The predeclared D-039 estimate is **35.24090156 hours > 8 hours**. Stop; T10-T13 remain unstarted.
-No further automatic probe, full run, calibration, model/epoch change or frozen-protocol edit.
+T09 is done: **D-040 [human], 2026-11-20** resolves hard stop 6 for T10 only. The human authorizes
+a multi-session run exceeding eight hours; all frozen research settings remain unchanged.
+**Real T10 has not been launched by the agent.** Free RAM, close VS Code/other applications, then
+run this exact command from a plain PowerShell window (works from any directory):
 
-Scratch run: `20261120T181513865292Z_3894da2`, source `3894da2`; 351 train decisions, 52 test,
-all four admitted models x seeds 0-9 completed once. The RAM-maximized launch pool used **3**
-CPU/float64 workers, one torch thread each: 3.616 GiB free at planning, 1 GiB system reserve,
-25% per-worker headroom, ceiling 11. Observed worker peak 712,560,640 bytes (679.55 MiB).
-Available RAM fluctuated with other applications; pool size is chosen at pool creation. Larger
-folds and measured memory yield 1-3 workers under the conservative initial/current RAM budget.
-No real OOS performance metric was computed or inspected; all research parameters remain frozen.
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\_Programming\_GitHub\AI in finance\scripts\run_t10.ps1"
+```
 
-Committed evidence: `results/runtime_estimate.json` (every fold's time/memory/worker estimate)
-and `results/runtime_probe.json` (launch manifest, all 40 seed timings/peaks, command timing).
-Original immutable allocations/data remain locally under results/runs/ (intentionally gitignored).
-T06-T08 are done; T09 implementation/mini tests pass but its required runtime gate is blocked.
-The same autopilot prompt does not authorize bypassing this hard stop. Await human resolution.
+The same command starts a new T10 or resumes its existing run_id, skipping complete seeds/folds.
+Ctrl+C is safe; rerun the same command after freeing RAM or after a crash. Keep the source tree
+clean and at the same commit until T10 finishes. The wrapper checks the lock, prints live free
+RAM/estimated hours, waits for Enter below 6 GiB, temporarily prevents idle system sleep and
+restores normal sleep when it exits. Progress: `results/cache/t10-progress.log`. Status without
+training: `uv run aatc t10 --status`. The wrapper prints DONE or the number of remaining jobs.
+
+After the human writes **"T10 finished"**, the agent must first verify all 14 folds x 4 admitted
+models x 10 seeds (560 jobs), hashes, stitching and the successful fold-2013 byte comparison.
+Then record run_id/wall time/manifest summary, mark T10 done/tag m5 and continue T11-T13.
+Do not launch real T10 or continue evaluation during the preparation session.
 
 # HANDOVER
 
@@ -29,19 +32,58 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 ## Current state
 
 - **Last updated:** 2026-11-20 by Codex (GPT-6)
-- **Next task:** BLOCKED at T09 runtime gate; no automatic continuation
+- **Next task:** human launches/resumes T10 with the command above; agent preparation stops here
 - **Protocol:** FROZEN v1.0; tag protocol-freeze; never edit protocol/YAML/lock
 - **Data snapshot:** downloaded and verified; ETF dates 2005-01-03 through 2026-11-13 (5,502 each)
-- **Latest run_id:** 20261120T181513865292Z_3894da2 (scratch timing only; fold 2013 complete)
+- **Latest run_id:** 20261120T181513865292Z_3894da2 (scratch/reference only; production T10 not started)
 
-### T09 implementation complete; runtime gate blocked
+### T09 done; T10 prepared for human execution
 
-Implementation commit 3894da2 is pushed. The single scratch fold and the single predeclared
-resource-only extrapolation both completed; >8h hard stop 6 applies (see top BLOCKED). Do not
-repeat the probe, overwrite evidence, resume the scratch run or launch T10 automatically.
-No process remains active; ignored results/cache/t09_active.json records its finished status.
+Implementation commit 3894da2 and runtime evidence 73da92d are pushed. The single scratch fold
+and resource-only extrapolation completed; the human resolved the correctly raised >8h stop
+in D-040. Do not repeat the probe, overwrite evidence, resume the scratch run or launch T10
+automatically. The original blocker is archived verbatim in the session log below.
 
-Acceptance: targeted guards/mini/poisoning/runtime tests **8 passed/78.65 s**, walkforward.py
+`aatc t10` uses an OS-held exclusive lock, same-run automatic discovery and atomic exclusive
+seed/fold outputs. Incomplete publication files stay in ignored cache staging and are redone;
+complete outputs are skipped and hashed. RAM is sampled at each fold start using the existing
+T09 measured-peak estimator and unchanged frozen budget rule: CPU/float64/one torch thread,
+ceiling 11, 25% per-worker headroom, 1 GiB reserve. Each immutable session records start/end,
+host, free RAM and worker plans (including partial-fold attempts). An uncatchable crash has an
+explicitly unknown end time and a recovery/detection record on next start, never a fabricated time.
+
+After fold 2013 finishes, before any 2014 training, every raw per-seed allocation is compared
+byte-for-byte (dtype/shape/C-order bytes) with scratch run 20261120T181513865292Z_3894da2. A
+mismatch stops the run; no performance metric is computed by the check. Successful evidence is
+`checks/fold2013.json`. Every completed fold and the stitched completion record carry SHA256
+artifact inventories. No research setting, frozen protocol/lock, seed/epoch or frozen judge changed.
+
+### Full T10 runtime from saved T09 measurements only (D-040)
+
+| Free RAM at every fold start | Estimated full hours | Workers: 2013 / 2026 |
+|---|---:|---:|
+| 4 GiB | 31.514026 | 3 / 1 |
+| 6 GiB | 16.774002 | 6 / 2 |
+| 8 GiB | 11.938330 | 8 / 3 |
+| 10 GiB | 8.951611 | 10 / 4 |
+| 12 GiB | 7.865083 | 11 / 6 |
+
+Computed by `aatc.walkforward.saved_runtime` using only runtime_probe.json and
+runtime_estimate.json: unchanged all-seed mean timings/peak/row counts, existing scheduling and
+memory estimator, measured setup/overhead and 25% timing margin. Only the hypothetical initial
+free-RAM budget replaces the old 3.616-GiB cap; no new probe. Total RAM saved in the probe is
+16,780,496,896 bytes (15.628 GiB). These are full-run resource forecasts assuming constant free
+RAM, not promises; real free RAM and actual N are recorded anew each session/fold. The original
+35.24090156-hour estimate and probe files remain unchanged.
+
+T10 preparation acceptance: **28 targeted tests passed/233.50 s**, walkforward.py coverage **96%**;
+fast **181 passed/57.86 s**. Format/lint/strict mypy (32 source files), PowerShell parser and
+ASCII checks pass. Synthetic tests cover serial/parallel interruption, OOM, immutable same-run
+resume, one/two-worker byte identity, mismatch stops, hashes, session recovery and continuous
+stitching/golden/future poisoning. One expected joblib warning reports cancelled in-flight jobs
+in the explicit abort test. The existing 30 pandas weekday deprecation warnings are unchanged.
+
+Historical T09 acceptance before D-040: guards/mini/poisoning/runtime tests **8 passed/78.65 s**, walkforward.py
 coverage **93%**; fast **166 passed/49.45 s** (concurrent targeted jobs), format/lint/strict mypy
 (32 source files) pass. Full mini allocations are bit-identical with one/two workers; golden has
 20 synthetic policies, unchanged in subsequent checks. Frozen judges/protocol/lock untouched.
@@ -103,8 +145,8 @@ change; no research setting was changed to gain admission.
 | T06 | Models, trainer, controls | done | afc801d | MLP-flat/LSTM excluded; four admitted models; controls archived |
 | T07 | Optimizer and epoch calibration | done | tag m4; implementation bf5989d | full grid retained; calibrated gate passed with four admitted models |
 | T08 | Protocol freeze | done | tag protocol-freeze | v1.0 locked; full suite 193 passed; no real OOS evaluation |
-| T09 | Walk-forward implementation | BLOCKED | implementation 3894da2 | code/mini pass; 35.24h estimate exceeds 8h runtime gate |
-| T10 | Walk-forward real run | todo | | run_id |
+| T09 | Walk-forward implementation | done | implementation 3894da2; evidence 73da92d | runtime hard stop resolved by D-040 [human] for T10 only |
+| T10 | Walk-forward real run | awaiting human | preparation in this session | start/resume launcher ready; real run not launched |
 | T11 | Primary evaluation | todo | | |
 | T12 | Robustness + 2022 case study | todo | | |
 | T13 | Report, reproducibility, final review | todo | | tag v1.0 |
@@ -189,6 +231,46 @@ change; no research setting was changed to gain admission.
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-20 · T09 human resolution / T10 execution preparation · Codex / GPT-6
+- **Done:** D-040 [human] resolves hard stop 6 for T10 only; T09 done. Prepared one start/resume
+  command and ASCII PowerShell 5.1 launcher, process locking, atomic output recovery, per-session
+  metadata, live per-fold RAM plans, persistent progress, artifact hashes and the immediate
+  fold-2013 raw allocation byte check. Computed the five RAM scenarios solely from saved evidence.
+- **Verification:** final fast suite 181 passed/57.86 s; combined execution guards, T10 session/
+  routing tests, full one/two-worker mini/golden and future poisoning: 28 passed/233.50 s,
+  walkforward.py coverage 96%. Format/lint/strict mypy, ASCII, PowerShell parser and diff checks
+  pass. The active two-worker abort test exposed a generator/executor shutdown deadlock:
+  explicitly close the result generator before shutting down the unchanged active executor;
+  regression passes, then resumes with one worker and exact allocations. Expected joblib warning
+  records cancellation of in-flight jobs. Original evidence, golden, frozen tests and lock unchanged.
+  Real T10 not launched; no new probe/calibration/performance metric or frozen research change.
+- **Self-review:** R1-R10 and TASKS checklist checked: same causal splits/simulator/model settings,
+  seed/fold coverage, immutable atomic publication, honest unknown crash timing, live RAM rule,
+  exact 2013 comparison before later folds and human-only launch. No T11 work or real run started.
+- **LLM use:** Codex / GPT-6 generated execution code, tests, launcher, plan and documentation;
+  verified against synthetic uninterrupted allocations, saved resource measurements and quality gates.
+- **Archived blocker (verbatim; resolved by the human in D-040):**
+
+#### ⛔ BLOCKED — T09 hard stop 6: estimated full walk-forward exceeds 8 hours
+
+2026-11-20: the single real scratch fold 2013 completed in **1694.1814065 s (28m 14s)**.
+The predeclared D-039 estimate is **35.24090156 hours > 8 hours**. Stop; T10-T13 remain unstarted.
+No further automatic probe, full run, calibration, model/epoch change or frozen-protocol edit.
+
+Scratch run: `20261120T181513865292Z_3894da2`, source `3894da2`; 351 train decisions, 52 test,
+all four admitted models x seeds 0-9 completed once. The RAM-maximized launch pool used **3**
+CPU/float64 workers, one torch thread each: 3.616 GiB free at planning, 1 GiB system reserve,
+25% per-worker headroom, ceiling 11. Observed worker peak 712,560,640 bytes (679.55 MiB).
+Available RAM fluctuated with other applications; pool size is chosen at pool creation. Larger
+folds and measured memory yield 1-3 workers under the conservative initial/current RAM budget.
+No real OOS performance metric was computed or inspected; all research parameters remain frozen.
+
+Committed evidence: `results/runtime_estimate.json` (every fold's time/memory/worker estimate)
+and `results/runtime_probe.json` (launch manifest, all 40 seed timings/peaks, command timing).
+Original immutable allocations/data remain locally under results/runs/ (intentionally gitignored).
+T06-T08 are done; T09 implementation/mini tests pass but its required runtime gate is blocked.
+The same autopilot prompt does not authorize bypassing this hard stop. Await human resolution.
 
 ### 2026-11-20 · T09 runtime BLOCKED · Codex / GPT-6
 - **Done:** implementation committed/pushed before the one real fold-2013 probe. All 40 frozen

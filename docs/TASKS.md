@@ -182,9 +182,14 @@ Read PROTOCOL §10.1–§10.2; TEST_PLAN §9, §11.
 
 ## T10 — Walk-forward real run  · tag `m5`
 
-On a clean tree: start a run, then execute folds one command at a time
-(`--fold 2013`, `--resume <run_id>` …; each command should finish within ~20 minutes), finish with the
-stitching step. Record the run_id, wall time and manifest summary in HANDOVER; commit HANDOVER.
+Execution amendment D-040 [human]: on a clean tree the human runs `scripts/run_t10.ps1` from plain
+PowerShell. Its one `aatc t10` command starts/resumes the same run_id and skips completed jobs;
+multiple sessions and more than eight hours are explicitly authorized for T10 only. Resample RAM
+each fold under the frozen CPU/float64/one-thread/ceiling-eleven rule. Verify fold-2013 raw seed
+allocations against the original scratch run before 2014; then finish all folds and stitching.
+The preparation agent tests/commits/pushes the launcher and stops without launching real T10.
+After the human writes "T10 finished", verify every fold/model/seed, artifact hashes and the 2013
+check; record run_id, wall time and manifest summary in HANDOVER, mark done/tag m5, then T11-T13.
 
 ## T11 — Primary evaluation
 

@@ -11,8 +11,11 @@ import platform
 import subprocess
 import time
 import uuid
+from collections.abc import Callable, Generator, Iterator
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
+from importlib import import_module
 from importlib.metadata import version
 from pathlib import Path
 from typing import Any, cast
@@ -29,7 +32,13 @@ from aatc import ASSETS
 from aatc.config import CPU_THREADS, ModelName, Protocol, load_protocol, protocol_sha256
 from aatc.data.snapshot import load_snapshot
 from aatc.data.view import MarketData
-from aatc.execution import PROFILE_BASE_BYTES, WorkerPlan, choose_workers, estimated_worker_peak
+from aatc.execution import (
+    GIB,
+    PROFILE_BASE_BYTES,
+    WorkerPlan,
+    choose_workers,
+    estimated_worker_peak,
+)
 from aatc.features.daily import daily_features
 from aatc.features.normalizer import Normalizer
 from aatc.features.sequences import build_inputs
@@ -43,6 +52,7 @@ from aatc.training.trainer import predict, seed_ensemble, train_model
 LOGGER = logging.getLogger(__name__)
 Array = npt.NDArray[Any]
 Batch = tuple[torch.Tensor, torch.Tensor, torch.Tensor]
+SCRATCH_RUN = "20261120T181513865292Z_3894da2"
 
 
 @dataclass(frozen=True)
@@ -167,6 +177,45 @@ def read_npz(path: Path) -> dict[str, Array]:
     """Read saved decision arrays without pickle or any fitting."""
     with np.load(path, allow_pickle=False) as archive:
         return {key: archive[key] for key in archive.files}
+
+
+def artifact_hashes(folder: Path) -> dict[str, str]:
+    """Hash complete immutable artifacts, excluding publication staging and session logs."""
+    return {
+        p.relative_to(folder).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+        for p in sorted(folder.rglob("*"))
+        if p.is_file() and p.suffix in (".json", ".npz")
+    }
+
+
+def verify_hashes(folder: Path, hashes: dict[str, str]) -> None:
+    """Refuse missing or changed previously completed outputs, without calculating performance."""
+    for name, digest in hashes.items():
+        path = folder / name
+        if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+            raise ValueError(f"artifact hash mismatch: {path}")
+
+
+def verify_fold(folder: Path) -> dict[str, Any]:
+    """Validate the completion marker before skipping an already completed fold."""
+    record = cast(dict[str, Any], json.loads((folder / "complete.json").read_text("utf-8")))
+    verify_hashes(folder, record["artifact_hashes"])
+    return record
+
+
+def recover_sessions(store: RunStore, detected_utc: str) -> None:
+    """Under the T10 process lock, acknowledge lost sessions without inventing their end time."""
+    for start in (store.folder / "sessions").glob("*/start.json"):
+        if not any((start.parent / name).exists() for name in ("end.json", "recovered.json")):
+            RunStore(start.parent, store.staging).json(
+                "recovered.json",
+                {
+                    "status": "process_lost",
+                    "end_utc": None,
+                    "detected_utc": detected_utc,
+                    "note": "Abrupt termination: exact end unknown; complete outputs retained.",
+                },
+            )
 
 
 def repository_state() -> tuple[str, bool]:
@@ -296,15 +345,22 @@ def run_fold(
     spy_weight: float,
     workers: int | None = None,
     execution: WorkerPlan | None = None,
+    on_execution: Callable[[WorkerPlan], None] | None = None,
+    on_progress: Callable[[int, int], None] | None = None,
 ) -> dict[str, Any]:
     """Refit train-only anchor/normalizer, then freeze predictions for executions in this year."""
     marker = store.folder / "complete.json"
     if marker.exists():
-        return cast(dict[str, Any], json.loads(marker.read_text(encoding="utf-8")))
+        return verify_fold(store.folder)
     started = time.perf_counter()
     if config.training.lambda_ is None:
         raise ValueError("lambda is not frozen")
-    b = fit_static(data.train[1], data.train[2], config, config.training.lambda_)
+    anchor = store.folder / "anchor.json"
+    b = (
+        torch.tensor(json.loads(anchor.read_text("utf-8"))["logits"], dtype=torch.float64)
+        if anchor.exists()
+        else fit_static(data.train[1], data.train[2], config, config.training.lambda_)
+    )
     store.json("anchor.json", {"logits": b.tolist(), "allocation": b.softmax(-1).tolist()})
     store.json(
         "normalizer.json",
@@ -319,6 +375,8 @@ def run_fold(
         estimated_worker_peak(len(data.train[0])),
         max_workers=config.calibration.n_jobs if workers is None else workers,
     )
+    if on_execution is not None:
+        on_execution(execution)
     LOGGER.info(
         "Fold %d: %d train / %d test; %d workers",
         data.year,
@@ -326,14 +384,36 @@ def run_fold(
         len(data.test[0]),
         execution.workers,
     )
-    with parallel_config(backend="loky", inner_max_num_threads=CPU_THREADS):
-        timings = Parallel(n_jobs=execution.workers, max_nbytes=None)(
-            delayed(_fit_seed)(name, seed, data, b, config, store)
-            for name in study_models(config)
-            for seed in config.training.seeds
-        )
-    # Free the idle pool before sizing the next fold against available RAM.
-    get_reusable_executor().shutdown(wait=True)
+    jobs = [(name, seed) for name in study_models(config) for seed in config.training.seeds]
+    cached = [
+        (name, seed) for name, seed in jobs if (store.folder / f"seeds/{name}_{seed}.npz").exists()
+    ]
+    missing = [(name, seed) for name, seed in jobs if (name, seed) not in cached]
+    timings = [_fit_seed(name, seed, data, b, config, store) for name, seed in cached]
+    if on_progress is not None:
+        on_progress(len(timings), len(jobs))
+    succeeded = False
+    results: Generator[dict[str, Any], None, None] | None = None
+    try:
+        with parallel_config(backend="loky", inner_max_num_threads=CPU_THREADS):
+            results = Parallel(
+                n_jobs=execution.workers, max_nbytes=None, return_as="generator_unordered"
+            )(delayed(_fit_seed)(name, seed, data, b, config, store) for name, seed in missing)
+            for result in results:
+                timings.append(result)
+                if on_progress is not None:
+                    on_progress(len(timings), len(jobs))
+        succeeded = True
+    finally:
+        # Close joblib's producer before touching its executor: callbacks may still submit jobs.
+        # reuse=True keeps the active pool's parameters instead of trying to resize/replace it.
+        try:
+            if results is not None:
+                results.close()
+        finally:
+            if execution.workers > 1:
+                get_reusable_executor(reuse=True).shutdown(wait=True, kill_workers=not succeeded)
+    timings.sort(key=lambda r: jobs.index((r["model"], r["seed"])))
     allocs: dict[str, Array] = {
         "ew": equal_weight(len(data.test[0])).numpy(),
         "static_optimal": b.softmax(-1).expand(len(data.test[0]), -1).numpy(),
@@ -379,6 +459,7 @@ def run_fold(
         "execution": asdict(execution),
         "seed_timings": timings,
         "wall_seconds": time.perf_counter() - started,
+        "artifact_hashes": artifact_hashes(store.folder),
     }
     store.json("complete.json", result)
     return result
@@ -435,20 +516,40 @@ def stitch_run(store: RunStore, years: list[int], config: Protocol) -> None:
         for year in years
     ]
     stitch_seconds = time.perf_counter() - started
-    commands = [
-        json.loads(p.read_text(encoding="utf-8"))
-        for p in (store.folder / "commands").glob("*.json")
-    ]
+    commands = []
+    for path in (store.folder / "commands").glob("*.json"):
+        end = store.folder / f"sessions/{path.stem}/end.json"
+        # Closed sessions include failed stitching; the current command is timed before stitching.
+        commands.append(json.loads((end if end.exists() else path).read_text("utf-8")))
+    lost_sessions = list((store.folder / "sessions").glob("*/recovered.json"))
     store.json(
         "completion.json",
         {
             "years": years,
             "periods": len(dates),
             "wall_seconds": sum(r["wall_seconds"] for r in commands) + stitch_seconds,
+            "wall_seconds_complete": not lost_sessions,
+            "wall_time_note": "Known session time; lower bound if a crash lost timing.",
             "fold_fit_seconds": sum(r["wall_seconds"] for r in records),
             "stitch_seconds": stitch_seconds,
             "workers_by_fold": {str(r["year"]): r["execution"]["workers"] for r in records},
             "finished_utc": datetime.now(UTC).isoformat(),
+            "artifact_hashes": {
+                **{
+                    f"stitched/{k}": v
+                    for k, v in artifact_hashes(store.folder / "stitched").items()
+                },
+                **{
+                    f"folds/{year}/complete.json": hashlib.sha256(
+                        (store.folder / f"folds/{year}/complete.json").read_bytes()
+                    ).hexdigest()
+                    for year in years
+                },
+                "manifest.json": hashlib.sha256(
+                    (store.folder / "manifest.json").read_bytes()
+                ).hexdigest(),
+                **{f"checks/{k}": v for k, v in artifact_hashes(store.folder / "checks").items()},
+            },
         },
     )
 
@@ -461,6 +562,8 @@ def run_walkforward(
     resume: str | None = None,
     synthetic: bool = False,
     workers: int | None = None,
+    t10: bool = False,
+    reference: Path | None = None,
 ) -> str:
     """Require clean frozen provenance, run requested/missing folds and finish a complete path."""
     command_started = time.perf_counter()
@@ -489,6 +592,7 @@ def run_walkforward(
         "synthetic": synthetic,
         "seeds": list(config.training.seeds),
         "config": config.model_dump(mode="json", by_alias=True),
+        **({"purpose": "t10"} if t10 else {}),
     }
     manifest_path = store.folder / "manifest.json"
     prepared: PreparedMarket | None = None
@@ -507,6 +611,8 @@ def run_walkforward(
             estimated_worker_peak(count),
             max_workers=config.calibration.n_jobs if workers is None else workers,
         )
+        if t10 and not synthetic:
+            first_execution = measured_execution(first_year, count, config.calibration.n_jobs)
         store.json(
             "manifest.json",
             {
@@ -518,9 +624,10 @@ def run_walkforward(
                 "python": platform.python_version(),
                 "execution": {
                     **asdict(first_execution),
-                    "scope": "initial fold pool; subsequent actual counts are in per-fold records",
+                    "scope": "Launch RAM plan; actual pools are recorded per session and fold",
                     "requested_workers": workers,
                     "actual_workers_records": "folds/*/complete.json",
+                    "session_worker_records": "sessions/*/folds/*.json",
                 },
                 "wall_seconds": None,
                 "wall_time_record": (
@@ -529,37 +636,179 @@ def run_walkforward(
             },
         )
     if (store.folder / "completion.json").exists():
-        return run_id
-    prepared = prepared if prepared is not None else prepare_market(market, config)
-    calibration = json.loads(Path("results/calibration/lambda.json").read_text(encoding="utf-8"))
-    fitted = []
-    for year in [fold] if fold is not None else years:
-        if (store.folder / f"folds/{year}/complete.json").exists():
-            continue
-        record = run_fold(
-            prepare_fold(prepared, config, year),
-            config,
-            RunStore(store.folder / f"folds/{year}", store.staging),
-            float(calibration["risk_matched_spy_weight"]),
-            workers,
-            first_execution
-            if not resume and year == (fold if fold is not None else years[0])
-            else None,
+        verify_hashes(
+            store.folder,
+            json.loads((store.folder / "completion.json").read_text("utf-8"))["artifact_hashes"],
         )
-        fitted.append(record)
-    store.json(
-        f"commands/{uuid.uuid4().hex}.json",
+        return run_id
+    session_id = uuid.uuid4().hex
+    session = RunStore(store.folder / f"sessions/{session_id}", store.staging)
+    recover_sessions(store, command_started_utc)
+    memory = psutil.virtual_memory()
+    session.json(
+        "start.json",
         {
-            "started_utc": command_started_utc,
-            "wall_seconds": time.perf_counter() - command_started,
-            "scope": "data preparation and fold fitting; stitching timed separately",
-            "workers_by_fold": {str(r["year"]): r["execution"]["workers"] for r in fitted},
+            "start_utc": command_started_utc,
+            "host": platform.node(),
+            "pid": os.getpid(),
+            "free_ram_bytes": int(memory.available),
+            "total_ram_bytes": int(memory.total),
+            "git_sha": sha,
+            "run_id": run_id,
+            "resume": resume is not None,
         },
     )
-    if all((store.folder / f"folds/{year}/complete.json").exists() for year in years):
-        stitch_run(store, years, config)
+    plans: dict[str, Any] = {}
+    outcome, failure = "interrupted", None
+    LOGGER.info(
+        "run_id=%s session=%s host=%s free_RAM=%.3f GiB",
+        run_id,
+        session_id,
+        platform.node(),
+        memory.available / GIB,
+    )
+    try:
+        prepared = prepared if prepared is not None else prepare_market(market, config)
+        calibration = json.loads(
+            Path("results/calibration/lambda.json").read_text(encoding="utf-8")
+        )
+        total_jobs = len(years) * len(study_models(config)) * len(config.training.seeds)
+        initial_jobs = sum(
+            len(list((store.folder / f"folds/{y}/seeds").glob("*.npz"))) for y in years
+        )
+        for year in [fold] if fold is not None else years:
+            fold_folder = store.folder / f"folds/{year}"
+            if (fold_folder / "complete.json").exists():
+                verify_fold(fold_folder)
+            else:
+
+                def on_execution(plan: WorkerPlan, year: int = year) -> None:
+                    plans[str(year)] = asdict(plan)
+                    session.json(
+                        f"folds/{year}.json",
+                        {"planned_utc": datetime.now(UTC).isoformat(), **asdict(plan)},
+                    )
+
+                def on_progress(done: int, total: int, year: int = year) -> None:
+                    finished = sum(
+                        len(list((store.folder / f"folds/{y}/seeds").glob("*.npz"))) for y in years
+                    )
+                    elapsed = time.perf_counter() - command_started
+                    eta = (
+                        remaining_runtime(store.folder, plans[str(year)]["available_bytes"])
+                        if t10 and not synthetic
+                        else elapsed * (total_jobs - finished) / max(1, finished - initial_jobs)
+                    )
+                    LOGGER.info(
+                        "Fold %d jobs %d/%d; run %d/%d; elapsed %.1f min; rough ETA %.1f h",
+                        year,
+                        done,
+                        total,
+                        finished,
+                        total_jobs,
+                        elapsed / 60,
+                        eta / 3600 if eta is not None else float("nan"),
+                    )
+
+                fold_data = prepare_fold(prepared, config, year)
+                execution = (
+                    measured_execution(year, len(fold_data.train[0]), config.calibration.n_jobs)
+                    if t10 and not synthetic
+                    else first_execution
+                    if not resume and year == years[0]
+                    else None
+                )
+                run_fold(
+                    fold_data,
+                    config,
+                    RunStore(fold_folder, store.staging),
+                    float(calibration["risk_matched_spy_weight"]),
+                    workers,
+                    execution,
+                    on_execution,
+                    on_progress,
+                )
+            if t10 and year == years[0]:
+                compare_first_fold(store, reference or root / SCRATCH_RUN, config)
+        store.json(
+            f"commands/{session_id}.json",
+            {
+                "started_utc": command_started_utc,
+                "wall_seconds": time.perf_counter() - command_started,
+                "scope": "data preparation and fold fitting; stitching timed separately",
+                "workers_by_fold": {year: plan["workers"] for year, plan in plans.items()},
+            },
+        )
+        if all((store.folder / f"folds/{year}/complete.json").exists() for year in years):
+            stitch_run(store, years, config)
+        outcome = "complete" if (store.folder / "completion.json").exists() else "partial"
+    except BaseException as error:
+        outcome, failure = (
+            "interrupted" if isinstance(error, KeyboardInterrupt) else "failed",
+            repr(error),
+        )
+        raise
+    finally:
+        elapsed = time.perf_counter() - command_started
+        if not (store.folder / f"commands/{session_id}.json").exists():
+            store.json(
+                f"commands/{session_id}.json",
+                {
+                    "started_utc": command_started_utc,
+                    "wall_seconds": elapsed,
+                    "scope": "interrupted/failed command, complete artifacts retained",
+                    "workers_by_fold": {year: plan["workers"] for year, plan in plans.items()},
+                },
+            )
+        session.json(
+            "end.json",
+            {
+                "start_utc": command_started_utc,
+                "end_utc": datetime.now(UTC).isoformat(),
+                "host": platform.node(),
+                "status": outcome,
+                "error": failure,
+                "wall_seconds": elapsed,
+                "free_ram_bytes": int(psutil.virtual_memory().available),
+                "workers_by_fold": {year: plan["workers"] for year, plan in plans.items()},
+            },
+        )
     LOGGER.info("Run %s saved under %s", run_id, store.folder)
     return run_id
+
+
+def compare_first_fold(store: RunStore, reference: Path, config: Protocol) -> None:
+    """Immediately compare raw first-fold allocations byte-for-byte; never compute a metric."""
+    year = config.walkforward.first_test_year
+    reference_manifest = json.loads((reference / "manifest.json").read_text("utf-8"))
+    current_manifest = json.loads((store.folder / "manifest.json").read_text("utf-8"))
+    for key in ("protocol_hash", "data_hash", "config", "seeds", "synthetic"):
+        if reference_manifest[key] != current_manifest[key]:
+            raise ValueError(f"fold-{year} reference provenance differs: {key}")
+    hashes = {}
+    for name in study_models(config):
+        for seed in config.training.seeds:
+            relative = f"folds/{year}/seeds/{name}_{seed}.npz"
+            actual = read_npz(store.folder / relative)["allocations"]
+            expected = read_npz(reference / relative)["allocations"]
+            if (
+                actual.dtype != expected.dtype
+                or actual.shape != expected.shape
+                or actual.tobytes() != expected.tobytes()
+            ):
+                raise ValueError(
+                    f"STOP: fold-{year} byte reproducibility mismatch: {name} seed {seed}"
+                )
+            hashes[f"{name}_{seed}"] = hashlib.sha256(actual.tobytes()).hexdigest()
+    store.json(
+        f"checks/fold{year}.json",
+        {
+            "passed": True,
+            "reference_run_id": reference.name,
+            "comparison": "raw allocation dtype, shape and C-order bytes; no performance metrics",
+            "allocation_sha256": hashes,
+        },
+    )
 
 
 def estimate_runtime(
@@ -623,3 +872,256 @@ def estimate_runtime(
         "estimated_hours": total / 3600,
         "hard_stop_over_8h": total > 8 * 3600,
     }
+
+
+def saved_runtime(
+    available_bytes: int,
+    *,
+    results: Path = Path("results"),
+    rows_by_year: dict[int, int] | None = None,
+    max_workers: int | None = None,
+    total_bytes: int | None = None,
+) -> dict[str, Any]:
+    """Counterfactual RAM budget using only saved T09 timing/peak/row measurements.
+
+    D-040 changes only the hypothetical launch RAM input to the original estimator. Measured
+    worker count, timing, peak, overhead, train rows and the 25% timing margin stay unchanged.
+    The budget is assumed available at every fold start; actual pools still resample live RAM.
+    """
+    probe = json.loads((results / "runtime_probe.json").read_text("utf-8"))
+    saved = json.loads((results / "runtime_estimate.json").read_text("utf-8"))
+    first = probe["first_fold"]
+    first = {**first, "execution": {**first["execution"], "available_bytes": available_bytes}}
+    return estimate_runtime(
+        first,
+        {r["year"]: r["train_rows"] for r in saved["folds"]}
+        if rows_by_year is None
+        else rows_by_year,
+        available_bytes=available_bytes,
+        total_bytes=first["execution"]["total_bytes"] if total_bytes is None else total_bytes,
+        max_workers=first["execution"]["max_workers"] if max_workers is None else max_workers,
+        setup_seconds=saved["setup_seconds_per_command"],
+    )
+
+
+def measured_execution(year: int, train_rows: int, ceiling: int) -> WorkerPlan:
+    """Apply the existing measured T09 peak estimator to live RAM at this T10 fold start."""
+    memory = psutil.virtual_memory()
+    estimate = saved_runtime(
+        int(memory.available),
+        rows_by_year={year: train_rows},
+        max_workers=ceiling,
+        total_bytes=int(memory.total),
+    )
+    return WorkerPlan(**estimate["folds"][0]["execution"])
+
+
+def remaining_runtime(folder: Path, available_bytes: int) -> float | None:
+    """Rough remaining ETA from saved timing weights and complete jobs, with no new probe."""
+    try:
+        estimate = saved_runtime(available_bytes)
+    except MemoryError:
+        return None
+    probe = json.loads(Path("results/runtime_probe.json").read_text("utf-8"))
+    jobs = probe["first_fold"]["seed_timings"]
+    means = estimate["mean_seed_seconds"]
+    total_weight = sum(means[r["model"]] for r in jobs)
+    seconds = 0.0
+    for fold in estimate["folds"]:
+        base = folder / f"folds/{fold['year']}"
+        if (base / "complete.json").exists():
+            continue
+        remaining_weight = sum(
+            means[r["model"]]
+            for r in jobs
+            if not (base / f"seeds/{r['model']}_{r['seed']}.npz").exists()
+        )
+        seconds += fold["estimated_seconds"] * remaining_weight / total_weight
+    return seconds
+
+
+@contextmanager
+def t10_lock(path: Path) -> Iterator[None]:
+    """OS-held exclusive lock; automatically released even when the process crashes."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a+b") as handle:
+        if path.stat().st_size == 0:
+            handle.write(b"\0")
+            handle.flush()
+        handle.seek(0)
+        if os.name == "nt":
+            import msvcrt
+
+            try:
+                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+            except OSError as error:
+                raise ValueError("another T10 session is already active") from error
+            try:
+                yield
+            finally:
+                handle.seek(0)
+                msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            fcntl = import_module("fcntl")
+
+            try:
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError as error:
+                raise ValueError("another T10 session is already active") from error
+            try:
+                yield
+            finally:
+                fcntl.flock(handle, fcntl.LOCK_UN)
+
+
+def find_t10(root: Path) -> Path | None:
+    """Find the sole T10 manifest; never mistake the scratch probe for a production run."""
+    candidates = [
+        p.parent
+        for p in sorted(root.glob("*/manifest.json"))
+        if json.loads(p.read_text("utf-8")).get("purpose") == "t10"
+    ]
+    if len(candidates) > 1:
+        raise ValueError("multiple T10 runs exist; refusing ambiguous automatic resume")
+    return candidates[0] if candidates else None
+
+
+def t10_status(root: Path = Path("results/runs")) -> dict[str, Any]:
+    """Verify job/fold/hash coverage without fitting or evaluating performance."""
+    folder = find_t10(root)
+    config = (
+        Protocol.model_validate(json.loads((folder / "manifest.json").read_text("utf-8"))["config"])
+        if folder is not None
+        else load_protocol()
+    )
+    years = list(range(config.walkforward.first_test_year, config.walkforward.last_test_year + 1))
+    jobs = [(name, seed) for name in study_models(config) for seed in config.training.seeds]
+    finished = 0
+    folds = []
+    if folder is not None:
+        for year in years:
+            fold_folder = folder / f"folds/{year}"
+            for name, seed in jobs:
+                path = fold_folder / f"seeds/{name}_{seed}.npz"
+                if path.exists():
+                    a = read_npz(path)["allocations"]
+                    if (
+                        a.dtype != np.float64
+                        or a.ndim != 2
+                        or a.shape[1] != 3
+                        or not np.isfinite(a).all()
+                    ):
+                        raise ValueError(f"invalid completed seed output: {path}")
+                    finished += 1
+            if (fold_folder / "complete.json").exists():
+                record = verify_fold(fold_folder)
+                expected = {f"seeds/{name}_{seed}.npz" for name, seed in jobs}
+                if not expected.issubset(record["artifact_hashes"]):
+                    raise ValueError(f"fold {year} seed hashes incomplete")
+                folds.append(year)
+    check_path = folder / f"checks/fold{years[0]}.json" if folder else None
+    checked = False
+    if check_path is not None and check_path.exists():
+        assert folder is not None
+        check = json.loads(check_path.read_text("utf-8"))
+        expected_hashes = {
+            f"{name}_{seed}": hashlib.sha256(
+                read_npz(folder / f"folds/{years[0]}/seeds/{name}_{seed}.npz")[
+                    "allocations"
+                ].tobytes()
+            ).hexdigest()
+            for name, seed in jobs
+        }
+        checked = check["passed"] is True and check["allocation_sha256"] == expected_hashes
+        if not checked:
+            raise ValueError("fold-2013 reproducibility check is invalid")
+    complete = folder is not None and (folder / "completion.json").exists()
+    if complete:
+        assert folder is not None
+        completion = json.loads((folder / "completion.json").read_text("utf-8"))
+        verify_hashes(folder, completion["artifact_hashes"])
+        if folds != years or finished != len(years) * len(jobs) or not checked:
+            raise ValueError("T10 completion is missing folds, seeds or the 2013 check")
+    return {
+        "run_id": folder.name if folder else None,
+        "complete": complete,
+        "finished_jobs": finished,
+        "total_jobs": len(years) * len(jobs),
+        "remaining_jobs": len(years) * len(jobs) - finished,
+        "completed_folds": folds,
+        "fold2013_check_passed": checked,
+        "hashes_verified": complete,
+    }
+
+
+def t10_preflight() -> dict[str, Any]:
+    """Read-only lock/source/RAM/estimate check; never starts a walk-forward or a new probe."""
+    check_protocol(Path("configs/protocol.yaml"))
+    if repository_state()[1]:
+        raise ValueError("T10 requires a clean git tree")
+    memory = psutil.virtual_memory()
+    try:
+        hours = saved_runtime(int(memory.available))["estimated_hours"]
+    except MemoryError:
+        hours = None
+    return {
+        "free_ram_gib": memory.available / GIB,
+        "total_ram_gib": memory.total / GIB,
+        "estimated_hours": hours,
+        "worker_ceiling": load_protocol().calibration.n_jobs,
+        "estimate_note": "saved T09 measurements; constant free RAM per fold; 25% timing margin",
+    }
+
+
+def start_t10(
+    *,
+    root: Path = Path("results/runs"),
+    synthetic: bool = False,
+    reference: Path | None = None,
+    workers: int | None = None,
+) -> str:
+    """One command creates/resumes T10 under an OS lock, with persistent UTF-8 progress logging.
+
+    Real execution uses the frozen worker ceiling and resizes against live RAM each fold. The
+    fixture arguments exist for offline interruption/reproducibility tests, never CLI options.
+    """
+    cache = root.parent / "cache"
+    with t10_lock(cache / "t10.lock"):
+        _, digest = check_protocol(Path("configs/protocol.yaml"))
+        sha, dirty = repository_state()
+        if dirty:
+            raise ValueError("T10 requires a clean git tree")
+        folder = find_t10(root)
+        if folder is not None:
+            manifest = json.loads((folder / "manifest.json").read_text("utf-8"))
+            if manifest["git_sha"] != sha or manifest["protocol_hash"] != digest:
+                raise ValueError("T10 resume source/protocol provenance differs")
+            recover_sessions(RunStore(folder, cache / "publication"), datetime.now(UTC).isoformat())
+        if folder is not None and t10_status(root)["complete"]:
+            LOGGER.info(
+                "DONE run_id=%s (all jobs, hashes and fold-2013 check verified)", folder.name
+            )
+            return folder.name
+        reference = reference or root / SCRATCH_RUN
+        if not (reference / "folds/2013/complete.json").exists():
+            raise ValueError(f"T10 requires the original completed scratch fold: {reference}")
+        handler = logging.FileHandler(cache / "t10-progress.log", encoding="utf-8")
+        handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
+        LOGGER.addHandler(handler)
+        try:
+            return run_walkforward(
+                root=root,
+                resume=folder.name if folder else None,
+                synthetic=synthetic,
+                workers=workers,
+                t10=True,
+                reference=reference,
+            )
+        except BaseException:
+            LOGGER.exception(
+                "T10 stopped; complete jobs are retained. Use the same command to resume."
+            )
+            raise
+        finally:
+            LOGGER.removeHandler(handler)
+            handler.close()

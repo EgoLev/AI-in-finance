@@ -109,6 +109,24 @@ def walkforward(
 
 
 @app.command()
+def t10(preflight: bool = False, status: bool = False) -> None:
+    """Start/resume the sole T10 run, or perform a read-only preflight/status check."""
+    from aatc.walkforward import start_t10, t10_preflight, t10_status
+
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    try:
+        if preflight and status:
+            raise ValueError("choose either --preflight or --status")
+        if preflight or status:
+            typer.echo(json.dumps(t10_preflight() if preflight else t10_status()))
+        else:
+            start_t10()
+            typer.echo(json.dumps(t10_status()))
+    except (ValueError, OSError, MemoryError) as error:
+        raise typer.BadParameter(str(error)) from error
+
+
+@app.command()
 def evaluate(run: str = typer.Option(...)) -> None:
     """Evaluate all pre-registered policies and robustness checks."""
     _pending("T11")

@@ -348,3 +348,36 @@ and launch/command metadata are archived in results/runtime_probe.json. The sing
 extrapolation is 35.24090156 h, exceeding eight hours; hard stop 6 honored, T10-T13 unstarted.
 results/runtime_estimate.json preserves the full expanding-row/resource table. No OOS metric or
 alternative research setting was inspected/selected; the frozen protocol is unchanged.
+
+**D-040 · 2026-11-20 · Accepted · [human] T09 hard stop 6 resolved for T10 only.**
+The human lifts the eight-hour execution limit for T10 and authorizes a full walk-forward over
+multiple human-launched sessions on this machine. T09 is done: implementation/mini acceptance
+passed, and its runtime stop was correctly raised, then explicitly resolved by the human.
+The 35.24090156-hour estimate was RAM-bound at 3.616 GiB free, not a reason to change research.
+CPU, float64, one torch thread per worker and the frozen RAM rule remain: ceiling eleven,
+one GiB system reserve and 25% per-worker headroom. Apply the existing T09 measured-peak/row
+estimator to live free RAM at each T10 fold start. No GPU, float32, reduced seeds/epochs/folds,
+new probe, calibration, model change, frozen protocol/YAML/lock edit or frozen-test change.
+
+Execution-only implementation: `aatc t10` creates the sole production run or resumes its same
+run_id; a process-held lock prevents concurrent sessions and releases automatically on exit.
+Complete seed/fold files remain exclusively and atomically published. Ignore abandoned staging
+files; redo unfinished jobs, verify hashes and skip completed outputs. Record immutable per-session
+start/end/host/RAM and per-fold worker plans. For an uncatchable crash, recovery records the
+detection time and an explicitly unknown end time, never inventing a wall duration. Progress is
+printed and appended as UTF-8 under results/cache/. The ASCII PowerShell launcher holds only a
+temporary sleep-inhibition request, restores it in finally and requires Enter below 6 GiB free.
+
+Counterfactual 4/6/8/10/12-GiB estimates reuse runtime_probe.json and runtime_estimate.json with
+the original estimator. Only its hypothetical launch/free-RAM budget changes; original measured
+workers, seed times, peak, training rows, non-worker overhead and 25% time margin are retained.
+Each scenario assumes that RAM remains available at every fold start. Original evidence is
+unchanged, and the human authorization supersedes D-039's initial-RAM cap for these T10 resource
+scenarios only. Actual execution still samples live RAM each fold.
+
+Immediately after fold 2013, before any 2014 fit, compare every model/seed allocation's dtype,
+shape and raw C-order bytes with scratch run 20261120T181513865292Z_3894da2. Record SHA256 of
+the raw arrays and stop clearly on any mismatch; compute no performance metric for this check.
+The agent prepares/tests/commits/pushes the launcher and then stops without launching real T10.
+Only after the human says "T10 finished" may the agent verify all fold/model/seed/hash coverage
+and the 2013 check, record run_id, mark T10 done/tag m5 and resume T11-T13 autopilot.

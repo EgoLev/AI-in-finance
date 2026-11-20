@@ -152,6 +152,16 @@ These are the "does the machine work at all" experiments, run on synthetic data 
 - Seed-ensemble allocation equals the mean of the individual-seed allocations.
 - Synthetic mini walk-forward allocations must be bit-identical with one and two joblib workers;
   each worker uses one torch thread, CPU and float64. Manifests record the actual worker count.
+- T10 execution (D-040): interrupt a synthetic mini mid-fold with Ctrl+C/MemoryError; resume the
+  same run_id, skip completed seed fits and obtain byte-identical final allocations to an
+  uninterrupted run. Ignore abandoned staging files; validate hashes before skipping folds.
+  Synthetic execution tests supply a deterministic RAM budget so unrelated desktop applications
+  cannot affect the fixture, while production pools always sample live RAM.
+- Verify exclusive session locking, start/end/host/RAM/worker records, crash recovery with an
+  explicitly unknown end time, saved-measurement RAM scenarios and persistent progress. A raw
+  fold-2013 allocation byte mismatch must stop before any 2014 output, including on resume.
+  Test read-only preflight/status never starts fitting; launcher is ASCII/PowerShell 5.1 and uses
+  temporary sleep inhibition with finally cleanup. No real T10 launch during preparation.
 
 ## 10. Metrics and inference — `tests/unit/test_metrics.py`, `tests/slow/test_bootstrap_coverage.py`
 

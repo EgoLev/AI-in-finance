@@ -37,7 +37,11 @@ Precedence on conflict: PROTOCOL.md > AGENTS.md > TASKS.md > HANDOVER.md.
    percentile > 99 %. Synthetic learned-model noise controls use item 3's exclusion/stop rule;
    their one-sided failure criterion is mean delta Sharpe > +2 SE (PROTOCOL v0.11).
 5. Data download fails after 3 attempts with backoff (T01).
-6. The estimated full walk-forward runtime exceeds 8 hours (T09).
+6. The estimated full walk-forward runtime exceeds 8 hours (T09). D-040 [human] resolves the
+   measured T09 stop for T10 only: human-launched multi-session execution may exceed eight hours,
+   with the frozen CPU/float64/RAM-worker rule and research design unchanged. Prepare the launcher
+   and stop; resume autopilot with T11 only after the human reports "T10 finished" and full output,
+   hash and fold-2013 byte-comparison checks pass.
 7. The spec is contradictory and no conservative reading exists (see R10).
 
 ## Environment
@@ -67,6 +71,7 @@ uv run aatc calibrate lambda --dev-only
 uv run aatc calibrate epochs --dev-only
 uv run aatc protocol lock                  # T08 only
 uv run aatc walkforward [--fold YEAR] [--resume]
+uv run aatc t10                            # human only: start/resume same T10 run (D-040)
 uv run aatc evaluate --run <run_id>
 ```
 
