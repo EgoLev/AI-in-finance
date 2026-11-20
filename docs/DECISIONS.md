@@ -72,3 +72,19 @@ override them. Work is sliced into small tasks (M2a/M2b, M4a/M4b/M4c, M6a/M6b). 
 before the implementation and are then frozen for the implementing agent. Ceremony is matched to risk.
 Rationale: agents follow detailed written specs well and guess intent badly; tests can only be the judge
 if a human has checked the judge.
+
+**D-016 · 2026-11-20 · Accepted · M0 config and historical-view interfaces.**
+Decision: initialize `configs/protocol.yaml` verbatim from Appendix A, as explicitly requested
+by the human in the M0 task. Keep `frozen: false`, nullable calibration values, and the research
+document unchanged. All config models forbid extra keys and are frozen; sequence fields use
+tuples so their contents cannot be mutated. `aatc protocol lock` only writes a sibling hash
+after a human sets `frozen: true`; it never sets that flag or chooses calibration values.
+MarketData owns copied frames. DataView contains only rows through its inclusive decision
+close; per-ticker `.loc`, `.iloc`, row and date-slice access reject explicit future bounds.
+Positional indexing is relative to visible history, and open-ended slices expose only that
+history. Exported pandas results are detached historical copies. Windows require the full
+requested history. Auxiliary ticker calendars may differ; M1 handles IRX alignment/staleness.
+Rationale: preserve the draft research design while making accidental future access and
+shared-data mutation observable in M0 tests. The human approved the M0 implementation plan.
+Consequences: decision code uses DataView; full snapshot exports are for I/O and causal
+vectorized code. No research parameter, return calculation, or finance model is introduced.

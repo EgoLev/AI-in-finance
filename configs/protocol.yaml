@@ -1,0 +1,79 @@
+version: "0.9-draft"
+frozen: false
+
+data:
+  tickers: [SPY, IEF, GLD, SHY]
+  risk_free_ticker: "^IRX"
+  start: "2005-01-01"
+  cutoff: "2026-11-13"
+  snapshot_dir: data/snapshot
+  max_irx_stale_days: 5
+
+assets: [SPY, IEF, GLD, SHY]
+sleeves_order: [A, B, C]
+
+schedule:
+  primary_weekday: 4            # 0=Mon ... 4=Fri
+  robustness_weekdays: [0, 1, 2, 3, 4]
+
+sleeves:
+  momentum_window: 126
+  vol_window: 63
+  cap: 0.60
+  a_eligible: [SPY, IEF, GLD]
+  a_excess_to: SHY
+  b_eligible: [SPY, IEF, GLD]
+  b_cap_method: waterfill
+
+features:
+  lookback_days: 60
+  mom_windows: [21, 63, 126]
+  vol_windows: [21, 63]
+  corr_window: 63
+  rel_window: 63
+  shadow_mom_window: 63
+  shadow_dd_window: 126
+  annualize_daily: 252
+  zscore_clip: 5.0
+
+costs:
+  kappa_bps_primary: 5
+  kappa_bps_sensitivity: [2, 10]
+
+training:
+  lambda: null                  # set from calibrate lambda --dev-only, then frozen
+  lambda_grid: [0.5, 1, 2, 4, 8, 16, 32, 64]
+  target_vol_annual: 0.10
+  gamma: 0.0
+  optimizer: adamw
+  lr: 1.0e-3
+  weight_decay: 1.0e-2
+  grad_clip_norm: 1.0
+  epochs: {linear: null, mlp: null, transformer: null, linear_flat: null, mlp_flat: null}
+  epoch_grid: [100, 300, 1000]
+  smooth_abs_eps: 1.0e-12
+  seeds: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+  static_optimal: {lr: 0.05, steps: 3000}
+  dtype: float64
+
+models:
+  mlp: {hidden: 32, dropout: 0.1}
+  transformer: {d_model: 32, n_heads: 4, ff: 64, n_layers: 1, dropout: 0.1,
+                pooling: last, norm_first: true, positional: learned}
+  mlp_flat: {hidden: 8}
+
+calibration:
+  dev_end: "2012-12-31"
+  dev_train_end: "2010-12-31"
+  calib_seeds: [0, 1, 2]
+
+walkforward:
+  first_test_year: 2013
+  last_test_year: 2026
+
+evaluation:
+  annualization: 52
+  bootstrap: {method: stationary, mean_block: 8, block_sensitivity: [4, 13], draws: 5000, seed: 12345}
+  placebo: {n: 1000, phi: 0.9, stationary_sd: 0.5, seed: 2026}
+  concentration_top_k: 5
+  case_study_year: 2022

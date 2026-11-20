@@ -1,0 +1,79 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "aatc"
+version = "0.1.0"
+description = "Adaptive AI Trading Strategy Controller research project"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "torch",
+    "numpy",
+    "pandas",
+    "pyarrow",
+    "pydantic>=2",
+    "pyyaml",
+    "typer",
+    "joblib",
+    "matplotlib",
+    "yfinance",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "pytest-cov",
+    "hypothesis",
+    "ruff",
+    "mypy",
+    "pandas-stubs",
+    "types-PyYAML",
+    "pre-commit",
+]
+
+[project.scripts]
+aatc = "aatc.cli:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aatc"]
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform != 'darwin'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["src/aatc"]
+strict = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-config --strict-markers --cov=aatc.data --cov-report=term-missing --cov-fail-under=90"
+markers = [
+    "unit: isolated unit tests",
+    "property: generated invariant tests",
+    "leakage: time-guard and future-poisoning tests",
+    "integration: integration tests using synthetic data",
+    "slow: tests using the committed real snapshot",
+]
+
+[tool.coverage.run]
+branch = true
+source = ["aatc.data"]
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 90
