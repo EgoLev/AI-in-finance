@@ -9,7 +9,7 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 ## Current state
 
 - **Last updated:** 2026-11-20 by Codex (GPT-6)
-- **Next task:** T04 — Sleeves, static policies and dev calibration (see `docs/TASKS.md`)
+- **Next task:** T05 — Features + normalizer, tests first (see `docs/TASKS.md`)
 - **Protocol:** pre-registered v0.9, not frozen (frozen automatically in T08)
 - **Data snapshot:** downloaded and verified; ETF dates 2005-01-03 through 2026-11-13 (5,502 each)
 - **Latest run_id:** —
@@ -22,7 +22,7 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 | T01 | Data | done | tag m1 | verified committed snapshot, 5,497 IRX rows |
 | T02 | Schedule + simulator: tests first | done | see frozen table | 20 expected stub failures |
 | T03 | Schedule + simulator: implementation | done | tag m2 | frozen judges pass |
-| T04 | Sleeves, static policies, dev diagnostics, λ | todo | | |
+| T04 | Sleeves, static policies, dev diagnostics, λ | done | tag m3 | lambda 0.5; dev diagnostics committed |
 | T05 | Features + normalizer (test-first) | todo | | frozen test commit |
 | T06 | Models, trainer, controls | todo | | |
 | T07 | Epoch calibration | todo | | |
@@ -44,7 +44,9 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 
 - Sample start date (T05):
 - Control results (T06):
-- λ and epochs (T04, T07, frozen in T08):
+- λ and epochs (T04, T07, frozen in T08): lambda 0.5 selected mechanically from the fixed grid;
+  dev static net volatility 8.5555 %; risk-matched passive SPY weight 0.44258954151191454;
+  epochs pending. Protocol YAML remains unchanged until T08.
 - Runtime estimate (T09) / actual wall time (T10):
 - Primary estimates, neutral wording (T11):
 
@@ -55,6 +57,24 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-20 · T04 · Codex / GPT-6
+- **Done:** exact fixed sleeves and waterfill, EW/passive/static-optimal policies, shared mean-variance
+  loss, guarded development data, five-weekday diagnostics/plots and lambda calibration outputs.
+  Friday A=B fraction 0.18717948717948718; 390 evaluable dev periods ending 2012-12-31.
+- **Files changed:** strategies, models/static.py, training/loss.py, data/development.py,
+  evaluation/development.py, CLI, tests, results/dev, results/calibration/lambda.json and T04 plan.
+- **Verification:** report and lambda CLI commands passed; format/lint/mypy passed; full suite 122
+  passed, then added warmup/guard tests: fast suite 111 passed in 44.66 s; slow suite passed including
+  independent crisis-date spot checks. Strategy coverage 96 %; frozen-path diff empty.
+- **Decisions:** D-019 [auto]. Corrected one-ulp negative residual cash and added exact/randomized
+  regression tests. No tolerances changed. Selected lambda 0.5 gives 8.5555 % vol, closest to 10 %
+  on the complete fixed grid; no grid extension or post-2012 calibration.
+- **Self-review:** sleeve accesses via DataView, causal returns, dev exits bounded, simulator shared,
+  no protocol edits; full weekday distribution retained and no OOS performance inspected.
+- **LLM use (course declaration):** Codex / GPT-6 generated code, tests, diagnostics and plan;
+  verified with protocol examples, property/poisoning tests, independent raw-price spot calculations
+  and full prescribed dev calibration.
 
 ### 2026-11-20 · T03 · Codex / GPT-6
 - **Done:** ISO-week decision/next-open schedule, evaluable holding returns, float64 vectorized

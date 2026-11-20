@@ -96,6 +96,13 @@ values. `costs` is the wealth fraction `kappa * turnover`; `wealth` contains the
 followed by each period-end value. Rationale: preserves the mandated first-period accounting,
 converges to exact turnover, and makes return and wealth indexing explicit without altering design.
 
+**D-019 · 2026-11-20 · Accepted · [auto] Sample variance and failed degenerate inputs.**
+Use ddof=1 for weekly loss, CEQ, volatility and Sharpe estimates, consistently with the explicit
+sample-volatility sleeve convention. Undefined/zero sleeve volatility raises instead of adding an
+unregistered floor. Static optimization and subsequent learned fits use one CPU thread for fast,
+deterministic small full batches. Risk-matched passive weights are solved against the shared
+simulator on dev decisions and are recorded with lambda calibration. No OOS values enter this fit.
+
 **D-018 · 2026-11-20 · Accepted · [auto] Turnover smoothing and output conventions.**
 The unspecified smooth absolute function is sqrt(x² + epsilon²), with the first turnover forced to
 zero. This is differentiable and converges to exact accounting without changing evaluation costs.
