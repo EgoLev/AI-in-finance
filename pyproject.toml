@@ -39,6 +39,9 @@ aatc = "aatc.cli:app"
 [tool.hatch.build.targets.wheel]
 packages = ["src/aatc"]
 
+[tool.uv]
+cache-dir = ".uv-cache"
+
 [tool.uv.sources]
 torch = [{ index = "pytorch-cpu", marker = "sys_platform != 'darwin'" }]
 
@@ -61,7 +64,7 @@ strict = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "--strict-config --strict-markers --cov=aatc.data --cov-report=term-missing --cov-fail-under=90"
+addopts = "--basetemp=.pytest_tmp --strict-config --strict-markers --cov=aatc.data --cov-report=term-missing --cov-fail-under=90"
 markers = [
     "unit: isolated unit tests",
     "property: generated invariant tests",
