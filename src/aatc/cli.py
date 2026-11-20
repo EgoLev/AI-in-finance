@@ -7,7 +7,6 @@ import typer
 from aatc.config import load_protocol, protocol_sha256
 from aatc.data.snapshot import download_snapshot, load_snapshot
 from aatc.data.verify import verify_market
-from aatc.evaluation.development import write_lambda_calibration, write_sleeve_report
 
 app = typer.Typer(no_args_is_help=True)
 data_app = typer.Typer(no_args_is_help=True)
@@ -48,6 +47,8 @@ def report(dev_only: bool = False) -> None:
     """Write development-period sleeve diagnostics."""
     if not dev_only:
         raise typer.BadParameter("--dev-only is required")
+    from aatc.evaluation.development import write_sleeve_report
+
     config = load_protocol()
     write_sleeve_report(load_snapshot(config.data.snapshot_dir), config)
 
@@ -57,6 +58,8 @@ def calibrate_lambda(dev_only: bool = False) -> None:
     """Calibrate risk aversion on development observations only."""
     if not dev_only:
         raise typer.BadParameter("--dev-only is required")
+    from aatc.evaluation.development import write_lambda_calibration
+
     config = load_protocol()
     write_lambda_calibration(load_snapshot(config.data.snapshot_dir), config)
 

@@ -9,7 +9,7 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 ## Current state
 
 - **Last updated:** 2026-11-20 by Codex (GPT-6)
-- **Next task:** T05 — Features + normalizer, tests first (see `docs/TASKS.md`)
+- **Next task:** T06 — Models, trainer and controls (see `docs/TASKS.md`)
 - **Protocol:** pre-registered v0.9, not frozen (frozen automatically in T08)
 - **Data snapshot:** downloaded and verified; ETF dates 2005-01-03 through 2026-11-13 (5,502 each)
 - **Latest run_id:** —
@@ -23,7 +23,7 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 | T02 | Schedule + simulator: tests first | done | see frozen table | 20 expected stub failures |
 | T03 | Schedule + simulator: implementation | done | tag m2 | frozen judges pass |
 | T04 | Sleeves, static policies, dev diagnostics, λ | done | tag m3 | lambda 0.5; dev diagnostics committed |
-| T05 | Features + normalizer (test-first) | tests frozen; implementation next | see frozen table | 11 expected stub failures |
+| T05 | Features + normalizer (test-first) | done | frozen 4e2ae9d; implementation follows | sample start 2006-04-07 |
 | T06 | Models, trainer, controls | todo | | |
 | T07 | Epoch calibration | todo | | |
 | T08 | Protocol freeze | todo | | tag protocol-freeze |
@@ -42,7 +42,8 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 
 ## Key numbers (filled as they become available)
 
-- Sample start date (T05):
+- Sample start date (T05): 2006-04-07 (first complete Friday sequence, computed from snapshot);
+  1,076 complete Friday windows of shape [60,35] including non-evaluable terminal decisions.
 - Control results (T06):
 - λ and epochs (T04, T07, frozen in T08): lambda 0.5 selected mechanically from the fixed grid;
   dev static net volatility 8.5555 %; risk-matched passive SPY weight 0.44258954151191454;
@@ -57,6 +58,22 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-20 · T05 step 2 · Codex / GPT-6
+- **Done:** 35 causal daily features, strict prior-decision sleeve shadows, complete-window inputs,
+  fold normalizer, computed sample start, cached causal returns through bounded DataViews.
+- **Files changed:** features/*, data/view.py, sleeves.py, safe config parser/CLI lazy imports,
+  test CPU fixture and non-frozen validation/copy tests; no frozen file changes.
+- **Verification:** formatting, lint and mypy passed; fast suite: 126 passed in 54.69 s; features,
+  sequences and normalizer 100 % coverage, view 98 %. Exact future poisoning and truncation passed.
+  Computed real first sequence 2006-04-07; frozen diffs and `git diff --check` empty.
+- **Decisions:** D-020, D-021 [auto]. Initial suite exceeded 60 s; one CPU thread, shared causal-return
+  calculation, fewer copies, C safe YAML parsing and lazy plotting imports restored the runtime limit.
+  No tests, example counts or tolerances weakened. Log drawdowns avoid poisoned-future overflow.
+- **Self-review:** no negative shifts outside the frozen leaky canary; no OOS training or calibration,
+  no future filling; current-close shadows exclude current targets; protocol unchanged.
+- **LLM use (course declaration):** Codex / GPT-6 generated code and extra guard tests; verified all
+  feature families with independent frozen hand values and bit-identical leakage tests.
 
 ### 2026-11-20 · T05 step 1 · Codex / GPT-6
 - **Done:** feature/sequence/normalizer stubs and judges for all 35 feature columns, prior-decision

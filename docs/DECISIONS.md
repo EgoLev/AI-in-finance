@@ -103,6 +103,21 @@ unregistered floor. Static optimization and subsequent learned fits use one CPU 
 deterministic small full batches. Risk-matched passive weights are solved against the shared
 simulator on dev decisions and are recorded with lambda calibration. No OOS values enter this fit.
 
+**D-020 · 2026-11-20 · Accepted · [auto] Feature warmup and normalizer availability.**
+Fit fold normalization on complete daily feature rows at or before train end, with sample std;
+constant training columns use scale 1. Preserve warmup NaNs and reject incomplete sequence windows.
+Shadow features use every sufficiently warmed-up decision, even when its exit is not yet known;
+its target is used only on strictly later days. Rationale: prevents a feature availability rule from
+depending on future execution/exit dates and preserves truncation invariance at snapshot boundaries.
+
+**D-021 · 2026-11-20 · Accepted · [auto] Reuse causal returns inside guarded views.**
+MarketData computes daily raw-price total returns once with the shared returns module. DataView
+exposes only bounded copies of these series. Its raw history slices share the privately owned,
+immutable market storage; all public accessors still copy. This removes repeated frame copies and
+identical return arithmetic while retaining bit-identical poisoning/truncation checks. Use the
+equivalent log-index expression for shadow drawdown to avoid overflow on deliberately poisoned
+future data. No feature, signal window, statistic or research parameter changes.
+
 **D-018 · 2026-11-20 · Accepted · [auto] Turnover smoothing and output conventions.**
 The unspecified smooth absolute function is sqrt(x² + epsilon²), with the first turnover forced to
 zero. This is differentiable and converges to exact accounting without changing evaluation costs.

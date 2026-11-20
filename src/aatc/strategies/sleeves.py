@@ -8,7 +8,6 @@ import pandas as pd
 
 from aatc import ASSETS, SLEEVES
 from aatc.config import ACCOUNTING_ATOL, Protocol
-from aatc.data.returns import close_to_close
 from aatc.data.view import DataView, MarketData
 
 Array = npt.NDArray[np.float64]
@@ -58,14 +57,12 @@ def sleeve_targets(view: DataView, config: Protocol) -> Array:
     momentum, volatility = [], []
     needed = max(config.sleeves.momentum_window, config.sleeves.vol_window)
     for ticker in ASSETS:
-        frame = view.history(ticker).iloc[-(needed + 1) :]
-        if len(frame) < needed + 1:
+        history = view.close_returns(ticker, needed)
+        if len(history) < needed or history.isna().any():
             raise ValueError("insufficient sleeve history")
-        simple = close_to_close(frame).iloc[1:]
-        momentum.append(
-            float(np.prod(1 + simple.iloc[-config.sleeves.momentum_window :].to_numpy()) - 1)
-        )
-        logs = np.log1p(simple.to_numpy(dtype=np.float64))
+        simple = history.to_numpy(dtype=np.float64)
+        momentum.append(float(np.prod(1 + simple[-config.sleeves.momentum_window :]) - 1))
+        logs = np.log1p(simple)
         volatility.append(float(logs[-config.sleeves.vol_window :].std(ddof=1)))
     return weights_from_signals(np.array(momentum), np.array(volatility), config)
 

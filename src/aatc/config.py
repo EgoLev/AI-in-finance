@@ -213,7 +213,9 @@ class Protocol(FrozenModel):
 
 def load_protocol(path: str | Path = "configs/protocol.yaml") -> Protocol:
     """Load all research parameters; dates are configuration, not market observations."""
-    return Protocol.model_validate(yaml.safe_load(Path(path).read_text(encoding="utf-8")))
+    # The C safe loader has the same safe constructors without repeated Python tokenization.
+    loader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+    return Protocol.model_validate(yaml.load(Path(path).read_text(encoding="utf-8"), Loader=loader))
 
 
 def protocol_sha256(path: str | Path = "configs/protocol.yaml") -> str:

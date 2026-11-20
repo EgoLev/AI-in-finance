@@ -14,10 +14,19 @@ import pandas as pd
 import pytest
 
 from aatc import ASSETS
+from aatc.config import CPU_THREADS
 from aatc.data.view import MarketData
 
 ROOT = Path(__file__).resolve().parents[1]
 TMP_ROOT = ROOT / ".pytest_tmp"
+
+
+@pytest.fixture(scope="session", autouse=True)
+def single_thread_cpu():
+    """Match deterministic training's CPU thread count and avoid tiny-tensor thread overhead."""
+    import torch
+
+    torch.set_num_threads(CPU_THREADS)
 
 
 @pytest.fixture

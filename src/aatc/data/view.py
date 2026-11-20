@@ -9,6 +9,7 @@ from typing import Any, Literal
 import pandas as pd
 
 from aatc import ASSETS
+from aatc.data.returns import close_to_close
 
 
 class LookAheadError(ValueError):
@@ -94,6 +95,7 @@ class MarketData:
         if any(not self._frames[ticker].index.equals(calendar) for ticker in ASSETS):
             raise ValueError("ETF calendars must be identical")
         self._calendar = pd.DatetimeIndex(calendar.copy())
+        self._close_returns = {ticker: close_to_close(self._frames[ticker]) for ticker in ASSETS}
 
     @property
     def calendar(self) -> pd.DatetimeIndex:
@@ -114,15 +116,23 @@ class MarketData:
 
 
 class DataView:
-    """A self-contained copy of history through a decision close, with no future rows."""
+    """Bounded history through a decision close; public accessors always return copies."""
 
     def __init__(self, market: MarketData, until: pd.Timestamp):
         if until.tz is not None:
             raise ValueError("view cutoff must be tz-naive")
         self.until = until
-        self._frames = {
-            ticker: market.frame(ticker).loc[:until].copy(deep=True) for ticker in market.tickers
+        # MarketData owns its frames and never exposes mutable aliases. Slice once, copy at access.
+        self._frames = {ticker: frame.loc[:until] for ticker, frame in market._frames.items()}
+        self._returns = {
+            ticker: series.loc[:until] for ticker, series in market._close_returns.items()
         }
+
+    def close_returns(self, ticker: str, n: int) -> pd.Series[float]:
+        """Copy the last n causal daily simple total returns at or before decision close."""
+        if n <= 0:
+            raise ValueError("return window length must be positive")
+        return self._returns[ticker].iloc[-n:].copy(deep=True)
 
     @property
     def calendar(self) -> pd.DatetimeIndex:
