@@ -1,5 +1,7 @@
 """Offline market fixtures; all simulated values are unrelated to research calibration."""
 
+import re
+import shutil
 from collections.abc import Callable
 from pathlib import Path
 
@@ -11,6 +13,23 @@ from aatc import ASSETS
 from aatc.data.view import MarketData
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture
+def tmp_path(request: pytest.FixtureRequest) -> Path:
+    """Avoid Windows Python 3.12.4+ owner-only ACLs from pytest's mode 0o700 dirs.
+
+    Create workspace-local directories with Path.mkdir's default mode so the sandbox
+    token can access them. Remove stale contents first and retain files for inspection.
+    """
+    temp_root = ROOT / ".pytest_tmp"
+    directory = temp_root / re.sub(r"[^A-Za-z0-9_-]", "_", request.node.nodeid)
+    if directory.resolve().parent != temp_root.resolve():
+        raise ValueError("Test temp directory must stay within the workspace temp root")
+    if directory.exists():
+        shutil.rmtree(directory)
+    directory.mkdir(parents=True)
+    return directory
 
 
 @pytest.fixture
