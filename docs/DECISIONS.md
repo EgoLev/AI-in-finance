@@ -259,3 +259,23 @@ verify exact equivalence. Immutable per-trajectory JSON records permit matching-
 Torch-version resume after interruption and refuse changed provenance or overwrite. Every registered
 seed/checkpoint is retained. These implement v0.11; no grid, metric, seed or timing parameter changes.
 Rationale: docs/COURSE_CONCEPTS.md concepts 2, 4–6 and AGENTS R10.
+
+**D-034 · 2026-11-20 · Accepted · Human amendment: CPU worker count and independence.**
+CPU only, float64, one torch thread per joblib process. Requested N=11 unless total RAM is below
+16 GB, then N=6. This Windows host reports 16,780,496,896 usable physical bytes (15.628 GiB) and
+16 GiB installed. [auto] Conservatively interpret the memory threshold in Windows binary units
+against usable physical RAM, initially N=6. The human then requested 8/10 if safe: measured
+517-520 MiB peak working set per worker, with 5.745 GiB free RAM. Choose **N=8** with more memory
+reserve than 10; measure larger walk-forward folds before launching the full pool. Record actual worker count,
+thread count, dtype and device in each new run manifest/evidence archive. Results must not depend
+on worker count; T09's synthetic mini walk-forward must compare one and two workers bit for bit.
+GPU rejected: consumer-GPU float64 is slow, this small workload has launch overhead, and CUDA
+determinism would break the CPU reproducibility contract. This is an execution amendment only;
+no model, objective, data split, seed or search-grid changes.
+
+At the request, T07 calibration was active with 70/72 trajectories saved. Existing records are
+individual exclusive JSON files, but not atomic publications; the strict resume signature includes
+the full configuration (including n_jobs) and source. Following the human's explicit unsafe-resume
+fallback, leave this run on four workers until completion rather than interrupt it, alter saved
+evidence or weaken provenance. All following jobs use N=8. Verify a saved cheap Linear trajectory
+under the new setup for exact numerical equality, without overwriting or selecting another result.

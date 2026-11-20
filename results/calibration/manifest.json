@@ -1,0 +1,31 @@
+{
+  "kind": "retrospective T07 calibration execution manifest; evidence not overwritten",
+  "command": "uv run aatc calibrate epochs --dev-only",
+  "git_sha": "bf5989d6ad0f2073dd5037895f3c4964b5e02836",
+  "dirty": null,
+  "dirty_note": "not captured at launch; original source hashes verified against git SHA",
+  "protocol_sha256": "b2ebdcd297f663bdcd71816a731599021c285fdc1e2206ea14ec397c43ae2f61",
+  "data_manifest_sha256": "8dbb8a67aa5a720f266b6457368d6204d77eb0c2ce4fad5242602bdbfbb2ea74",
+  "result_sha256": "8231e1850d603cb26e74a4be28dc4e82de0e061a07d4d77d39a72f3aa62d00ac",
+  "execution": {
+    "workers": 4,
+    "torch_threads_per_worker": 1,
+    "device": "cpu",
+    "dtype": "float64",
+    "ram_physical_bytes": 16780496896,
+    "ram_installed_bytes": 17179869184
+  },
+  "started_utc": "2026-11-20T16:41:42+00:00",
+  "finished_utc": "2026-11-20T17:32:05.842347+00:00",
+  "wall_seconds": 3023.842347,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "torch_version": "2.15.0+cpu",
+  "trajectories": 72,
+  "registered_grid_rows": 72,
+  "next_jobs_workers": 8,
+  "transition": "D-034 safe-resume exception; active grid finished on original four workers"
+}

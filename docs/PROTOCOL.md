@@ -184,6 +184,9 @@ cannot reenter through another control run. No model is excluded or promoted usi
   this is early stopping on a fixed, pre-specified validation window. Eval disables dropout, does not
   advance RNG, and training resumes without resetting optimizer state. Normalizer and static anchor
   fit dev-train only. Parallelize configurations with joblib, one torch thread per worker.
+  Execution amendment D-034: eight CPU workers after measured RAM review, float64, with actual
+  worker/thread/device/dtype metadata in run manifests. Results must be worker-count independent.
+  The already active T07 grid finished with four workers under the explicit safe-resume exception.
   Exact ties choose fewer epochs, larger weight decay, then smaller lr (conservative, decided before
   any validation result). Record every configuration/seed/checkpoint. Rerun the entire control file
   once with selected settings before T08; apply §7.4, never try the runner-up to regain eligibility.
@@ -323,7 +326,7 @@ calibration:
   dev_end: "2012-12-31"
   dev_train_end: "2010-12-31"
   calib_seeds: [0, 1, 2]
-  n_jobs: 4
+  n_jobs: 8
 
 walkforward:
   first_test_year: 2013

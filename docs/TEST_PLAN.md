@@ -150,6 +150,8 @@ These are the "does the machine work at all" experiments, run on synthetic data 
 - `aatc walkforward` refuses to run when `frozen: false`, when the lock hash mismatches, or when the git
   tree is dirty (git calls mocked).
 - Seed-ensemble allocation equals the mean of the individual-seed allocations.
+- Synthetic mini walk-forward allocations must be bit-identical with one and two joblib workers;
+  each worker uses one torch thread, CPU and float64. Manifests record the actual worker count.
 
 ## 10. Metrics and inference — `tests/unit/test_metrics.py`, `tests/slow/test_bootstrap_coverage.py`
 

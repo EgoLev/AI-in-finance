@@ -30,6 +30,12 @@ def control_context(pytestconfig):
         "metrics": {},
         "selected": calibration["selected"] if calibration else {},
         "calibration": path,
+        "execution": {
+            "workers": load_protocol().calibration.n_jobs,
+            "torch_threads_per_worker": CPU_THREADS,
+            "device": "cpu",
+            "dtype": "float64",
+        },
     }
 
 
@@ -145,7 +151,7 @@ def test_positive_sequence(tmp_path, control_context):
     config = load_protocol()
     names = ("transformer", "lstm")
     with parallel_config(backend="loky", inner_max_num_threads=CPU_THREADS):
-        values = Parallel(n_jobs=min(len(names), config.calibration.n_jobs))(
+        values = Parallel(n_jobs=config.calibration.n_jobs)(
             delayed(control_fit)(name, "sequence", selected=control_context["selected"])
             for name in names
         )

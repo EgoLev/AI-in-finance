@@ -214,6 +214,12 @@ def write_training_calibration(
     rows, choices = aggregate_grid(records, config)
     report = {
         "lambda": lambda_,
+        "execution": {
+            "workers": config.calibration.n_jobs,
+            "torch_threads_per_worker": CPU_THREADS,
+            "device": "cpu",
+            "dtype": config.training.dtype,
+        },
         "signature": signature,
         "split": data.metadata,
         "selected": choices,

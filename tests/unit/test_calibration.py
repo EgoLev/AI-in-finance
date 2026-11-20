@@ -131,6 +131,12 @@ def test_grid_writer_completes_once_and_refuses_output_overwrite(tmp_path, monke
     output = tmp_path / "calibration.json"
     report = calibration.write_training_calibration(None, config, 0.5, output)
     assert set(report["selected"]) == {"linear"}
+    assert report["execution"] == {
+        "workers": 1,
+        "torch_threads_per_worker": 1,
+        "device": "cpu",
+        "dtype": "float64",
+    }
     assert len(report["grid"]) == 2 and len(report["trajectories"]) == 2
     assert len(list((tmp_path / "trajectories").glob("*.json"))) == 2
     assert all(

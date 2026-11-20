@@ -175,7 +175,8 @@ Read PROTOCOL §10.1–§10.2; TEST_PLAN §9, §11.
    not frozen, the lock hash mismatches, the git tree is dirty, or (on resume) the SHA / protocol hash
    differ from the manifest.
 3. `--synthetic` mini run for tests; tests of TEST_PLAN §9, §11; create the golden file once and add a
-   DECISIONS entry for it.
+   DECISIONS entry for it. Compare allocations bit for bit with one and two workers; actual worker
+   count, one torch thread per worker, CPU and float64 must appear in every run manifest (D-034).
 4. Commit. Then time fold 2013 on real data (in a scratch run_id) and extrapolate the full runtime;
    record the estimate in HANDOVER. Estimate > 8 h is a hard stop.
 

@@ -154,6 +154,9 @@ If you believe a frozen test is wrong, that is a hard stop.
   reproduces static-optimal exactly (tested).
 - Full-batch training on the fold's chronological training decisions. Smoothed `|x|` in training only.
 - float64 everywhere; seeds for python/numpy/torch; `torch.use_deterministic_algorithms(True)`; CPU.
+- Joblib uses `calibration.n_jobs` processes (human follow-up chose 8 after memory measurement;
+  see D-034), one torch thread each. Record actual workers/threads/device/dtype in run manifests; numerical
+  results must be independent of worker count. Never use GPU for this study (D-034).
 - Only registered dev-only calibration may search hyperparameters: per-model lr × weight decay
   × epoch checkpoints from config, seeds 0–2, fixed chronological validation window, mean val loss.
   Joblib workers use one torch thread. No other search; walk-forward uses frozen per-model settings.

@@ -1,0 +1,24 @@
+{
+  "model": "mlp",
+  "lr": 0.0001,
+  "weight_decay": 0.01,
+  "seed": 1,
+  "signature": "86dbc30d42407dc6e452a95ec79b6ff0dfdc7690e7c346fafe40f5f53bce42b7",
+  "checkpoints": [
+    {
+      "epochs": 100,
+      "train_loss": -0.0019354266480730283,
+      "val_loss": -0.001427876323323774
+    },
+    {
+      "epochs": 300,
+      "train_loss": -0.002450099134978577,
+      "val_loss": -0.0014902658116182216
+    },
+    {
+      "epochs": 1000,
+      "train_loss": -0.004202419882460132,
+      "val_loss": -0.0014865887813601862
+    }
+  ]
+}

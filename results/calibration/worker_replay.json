@@ -1,0 +1,56 @@
+{
+  "purpose": "human-authorized execution reproducibility check; no selection or overwrite",
+  "workers": 8,
+  "saved_trajectory": {
+    "model": "linear",
+    "lr": 0.01,
+    "weight_decay": 0.0001,
+    "seed": 0,
+    "signature": "86dbc30d42407dc6e452a95ec79b6ff0dfdc7690e7c346fafe40f5f53bce42b7",
+    "checkpoints": [
+      {
+        "epochs": 100,
+        "train_loss": -0.003959046538384115,
+        "val_loss": -0.0021055241213968367
+      },
+      {
+        "epochs": 300,
+        "train_loss": -0.004396096907773154,
+        "val_loss": -0.0020866412872124294
+      },
+      {
+        "epochs": 1000,
+        "train_loss": -0.004662898316516121,
+        "val_loss": -0.0018455207010149713
+      }
+    ]
+  },
+  "replayed": {
+    "checkpoints": [
+      {
+        "epochs": 100,
+        "train_loss": -0.003959046538384115,
+        "val_loss": -0.0021055241213968367
+      },
+      {
+        "epochs": 300,
+        "train_loss": -0.004396096907773154,
+        "val_loss": -0.0020866412872124294
+      },
+      {
+        "epochs": 1000,
+        "train_loss": -0.004662898316516121,
+        "val_loss": -0.0018455207010149713
+      }
+    ],
+    "torch_threads": 1,
+    "devices": [
+      "cpu"
+    ],
+    "dtypes": [
+      "torch.float64"
+    ],
+    "pid": 11248
+  },
+  "bit_identical": true
+}

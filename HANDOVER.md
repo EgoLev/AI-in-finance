@@ -9,10 +9,41 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 ## Current state
 
 - **Last updated:** 2026-11-20 by Codex (GPT-6)
-- **Next task:** T07 in progress — execute/resume registered dev calibration, then controls once
+- **Next task:** T08 — mechanically freeze the calibrated protocol after the passed control gate
 - **Protocol:** pre-registered v0.11, not frozen (frozen automatically in T08)
 - **Data snapshot:** downloaded and verified; ETF dates 2005-01-03 through 2026-11-13 (5,502 each)
 - **Latest run_id:** —
+
+### T07 calibration and final control gate
+
+Implementation commit `bf5989d` is pushed. Calibration completed 2026-11-20 18:32:05 local time:
+all 72 trajectories and 72 seed-mean candidate rows saved; 49.9 minutes in joblib, four workers.
+Do not repeat calibration or delete/overwrite any results. Immutable results: epochs.json,
+trajectories/*.json, full grid.csv and selected.md under results/calibration/. Retrospective
+manifest.json records original execution/source/data provenance and the safe-resume exception.
+
+The one mandated post-calibration control run completed: **12 passed in 365.91 s**, command
+`uv run pytest tests/integration/test_controls.py -q --tb=short --no-cov --control-calibration results/calibration/epochs.json`,
+using eight joblib workers for parallel controls. Full raw outcomes, failures/exclusions, execution
+metadata and provenance are archived in results/controls/t07.json. Gate passed with no further
+exclusions: Linear, MLP, Transformer and Linear-flat admitted; MLP-flat and LSTM stay excluded.
+Do not repeat calibration, try runner-up settings or retry failed models. T08 may now proceed.
+
+Human worker amendment (2026-11-20 18:29): Win32_ComputerSystem.TotalPhysicalMemory =
+16,780,496,896 bytes (15.628 GiB); installed modules total 17,179,869,184 bytes (16 GiB).
+Initially chose the conservative below-16-GiB fallback N=6. The human then asked for 8/10 safely;
+measured worker peak working sets were 517-520 MiB, with 5.745 GiB RAM free. **Use N = 8**
+following that steering, CPU, float64, one torch thread per worker; 10 leaves less memory reserve.
+Check the larger walk-forward fold memory before launching all workers.
+The then-active 70/72 calibration finished with its original four workers: cached signatures include
+the worker setting and source hashes, and exclusive JSON writes are not atomic, so changing the
+setup cannot safely resume this active run without a provenance migration. No process interruption
+or result deletion. n_jobs=8 is now set in YAML/Appendix; execution metadata is in new calibration
+reports and controls. Saved cheap Linear trajectory replay with eight workers was **bit-identical**
+in every train/validation checkpoint loss (worker_replay.json), CPU/float64/one torch thread checked.
+New two-seed Transformer unit regression verifies bit-identical allocations with one/two workers;
+T09 must additionally test full synthetic mini-walk-forward equality. D-034 records the execution
+change; no research setting was changed to gain admission.
 
 ## Tasks
 
@@ -25,7 +56,7 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 | T04 | Sleeves, static policies, dev diagnostics, λ | done | tag m3 | lambda 0.5; dev diagnostics committed |
 | T05 | Features + normalizer (test-first) | done | frozen 4e2ae9d; implementation follows | sample start 2006-04-07 |
 | T06 | Models, trainer, controls | done | afc801d | MLP-flat/LSTM excluded; four admitted models; controls archived |
-| T07 | Optimizer and epoch calibration | in progress | implementation in this commit | numerical grid and post-calibration controls pending |
+| T07 | Optimizer and epoch calibration | done | tag m4; implementation bf5989d | full grid retained; calibrated gate passed with four admitted models |
 | T08 | Protocol freeze | todo | | tag protocol-freeze |
 | T09 | Walk-forward implementation | todo | | runtime estimate |
 | T10 | Walk-forward real run | todo | | run_id |
@@ -42,6 +73,20 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 
 ## Key numbers (filled as they become available)
 
+- T07 fixed dev-validation selections (mean loss over seeds 0-2; full grid retained):
+
+  | Model | lr | Weight decay | Epochs | Mean validation loss |
+  |---|---:|---:|---:|---:|
+  | Linear | 0.01 | 0.01 | 100 | -0.0021100527241010745 |
+  | MLP | 0.01 | 0.01 | 1000 | -0.0018329825529213714 |
+  | Transformer | 0.001 | 0.0001 | 1000 | -0.00175909155054104 |
+  | Linear-flat | 0.001 | 0.0001 | 100 | -0.0020173804845892351 |
+
+  Post-calibration gate passed once with these settings (12 tests, 365.91 s). Transformer sequence
+  delta Sharpe +1.972597250926261 versus MLP -0.000024052067797042387; required last-day deltas:
+  Linear +4.406756259603891 and MLP +5.514910500569823. Linear noise mean -0.09129219522280864,
+  SE 0.031988398250234036 (one-sided pass). Existing exclusions unchanged. results/controls/t07.json
+  retains every raw outcome, including MLP-flat/LSTM failures. Fast suite: 160 passed in 22.30 s.
 - T06 v0.11: 12 tests passed in the single full-file run (1451.85 s), with failed optional-model
   outcomes preserved as exclusions. Admitted: Linear, MLP, Transformer, Linear-flat. Excluded:
   MLP-flat (overfit), LSTM (overfit and sequence). MLP-flat exact vertex share 1.0 (30/30), all
@@ -78,31 +123,48 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
   All numbers are synthetic controls only; see T06-diagnosis.md for oracle and checkpoint results.
 - λ and epochs (T04, T07, frozen in T08): lambda 0.5 selected mechanically from the fixed grid;
   dev static net volatility 8.5555 %; risk-matched passive SPY weight 0.44258954151191454;
-  epochs pending. Lambda/epoch calibration values are copied to protocol YAML only in T08;
+  epoch/optimizer selections above passed the control gate. Calibration values are copied to protocol YAML only in T08;
   the human-authorized amendments have updated the design to v0.11.
 - Runtime estimate (T09) / actual wall time (T10):
 - Primary estimates, neutral wording (T11):
 
 ## Open issues (non-blocking)
 
-- T07 implementation is tested; the numerical calibration is next. Command:
-  `uv run aatc calibrate epochs --dev-only`. It trains 72 registered trajectories (four admitted
-  models × three learning rates × two decays × seeds 0–2), each once to 1000 epochs with fixed
-  100/300/1000 checkpoints. Four joblib workers, one torch thread each. Completed files under
-  results/calibration/trajectories/ are immutable and reused only with identical input/config/source
-  signatures; after interruption, use the same command without changing source/config or deleting
-  records. If results/calibration/epochs.json already exists, do not rerun calibration.
-  Then execute the entire control file once with
-  `uv run pytest tests/integration/test_controls.py -q --tb=short --no-cov --control-calibration results/calibration/epochs.json`,
-  archive its final gate artifact with scripts/diagnostics/archive_controls.py to results/controls/t07.json,
-  and apply the model-exclusion/critical-stop rule. No runner-up settings or repeated attempts to
-  regain admission. Do not freeze until that gate passes. See docs/plans/T07.md.
+- T07 numerical calibration and its single post-calibration control gate are complete. Do not
+  rerun calibration or try runner-up settings. T08 may freeze the recorded choices and exclusions.
+- D-034 full synthetic mini-walk-forward one/two-worker regression belongs to T09 (not implemented
+  yet). The underlying trained Transformer allocation regression and saved Linear replay already
+  pass bit for bit. Larger real folds need their memory measured before a full eight-worker pool.
 - Frozen accounting property tests emit 30 pandas weekday deprecation warnings; intentionally
   unchanged. T06 is complete under the v0.11 exclusion rule; the two failed candidates remain excluded.
 
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-20 · T07 calibration, calibrated controls and worker amendment · Codex / GPT-6
+- **Done:** all 72 registered dev trajectories once, three checkpoints each, full 72-row seed-mean
+  loss table and four mechanical selections. Fixed 246/103 train/validation decisions; no Sharpe
+  selection. Single whole calibrated control file passed the admission gate: 12 passed/365.91 s;
+  four admitted models, prior MLP-flat/LSTM exclusions unchanged. Full raw outcomes/provenance in
+  results/controls/t07.json; all calibration artifacts and retrospective execution manifest retained.
+- **Execution amendment:** measured 15.628 GiB usable/16 GiB installed RAM. Human follow-up asked
+  for 8/10 safely; worker peaks 517-520 MiB and 5.745 GiB initially free support eight. Already-active
+  calibration safely finished on four workers (non-atomic cache publication; worker/source-bound
+  signatures); no interruption or deletion. Subsequent pool is eight CPU/float64 processes, one
+  torch thread each; 4-4.5 GiB RAM remained free during controls. Saved Linear replay has bitwise
+  identical checkpoint losses. Actual worker metadata is recorded; see D-034.
+- **Verification:** all trajectory files/checkpoints, original source hashes, exhaustive grid and
+  selected means verified. Worker/calibration units: 6 passed/7.24 s; serial/two-worker Transformer
+  allocations bit-identical. Fast suite: 160 passed, 32 deselected/22.30 s; format/lint/strict mypy
+  pass. Frozen judges/control-generator AST unchanged; Appendix/YAML agree. Full mini walk-forward
+  worker equivalence remains explicitly required in T09; no claim that T09 is already implemented.
+- **Self-review:** R1-R10 checked. Complete registered seeds/grid, train-only anchor/normalizer,
+  purged exact validation costs, no real OOS evaluation, no model retry or runner-up. Original
+  calibration evidence remains immutable across the authorized execution-only change. T07 done.
+- **LLM use (course declaration):** Codex / GPT-6 generated calibration runner/tests, export/audit
+  scripts, worker metadata/regression and documentation; verified numerical prefix/RNG equality,
+  future poisoning, independent grid aggregation, bitwise worker replay and prescribed quality gates.
 
 ### 2026-11-20 · T07 implementation (numerical run pending) · Codex / GPT-6
 - **Done:** registered dev-only optimizer/epoch calibration CLI, train-only normalizer/static anchor,
