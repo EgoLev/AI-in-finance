@@ -9,7 +9,7 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 ## Current state
 
 - **Last updated:** 2026-11-20 by Codex (GPT-6)
-- **Next task:** T02 — Schedule + simulator tests first (see `docs/TASKS.md`)
+- **Next task:** T03 — Schedule + simulator implementation (see `docs/TASKS.md`)
 - **Protocol:** pre-registered v0.9, not frozen (frozen automatically in T08)
 - **Data snapshot:** downloaded and verified; ETF dates 2005-01-03 through 2026-11-13 (5,502 each)
 - **Latest run_id:** —
@@ -20,7 +20,7 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 |---|---|---|---|---|
 | T00 | Foundation | done | tag m0 | config, guarded views, CLI and fixtures |
 | T01 | Data | done | tag m1 | verified committed snapshot, 5,497 IRX rows |
-| T02 | Schedule + simulator: tests first | todo | | frozen test commit |
+| T02 | Schedule + simulator: tests first | done | see frozen table | 20 expected stub failures |
 | T03 | Schedule + simulator: implementation | todo | | |
 | T04 | Sleeves, static policies, dev diagnostics, λ | todo | | |
 | T05 | Features + normalizer (test-first) | todo | | frozen test commit |
@@ -55,6 +55,20 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-20 · T02 · Codex / GPT-6
+- **Done:** API stubs, independent sequential-weight and share/cash accounting references, frozen
+  hand examples/property tests for scheduling, execution gaps, costs, gradients and stitching.
+- **Files changed:** schedule.py, portfolio/simulator.py, tests/reference/*,
+  tests/property/test_accounting.py, tests/unit/test_schedule.py, tests/unit/test_simulator.py,
+  tests/slow/test_real_schedule.py, docs/plans/T02.md and this handover.
+- **Verification:** formatting, lint and strict mypy passed; `uv run pytest -q --tb=short`:
+  72 passed, 20 failed in 36.78 s; every failure is NotImplementedError in a production stub.
+  Both independent references agree to 1e-12 over 35 deterministic property cases.
+- **Self-review:** exact interval boundaries, initial zero turnover, multiplicative cost and fold
+  boundary drift tested; no production implementation or protocol changes in this test-first task.
+- **LLM use (course declaration):** Codex / GPT-6 generated independent references, tests, stubs and
+  plan; checked hand arithmetic and observed failures before freezing the judge.
 
 ### 2026-11-20 · T01 · Codex / GPT-6
 - **Done:** raw-price/dividend close/open total returns and logs, common calendar/next day,
