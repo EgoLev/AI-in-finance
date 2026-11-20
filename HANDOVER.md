@@ -1,193 +1,75 @@
 # HANDOVER
 
-Living status document. **Read at the start of every session; update at the end of every session.**
-Humans and agents both write here. Keep "Current state" and "Next action" short and true;
-history goes into the session log (append-only, newest first).
+Living status document. The agent reads it at the start of every session and updates it after
+every task. A fresh thread must be able to resume from this file alone.
+If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very top of this file.
 
 ---
 
 ## Current state
 
-- **Last updated:** 2026-11-20 by Codex (GPT-6)
-- **Phase:** M0 scaffold implemented; human sync/tests/lint passed. Final checks and commit pending.
-- **Protocol:** DRAFT, not frozen. `[CONFIRM]` items are still open (see Open questions).
-- **Data snapshot:** not downloaded.
-- **Branch:** `m0-scaffold`; existing scaffold commit `07844b3`. Local-cache follow-up pending.
-- **Health:** human fast suite: 49 passed, 100% data coverage; ruff lint passed. Two formatting
-  issues corrected; final checks pending. Workspace-local uv cache configured; awaiting human sync.
+- **Last updated:** 2026-11-20 by setup (kit v2)
+- **Next task:** T00 — Foundation (see `docs/TASKS.md`)
+- **Protocol:** pre-registered v0.9, not frozen (frozen automatically in T08)
+- **Data snapshot:** not downloaded yet (T01)
+- **Latest run_id:** —
 
-## Next action (exact)
+## Tasks
 
-> Human: run `uv sync --all-extras` and pre-commit in the terminal, then reply **synced**.
-> Only after that reply, Codex runs format, lint, mypy and fast tests. If all pass, mark M0
-> done and commit all M0 follow-up changes (including pre-commit edits) on `m0-scaffold`.
-> Next implementation milestone: **M1 — Data**. Do not merge or push.
+| Task | Title | Status | Commit | Notes |
+|---|---|---|---|---|
+| T00 | Foundation | todo | | |
+| T01 | Data | todo | | |
+| T02 | Schedule + simulator: tests first | todo | | frozen test commit |
+| T03 | Schedule + simulator: implementation | todo | | |
+| T04 | Sleeves, static policies, dev diagnostics, λ | todo | | |
+| T05 | Features + normalizer (test-first) | todo | | frozen test commit |
+| T06 | Models, trainer, controls | todo | | |
+| T07 | Epoch calibration | todo | | |
+| T08 | Protocol freeze | todo | | tag protocol-freeze |
+| T09 | Walk-forward implementation | todo | | runtime estimate |
+| T10 | Walk-forward real run | todo | | run_id |
+| T11 | Primary evaluation | todo | | |
+| T12 | Robustness + 2022 case study | todo | | |
+| T13 | Report, reproducibility, final review | todo | | tag v1.0 |
 
-## Milestones
+## Frozen test commits
 
-| ID | Milestone | Target date | Status | Branch | Reviewed by |
-|---|---|---|---|---|---|
-| M0 | Scaffold, config, DataView, CI | 2026-11-20 | implemented; checks blocked | m0-scaffold | pending |
-| M1 | Data download, snapshot, verify, calendar, returns (reference pattern) | 2026-11-21 | todo | m1-data | |
-| M2a | Schedule + simulator: **tests + reference implementations first** (human checks expected values) | 2026-11-21 | todo | m2a-sim-tests | |
-| M2b | Schedule + simulator: implementation until M2a tests pass (tests frozen) | 2026-11-22 | todo | m2b-sim-impl | |
-| M3 | Sleeves, EW / static-optimal / passive, dev diagnostics, λ calibration | 2026-11-23 | todo | m3-sleeves | |
-| M4a | Features + normalizer (test-first checkpoint, canary) | 2026-11-24 | todo | m4a-features | |
-| M4b | Models, residual wrapper, trainer, controls | 2026-11-25 | todo | m4b-models | |
-| M4c | Epoch calibration (dev only) | 2026-11-25 | todo | m4c-epochs | |
-| **GATE** | **Human: freeze protocol (fill λ + epochs, `frozen: true`, `aatc protocol lock`, tag `protocol-freeze`)** | 2026-11-26 | todo | main | all |
-| M5 | Walk-forward runner + full run | 2026-11-28 | todo | m5-walkforward | |
-| M6a | Primary evaluation: metrics, bootstrap, placebo, ladder table | 2026-11-29 | todo | m6a-eval | |
-| M6b | Robustness (κ, weekdays, seeds, concentration) + 2022 case study | 2026-11-30 | todo | m6b-robustness | |
-| M7 | Report notebook, README, LLM-use appendix | 2026-12-03 | todo | m7-report | |
-| — | Slides, rehearsal, final submission | 2026-12-06 | todo | — | |
+| Task | Commit | Test files |
+|---|---|---|
+| T02 | | |
+| T05 | | |
 
-Cut order if late (from the bottom): universe sensitivity → neural weekday retraining → flattened
-variants → feature-permutation control. **Never cut:** data/simulator tests, leakage tests,
-static-optimal, seed-ensemble, bootstrap + placebo.
+## Key numbers (filled as they become available)
 
-## Open questions / blockers
+- Sample start date (T05):
+- Control results (T06):
+- λ and epochs (T04, T07, frozen in T08):
+- Runtime estimate (T09) / actual wall time (T10):
+- Primary estimates, neutral wording (T11):
 
-1. **[CONFIRM]** Data cutoff 2026-11-13 (PROTOCOL §2).
-2. **[CONFIRM]** Sleeve A: excess above the cap goes to SHY (PROTOCOL §5, D-011).
-3. **[CONFIRM]** γ = 0 (PROTOCOL §8, D-007).
-4. **[CONFIRM]** λ target volatility 10 % (PROTOCOL §9, D-006).
-5. Who runs `aatc data download` (Codex sandbox may have no network)? → `<name>`.
-6. Ask Prof. Gonon at the feedback session: is the notebook-report format fine with results loaded
-   from `results/final/` (training not re-run inside the notebook)?
-7. **Agent-side M0 verification awaiting human sync:** uv previously could not initialize
-   `C:\Users\Levashenko\AppData\Local\uv\cache`: opening `sdists-v9\.git` returns
-   `Access is denied (os error 5)`. The human now explicitly requested `.uv-cache` in
-   `pyproject.toml` and `.gitignore` as an exception to the default no-workaround rule.
-   No existing cache was copied. Await human sync and pre-commit, then the **synced** reply
-   before running agent checks or committing. See D-017.
+## Open issues (non-blocking)
 
-## Known issues
-
-- `uv.lock` has now been generated by the human's successful `uv sync --all-extras`;
-  include it in the M0 commit.
-- Format recheck, type checks and pre-commit remain unverified. The two reported formatting
-  changes have been applied without changing test assertions or behavior.
-
-## How to verify the current state
-
-```bash
-uv sync --all-extras
-uv run pytest -m "not slow" -q
-uv run ruff check .
-uv run ruff format --check .
-uv run mypy src
-uv run pre-commit run --all-files
-uv run aatc data verify            # after M1
-```
-
-## Human review checklist (per milestone, before merge)
-
-- [ ] Diff read in full for `data/`, `portfolio/`, `features/`, `walkforward.py`
-- [ ] Tests listed in TEST_PLAN for the touched modules exist and are meaningful (not just "runs")
-- [ ] No research number hard-coded outside `config.py`
-- [ ] No access to post-2012 data in any dev-only path
-- [ ] Session-log entry complete (incl. LLM-use fields)
-- [ ] M2a: every hand-computed expected value checked by a human before M2b starts
-- [ ] M2b: no M2a test was modified (`git diff m2a-sim-tests -- tests/` is empty); gap-attribution test understood
-- [ ] M3: hand spot-check of sleeve weights for 2008-10-10, 2020-03-20, 2022-06-17
-- [ ] M4a: canary test fails when the leak is present (try it once by hand)
-- [ ] M4b: positive/negative controls behave as expected
+- none
 
 ---
 
 ## Session log (append-only, newest first)
 
-<!-- Template — copy for every session
+<!-- Template — one entry per task or session
 
-### YYYY-MM-DD · <milestone> · <agent/model or human name>
-- **Goal:**
+### YYYY-MM-DD · Txx · <agent/model>
 - **Done:**
 - **Files changed:**
-- **Verification:** commands run + results (e.g. `pytest -m "not slow"`: 142 passed)
-- **Decisions made:** (link D-NNN)
-- **Open questions raised:**
-- **Next action:**
-- **LLM use (for the course declaration):** tool + model · what it generated · what a human reviewed or changed
+- **Verification:** exact commands + results
+- **Decisions:** D-NNN (mark [auto] ones)
+- **LLM use (course declaration):** tool + model · what it generated · what was verified and how
 -->
 
-### 2026-11-20 · M0 local uv cache · Codex (GPT-6)
-- **Goal:** apply the human-requested workspace cache configuration, then stop for human sync.
-- **Done:** added `[tool.uv] cache-dir = ".uv-cache"` and ignored `.uv-cache/`.
-  Recorded the explicit cache-policy exception and the required **synced** checkpoint.
-  Found existing scaffold commit `07844b3`; no history changed.
-- **Files changed:** `pyproject.toml`, `.gitignore`, `HANDOVER.md`, `docs/DECISIONS.md`.
-- **Verification:** none run, as requested; waiting for the human terminal steps.
-- **Decisions made:** D-017 (human-requested workspace-local uv cache).
-- **Next action:** human sync/pre-commit and **synced** reply; then agent format, lint, mypy
-  and fast tests. Only after all pass: mark M0 done, commit locally, next milestone M1.
-- **LLM use:** Codex / GPT-6 generated configuration and documentation edits from explicit
-  human instructions. Human validation pending. No subagents used; no merge or push.
-
-### 2026-11-20 · M0 formatting follow-up · Codex (GPT-6)
-- **Goal:** resolve the human-reported formatter failure and finish M0 verification/commit.
-- **Done:** applied Ruff's exact two formatting changes in `tests/test_protocol_lock.py` and
-  `tests/unit/test_config.py`. No assertions, test behavior, production code or protocol changed.
-  Updated current verification status to reflect the human's results and generated `uv.lock`.
-- **Files changed:** the two test files above and `HANDOVER.md`.
-- **Verification:** human console output: `uv sync --all-extras` succeeded;
-  `uv run pytest -m "not slow" -q`: 49 passed in 6.61 s, 100% statement/branch data coverage;
-  `uv run ruff check .`: passed. `uv run ruff format --check .` reported exactly the two
-  changes now applied and stopped the human's verification loop before mypy/pre-commit.
-  Agent retry of `uv run mypy src` exited 1 before mypy started: uv cache access denied,
-  same blocker as before. `git diff --check`: passed. No cache workarounds attempted.
-- **Decisions made:** none; formatting only, D-016 remains unchanged.
-- **Open questions raised:** no new research questions; remaining checks require the human terminal.
-- **Next action:** recheck format, run mypy and pre-commit, record the results, then commit on
-  `m0-scaffold`; next implementation milestone M1. No commit, merge or push performed.
-- **LLM use (for the course declaration):** Codex / GPT-6 applied formatter-prescribed whitespace
-  edits and updated this handover. The human ran the checks and supplied console output;
-  code/expected-value review remains pending. No subagents used.
-
-### 2026-11-20 · M0 scaffold · Codex (GPT-6)
-- **Goal:** implement the approved M0 scaffold and commit on `m0-scaffold` after acceptance.
-- **Done:** packaging and all requested runtime/dev dependencies declared in `pyproject.toml`;
-  CPU PyTorch index for Windows/Linux; Appendix A copied verbatim; frozen, extra-forbidding
-  nested config models with immutable tuples, load/hash/lock verification; copied MarketData
-  and historical DataView with guarded row/loc/iloc/date slices and exact-length windows;
-  Typer command tree, frozen-only lock command and milestone stubs; deterministic four-year
-  OHLC/dividend/holiday/IRX and future-poisoning fixtures; config, leakage, CLI and lock tests;
-  README, ignore rules, pre-commit and Windows/Linux CI. No snapshot, strategies or models.
-- **Files changed:** `pyproject.toml`, `configs/protocol.yaml`, `src/aatc/`, `tests/`,
-  `.gitignore`, `.pre-commit-config.yaml`, `.github/workflows/ci.yml`, `README.md`,
-  `docs/DECISIONS.md`, `HANDOVER.md`. `docs/PROTOCOL.md` and `.gitattributes` unchanged.
-- **Verification:** `uv sync --all-extras`, `uv run pytest -m "not slow" -q`,
-  `uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy src`, and
-  `uv run pre-commit run --all-files` each exited 1 before running because uv cache access
-  was denied (see blocker 7). No tests were run, skipped, deleted or marked xfail.
-  Python 3.12 AST parsing, TOML parsing, exact Appendix A comparison and UTF-8/no-BOM/LF
-  checks passed using the available system Python; `git diff --check` passed.
-  These static checks do not substitute for acceptance. No dependency lockfile or commit.
-- **Decisions made:** D-016 (M0 interfaces and explicit authorization to initialize YAML).
-- **Open questions raised:** environment blocker only; existing research confirmations remain open.
-  No conflict in the research specification was found; the stale branch status was corrected.
-- **Next action:** finish M0 checks, review and commit locally; then M1.
-- **LLM use (for the course declaration):** Codex / GPT-6 generated the scaffold, tests and
-  documentation. The human approved the implementation plan via chat. Code, expected test
-  values, and acceptance results have not yet received human review. No subagents used.
-
-### 2026-11-20 · Spec v1.1 · humans + Claude (Opus 5.5)
-- **Goal:** apply spec-driven-development practices (Spec → Context → Plan → Small tasks → Tests → Review).
-- **Done:** AGENTS.md: "documents are the spec", Environment (Windows/LF), patterns to copy, test-first
-  for the critical core, plan required for schedule/strategies, ceremony matched to risk.
-  CODEX_PROMPTS.md: M2 split into test-first M2a + implementation M2b; M4 split into M4a/M4b/M4c;
-  M6 split into M6a/M6b; usage rules ("change the spec, not the chat"). Added `.gitattributes`, `CLAUDE.md`.
-- **Decisions made:** D-015.
-- **Next action:** M0.
-- **LLM use:** Claude (Opus 5.5) proposed and wrote the changes; the team reviews them.
-
-### 2026-11-20 · Spec · humans + Claude (Opus 5.5)
-- **Goal:** prepare the repository kit for agent-driven implementation.
-- **Done:** AGENTS.md, HANDOVER.md, docs/PROTOCOL.md (draft v0.9), docs/TEST_PLAN.md,
-  docs/DECISIONS.md, docs/CODEX_PROMPTS.md.
-- **Verification:** n/a (documents only).
-- **Decisions made:** D-001 … D-014.
-- **Open questions raised:** see the list above.
-- **Next action:** M0.
-- **LLM use:** Claude (Opus 5.5) drafted the kit from the team's proposal v3 and a red-team review;
-  the team must review and confirm every `[CONFIRM]` item.
+### 2026-11-20 · kit v2 · Claude (Opus 5.5) + team
+- **Done:** kit v2 for full-autopilot execution: AGENTS.md, docs/TASKS.md, PROTOCOL (defaults accepted),
+  TEST_PLAN, DECISIONS D-001…D-017, pre-made pyproject/conftest/smoke test/protocol.yaml, setup.ps1.
+- **Verification:** toolchain validated by the kit author (ruff, mypy, pytest, dependency resolution);
+  `setup.ps1` re-runs the checks on the target machine.
+- **LLM use:** Claude (Opus 5.5) wrote the kit from the team's proposal v3 and red-team reviews; the team
+  reviewed the design decisions.

@@ -1,12 +1,12 @@
 # Research Protocol (Pre-registration) — Adaptive AI Trading Strategy Controller
 
-**Status: DRAFT v0.9 — the team freezes it before the first walk-forward run.**
+**Status: PRE-REGISTERED v0.9 — defaults accepted; frozen automatically by task T08 after the dev-period calibration (§9), before any out-of-sample run.**
 
-Freeze record (fill in at freeze):
-date `____` · commit `____` · `configs/protocol.lock` sha256 `____` · approved by `____`
+Freeze record (filled by T08):
+date `____` · λ `____` · epochs `____` · tag `protocol-freeze`
 
-Items marked **[CONFIRM]** are proposed defaults. The team accepts or changes them **before** freezing.
-After the freeze, every change needs a `docs/DECISIONS.md` entry and invalidates earlier runs.
+Defaults marked *(default)* were accepted by the team on 2026-11-20. Only λ and the epochs remain open;
+they are set mechanically by the rules of §9. After the freeze the protocol is never edited (AGENTS.md R4).
 `configs/protocol.yaml` (Appendix A) is the machine-readable source of truth; this document explains it.
 
 ---
@@ -32,10 +32,10 @@ with the same statistics. Flattened-input variants (§7.3) are reported as secon
 - Tickers: SPY, IEF, GLD, SHY. Risk-free proxy: `^IRX`.
 - Source: `yfinance.Ticker(t).history(start, end, auto_adjust=False, actions=True)`;
   index converted to tz-naive calendar dates. `end` is exclusive → pass cutoff + 1 day.
-- Range: 2005-01-01 → cutoff **2026-11-13** inclusive. **[CONFIRM]**
+- Range: 2005-01-01 → cutoff **2026-11-13** inclusive. *(default)*
 - Snapshot: `data/snapshot/{ticker}.parquet` + `manifest.json` (UTC download time, yfinance
   version, rows, first/last date, sha256 per file). Committed to git. All code reads only the snapshot.
-- Stock splits: none expected in range. Any non-zero split ⇒ `aatc data verify` fails; a human decides.
+- Stock splits: none expected in range. Any non-zero split ⇒ `aatc data verify` fails (hard stop).
 
 ## 3. Calendar, schedule, timing
 
@@ -72,7 +72,7 @@ Active set S = {i ∈ E : mom126_i > mom126_SHY}.
 
 - If S = ∅ → 100 % SHY.
 - Else raw `w_i = (1/σ63_i) / Σ_{j∈S} (1/σ63_j)` for i ∈ S; then `w_i ← min(w_i, 0.60)`;
-  `SHY = 1 − Σ w_i`. Excess above the cap goes to SHY, **no redistribution**. **[CONFIRM]**
+  `SHY = 1 − Σ w_i`. Excess above the cap goes to SHY, **no redistribution**. *(default)*
 
 **B — Inverse volatility.** Over E, always invested, SHY = 0.
 Raw `w_i ∝ 1/σ63_i`; cap 0.60 by water-filling: repeat {clip weights above 0.60 to 0.60;
@@ -138,7 +138,7 @@ Linear-flat: Linear(2100→3). MLP-flat: Linear(2100→8) · ReLU · Linear(8→
 
 - Loss over the fold's training decisions (chronological, one full batch):
   `L = −mean(r) + λ·var(r) + γ·mean(T)`, where r = weekly net returns from the simulator at κ = 5 bp.
-  **γ = 0**, because costs are already inside r. **[CONFIRM]**
+  **γ = 0**, because costs are already inside r. *(default)*
 - λ comes from §9. The same λ is used for all models and for CEQ.
 - AdamW, lr 1e-3, weight decay 1e-2 on g_θ only, gradient-norm clip 1.0, epochs `E_model` from §9.
   No early stopping during walk-forward.
@@ -149,11 +149,11 @@ Linear-flat: Linear(2100→3). MLP-flat: Linear(2100→8) · ReLU · Linear(8→
 ## 9. Dev-period calibration (once, then frozen; data ≤ 2012-12-31 only)
 
 - **λ:** grid {0.5, 1, 2, 4, 8, 16, 32, 64}. Fit static-optimal on all dev decisions and pick the λ whose
-  static-optimal annualized net volatility is closest to **10 %** (ties → larger λ). **[CONFIRM target]**
+  static-optimal annualized net volatility is closest to **10 %** (ties → larger λ). *(default target)*
 - **Epochs:** per model class; dev-train = decisions with exit ≤ 2010-12-31; dev-val = decisions in
   2011–2012 with exit ≤ 2012-12-31; seeds 0–2; choose E ∈ {100, 300, 1000} minimizing mean dev-val
   **loss** (never Sharpe).
-- Output goes to `results/calibration/`; a human copies the values into `protocol.yaml`, then freezes.
+- Output goes to `results/calibration/`; task T08 copies the values into `protocol.yaml` and freezes it.
 
 ## 10. Walk-forward and evaluation
 

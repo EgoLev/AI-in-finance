@@ -15,6 +15,8 @@ Fast suite = `pytest -m "not slow"`, under 60 s.
   opens with overnight gaps, monthly dividends on two assets, a few weekday holidays (including a
   Friday holiday and a Monday holiday). Same schema as the real snapshot.
 - `real_snapshot`: loads `data/snapshot/` (slow tests only; skip with a clear message if missing).
+- `tmp_path` (pre-made override in the kit): workspace-local temp dir under `.pytest_tmp/`. Tests must use it
+  for files; never `tempfile.mkdtemp`, `TemporaryDirectory` or `tmp_path_factory` (D-017).
 - `poison_after(market, t_star, seed)`: copy of the market where every value after `t_star`
   (prices, dividends, IRX) is replaced by random garbage of the same dtype and shape.
 
@@ -146,7 +148,7 @@ These are the "does the machine work at all" experiments, run on synthetic data 
 
 - Mini walk-forward run twice → identical allocation hashes.
 - **Golden regression:** metrics of the synthetic mini run are compared with `tests/golden/mini_metrics.json`
-  (1e-9). Updating it requires `pytest --update-golden` and human approval recorded in HANDOVER.
+  (1e-9). Updating it requires `pytest --update-golden` and a `docs/DECISIONS.md` entry explaining why.
 - `protocol.yaml` validates against the schema (unknown or missing keys fail).
 - When `frozen: true`: sha256(protocol.yaml) == `configs/protocol.lock`.
 - No research constant is hard-coded: a grep test fails on known literals (126, 63, 0.60, 5e-4) inside
@@ -159,12 +161,15 @@ These are the "does the machine work at all" experiments, run on synthetic data 
 - Optional GitHub Actions workflow: `uv sync` + fast suite + ruff + mypy on every push.
 - Coverage report (`pytest-cov`); fail under 90 % for the modules listed in AGENTS.md.
 
-## 13. Human checks (automated tests cannot replace these)
+## 13. Automated spot-check and optional human review
 
-- **Hand spot-check** of three decision weeks in a spreadsheet straight from raw prices: sleeve A and B
-  weights and the holding-period return. Suggested Fridays: 2008-10-10, 2020-03-20, 2022-06-17.
-  Check weights and arithmetic only, never performance.
-- Look at the plots: sleeve weights over time, `q_A == q_B` frequency, allocation heatmaps per model,
-  wealth curves, turnover over time. Anything that looks too smooth or too good gets investigated before
-  it gets reported.
-- Read one full `manifest.json` and confirm it identifies the exact code, data and protocol.
+- **`test_spot_check_dates` (slow):** for the Fridays 2008-10-10, 2020-03-20 and 2022-06-17, recompute
+  sleeve A and B weights and the holding-period return with a deliberately naive, independent
+  implementation inside the test (plain Python loops over raw snapshot prices and dividends, no project
+  code except the snapshot loader) and compare with the production code (1e-12). This replaces a manual
+  spreadsheet check. It checks weights and arithmetic only, never performance.
+- **Frozen tests:** before every commit after T02/T05, `git diff --diff-filter=MD --name-only
+  <frozen-commit> HEAD -- <frozen test paths>` prints nothing (AGENTS.md "Frozen tests").
+- **Optional human review at the end (recommended before the presentation):** sleeve weights over time,
+  `q_A == q_B` frequency, allocation heatmaps, wealth curves, one full `manifest.json`, and every
+  `[auto]` entry in `docs/DECISIONS.md`.

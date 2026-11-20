@@ -1,21 +1,32 @@
-.venv/
-.uv-cache/
-.env
-.env.*
-!.env.example
+# Python / tooling
 __pycache__/
 *.py[cod]
-*.egg-info/
-.pytest_cache/
+.venv/
+.uv-cache/
 .pytest_tmp/
+.pytest_cache/
 .mypy_cache/
 .ruff_cache/
 .hypothesis/
 .coverage
 .coverage.*
-coverage.xml
 htmlcov/
+*.egg-info/
 build/
 dist/
-results/runs/
 .ipynb_checkpoints/
+
+# Experiment outputs: runs are large and immutable; final results are committed
+results/runs/
+results/cache/
+
+# Secrets and local settings
+.env
+.env.*
+*.local.toml
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
