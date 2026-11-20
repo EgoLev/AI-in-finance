@@ -81,3 +81,32 @@ and at every hard stop. Rationale: saves human time on low-risk sequencing while
 exactly where integrity depends on it: approving the tests that judge the code, and freezing the
 protocol before any out-of-sample run. The team must also be able to explain and defend every
 component in the presentation.
+
+**D-017 · 2026-11-20 · Accepted · Human-requested workspace-local uv cache.**
+Decision: configure `[tool.uv] cache-dir = ".uv-cache"` in `pyproject.toml` and ignore
+`.uv-cache/`. The human explicitly authorized this exception to the machine's default
+no-workaround rule after uv could not access its default cache. No existing cache was copied.
+Rationale: let uv use a writable cache inside this workspace without changing research settings.
+Consequences: the original HANDOVER sync/pre-commit and **synced** checkpoint is historical;
+the human's M0 fix-up request now explicitly authorizes checks and commits on `auto/s1`.
+Provenance: reconstructed from HANDOVER.md; `git log -S "D-017" --oneline --all` finds only
+the kit v1.2 commit adding HANDOVER references, not a committed D-017 decision entry.
+
+**D-018 · 2026-11-20 · Accepted · M0 config and historical-view interfaces.**
+Decision: initialize `configs/protocol.yaml` verbatim from Appendix A, as explicitly requested
+by the human in the M0 task. Keep `frozen: false`, nullable calibration values, and the research
+document unchanged. All config models forbid extra keys and are frozen; sequence fields use
+tuples so their contents cannot be mutated. `aatc protocol lock` only writes a sibling hash
+after a human sets `frozen: true`; it never sets that flag or chooses calibration values.
+MarketData owns copied frames. DataView contains only rows through its inclusive decision
+close; per-ticker `.loc`, `.iloc`, row and date-slice access reject explicit future bounds.
+Positional indexing is relative to visible history, and open-ended slices expose only that
+history. Exported pandas results are detached historical copies. Windows require the full
+requested history. Auxiliary ticker calendars may differ; M1 handles IRX alignment/staleness.
+Rationale: preserve the draft research design while making accidental future access and
+shared-data mutation observable in M0 tests. The human approved the M0 implementation plan.
+Consequences: decision code uses DataView; full snapshot exports are for I/O and causal
+vectorized code. No research parameter, return calculation, or finance model is introduced.
+Recovery note: restored verbatim from `07844b3` except the identifier. Kit v1.2 (`af15ce5`)
+overwrote the original M0 D-016 with the autopilot D-016, which remains unchanged above.
+Historical M0 session-log references to D-016 refer to this recovered D-018.
