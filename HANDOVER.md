@@ -1,4 +1,8 @@
-## T12 robustness complete — continue T13
+## Project complete — T00–T13
+
+Final report: `notebooks/report.ipynb` (executed, final artifacts only). Reproduction and results:
+`README.md`; all final raw-byte hashes: `results/final/artifacts.json`; validation record:
+`results/final/verification.json`. Final release tags: **m7** and **v1.0**. No hard stop remains.
 
 Human reported "T10 finished" on 2026-11-22. Independent audit passed for production run
 `20261120T214021068584Z_3b073a5`: 14 folds × 4 admitted models × 10 seeds = 560 complete jobs;
@@ -7,7 +11,7 @@ all seed ensembles, targets, stitching and exact continuous simulator replay (52
 Run bytes and modification times are unchanged; no training was rerun. Audit code:
 `scripts/diagnostics/verify_t10.py`; committed provenance/timing: `results/t10_manifest_summary.json`.
 
-### T10 interruptions and timing (Europe/Bratislava, UTC+01:00)
+### T10 deliberate stops and timing (Europe/Bratislava, UTC+01:00)
 
 | Session prefix | Start | Last observed progress / end | Fold / complete jobs | Duration evidence |
 |---|---|---|---|---|
@@ -100,12 +104,12 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 ## Current state
 
 - **Last updated:** 2026-11-22 by Codex (GPT-6)
-- **Next task:** T13 report, reproducibility and final full-suite review
+- **Next task:** none — project complete
 - **Protocol:** FROZEN v1.0; tag protocol-freeze; never edit protocol/YAML/lock
 - **Data snapshot:** downloaded and verified; ETF dates 2005-01-03 through 2026-11-13 (5,502 each)
 - **Latest run_id:** 20261120T214021068584Z_3b073a5 (production T10 complete and verified)
 
-### T09 done; T10 prepared for human execution
+### Archived preparation: T09 done; T10 prepared for human execution
 
 Implementation commit 3894da2 and runtime evidence 73da92d are pushed. The single scratch fold
 and resource-only extrapolation completed; the human resolved the correctly raised >8h stop
@@ -222,7 +226,7 @@ change; no research setting was changed to gain admission.
 | T10 | Walk-forward real run | done | tag m5 | 560 jobs, hashes/bytes/stitching verified; timing lower bound ≥9.009839 h |
 | T11 | Primary evaluation | done | this session | all paths/vertices/exclusions, paired CIs and registered placebo |
 | T12 | Robustness + 2022 case study | done | tag m6 | all costs/weekdays/seeds/folds; hard stop 4 passed; no Transformer B-to-A shift in 2022 |
-| T13 | Report, reproducibility, final review | todo | | tag v1.0 |
+| T13 | Report, reproducibility, final review | done | tags m7 / v1.0 | executed report, reproduction, LLM disclosure; full 240/fast 196 pass |
 
 ## Frozen test commits
 
@@ -300,7 +304,24 @@ change; no research setting was changed to gain admission.
   wealth curves and null draws are committed in `results/final/`. 722 Friday periods, execution
   2013-01-07 through final exit 2026-11-09; snapshot cutoff remains 2026-11-13.
 
-## Open issues (non-blocking)
+## Open issues and minor findings (non-blocking)
+
+- Final full suite: **240 passed/936.89 s**; final fast suite: **196 passed/23.57 s**.
+  Format/lint/strict mypy (36 files) pass; required core coverage is ≥90% (walkforward 96%).
+  All T13 control metrics are exactly identical to T08 despite nine versus two workers.
+- First full run: 238 passed, two non-frozen T10 log assertions failed (745.56 s); all numerical
+  resume/hash checks and every control passed, core walkforward coverage 95%. D-045 fixes stale
+  logging-cache setup in those tests using caplog's API; numerical assertions remain unchanged.
+  Raw control evidence: results/controls/t13-first-full.json; every metric equals T08 exactly.
+- Frozen property judges retain 30 pandas weekday deprecation warnings; no tolerance or judge edit.
+- Windows notebook execution emits library warnings about the selector helper thread and local
+  Jupyter TCP transport; execution succeeds with workspace-local caches.
+- START_HERE.md is historical kit onboarding. README.md contains current final reproduction steps.
+- Overall full-suite coverage is 87%; the ≥90% target applies to the named core modules and all
+  meet it. Evaluation writers have lower automated coverage; real tables/plots were independently
+  audited and the executed report was checked. No coverage threshold or test was weakened.
+- Full training reproduction mode is prepared for a future explicit human run, not launched during
+  this session. Original raw runs remain gitignored and need to be retained locally for raw audits.
 
 - Current: exact end times of three deliberate human T10 stops cannot be recovered from repository
   evidence. Completion and integrity verified independently; no rerun needed. Earlier
@@ -317,6 +338,30 @@ change; no research setting was changed to gain admission.
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-22 · T13 report and final review · Codex / GPT-6
+- **Done:** executed artifact-only notebook with results, all sensitivities/2022 evidence, controls,
+  concepts 1–8, limitations, every decision and LLM disclosure. Offline report reproduction verifies
+  snapshot/protocol/final hashes; separate explicit human full-training mode creates a new immutable
+  run and compares all registered CSV tables, preserving committed results. It was not launched.
+- **Verification:** final report executes headlessly with nbclient; final 2 report/provenance tests
+  passed/1.95 s after refreshing metadata/hashes and enforcing LF in notebook serialization.
+  Format/lint/strict mypy (36 source files), BOM check, causal-operation search, frozen-judge and
+  protocol diffs pass. Final full suite **240 passed/936.89 s**; fast **196 passed/23.57 s**;
+  required core coverage ≥90% (walkforward 96%). T13 controls equal every T08 metric exactly;
+  raw full-scope evidence/provenance archived in results/controls/t13.json. First full failure
+  preserved separately; logging-order regression subset 5 passed/47.88 s after D-045.
+- **Packaging:** D-046 fixes Windows CSV newlines, with a writer regression. Final generated text
+  is LF; all five normalized T11 CSVs are byte-identical to their existing Git versions. Raw runs
+  and numeric results were never rewritten. Final artifact inventory uses raw-byte SHA256.
+- **Self-review:** R1–R10 checked; reports read only final artifacts, no performance-based selection,
+  no optional candidate re-admission, no new calibration or production T10 training. Minor findings
+  listed above; exact human stop times remain unknown and elapsed compute time stays a lower bound.
+- **LLM use (course declaration):** Codex / GPT-6 generated report builder/notebook, reproduction and
+  hash-inventory scripts, report tests, README, final documentation and LLM-use compilation. Verified
+  against committed primary/robustness tables, artifact hashes, headless execution, static import
+  restrictions, causal/frozen-source audit, full/fast suites and repository quality gates. The
+  human clarified deliberate T10 stops; no accidental crash or specific unobserved stop time is inferred.
 
 ### 2026-11-22 · T12 robustness and 2022 case · Codex / GPT-6
 - **Done:** 2/10 bp re-simulation of all 52 paths; all five weekdays/eight non-neural policies,

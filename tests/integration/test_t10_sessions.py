@@ -25,9 +25,12 @@ def controlled_ram(monkeypatch):
 
 
 @pytest.mark.parametrize("interruption", [KeyboardInterrupt, MemoryError], ids=["ctrlc", "oom"])
-def test_interrupt_resume(tmp_path, monkeypatch, interruption):
+def test_interrupt_resume(tmp_path, monkeypatch, caplog, interruption):
     monkeypatch.setattr(wf, "repository_state", lambda: ("abc1234", False))
-    monkeypatch.setattr(wf.LOGGER, "level", logging.INFO)
+    # Use the logging API: assigning .level leaves isEnabledFor's prior-test cache stale.
+    caplog.set_level(logging.WARNING, logger=wf.LOGGER.name)
+    assert not wf.LOGGER.isEnabledFor(logging.INFO)
+    caplog.set_level(logging.INFO, logger=wf.LOGGER.name)
     root = tmp_path / "runs"
     baseline_id = wf.run_walkforward(root=root, synthetic=True, workers=1)
     reference = root / baseline_id

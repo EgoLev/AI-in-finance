@@ -437,3 +437,22 @@ including the actual turnover at the first observation of each year. The fixed 2
 uses execution-year membership. B-to-A summaries give first/last targets and all weekly move counts,
 without choosing a favorable subperiod; case plots place realized wealth at exits. This implements
 the required sensitivities and does not change the frozen protocol or use OOS data for tuning.
+
+**D-045 · 2026-11-22 · Accepted · [auto] Fix order-dependent test logging configuration.**
+The first T13 full suite passed all controls, numerical resume/byte/hash checks and core coverage,
+but two non-frozen interruption tests failed only when asserting INFO text in their cache log.
+They assigned logger.level directly, leaving isEnabledFor's cached result from preceding tests.
+Use caplog.set_level (the logging API), explicitly warm the disabled INFO cache first and keep
+the existing file-content assertion. No production code or numerical output changes. Preserve
+the first full-run control archive (238 passed, 2 failed, 745.56 s), rerun the order-dependent
+subset and then the required complete suite. This repairs test isolation without weakening a judge
+or retrying a control to reinstate an excluded model; exclusions remain frozen.
+
+**D-046 · 2026-11-22 · Accepted · [auto] Final artifact line-ending portability.**
+The final packaging audit found five generated T11 CSVs using pandas' Windows CRLF default,
+while Git correctly committed LF under the unchanged .gitattributes. Raw working-copy hashes
+would therefore fail in a fresh checkout. Explicitly emit LF CSVs, assert LF in the synthetic
+writer regression, and normalize generated final text to LF before publishing its raw-byte
+inventory. Existing CSV content is byte-identical to Git after newline normalization; no number
+or research result is recalculated. Immutable raw-run artifacts and their raw-byte hashes remain
+unchanged. This is artifact packaging, not a new statistical convention or weaker hash check.

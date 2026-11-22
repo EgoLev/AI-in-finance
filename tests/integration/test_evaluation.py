@@ -116,5 +116,7 @@ def test_saved_path_writer_exclusions_and_no_overwrite(tmp_path, monkeypatch, st
         excluded = table[table.status == "excluded"]
         assert set(excluded.policy) == {"mlp_flat", "lstm"}
         assert excluded.sharpe.isna().all() and excluded.vertex_share.isna().all()
+    for csv in (tmp_path / "results/final").glob("*.csv"):
+        assert b"\r\n" not in csv.read_bytes(), csv.name
     with pytest.raises(FileExistsError):
         primary.write_primary("synthetic")

@@ -1,0 +1,46 @@
+{
+  "primary_gate": true,
+  "robustness_gate": true,
+  "cost_monotonicity_all_policies": true,
+  "friday_matches_original": true,
+  "seed_ensembles_and_vertices": true,
+  "simplex_allocations_and_exposures": true,
+  "all_folds_and_exclusions_reported": true,
+  "protocol_and_frozen_judges_unchanged": true,
+  "new_production_training_runs": 0,
+  "core_coverage_percent": {
+    "src/aatc/data/__init__.py": 100.0,
+    "src/aatc/data/calendar.py": 90.69767441860465,
+    "src/aatc/data/development.py": 100.0,
+    "src/aatc/data/returns.py": 100.0,
+    "src/aatc/data/snapshot.py": 92.45283018867924,
+    "src/aatc/data/verify.py": 100.0,
+    "src/aatc/data/view.py": 97.88732394366197,
+    "src/aatc/features/__init__.py": 100.0,
+    "src/aatc/features/daily.py": 100.0,
+    "src/aatc/features/normalizer.py": 100.0,
+    "src/aatc/features/sequences.py": 100.0,
+    "src/aatc/portfolio/__init__.py": 100.0,
+    "src/aatc/portfolio/simulator.py": 100.0,
+    "src/aatc/schedule.py": 100.0,
+    "src/aatc/strategies/__init__.py": 100.0,
+    "src/aatc/strategies/sleeves.py": 96.20253164556962,
+    "src/aatc/walkforward.py": 96.0212201591512
+  },
+  "final_controls_identical_to_t08": true,
+  "limitations": [
+    "Unknown exact ends of human T10 stops; wall time is a lower bound",
+    "Fresh full-training reproduction was prepared but not executed",
+    "Optional bootstrap coverage simulation/universe/neural-weekday/permutation omitted"
+  ],
+  "full_suite": {
+    "passed": 240,
+    "seconds": 936.89,
+    "command": "uv run pytest -q"
+  },
+  "fast_suite": {
+    "passed": 196,
+    "seconds": 23.57,
+    "command": "uv run pytest -m \"not slow\" -q"
+  }
+}

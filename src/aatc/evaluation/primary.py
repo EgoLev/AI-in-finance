@@ -164,7 +164,7 @@ def write_primary(run_id: str, output: Path = Path("results/final")) -> dict[str
             "status": "excluded",
             "exclusion_reason": reason,
         }
-    table.to_csv(output / "ladder.csv", index=False)
+    table.to_csv(output / "ladder.csv", index=False, lineterminator="\n")
     (output / "ladder.md").write_text(markdown_table(table), encoding="utf-8", newline="\n")
     try:
         check_deltas(dict(zip(table.policy, table.delta_sharpe_vs_static, strict=True)))
@@ -192,7 +192,7 @@ def write_primary(run_id: str, output: Path = Path("results/final")) -> dict[str
         delta_null = null - base
         percentiles = (delta_null <= observed).mean(axis=0) * 100
         pd.DataFrame(delta_null, columns=["delta_sharpe", "delta_ceq"]).to_csv(
-            output / "placebo.csv", index=False
+            output / "placebo.csv", index=False, lineterminator="\n"
         )
         write_json(
             output / "primary_point_estimates.json",
@@ -241,7 +241,7 @@ def write_primary(run_id: str, output: Path = Path("results/final")) -> dict[str
                     }
                 )
     cis = pd.DataFrame(ci_rows)
-    cis.to_csv(output / "confidence_intervals.csv", index=False)
+    cis.to_csv(output / "confidence_intervals.csv", index=False, lineterminator="\n")
     (output / "confidence_intervals.md").write_text(
         markdown_table(cis), encoding="utf-8", newline="\n"
     )
@@ -277,7 +277,7 @@ def write_primary(run_id: str, output: Path = Path("results/final")) -> dict[str
         index=pd.DatetimeIndex(np.concatenate([data["execution"][:1], data["exit"]])),
     )
     wealth.index.name = "date"
-    wealth.to_csv(output / "wealth.csv")
+    wealth.to_csv(output / "wealth.csv", lineterminator="\n")
     pd.DataFrame(
         {
             "decision": data["decision"],
@@ -286,7 +286,7 @@ def write_primary(run_id: str, output: Path = Path("results/final")) -> dict[str
             "risk_free": rf,
             **paths,
         }
-    ).to_csv(output / "weekly_returns.csv", index=False)
+    ).to_csv(output / "weekly_returns.csv", index=False, lineterminator="\n")
     fig, ax = plt.subplots(figsize=(11, 5))
     for name in ("ew", "static_optimal", "linear_ensemble", "mlp_ensemble", "transformer_ensemble"):
         ax.plot(wealth.index, wealth[name], label=name)
