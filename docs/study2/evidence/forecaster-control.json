@@ -1,0 +1,620 @@
+{
+  "DONE.json": {
+    "SE": 0.026249225197382993,
+    "forecaster": "HAR-RV",
+    "mean_QLIKE_improvement": -7.506610884100553,
+    "note": "pre-registered HAR fallback is the sole failed-forecaster exception",
+    "passed": true,
+    "synthetic_passed": false
+  },
+  "archived_at_utc": "2026-11-22T19:55:30.359420+00:00",
+  "manifest_sha256": "5cc9dc8904f00aacfbfde9861a17d3e4b8a7dba73f0300d673a22154bfe4c728",
+  "sessions": [
+    {
+      "end": {
+        "elapsed_is_lower_bound": false,
+        "end_utc": "2026-11-22T19:55:10.099302+00:00",
+        "wall_seconds": 102.23500000004424
+      },
+      "start": {
+        "free_ram_bytes": 4355977216,
+        "host": "LAPTOP-N7STKSEP",
+        "pid": 17120,
+        "start_utc": "2026-11-22T19:53:27.874887+00:00"
+      }
+    }
+  ],
+  "status": {
+    "done": 20,
+    "hashes_verified": true,
+    "manifest": {
+      "created_at_utc": "2026-11-22T19:53:27.870620+00:00",
+      "host": "LAPTOP-N7STKSEP",
+      "provenance": {
+        "CPU": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+        "GPU": "only forecaster may use GPU; see each forecaster hardware record",
+        "OS": "Windows-11-10.0.26200-SP0",
+        "data_manifest_sha256": {
+          "data/snapshot/manifest.json": "8dbb8a67aa5a720f266b6457368d6204d77eb0c2ce4fad5242602bdbfbb2ea74",
+          "data/study2/breadth/manifest.json": "944258a985875a6498f166ff88af7d12f922f3b626ab56b0ae6e99cfbe537be3",
+          "data/study2/french/manifest.json": "cb64fca15331f2da77b4256048e73cf662f17afc1a7e40cc4e2d08824e7ef98d",
+          "data/study2/french10/manifest.json": "42737fd31e8755f55316f5513e749e3a1aadb75b3c34fd8782644220bed06b0a",
+          "data/study2/primary_global/manifest.json": "bbf75bc643cff4f6a02e6ad0e99d484e00157c660fc51bfdc13f1e3e16609dc4",
+          "data/study2/risk/manifest.json": "de9829b5c9ef5e7dbdef8b0c40c5d77bdeb4eb4272378c93527b0f80c4e91bfe",
+          "data/study2/sealed/manifest.json": "8e2ffbafe3b44400bb1b14dce578f31234bf95a1a88e910f56c630f41ebfcfe1",
+          "data/study2/sealed_k/manifest.json": "f3e17ed431d566cc2556c9febf70bd7f4787d537d24b092ebe862daa15ff5eaf"
+        },
+        "dirty": true,
+        "dtype": "float32",
+        "forecaster_hardware": {
+          "CUDA": "12.4",
+          "default_environment_sha256": {
+            "pyproject.toml": "3567873133c9deac9d744ec276ecfe011deca8b0cd3a5ed4fdb6d842251b913d",
+            "uv.lock": "3217b3b448557bfeb4b756bf46560d2492bdc571c9db7a27be16f7b428e29c15"
+          },
+          "device": "cuda",
+          "gpu_query": "NVIDIA GeForce RTX 3050 4GB Laptop GPU, 555.97, 4096 MiB, [N/A]",
+          "host": "LAPTOP-N7STKSEP",
+          "identical": true,
+          "peak_vram_bytes": 77417472,
+          "reproducibility_scope": "same GPU type and software stack only; not cross-GPU bit equivalence",
+          "spec": {
+            "batch_size": 256,
+            "clip": 1.0,
+            "decay": 0.0001,
+            "floor": 1e-12,
+            "hidden": 32,
+            "horizon": 5,
+            "lookback": 60,
+            "lr": 0.001,
+            "seed": 12345,
+            "stride": 5,
+            "windows": [
+              5,
+              22
+            ]
+          },
+          "state_sha256": [
+            "bbd2013c3f2d9f8c24a9ecd51d43f642a46e104501c0932c6577f4e769855a79",
+            "bbd2013c3f2d9f8c24a9ecd51d43f642a46e104501c0932c6577f4e769855a79"
+          ],
+          "synthetic_only": true,
+          "timestamp_utc": "2026-11-22T19:05:34.301317+00:00",
+          "torch_version": "2.6.0+cu124"
+        },
+        "git_sha": "b41817ecc97b10cd4ecdd6c1687f77d2f2b40fd5",
+        "model_seeds": [
+          12345
+        ],
+        "protocol_sha256": "d27b7129a09ebabcf80552240d72a8381163453abcf7e42b9f0431c74fd68c1c",
+        "sources": {
+          "src/aatc/study2/__init__.py": "54dfb7054428380f8d2078fcb5b9e85e18e476802005adcdc8bf1cd90a4c5c57",
+          "src/aatc/study2/accounting.py": "1b56bc6e026e0498a9e4c34333b187e1851f2b0ba4a1f7013378456a87508ce9",
+          "src/aatc/study2/artifacts.py": "99b44073cc52ebb1c4697dc7b22c205511dfe663741aca780f69597036497e30",
+          "src/aatc/study2/data.py": "3da243d43a57b268ddc7a4d1d5b6a3a4ab89c9c2d05ae4f1ffe4ba15daa79679",
+          "src/aatc/study2/forecast_guards.py": "40aec52ae7ba7c70ce43230a2425ea0e6b88ad66d517bc408fd6061e6b738bff",
+          "src/aatc/study2/forecaster.py": "673d18227c912635dc966a2aff759b2ce8128be3ac194109e0b3235fcf2664d6",
+          "src/aatc/study2/french.py": "f32cbc11be1a59c848d01e39e675eba78332bd91a212f585bfb57bf1fae65eba",
+          "src/aatc/study2/inputs.py": "4258a148b17fe14a261cdeb9c9b63f84c8584fbb3dc6796e4b33a776faf7f0d0",
+          "src/aatc/study2/policy.py": "11e7faccc339405c7cf994046067123056439ed683007081d1d278372184cfdc",
+          "src/aatc/study2/risk.py": "e3f4a9af88a03837a1e49a24db8253c7cb1692cb3f3ee1c380e5062750002cef",
+          "src/aatc/study2/runner.py": "be7c3d6644b2539a25f9d5797c49947b4cc786fafb5629abff55a62a06e25cce",
+          "src/aatc/study2/seal.py": "08104722a88e6f1adc0f424a91a0403e43ce278c288655b6d23334e423af377d",
+          "src/aatc/study2/workflow.py": "a55f7ef1b50fa6b01416bbeec95c4d2d6219829f1d9cf2c193da91c87e177753"
+        },
+        "torch_threads_per_worker": 1,
+        "torch_version": "2.6.0+cu124"
+      },
+      "signature": "224914138cd8a4663086d6fe2d12e0533c11792d088760ba8ba3a4818922beea",
+      "step": "forecaster-control",
+      "synthetic": false,
+      "units": [
+        {
+          "device": "cuda",
+          "epochs": 5,
+          "id": "GARCH-2000",
+          "kind": "forecaster-control",
+          "seed": 2000
+        },
+        {
+          "device": "cuda",
+          "epochs": 5,
+          "id": "GARCH-2001",
+          "kind": "forecaster-control",
+          "seed": 2001
+        },
+        {
+          "device": "cuda",
+          "epochs": 5,
+          "id": "GARCH-2002",
+          "kind": "forecaster-control",
+          "seed": 2002
+        },
+        {
+          "device": "cuda",
+          "epochs": 5,
+          "id": "GARCH-2003",
+          "kind": "forecaster-control",
+          "seed": 2003
+        },
+        {
+          "device": "cuda",
+          "epochs": 5,
+          "id": "GARCH-2004",
+          "kind": "forecaster-control",
+          "seed": 2004
+        },
+        {
+          "device": "cuda",
+          "epochs": 5,
+          "id": "GARCH-2005",
+          "kind": "forecaster-control",
+          "seed": 2005
+        },
+        {
+          "device": "cuda",
+          "epochs": 5,
+          "id": "GARCH-2006",
+          "kind": "forecaster-control",
+          "seed": 2006
+        },
+        {
+          "device": "cuda",
+          "epochs": 5,
+          "id": "GARCH-2007",
+          "kind": "forecaster-control",
+          "seed": 2007
+        },
+        {
+          "device": "cuda",
+          "epochs": 5,
+          "id": "GARCH-2008",
+          "kind": "forecaster-control",
+          "seed": 2008
+        },
+        {
+          "device": "cuda",
+          "epochs": 5,
+          "id": "GARCH-2009",
+          "kind": "forecaster-control",
+          "seed": 2009
+        },
+        {
+          "device": "cuda",
+          "epochs": 5,
+          "id": "GARCH-2010",
+          "kind": "forecaster-control",
+          "seed": 2010
+        },
+        {
+          "device": "cuda",
+          "epochs": 5,
+          "id": "GARCH-2011",
+          "kind": "forecaster-control",
+          "seed": 2011
+        },
+        {
+          "device": "cuda",
+          "epochs": 5,
+          "id": "GARCH-2012",
+          "kind": "forecaster-control",
+          "seed": 2012
+        },
+        {
+          "device": "cuda",
+          "epochs": 5,
+          "id": "GARCH-2013",
+          "kind": "forecaster-control",
+          "seed": 2013
+        },
+        {
+          "device": "cuda",
+          "epochs": 5,
+          "id": "GARCH-2014",
+          "kind": "forecaster-control",
+          "seed": 2014
+        },
+        {
+          "device": "cuda",
+          "epochs": 5,
+          "id": "GARCH-2015",
+          "kind": "forecaster-control",
+          "seed": 2015
+        },
+        {
+          "device": "cuda",
+          "epochs": 5,
+          "id": "GARCH-2016",
+          "kind": "forecaster-control",
+          "seed": 2016
+        },
+        {
+          "device": "cuda",
+          "epochs": 5,
+          "id": "GARCH-2017",
+          "kind": "forecaster-control",
+          "seed": 2017
+        },
+        {
+          "device": "cuda",
+          "epochs": 5,
+          "id": "GARCH-2018",
+          "kind": "forecaster-control",
+          "seed": 2018
+        },
+        {
+          "device": "cuda",
+          "epochs": 5,
+          "id": "GARCH-2019",
+          "kind": "forecaster-control",
+          "seed": 2019
+        }
+      ]
+    },
+    "state": "complete",
+    "step": "forecaster-control",
+    "total": 20
+  },
+  "units": [
+    {
+      "arrays_sha256": "ec27102955ea12f716584c32040472f977b57d61996fc9a8e7275f68719839e8",
+      "metrics": {
+        "QLIKE_improvement": -7.445172589746812,
+        "device": "cuda",
+        "dtype": "float32",
+        "torch_version": "2.6.0+cu124"
+      },
+      "peak_rss_bytes": 1107447808,
+      "seconds": 4.76600000000326,
+      "unit": {
+        "device": "cuda",
+        "epochs": 5,
+        "id": "GARCH-2000",
+        "kind": "forecaster-control",
+        "seed": 2000
+      }
+    },
+    {
+      "arrays_sha256": "91ea39048602d151896d03e85b6ff5d47db6fa3067227f86a7e8aeb30589c521",
+      "metrics": {
+        "QLIKE_improvement": -7.5997551805070795,
+        "device": "cuda",
+        "dtype": "float32",
+        "torch_version": "2.6.0+cu124"
+      },
+      "peak_rss_bytes": 1107763200,
+      "seconds": 3.7189999999827705,
+      "unit": {
+        "device": "cuda",
+        "epochs": 5,
+        "id": "GARCH-2001",
+        "kind": "forecaster-control",
+        "seed": 2001
+      }
+    },
+    {
+      "arrays_sha256": "dfaa82d147104ad4a28283793e2ee4889d0a5836af74e72fd99c50cad5845927",
+      "metrics": {
+        "QLIKE_improvement": -7.519777061383659,
+        "device": "cuda",
+        "dtype": "float32",
+        "torch_version": "2.6.0+cu124"
+      },
+      "peak_rss_bytes": 1107570688,
+      "seconds": 3.687000000034459,
+      "unit": {
+        "device": "cuda",
+        "epochs": 5,
+        "id": "GARCH-2002",
+        "kind": "forecaster-control",
+        "seed": 2002
+      }
+    },
+    {
+      "arrays_sha256": "45ded18ae33a78bd250f447e60b38b892472c3e04df3a3b675b6408b44d2db64",
+      "metrics": {
+        "QLIKE_improvement": -7.667525028323438,
+        "device": "cuda",
+        "dtype": "float32",
+        "torch_version": "2.6.0+cu124"
+      },
+      "peak_rss_bytes": 1108635648,
+      "seconds": 3.6560000000172295,
+      "unit": {
+        "device": "cuda",
+        "epochs": 5,
+        "id": "GARCH-2003",
+        "kind": "forecaster-control",
+        "seed": 2003
+      }
+    },
+    {
+      "arrays_sha256": "9a64eb2dc4404d4d577a4a180c072dcad857cdb615f5a83bbf542ab43685be95",
+      "metrics": {
+        "QLIKE_improvement": -7.593538857400113,
+        "device": "cuda",
+        "dtype": "float32",
+        "torch_version": "2.6.0+cu124"
+      },
+      "peak_rss_bytes": 1107316736,
+      "seconds": 3.655999999959022,
+      "unit": {
+        "device": "cuda",
+        "epochs": 5,
+        "id": "GARCH-2004",
+        "kind": "forecaster-control",
+        "seed": 2004
+      }
+    },
+    {
+      "arrays_sha256": "3b7038a521e5366fe281e955a8995c9a4925c7d615068a2740c42e9383c1af33",
+      "metrics": {
+        "QLIKE_improvement": -7.508539929959744,
+        "device": "cuda",
+        "dtype": "float32",
+        "torch_version": "2.6.0+cu124"
+      },
+      "peak_rss_bytes": 1107582976,
+      "seconds": 3.672000000020489,
+      "unit": {
+        "device": "cuda",
+        "epochs": 5,
+        "id": "GARCH-2005",
+        "kind": "forecaster-control",
+        "seed": 2005
+      }
+    },
+    {
+      "arrays_sha256": "ee90fc03adfccc53d2ae7864b6be99a4fd13e1147e4e478622f855309e19f49d",
+      "metrics": {
+        "QLIKE_improvement": -7.1554994627978425,
+        "device": "cuda",
+        "dtype": "float32",
+        "torch_version": "2.6.0+cu124"
+      },
+      "peak_rss_bytes": 1107533824,
+      "seconds": 3.6709999999729916,
+      "unit": {
+        "device": "cuda",
+        "epochs": 5,
+        "id": "GARCH-2006",
+        "kind": "forecaster-control",
+        "seed": 2006
+      }
+    },
+    {
+      "arrays_sha256": "d38bf9af0f79e3e0852f9837d44dac00a788ea11edecc6e98e8e83e9c71f2a2b",
+      "metrics": {
+        "QLIKE_improvement": -7.426142427422575,
+        "device": "cuda",
+        "dtype": "float32",
+        "torch_version": "2.6.0+cu124"
+      },
+      "peak_rss_bytes": 1107615744,
+      "seconds": 3.7040000000270084,
+      "unit": {
+        "device": "cuda",
+        "epochs": 5,
+        "id": "GARCH-2007",
+        "kind": "forecaster-control",
+        "seed": 2007
+      }
+    },
+    {
+      "arrays_sha256": "c427f6193a2e317cb846591f5fe513296ee09ab1853b7157ead3c95a4a6ebc79",
+      "metrics": {
+        "QLIKE_improvement": -7.649629894209741,
+        "device": "cuda",
+        "dtype": "float32",
+        "torch_version": "2.6.0+cu124"
+      },
+      "peak_rss_bytes": 1107111936,
+      "seconds": 3.23499999998603,
+      "unit": {
+        "device": "cuda",
+        "epochs": 5,
+        "id": "GARCH-2008",
+        "kind": "forecaster-control",
+        "seed": 2008
+      }
+    },
+    {
+      "arrays_sha256": "73b674581848c889cc294d3a1066e43a9b23540969a10017ab685aac6e8d026c",
+      "metrics": {
+        "QLIKE_improvement": -7.544671236280291,
+        "device": "cuda",
+        "dtype": "float32",
+        "torch_version": "2.6.0+cu124"
+      },
+      "peak_rss_bytes": 1107243008,
+      "seconds": 3.702999999979511,
+      "unit": {
+        "device": "cuda",
+        "epochs": 5,
+        "id": "GARCH-2009",
+        "kind": "forecaster-control",
+        "seed": 2009
+      }
+    },
+    {
+      "arrays_sha256": "facef202ba94099735078dd23b818cb4d151ddd29f70379c918912d53d12fc2f",
+      "metrics": {
+        "QLIKE_improvement": -7.464860976649363,
+        "device": "cuda",
+        "dtype": "float32",
+        "torch_version": "2.6.0+cu124"
+      },
+      "peak_rss_bytes": 1107943424,
+      "seconds": 3.6869999999762513,
+      "unit": {
+        "device": "cuda",
+        "epochs": 5,
+        "id": "GARCH-2010",
+        "kind": "forecaster-control",
+        "seed": 2010
+      }
+    },
+    {
+      "arrays_sha256": "ea74bf74dae32ec99040d62ab058c75a78e5d21fffb44c70823d48a0ecdb9960",
+      "metrics": {
+        "QLIKE_improvement": -7.428074767790084,
+        "device": "cuda",
+        "dtype": "float32",
+        "torch_version": "2.6.0+cu124"
+      },
+      "peak_rss_bytes": 1106976768,
+      "seconds": 3.7179999999934807,
+      "unit": {
+        "device": "cuda",
+        "epochs": 5,
+        "id": "GARCH-2011",
+        "kind": "forecaster-control",
+        "seed": 2011
+      }
+    },
+    {
+      "arrays_sha256": "b0fd7e49e56081596fe050525d0829bdc279bbd6916fc4b0e6d69e64022e5600",
+      "metrics": {
+        "QLIKE_improvement": -7.5553393196663965,
+        "device": "cuda",
+        "dtype": "float32",
+        "torch_version": "2.6.0+cu124"
+      },
+      "peak_rss_bytes": 1107525632,
+      "seconds": 3.1880000000237487,
+      "unit": {
+        "device": "cuda",
+        "epochs": 5,
+        "id": "GARCH-2012",
+        "kind": "forecaster-control",
+        "seed": 2012
+      }
+    },
+    {
+      "arrays_sha256": "94107f48a0a85bdeca5eafb79896aa7d88c5506ee86893ad074f86f5b37ce5a8",
+      "metrics": {
+        "QLIKE_improvement": -7.503498387095666,
+        "device": "cuda",
+        "dtype": "float32",
+        "torch_version": "2.6.0+cu124"
+      },
+      "peak_rss_bytes": 1108115456,
+      "seconds": 3.2660000000032596,
+      "unit": {
+        "device": "cuda",
+        "epochs": 5,
+        "id": "GARCH-2013",
+        "kind": "forecaster-control",
+        "seed": 2013
+      }
+    },
+    {
+      "arrays_sha256": "6af1167eb42799b451c7c91909e71a786be8f005302e21ea0384ef7defbbd9f8",
+      "metrics": {
+        "QLIKE_improvement": -7.536735704276447,
+        "device": "cuda",
+        "dtype": "float32",
+        "torch_version": "2.6.0+cu124"
+      },
+      "peak_rss_bytes": 1107353600,
+      "seconds": 3.35999999998603,
+      "unit": {
+        "device": "cuda",
+        "epochs": 5,
+        "id": "GARCH-2014",
+        "kind": "forecaster-control",
+        "seed": 2014
+      }
+    },
+    {
+      "arrays_sha256": "188e11ae3bbd95e82e08300744184a7661443b873d26b9aea816e4bcae79266c",
+      "metrics": {
+        "QLIKE_improvement": -7.56558822524586,
+        "device": "cuda",
+        "dtype": "float32",
+        "torch_version": "2.6.0+cu124"
+      },
+      "peak_rss_bytes": 1107021824,
+      "seconds": 3.7189999999827705,
+      "unit": {
+        "device": "cuda",
+        "epochs": 5,
+        "id": "GARCH-2015",
+        "kind": "forecaster-control",
+        "seed": 2015
+      }
+    },
+    {
+      "arrays_sha256": "157cc293d1ae4f4f0f8c24d5bb78ab7380bdacaee6b214ddf47552a5e288d5dd",
+      "metrics": {
+        "QLIKE_improvement": -7.355335120996557,
+        "device": "cuda",
+        "dtype": "float32",
+        "torch_version": "2.6.0+cu124"
+      },
+      "peak_rss_bytes": 1107578880,
+      "seconds": 3.672000000020489,
+      "unit": {
+        "device": "cuda",
+        "epochs": 5,
+        "id": "GARCH-2016",
+        "kind": "forecaster-control",
+        "seed": 2016
+      }
+    },
+    {
+      "arrays_sha256": "2e9da665d7c565332105893840061595c1be097ad937811bedf2a2b0808fc3fe",
+      "metrics": {
+        "QLIKE_improvement": -7.566288663088531,
+        "device": "cuda",
+        "dtype": "float32",
+        "torch_version": "2.6.0+cu124"
+      },
+      "peak_rss_bytes": 1108156416,
+      "seconds": 3.8130000000237487,
+      "unit": {
+        "device": "cuda",
+        "epochs": 5,
+        "id": "GARCH-2017",
+        "kind": "forecaster-control",
+        "seed": 2017
+      }
+    },
+    {
+      "arrays_sha256": "42136343854aab053183c3cda6cbac6bb41f4d803f2ffbfee5767448edfbeaed",
+      "metrics": {
+        "QLIKE_improvement": -7.417241776939584,
+        "device": "cuda",
+        "dtype": "float32",
+        "torch_version": "2.6.0+cu124"
+      },
+      "peak_rss_bytes": 1107243008,
+      "seconds": 3.0,
+      "unit": {
+        "device": "cuda",
+        "epochs": 5,
+        "id": "GARCH-2018",
+        "kind": "forecaster-control",
+        "seed": 2018
+      }
+    },
+    {
+      "arrays_sha256": "d553ccacff59efcf5488a6e57769354e693ac8b0bdaa15ee693896c1a7a883dc",
+      "metrics": {
+        "QLIKE_improvement": -7.629003072231244,
+        "device": "cuda",
+        "dtype": "float32",
+        "torch_version": "2.6.0+cu124"
+      },
+      "peak_rss_bytes": 1107722240,
+      "seconds": 3.5630000000237487,
+      "unit": {
+        "device": "cuda",
+        "epochs": 5,
+        "id": "GARCH-2019",
+        "kind": "forecaster-control",
+        "seed": 2019
+      }
+    }
+  ]
+}

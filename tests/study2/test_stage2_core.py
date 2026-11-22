@@ -12,11 +12,11 @@ from aatc.config import load_protocol
 from aatc.portfolio.simulator import combine, simulate
 from aatc.study2.accounting import engine
 from aatc.study2.artifacts import read_arrays, write_arrays
-from aatc.study2.forecaster import ForecastSpec, Pool, ewma, fit_volatility, qlike
+from aatc.study2.forecaster import ForecastSpec, Pool, Volatility, ewma, fit_volatility, qlike
 from aatc.study2.inputs import breadth_signals, capped_inverse
 from aatc.study2.policy import Policy, fit_policy
 from aatc.study2.seal import digest
-from aatc.study2.workflow import control_data, plan
+from aatc.study2.workflow import control_data, plan, validation_loss
 
 pytestmark = pytest.mark.unit
 
@@ -148,3 +148,19 @@ def test_initial_control_plan_preserves_registered_grid_and_all_datasets():
             "transformer",
             "linear_flat",
         }
+
+
+def test_dev_qlike_equal_asset_mean_uses_settled_daily_validation_only():
+    dates = pd.bdate_range("1900-01-01", periods=100)
+    fspec = ForecastSpec(lookback=3, horizon=2, stride=1, windows=(1, 2))
+    pool = Pool(
+        {"a": pd.Series(1.0, index=dates), "b": pd.Series(2.0, index=dates)}, dates[-1], fspec
+    )
+
+    class Constant(Volatility):
+        def forward(self, x):
+            return torch.zeros(len(x), dtype=torch.float32)
+
+    # Forecast variance=exp(0)=1; realized variances2 and8; equal asset mean=4-log(4).
+    score = validation_loss(Constant(fspec), pool, dates[50], ["a", "b"], "cpu")
+    assert score == pytest.approx(4 - np.log(4), abs=1e-12)

@@ -2,6 +2,37 @@
 
 This separate log preserves the Study 1 v1.1 documentation and export hashes.
 
+**D-064 · 2026-11-22 · BLOCKED · [auto] Required Linear risk gate.**
+All20 registered datasets1000–1019 finished once with the fixed HAR fallback. A1a mean annual
+deltaCEQ0.018073497582882236, SE0.024845587880423032 passes <=+2SE. A1b mean
+0.03287649192362197, SE0.03897374461768631 does not exceed +2SE0.07794748923537262:
+required Linear risk control fails. Preserve all units, dataset-level outcomes, provenance and
+session times; stop research immediately per D-060 and AGENTS hard stop3. No repair, retry,
+runner-up, model substitution, new calibration, freeze/tag, scratch or real launch follows.
+Read-only replay of saved allocations/returns/sleeves through the original accounting reproduced
+every delta bit-exactly (maximum error0, zero fits); no partial output was used. All supervisors/
+workers are stopped and locks released. Commit the blocked state/evidence after quality gates.
+Remaining implementation, policy calibration, resource gate and launch prep are explicitly
+unfinished because this mandatory gate failed; no launch-ready claim or manufactured freeze.
+
+**D-063 · 2026-11-22 · [auto] Completed initial gates and predeclared HAR choice.**
+Initial A1a/A1b inherited controls passed once; preserve every unit and all20 noise datasets in
+the separate evidence exports. Dev-only forecaster checkpoint scoring is daily; stride5 applies
+training only, corrected before the first real dev fit. Dev selection chose5 epochs. The first
+20-epoch GPU fit took28.031s, projecting0.05326h total kernel/fit cost under the disclosed date/
+window method; setup/I/O uncertainty remains. No controller runtime gate is resolved by this.
+The20-dataset nonlinear GARCH LSTM control failed: mean EWMA-minus-LSTM QLIKE improvement
+-7.50661, SE0.0262492. Apply the explicit pre-registered HAR-RV fallback; do not retry, tune or
+re-admit the LSTM. This is the sole explicit forecaster-failure exception under D-060.
+For the registered risk control, precompute OLS predictor/settled-target rows once, then use
+exact prefix least squares in training and freeze coefficients at train end for test forecasts.
+Hand tests compare it to the existing HAR implementation and future-poison its training prefix.
+Keep all20 dataset seeds1000–1019,20 warmup/256 scored/160 train weeks, raw independent legacy
+noise, decision-known VIX, conditional-mean correction, lambda.5 and thresholds unchanged.
+Test required models in ladder order, Linear first; each model's aggregate must satisfy both
+A1a mean deltaCEQ<=+2SE and A1b>+2SE. A failed policy gate stops immediately, no repairs/retries.
+Save each variant's synthetic OOS targets/returns/sleeves for read-only replay without refitting.
+
 **D-062 · 2026-11-22 · [auto] Before-control checks and inherited epoch rule.**
 The original docs/plans/t06.md explicitly requires the largest registered epoch candidate for
 initial controls. Use1000 for every initial policy-control trajectory, not the later Study1

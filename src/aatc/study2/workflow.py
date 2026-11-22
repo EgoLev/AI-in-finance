@@ -6,7 +6,7 @@ import json
 import math
 import platform
 import time
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from pathlib import Path
 from typing import Any, cast
 
@@ -20,6 +20,7 @@ from aatc.study2.accounting import engine
 from aatc.study2.forecaster import ForecastSpec, Pool, Volatility, ewma, fit_volatility, qlike
 from aatc.study2.inputs import draft, load_pool
 from aatc.study2.policy import Batch, fit_policy
+from aatc.study2.risk_control import fit_case
 
 Array = npt.NDArray[np.float64]
 
@@ -122,6 +123,23 @@ def plan(root: Path, step: str, *, synthetic: bool = False) -> list[dict[str, An
             for seed in range(20)
         ]
         return units
+    if step in ("risk-linear", "risk-mlp", "risk-transformer"):
+        completed(root, "controls-A1a")
+        completed(root, "controls-A1b")
+        choice = completed(root, "forecaster-control")
+        c = spec["risk_control"]
+        name = step.split("-", 1)[1]
+        return [
+            dict(
+                id=f"dataset-{seed}",
+                kind="risk-control",
+                model=name,
+                seed=seed,
+                family=choice["forecaster"],
+                epochs=max(load_protocol().training.epoch_grid),
+            )
+            for seed in range(c["first_seed"], c["first_seed"] + c["datasets"])
+        ]
     raise RuntimeError(
         f"{step}: implementation/prerequisite gate incomplete; no research run authorized"
     )
@@ -166,7 +184,12 @@ def calibrate_forecaster(root: Path, unit: dict[str, Any]) -> tuple[dict[str, An
         checkpoints=tuple(spec["risk"]["forecaster_epoch_grid"]),
     )
     fit_seconds = time.monotonic() - started
-    validation = Pool(load_pool(root, dev_end), dev_end, fspec, normalizer=(pool.mean, pool.std))
+    validation = Pool(
+        load_pool(root, dev_end),
+        dev_end,
+        replace(fspec, stride=1),
+        normalizer=(pool.mean, pool.std),
+    )
     arrays: dict[str, Any] = dict(mean=pool.mean, std=pool.std)
     metrics = []
     for epoch, state in checkpoints.items():
@@ -385,6 +408,14 @@ def perform(root: Path, unit: dict[str, Any]) -> tuple[dict[str, Any], dict[str,
                 decay=0.01,
             )
         return {key: value.detach().cpu().numpy() for key, value in model.state_dict().items()}, {}
+    if unit["kind"] == "risk-control":
+        config = load_protocol(root / "configs/protocol.yaml")
+        spec = {
+            **draft(root),
+            "annualization": config.evaluation.annualization,
+            "lookback": config.features.lookback_days,
+        }
+        return fit_case(unit["seed"], unit["model"], spec, config, unit["family"])
     handlers = {
         "forecaster-calibration": calibrate_forecaster,
         "forecaster-control": forecaster_control,
@@ -411,6 +442,22 @@ def finalize(root: Path, step: str, records: list[dict[str, Any]]) -> dict[str, 
             passed=True,
             note="pre-registered HAR fallback is the sole failed-forecaster exception",
         )
+    if step.startswith("risk-"):
+        summary: dict[str, Any] = {}
+        for variant in ("A1a", "A1b"):
+            values = np.array([record["metrics"][variant] for record in records])
+            mean = float(values.mean())
+            se = float(values.std(ddof=1) / np.sqrt(len(values)))
+            summary[variant] = dict(
+                mean_delta_CEQ=mean,
+                SE=se,
+                passed=mean <= 2 * se if variant == "A1a" else mean > 2 * se,
+                datasets=len(values),
+                deltas=values.tolist(),
+            )
+        summary["passed"] = summary["A1a"]["passed"] and summary["A1b"]["passed"]
+        summary["reason"] = "registered risk CEQ criteria: A1a<=+2SE, A1b>+2SE; no retries"
+        return summary
     if step.startswith("controls-"):
         sequence = {
             r["unit"]["model"]: r["metrics"]["delta_sharpe"]

@@ -1,0 +1,254 @@
+{
+  "DONE.json": {
+    "arrays_sha256": "9e22158364a48ca386538259f28f00f48cbd29683781f9c42c48041f3259b98d",
+    "checkpoints": [
+      {
+        "QLIKE": 0.39859717692842483,
+        "epochs": 5
+      },
+      {
+        "QLIKE": 0.44292334255624394,
+        "epochs": 10
+      },
+      {
+        "QLIKE": 0.41625177004655395,
+        "epochs": 20
+      }
+    ],
+    "dev_end": "2012-12-31",
+    "dtype": "float32",
+    "fit_seconds": 28.03100000001723,
+    "hardware": {
+      "CUDA": "12.4",
+      "default_environment_sha256": {
+        "pyproject.toml": "3567873133c9deac9d744ec276ecfe011deca8b0cd3a5ed4fdb6d842251b913d",
+        "uv.lock": "3217b3b448557bfeb4b756bf46560d2492bdc571c9db7a27be16f7b428e29c15"
+      },
+      "device": "cuda",
+      "gpu_query": "NVIDIA GeForce RTX 3050 4GB Laptop GPU, 555.97, 4096 MiB, [N/A]",
+      "host": "LAPTOP-N7STKSEP",
+      "identical": true,
+      "peak_vram_bytes": 77417472,
+      "reproducibility_scope": "same GPU type and software stack only; not cross-GPU bit equivalence",
+      "spec": {
+        "batch_size": 256,
+        "clip": 1.0,
+        "decay": 0.0001,
+        "floor": 1e-12,
+        "hidden": 32,
+        "horizon": 5,
+        "lookback": 60,
+        "lr": 0.001,
+        "seed": 12345,
+        "stride": 5,
+        "windows": [
+          5,
+          22
+        ]
+      },
+      "state_sha256": [
+        "bbd2013c3f2d9f8c24a9ecd51d43f642a46e104501c0932c6577f4e769855a79",
+        "bbd2013c3f2d9f8c24a9ecd51d43f642a46e104501c0932c6577f4e769855a79"
+      ],
+      "synthetic_only": true,
+      "timestamp_utc": "2026-11-22T19:05:34.301317+00:00",
+      "torch_version": "2.6.0+cu124"
+    },
+    "host": "LAPTOP-N7STKSEP",
+    "projected_total_forecaster_hours": 0.05325554706405578,
+    "runtime_method": "dev time/window, annual date spans; includes dev/control/annual fits",
+    "runtime_stop": false,
+    "selected_epochs": 5,
+    "torch_version": "2.6.0+cu124",
+    "train_end": "2010-12-31",
+    "train_windows": 49904
+  },
+  "archived_at_utc": "2026-11-22T19:55:29.495340+00:00",
+  "manifest_sha256": "9754c840a5912a860430306428fbdf340869792b6cfda8390ac7236193652aea",
+  "sessions": [
+    {
+      "end": {
+        "elapsed_is_lower_bound": false,
+        "end_utc": "2026-11-22T19:49:41.931216+00:00",
+        "wall_seconds": 33.73399999999674
+      },
+      "start": {
+        "free_ram_bytes": 4367282176,
+        "host": "LAPTOP-N7STKSEP",
+        "pid": 24404,
+        "start_utc": "2026-11-22T19:49:08.191777+00:00"
+      }
+    }
+  ],
+  "status": {
+    "done": 1,
+    "hashes_verified": true,
+    "manifest": {
+      "created_at_utc": "2026-11-22T19:49:08.188777+00:00",
+      "host": "LAPTOP-N7STKSEP",
+      "provenance": {
+        "CPU": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+        "GPU": "only forecaster may use GPU; see each forecaster hardware record",
+        "OS": "Windows-11-10.0.26200-SP0",
+        "data_manifest_sha256": {
+          "data/snapshot/manifest.json": "8dbb8a67aa5a720f266b6457368d6204d77eb0c2ce4fad5242602bdbfbb2ea74",
+          "data/study2/breadth/manifest.json": "944258a985875a6498f166ff88af7d12f922f3b626ab56b0ae6e99cfbe537be3",
+          "data/study2/french/manifest.json": "cb64fca15331f2da77b4256048e73cf662f17afc1a7e40cc4e2d08824e7ef98d",
+          "data/study2/french10/manifest.json": "42737fd31e8755f55316f5513e749e3a1aadb75b3c34fd8782644220bed06b0a",
+          "data/study2/primary_global/manifest.json": "bbf75bc643cff4f6a02e6ad0e99d484e00157c660fc51bfdc13f1e3e16609dc4",
+          "data/study2/risk/manifest.json": "de9829b5c9ef5e7dbdef8b0c40c5d77bdeb4eb4272378c93527b0f80c4e91bfe",
+          "data/study2/sealed/manifest.json": "8e2ffbafe3b44400bb1b14dce578f31234bf95a1a88e910f56c630f41ebfcfe1",
+          "data/study2/sealed_k/manifest.json": "f3e17ed431d566cc2556c9febf70bd7f4787d537d24b092ebe862daa15ff5eaf"
+        },
+        "dirty": true,
+        "dtype": "float32",
+        "forecaster_hardware": {
+          "CUDA": "12.4",
+          "default_environment_sha256": {
+            "pyproject.toml": "3567873133c9deac9d744ec276ecfe011deca8b0cd3a5ed4fdb6d842251b913d",
+            "uv.lock": "3217b3b448557bfeb4b756bf46560d2492bdc571c9db7a27be16f7b428e29c15"
+          },
+          "device": "cuda",
+          "gpu_query": "NVIDIA GeForce RTX 3050 4GB Laptop GPU, 555.97, 4096 MiB, [N/A]",
+          "host": "LAPTOP-N7STKSEP",
+          "identical": true,
+          "peak_vram_bytes": 77417472,
+          "reproducibility_scope": "same GPU type and software stack only; not cross-GPU bit equivalence",
+          "spec": {
+            "batch_size": 256,
+            "clip": 1.0,
+            "decay": 0.0001,
+            "floor": 1e-12,
+            "hidden": 32,
+            "horizon": 5,
+            "lookback": 60,
+            "lr": 0.001,
+            "seed": 12345,
+            "stride": 5,
+            "windows": [
+              5,
+              22
+            ]
+          },
+          "state_sha256": [
+            "bbd2013c3f2d9f8c24a9ecd51d43f642a46e104501c0932c6577f4e769855a79",
+            "bbd2013c3f2d9f8c24a9ecd51d43f642a46e104501c0932c6577f4e769855a79"
+          ],
+          "synthetic_only": true,
+          "timestamp_utc": "2026-11-22T19:05:34.301317+00:00",
+          "torch_version": "2.6.0+cu124"
+        },
+        "git_sha": "b41817ecc97b10cd4ecdd6c1687f77d2f2b40fd5",
+        "model_seeds": [
+          12345
+        ],
+        "protocol_sha256": "d27b7129a09ebabcf80552240d72a8381163453abcf7e42b9f0431c74fd68c1c",
+        "sources": {
+          "src/aatc/study2/__init__.py": "54dfb7054428380f8d2078fcb5b9e85e18e476802005adcdc8bf1cd90a4c5c57",
+          "src/aatc/study2/accounting.py": "1b56bc6e026e0498a9e4c34333b187e1851f2b0ba4a1f7013378456a87508ce9",
+          "src/aatc/study2/artifacts.py": "99b44073cc52ebb1c4697dc7b22c205511dfe663741aca780f69597036497e30",
+          "src/aatc/study2/data.py": "3da243d43a57b268ddc7a4d1d5b6a3a4ab89c9c2d05ae4f1ffe4ba15daa79679",
+          "src/aatc/study2/forecast_guards.py": "40aec52ae7ba7c70ce43230a2425ea0e6b88ad66d517bc408fd6061e6b738bff",
+          "src/aatc/study2/forecaster.py": "673d18227c912635dc966a2aff759b2ce8128be3ac194109e0b3235fcf2664d6",
+          "src/aatc/study2/french.py": "f32cbc11be1a59c848d01e39e675eba78332bd91a212f585bfb57bf1fae65eba",
+          "src/aatc/study2/inputs.py": "4258a148b17fe14a261cdeb9c9b63f84c8584fbb3dc6796e4b33a776faf7f0d0",
+          "src/aatc/study2/policy.py": "11e7faccc339405c7cf994046067123056439ed683007081d1d278372184cfdc",
+          "src/aatc/study2/risk.py": "e3f4a9af88a03837a1e49a24db8253c7cb1692cb3f3ee1c380e5062750002cef",
+          "src/aatc/study2/runner.py": "be7c3d6644b2539a25f9d5797c49947b4cc786fafb5629abff55a62a06e25cce",
+          "src/aatc/study2/seal.py": "08104722a88e6f1adc0f424a91a0403e43ce278c288655b6d23334e423af377d",
+          "src/aatc/study2/workflow.py": "a55f7ef1b50fa6b01416bbeec95c4d2d6219829f1d9cf2c193da91c87e177753"
+        },
+        "torch_threads_per_worker": 1,
+        "torch_version": "2.6.0+cu124"
+      },
+      "signature": "ca124ec06ee1062af180f0cc7f6214e669b13890e5a43819679d073585edb796",
+      "step": "forecaster-calibration",
+      "synthetic": false,
+      "units": [
+        {
+          "device": "cuda",
+          "id": "dev-through-2010",
+          "kind": "forecaster-calibration"
+        }
+      ]
+    },
+    "state": "complete",
+    "step": "forecaster-calibration",
+    "total": 1
+  },
+  "units": [
+    {
+      "arrays_sha256": "9e22158364a48ca386538259f28f00f48cbd29683781f9c42c48041f3259b98d",
+      "metrics": {
+        "checkpoints": [
+          {
+            "QLIKE": 0.39859717692842483,
+            "epochs": 5
+          },
+          {
+            "QLIKE": 0.44292334255624394,
+            "epochs": 10
+          },
+          {
+            "QLIKE": 0.41625177004655395,
+            "epochs": 20
+          }
+        ],
+        "dev_end": "2012-12-31",
+        "dtype": "float32",
+        "fit_seconds": 28.03100000001723,
+        "hardware": {
+          "CUDA": "12.4",
+          "default_environment_sha256": {
+            "pyproject.toml": "3567873133c9deac9d744ec276ecfe011deca8b0cd3a5ed4fdb6d842251b913d",
+            "uv.lock": "3217b3b448557bfeb4b756bf46560d2492bdc571c9db7a27be16f7b428e29c15"
+          },
+          "device": "cuda",
+          "gpu_query": "NVIDIA GeForce RTX 3050 4GB Laptop GPU, 555.97, 4096 MiB, [N/A]",
+          "host": "LAPTOP-N7STKSEP",
+          "identical": true,
+          "peak_vram_bytes": 77417472,
+          "reproducibility_scope": "same GPU type and software stack only; not cross-GPU bit equivalence",
+          "spec": {
+            "batch_size": 256,
+            "clip": 1.0,
+            "decay": 0.0001,
+            "floor": 1e-12,
+            "hidden": 32,
+            "horizon": 5,
+            "lookback": 60,
+            "lr": 0.001,
+            "seed": 12345,
+            "stride": 5,
+            "windows": [
+              5,
+              22
+            ]
+          },
+          "state_sha256": [
+            "bbd2013c3f2d9f8c24a9ecd51d43f642a46e104501c0932c6577f4e769855a79",
+            "bbd2013c3f2d9f8c24a9ecd51d43f642a46e104501c0932c6577f4e769855a79"
+          ],
+          "synthetic_only": true,
+          "timestamp_utc": "2026-11-22T19:05:34.301317+00:00",
+          "torch_version": "2.6.0+cu124"
+        },
+        "host": "LAPTOP-N7STKSEP",
+        "projected_total_forecaster_hours": 0.05325554706405578,
+        "runtime_method": "dev time/window, annual date spans; includes dev/control/annual fits",
+        "runtime_stop": false,
+        "selected_epochs": 5,
+        "torch_version": "2.6.0+cu124",
+        "train_end": "2010-12-31",
+        "train_windows": 49904
+      },
+      "peak_rss_bytes": 1209708544,
+      "seconds": 32.25,
+      "unit": {
+        "device": "cuda",
+        "id": "dev-through-2010",
+        "kind": "forecaster-calibration"
+      }
+    }
+  ]
+}

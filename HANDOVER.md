@@ -1,34 +1,62 @@
-## Study 2 stage 2 in progress — D-060 [human]
+## HUMAN ACTION: Study 2 runs
 
-Human stage1 review is complete. Branch `study2`; Study1 v1.1 and default CPU project/lock remain
-unchanged. Full instruction: docs/study2/D-060-human.md; normative revision at top of
-docs/study2/PROTOCOL.md; implementation plan docs/plans/study2-stage2.md. The previous stage1
-review summary is archived in docs/study2/history/STAGE1_HANDOVER.md.
+### ⛔ BLOCKED — required Linear risk control failed (D-060)
 
-D-060: five policy seeds; lean float32 LSTM (market+10 industries+ETFs, stride5, checkpoints5/10/20),
-isolated optional CUDA12.4; all controllers/simulator/calibration CPU float64. K=A1b with C=EWJ,
-Linear+Transformer/seeds0–4; EWU/EWC remain sealed/unused. Optional A1c after A1a/A1b/K, fixed
-cap.25, no dev sleeve selection, no Nov28 condition. Fast-suite target90s. Human sessions may
-exceed8h; >2h prerequisites go to HUMAN ACTION; measured forecaster>4h or A1a+A1b+K>40h at10GiB stops.
+**Do not launch, repair, retry or continue Study2 training.** D-060 [human] explicitly says:
+"A failed control is a hard stop: record and stop, never repair or retry."
+All 20 registered Linear risk datasets finished once; hashes verified. A1b failed the required
+mean delta CEQ > +2 SE condition. A1a passed its no-detectable-gain condition.
 
-Implemented/tested foundation: original accounting code objects with private dimension bindings;
-fresh controllers, bounded input construction and D/breadth sleeve scaffolding; lean streaming
-forecaster/benchmarks, separate hashed ten-industry snapshot; atomic per-unit runner and Windows
-Job Object/sleep supervisor (`scripts/run_study2.ps1`). GPU probe on RTX3050/driver555.97,
-torch2.6.0+cu124: two synthetic fits have identical hashes. Default pyproject/uv.lock hashes match.
-Five synthetic long-step interrupt/resume tests passed, including actual fit-state outputs and
-one/two-worker identity (235.74s); no partial output counted. Two production-input/controller
-future-poisoning cases passed for all architectures (6.11s); forecaster trained-state poison passed.
+| Variant | Mean annualized delta CEQ | SE across 20 datasets | 2 SE | Gate |
+|---|---:|---:|---:|---|
+| A1a | 0.018073497583 | 0.024845587880 | 0.049691175761 | Pass: mean <= 2 SE |
+| A1b | 0.032876491924 | 0.038973744618 | 0.077947489235 | **Fail: mean does not exceed 2 SE** |
 
-**Next authorized work:** initial inherited A1a controls, then A1b, once only. Expected under2h
-per step (docs/study2/STAGE2_RUNTIME.md). Initial epochs1000 for all models follow the original
-T06 plan's largest registered candidate; lr.001/decay.01. No research control has started yet.
-After any failed policy control: preserve it, record BLOCKED, commit/push and stop, never repair
-or retry. If controls pass, continue remaining forecaster/risk/calibration/measurement/freeze gates.
+The A1b point estimate is positive; the pre-registered detection threshold was not met.
+Evidence: docs/study2/evidence/risk-linear.json and risk-linear-replay.json. All 20 saved
+synthetic OOS allocation/return/sleeve paths (96 weeks/variant/dataset) replay CEQ differences
+**bit-exactly**, using the original shared accounting, with zero refits and no partial output.
+Raw immutable units remain locally under results/study2/runs/risk-linear/ (gitignored).
+The supervisor and lock are inactive; all child processes stopped and temporary sleep inhibition
+was released. No failing control was repaired or repeated.
 
-**Not ready for human launch.** Still not frozen; no study2-freeze tag, real scratch fold,
-walk-forward, performance statistic or unseal. Remaining handlers and evidence are explicitly
-pending; no launch-ready claim. Forecaster control has only its registered HAR-fallback exception.
+### Completed before this stop
+
+- D-060 [human] recorded verbatim; lean config/protocol revision; independent ten-industry snapshot.
+- Isolated CUDA12.4 environment (torch2.6.0+cu124), same-GPU two-fit identity on RTX3050; default
+  CPU pyproject/uv.lock and every Study1 v1.1 numerical/protocol/result/frozen-test byte preserved.
+- New dimension-aware policies/input/forecaster scaffolding and atomic Windows long-step engine.
+  Original combine/simulate/loss code objects execute with private dimensions, no old-module changes.
+- All five synthetic long-step stop/resume/one-two-worker cases passed; full production-input
+  and all-controller trained-state future poisoning passed for A1a/A1b.
+- Initial inherited A1a/A1b overfit, last-day, sequence and Linear noise gates passed once.
+  Full outcomes and timing/resource provenance are in docs/study2/evidence/controls-A1a.json
+  and controls-A1b.json.
+- Dev forecaster fit: 49,904 windows, 20 epochs, 28.031 seconds; daily dev QLIKE mechanically
+  selected 5 epochs (training <= 2010, validation <= 2012). The four-hour fit-cost gate did not trigger.
+- Nonlinear GARCH LSTM control failed: mean EWMA-minus-LSTM QLIKE improvement -7.506610884101,
+  SE 0.026249225197. The explicit pre-registered **HAR-RV fallback** was fixed; no LSTM retry or
+  tuning. This forecaster exception does not override the subsequent Linear-policy hard stop.
+
+### Incomplete — not frozen or ready for launch
+
+Risk MLP/Transformer controls, dev policy calibration/post-selection gates, remaining production
+handlers, scratch folds, measured controller 40-hour runtime gate, final freeze/lock/tag and per-run
+launch preparation are **not complete**. No `study2-freeze` tag exists. No real walk-forward,
+real test-period performance analysis or confirmation unseal ran. EWJ/EWU/EWC remain sealed.
+Optional A1c has not run. Do not treat the foundation launcher as permission for a real run.
+
+Human review of the failed Linear risk gate is required before further research work. There is
+no automatic next training action and no valid start/resume command for bypassing this stop.
+Read-only status: `powershell -File scripts/run_study2.ps1 -Step risk-linear -Status`.
+Its own start/resume is latched off by BLOCKED.json. Other step handlers remain implementation
+scaffolding; do not invoke them to continue past the hard stop.
+
+The requested eventual order (forecaster GPU alongside A1a CPU; A1b; explicit unseal then K;
+optional human-launched A1c), exact production commands, other-machine assignments and final
+runtime/RAM tips remain pending the unresolved gate. No launch-ready commands are fabricated.
+The normative D-060 revision, decisions and plan document what was implemented and what remains.
+Latest verification/session details are below; branch `study2`, Study1/main/v1.1 unchanged.
 
 ## Study 1 human to-do (preserved)
 
@@ -405,6 +433,32 @@ change; no research setting was changed to gain admission.
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-22 — Study 2 mandatory Linear risk hard stop · Codex / GPT-6
+
+- **Executed once:** Initial inherited A1a/A1b controls passed (28 units each). Dev-only GPU
+  forecaster selection chose 5 epochs; the nonlinear GARCH forecaster control failed across
+  20 datasets, fixing the explicitly registered HAR fallback without retry. The required Linear
+  risk control then finished all 20 datasets and failed A1b's mean delta CEQ > +2 SE gate:
+  mean 0.032876491924, SE 0.038973744618. A1a passed its no-detectable-gain condition.
+- **Stopped:** D-064 records D-060/AGENTS hard stop 3. No repair, retry, remaining risk-model fit,
+  policy calibration, scratch fold, real walk-forward, freeze/tag or unseal followed. Supervisor
+  and descendants stopped, lock released, idle-sleep inhibition released. Implementation and
+  launch preparation remain unfinished; no launch-ready claim is made.
+- **Evidence:** Committed scalar/source/hash/session exports in docs/study2/evidence/ retain
+  every completed unit. Read-only replay verified all 20 risk unit hashes and reproduced each
+  variant's saved-path CEQ difference bit-exactly, with zero fits and no partial output. Raw
+  immutable synthetic arrays remain under the ignored results/study2 namespace. Session times
+  are preserved per step; the risk-control session took 43.297 seconds.
+- **Quality:** Final fast suite 266 passed, 52 slow deselected, 24.41 seconds; the 30 pre-existing
+  pandas warnings remain. Format/lint, strict mypy (51 source files), source-boundary guard and
+  protected Study 1/frozen-test checks pass. Earlier actual synthetic supervisor (5 cases) and
+  production-input/controller poisoning (2 cases) acceptance evidence remains valid. No failed
+  research control was repeated as a software check.
+- **LLM use:** Codex (GPT-6) generated the synthetic risk generator/control, immutable evidence
+  exports, replay audit, hand-case/regression tests and blocked-state documentation from the
+  registered design. Verified conditional means, HAR prefix equivalence/poisoning, quote timing,
+  hash completeness, saved-path accounting, threshold calculations and preservation gates.
 
 ### 2026-11-22 — Study2 stage2 foundation · Codex / GPT-6
 

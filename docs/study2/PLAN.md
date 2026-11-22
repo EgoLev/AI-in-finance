@@ -2,6 +2,13 @@
 
 ## Stage2 execution under D-060 (authoritative over historical stage1 table)
 
+**BLOCKED under D-064: required Linear risk gate failed.** Initial A1a/A1b inherited controls,
+dev forecaster checkpoint selection and the nonlinear forecaster control were executed once;
+the latter fixed the pre-registered HAR fallback. Linear risk testing then completed20 datasets,
+failed A1b's mean-deltaCEQ>+2SE criterion, and stopped all research. No repair/retry or subsequent
+calibration, freeze, scratch or real launch. See HANDOVER and evidence/risk-linear*.json.
+The sections below describe completed foundation or pending work, not permission to continue.
+
 Human review is complete. D-060-human.md and the normative protocol revision replace the
 stage1-only stop, ten policy seeds,49-industry/30-epoch forecaster, three-market A1c-based K,
 A1c parameter search/deadline and60-second target. Study1 stays untouched. Never launch a real
