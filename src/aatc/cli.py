@@ -123,12 +123,17 @@ def t10(preflight: bool = False, status: bool = False) -> None:
 
 
 @app.command()
-def evaluate(run: str = typer.Option(...)) -> None:
+def evaluate(run: str = typer.Option(...), robustness: bool = False) -> None:
     """Evaluate all pre-registered policies and robustness checks."""
     from aatc.evaluation.primary import write_primary
 
     logging.basicConfig(level=logging.INFO)
     try:
-        write_primary(run)
+        if robustness:
+            from aatc.evaluation.robustness import write_robustness
+
+            write_robustness(run)
+        else:
+            write_primary(run)
     except (ValueError, OSError) as error:
         raise typer.BadParameter(str(error)) from error

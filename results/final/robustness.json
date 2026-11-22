@@ -1,0 +1,61 @@
+{
+  "run_id": "20261120T214021068584Z_3b073a5",
+  "costs_bps": [
+    2.0,
+    10.0
+  ],
+  "weekdays": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "seed_counts": 10,
+  "primary_friday_reused": true,
+  "learned_models_refit": false,
+  "weekday_static_fits": 56,
+  "hard_stop_4_passed": true,
+  "case_study": [
+    {
+      "policy": "transformer_ensemble",
+      "weeks": 52,
+      "A_first": 0.01521602431209219,
+      "A_last": 0.0,
+      "B_first": 0.0,
+      "B_last": 0.0,
+      "B_to_A_move_weeks": 0,
+      "A_to_B_move_weeks": 0,
+      "case_net_return": -0.15901235875777586
+    },
+    {
+      "policy": "static_optimal",
+      "weeks": 52,
+      "A_first": 4.874613859521306e-05,
+      "A_last": 4.874613859521306e-05,
+      "B_first": 4.429679800591823e-05,
+      "B_last": 4.429679800591823e-05,
+      "B_to_A_move_weeks": 0,
+      "A_to_B_move_weeks": 0,
+      "case_net_return": -0.1799032998365767
+    },
+    {
+      "policy": "linear_ensemble",
+      "weeks": 52,
+      "A_first": 0.0,
+      "A_last": 0.0,
+      "B_first": 0.0,
+      "B_last": 0.0,
+      "B_to_A_move_weeks": 4,
+      "A_to_B_move_weeks": 1,
+      "case_net_return": -0.1733508770662755
+    }
+  ],
+  "optional_checks_omitted": [
+    "neural weekday retraining",
+    "universe extension",
+    "feature permutation",
+    "ex-post volatility-matched placebo"
+  ],
+  "notes": "All fixed cost levels/weekdays/seeds/folds reported. Concentration shares can exceed 100% or reverse sign when total paired difference is small. No causal attribution from case study."
+}

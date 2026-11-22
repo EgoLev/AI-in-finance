@@ -1,0 +1,4 @@
+policy,weeks,A_first,A_last,B_first,B_last,B_to_A_move_weeks,A_to_B_move_weeks,case_net_return
+transformer_ensemble,52,0.01521602431209219,0.0,0.0,0.0,0,0,-0.15901235875777586
+static_optimal,52,4.874613859521306e-05,4.874613859521306e-05,4.429679800591823e-05,4.429679800591823e-05,0,0,-0.1799032998365767
+linear_ensemble,52,0.0,0.0,0.0,0.0,4,1,-0.1733508770662755

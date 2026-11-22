@@ -426,3 +426,14 @@ with only 1,101,455,360 bytes free it correctly could not budget one production 
 fixed synthetic RAM budget in this non-frozen unit test, as T10 fixtures already do. The worker
 capacity/resource-error tests remain in place. No production resource rule, research setting,
 acceptance threshold or frozen test is changed; real calibration is never repeated.
+
+**D-044 · 2026-11-22 · Accepted · [auto] Registered weekday and case-study mechanics.**
+Reuse Friday outputs without any repeated fit. For Monday–Thursday, retain the same complete-feature
+availability rule as primary, fit static only on purged historical exits for each execution-year
+fold, keep all weekday observations and use the fixed annualization 52 and actual-day IRX. Monday
+holidays can skip decisions and lengthen holdings under the frozen schedule; counts are reported,
+not equalized or selected. Report execution-year subset metrics from the full continuous path,
+including the actual turnover at the first observation of each year. The fixed 2022 case similarly
+uses execution-year membership. B-to-A summaries give first/last targets and all weekly move counts,
+without choosing a favorable subperiod; case plots place realized wealth at exits. This implements
+the required sensitivities and does not change the frozen protocol or use OOS data for tuning.

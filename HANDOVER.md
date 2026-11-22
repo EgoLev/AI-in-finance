@@ -1,4 +1,4 @@
-## T11 primary evaluation complete — continue T12
+## T12 robustness complete — continue T13
 
 Human reported "T10 finished" on 2026-11-22. Independent audit passed for production run
 `20261120T214021068584Z_3b073a5`: 14 folds × 4 admitted models × 10 seeds = 560 complete jobs;
@@ -100,7 +100,7 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 ## Current state
 
 - **Last updated:** 2026-11-22 by Codex (GPT-6)
-- **Next task:** T12 robustness and 2022 case study; primary evaluation passed hard stop 4
+- **Next task:** T13 report, reproducibility and final full-suite review
 - **Protocol:** FROZEN v1.0; tag protocol-freeze; never edit protocol/YAML/lock
 - **Data snapshot:** downloaded and verified; ETF dates 2005-01-03 through 2026-11-13 (5,502 each)
 - **Latest run_id:** 20261120T214021068584Z_3b073a5 (production T10 complete and verified)
@@ -221,7 +221,7 @@ change; no research setting was changed to gain admission.
 | T09 | Walk-forward implementation | done | implementation 3894da2; evidence 73da92d | runtime hard stop resolved by D-040 [human] for T10 only |
 | T10 | Walk-forward real run | done | tag m5 | 560 jobs, hashes/bytes/stitching verified; timing lower bound ≥9.009839 h |
 | T11 | Primary evaluation | done | this session | all paths/vertices/exclusions, paired CIs and registered placebo |
-| T12 | Robustness + 2022 case study | todo | | |
+| T12 | Robustness + 2022 case study | done | tag m6 | all costs/weekdays/seeds/folds; hard stop 4 passed; no Transformer B-to-A shift in 2022 |
 | T13 | Report, reproducibility, final review | todo | | tag v1.0 |
 
 ## Frozen test commits
@@ -317,6 +317,26 @@ change; no research setting was changed to gain admission.
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-22 · T12 robustness and 2022 case · Codex / GPT-6
+- **Done:** 2/10 bp re-simulation of all 52 paths; all five weekdays/eight non-neural policies,
+  reusing Friday and fitting only 56 purged historical weekday static anchors. All ten seeds,
+  728 policy/year rows, exposures/allocations, top/bottom-five concentration and fixed 2022 case.
+  Every sensitivity passes ΔSharpe ≤0.5 versus its matching static benchmark; no neural refit.
+- **Results:** Transformer ΔSharpe +0.038697 at 2 bp and +0.020748 at 10 bp. Friday metrics
+  reproduce original values to 1e-12. Weekday counts 654/723/723/723/722; full distributions kept.
+  2022 net: Transformer -15.9012%, static -17.9903%, Linear -17.3351%. Transformer B stays zero;
+  no B-to-A move occurs. Ensemble exact vertex shares: Linear .326870, MLP .253463,
+  Transformer .218837, Linear-flat .292244; individual seeds are also reported.
+- **Verification:** targeted 2 passed/5.70 s (cost monotonicity/turnover/concentration, chronological
+  weekday training and exact future poisoning); fast **194 passed/40.93 s**. Format/lint/strict
+  mypy (36 files), frozen/protocol/whitespace diffs pass. Case/wealth plots visually inspected.
+- **Decisions/self-review:** D-044 [auto]; R1–R10 checked. Calendar rule/sample availability unchanged,
+  actual continuous costs kept at year boundaries, no selected week/day/seed or OOS tuning.
+  Optional neural weekdays/universe/feature permutation/volatility-matched placebo omitted explicitly.
+- **LLM use (course declaration):** Codex / GPT-6 generated sensitivity writer, CLI switch, tests,
+  plan and all tables/figures. Verified hand cost/concentration cases, purged anchors under poisoning,
+  Friday identity, complete counts and hard-stop guards; 2022 interpretation is descriptive.
 
 ### 2026-11-22 · T11 primary evaluation · Codex / GPT-6
 - **Done:** hand-tested weekly metrics, paired stationary bootstrap (5,000 draws, seed 12345,
