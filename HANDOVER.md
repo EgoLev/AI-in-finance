@@ -1,4 +1,4 @@
-## T10 VERIFIED — continue T11
+## T11 primary evaluation complete — continue T12
 
 Human reported "T10 finished" on 2026-11-22. Independent audit passed for production run
 `20261120T214021068584Z_3b073a5`: 14 folds × 4 admitted models × 10 seeds = 560 complete jobs;
@@ -100,7 +100,7 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 ## Current state
 
 - **Last updated:** 2026-11-22 by Codex (GPT-6)
-- **Next task:** T11 primary evaluation; T10 independently verified, no rerun
+- **Next task:** T12 robustness and 2022 case study; primary evaluation passed hard stop 4
 - **Protocol:** FROZEN v1.0; tag protocol-freeze; never edit protocol/YAML/lock
 - **Data snapshot:** downloaded and verified; ETF dates 2005-01-03 through 2026-11-13 (5,502 each)
 - **Latest run_id:** 20261120T214021068584Z_3b073a5 (production T10 complete and verified)
@@ -220,7 +220,7 @@ change; no research setting was changed to gain admission.
 | T08 | Protocol freeze | done | tag protocol-freeze | v1.0 locked; full suite 193 passed; no real OOS evaluation |
 | T09 | Walk-forward implementation | done | implementation 3894da2; evidence 73da92d | runtime hard stop resolved by D-040 [human] for T10 only |
 | T10 | Walk-forward real run | done | tag m5 | 560 jobs, hashes/bytes/stitching verified; timing lower bound ≥9.009839 h |
-| T11 | Primary evaluation | todo | | |
+| T11 | Primary evaluation | done | this session | all paths/vertices/exclusions, paired CIs and registered placebo |
 | T12 | Robustness + 2022 case study | todo | | |
 | T13 | Report, reproducibility, final review | todo | | tag v1.0 |
 
@@ -290,6 +290,15 @@ change; no research setting was changed to gain admission.
   Linear-flat 0.29883919. Worker peak 679.55 MiB; initial 3 workers, projected 1-3 under measured
   RAM. Full method and fold table in results/runtime_estimate.json. T10 not started.
 - Primary estimates, neutral wording (T11):
+  Transformer ensemble minus static-optimal: ΔSharpe **+0.031967806**, 95% paired stationary
+  bootstrap CI **[-0.075696403, +0.137547882]** (mean block 8); annualized ΔCEQ
+  **+0.003398472** (+0.339847 percentage points), CI **[-0.012368890, +0.018025958]**.
+  Both intervals include zero. Placebo percentiles: **86.5% / 97.5%**, respectively. Sensitivities
+  4/13 weeks retain intervals spanning zero. All 52 saved OOS policy/seed paths pass ΔSharpe ≤0.5
+  versus static; both primary percentiles ≤99%, so hard stop 4 does not trigger. No binary
+  accept/reject claim. Full tables, every exact vertex share, excluded rows with unavailable metrics,
+  wealth curves and null draws are committed in `results/final/`. 722 Friday periods, execution
+  2013-01-07 through final exit 2026-11-09; snapshot cutoff remains 2026-11-13.
 
 ## Open issues (non-blocking)
 
@@ -308,6 +317,27 @@ change; no research setting was changed to gain admission.
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-22 · T11 primary evaluation · Codex / GPT-6
+- **Done:** hand-tested weekly metrics, paired stationary bootstrap (5,000 draws, seed 12345,
+  blocks 8/4/13), registered 1,000-policy stationary AR placebo (seed 2026) through shared
+  residual map/simulator. Read-only saved-path writer reports all seeds/ensembles, vertices,
+  exposures, exclusions, ladder, adjacent-pair CIs and plots; prevents overwriting archived results.
+- **Results:** primary ΔSharpe +0.031967806 and ΔCEQ +0.003398472, both 95% CIs include zero;
+  placebo percentiles 86.5/97.5. Hard stop 4 passed for every saved path and both percentiles.
+- **Verification:** independent hand arithmetic, zero-variance warnings, initial drawdown,
+  bootstrap identity/geometric blocks/determinism, AR stationarity, placebo identity, deliberate
+  hard-stop boundaries/evidence preservation, unavailable exclusions and causal IRX actual-day
+  arithmetic. Adapted the non-frozen T00 pending-command test to actual evaluation dispatch.
+  Final fast suite **193 passed/57.80 s**; format/lint/strict mypy (35 source files) pass.
+  Frozen-judge/protocol diffs and whitespace checks empty. D-043 isolates an existing synthetic
+  calibration test from unrelated live desktop RAM pressure; production behavior unchanged.
+- **Decisions/self-review:** D-042 [auto] recorded before OOS metrics; R1–R10 checked, no fitting,
+  tuning or immutable-run changes; protocol and frozen judges untouched. Optional bootstrap
+  coverage simulation is not required and was not run.
+- **LLM use (course declaration):** Codex / GPT-6 generated metrics/inference/writer/CLI, synthetic
+  tests, plan, tables and figures; verified against hand calculations, paired resampling invariants,
+  source provenance/hash checks and strict stop thresholds. Numerical results are reported neutrally.
 
 ### 2026-11-22 · T10 independent completion audit · Codex / GPT-6
 - **Done:** independently verified 560 jobs, 700 artifact hashes, 40 raw scratch byte comparisons,

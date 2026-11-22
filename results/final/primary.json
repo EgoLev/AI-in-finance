@@ -1,0 +1,92 @@
+{
+  "run_id": "20261120T214021068584Z_3b073a5",
+  "periods": 722,
+  "execution_start": "2013-01-07T00:00:00.000000000",
+  "last_exit": "2026-11-09T00:00:00.000000000",
+  "delta_sharpe": 0.03196780585307146,
+  "delta_ceq": 0.003398471628458105,
+  "placebo_percentiles": [
+    86.5,
+    97.5
+  ],
+  "primary_cis": [
+    {
+      "model": "transformer_ensemble",
+      "benchmark": "static_optimal",
+      "block": 8,
+      "metric": "delta_sharpe",
+      "estimate": 0.03196780585307146,
+      "lower": -0.07569640251871314,
+      "upper": 0.13754788181192737
+    },
+    {
+      "model": "transformer_ensemble",
+      "benchmark": "static_optimal",
+      "block": 8,
+      "metric": "delta_ceq",
+      "estimate": 0.003398471628458105,
+      "lower": -0.012368890292260879,
+      "upper": 0.018025957647450925
+    },
+    {
+      "model": "transformer_ensemble",
+      "benchmark": "static_optimal",
+      "block": 4,
+      "metric": "delta_sharpe",
+      "estimate": 0.03196780585307146,
+      "lower": -0.08153862818143169,
+      "upper": 0.14713632321007963
+    },
+    {
+      "model": "transformer_ensemble",
+      "benchmark": "static_optimal",
+      "block": 4,
+      "metric": "delta_ceq",
+      "estimate": 0.003398471628458105,
+      "lower": -0.012990948217087402,
+      "upper": 0.0190920241824868
+    },
+    {
+      "model": "transformer_ensemble",
+      "benchmark": "static_optimal",
+      "block": 13,
+      "metric": "delta_sharpe",
+      "estimate": 0.03196780585307146,
+      "lower": -0.06735733103449261,
+      "upper": 0.14034368293403007
+    },
+    {
+      "model": "transformer_ensemble",
+      "benchmark": "static_optimal",
+      "block": 13,
+      "metric": "delta_ceq",
+      "estimate": 0.003398471628458105,
+      "lower": -0.01154718039758927,
+      "upper": 0.018016524711513732
+    }
+  ],
+  "hard_stop_4_passed": true,
+  "protocol_hash": "f185880f943fedd5fd583e6ded6407b745af73a7ac963a1000f7b790615133f9",
+  "data_hash": "8780f8b6ae867138557c0182354508ad8a2559b9579932f052d90faca1f92735",
+  "training_source_sha": "3b073a59c7b0afb897f54fefe292b00b28b3e10a",
+  "evaluation_source_sha": "09fe3acfe17c30d1762d8e48881ae72b632d5df6",
+  "evaluation_source_dirty": true,
+  "completion_sha256": "2c23714494fa90bcd23da2ce369fec3db9effba0225022e0883e8d160e47cf79",
+  "bootstrap": {
+    "method": "stationary",
+    "mean_block": 8,
+    "block_sensitivity": [
+      4,
+      13
+    ],
+    "draws": 5000,
+    "seed": 12345
+  },
+  "placebo": {
+    "n": 1000,
+    "phi": 0.9,
+    "stationary_sd": 0.5,
+    "seed": 2026
+  },
+  "definitions": "docs/DECISIONS.md D-042"
+}

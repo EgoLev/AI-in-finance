@@ -115,6 +115,16 @@ def test_completed_trajectory_reuse_refuses_changed_provenance(tmp_path, monkeyp
 
 
 def test_grid_writer_completes_once_and_refuses_output_overwrite(tmp_path, monkeypatch):
+    # Synthetic unit test: desktop RAM pressure must not determine fixture eligibility.
+    from aatc.execution import choose_workers
+
+    monkeypatch.setattr(
+        calibration,
+        "choose_workers",
+        lambda peak, **kwargs: choose_workers(
+            peak, **kwargs, available_bytes=16 * 1024**3, total_bytes=16 * 1024**3
+        ),
+    )
     config, batch, b = tiny()
     config = config.model_copy(
         update={

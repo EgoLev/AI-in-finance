@@ -21,10 +21,6 @@ app.add_typer(calibrate_app, name="calibrate")
 app.add_typer(protocol_app, name="protocol")
 
 
-def _pending(task: str) -> None:
-    raise typer.BadParameter(f"not implemented (task {task})")
-
-
 @data_app.command()
 def download(force: bool = False) -> None:
     """Download and commit a verifiable market snapshot."""
@@ -129,4 +125,10 @@ def t10(preflight: bool = False, status: bool = False) -> None:
 @app.command()
 def evaluate(run: str = typer.Option(...)) -> None:
     """Evaluate all pre-registered policies and robustness checks."""
-    _pending("T11")
+    from aatc.evaluation.primary import write_primary
+
+    logging.basicConfig(level=logging.INFO)
+    try:
+        write_primary(run)
+    except (ValueError, OSError) as error:
+        raise typer.BadParameter(str(error)) from error

@@ -47,16 +47,20 @@ def test_frozen_lock_hash(tmp_path):
     assert path.with_suffix(".lock").read_text(encoding="utf-8").strip() == protocol_sha256(path)
 
 
-@pytest.mark.parametrize(
-    "command,task",
-    [
-        (["evaluate", "--run", "test"], "T11"),
-    ],
-)
-def test_pending_commands(command, task):
-    result = runner.invoke(app, command)
-    assert result.exit_code != 0
-    assert f"not implemented (task {task})" in result.output
+def test_evaluate_dispatch_and_missing_run(monkeypatch):
+    from aatc.evaluation import primary
+
+    seen = []
+    monkeypatch.setattr(primary, "write_primary", lambda run: seen.append(run))
+    result = runner.invoke(app, ["evaluate", "--run", "test"])
+    assert result.exit_code == 0 and seen == ["test"]
+
+    def missing(run):
+        raise FileNotFoundError("missing run " + run)
+
+    monkeypatch.setattr(primary, "write_primary", missing)
+    result = runner.invoke(app, ["evaluate", "--run", "test"])
+    assert result.exit_code != 0 and "missing run test" in result.output
 
 
 def test_help_tree():

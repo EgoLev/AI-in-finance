@@ -405,3 +405,24 @@ neither trusted nor killed. -Stop signals the validated owner's random kernel ev
 from stale metadata. Log/cache/session records remain execution metadata; immutable run arrays
 are retained for same-run resume. Real T10 remains human-launched after these additions are tested,
 committed and pushed; T11 still waits for "T10 finished" and completeness/reproducibility checks.
+
+**D-042 · 2026-11-22 · Accepted · [auto] Evaluation arithmetic where unspecified.**
+Recorded before inspecting OOS performance. Use sample variance/std (ddof=1), matching training;
+CAGR uses actual calendar span (365.25 days/year), IRX uses the explicit protocol 365-day exponent.
+Sortino uses mean excess return over RMS of negative excess returns over all weeks, annualized
+by sqrt(52); drawdown includes initial wealth 1. Total costs means sum of proportional weekly cost
+fractions, not a counterfactual terminal-wealth attribution. Exposures are mean target asset weights;
+allocation std is sample std. Report ensemble and individual-seed exact vertices separately.
+Bootstrap resamples rf with the paired returns; it never creates artificial calendar intervals.
+Placebo begins each fold with a draw from its stated stationary Gaussian distribution, resets the
+AR process at folds, and retains continuous portfolio drift across them. Percentile is the empirical
+weak CDF (fraction of null deltas <= observed, times 100); both primary percentiles and every
+saved OOS policy's delta Sharpe vs static are subject to hard stop 4. These are accounting and
+conservative reporting choices, not research-parameter changes. No frozen document is edited.
+
+**D-043 · 2026-11-22 · Accepted · [auto] Isolate synthetic calibration test RAM.**
+The T11 fast suite exposed an existing synthetic calibration-writer test reading live desktop RAM;
+with only 1,101,455,360 bytes free it correctly could not budget one production worker. Supply a
+fixed synthetic RAM budget in this non-frozen unit test, as T10 fixtures already do. The worker
+capacity/resource-error tests remain in place. No production resource rule, research setting,
+acceptance threshold or frozen test is changed; real calibration is never repeated.
