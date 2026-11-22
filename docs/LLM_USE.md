@@ -1,4 +1,46 @@
 # LLM-use disclosure
+# Post-hoc exploratory (not pre-registered): v1.1 disclosure extension
+
+## Claude (Opus 5.5, claude.ai)
+
+Post-hoc exploratory (not pre-registered): expanded disclosure for the v1.1 editorial release.
+The human relayed and approved Claude's texts before passing them to the repository agent.
+This records the human-provided attribution; the repository does not contain an independently
+verified export of the claude.ai conversation.
+
+Claude contributed:
+
+- Red-team review of research proposals v2/v3.
+- The project kit: AGENTS, TASKS, PROTOCOL defaults, TEST_PLAN and setup instructions.
+- T06 diagnosis requests and the v0.10 and v0.11 protocol-amendment texts, relayed and approved
+  before the relevant pre-freeze changes.
+- The COURSE_CONCEPTS.md text used to connect the study to the course material.
+- D-034/D-035 worker-count and RAM-budget requests.
+- D-040/D-041 T10 runtime resolution, multi-session execution and launcher requirements.
+- The final report review and the instructions for this v1.1 final-polish task.
+
+These contributions shaped design, diagnosis, execution requirements and editorial review.
+Claude did not independently verify the stored run through the repository tools in this session.
+The human approved the relayed requests; approval is distinct from independent numerical replication.
+
+## Codex v1.1 work
+
+Codex (GPT-6) generated the new post-hoc analysis module and tests, separate artifacts, revised
+artifact-only report, numerical-claims audit and offline HTML exporter. It also prepares the
+presentation kit, README and local offline reproduction check requested in D-047. Per-stage checks
+and their outcomes are recorded in HANDOVER.md. No research training, new learned-model fits or
+post-OOS tuning are authorized for this release. Original results and numerical source are guarded
+by their v1.0 hashes. Synthetic fast-suite fixtures exercise software only.
+
+## Team verification
+
+[FILL IN: member names, which calculations and source files each member independently checked,
+what was reproduced on another machine, any discrepancies, and the date of verification.]
+
+The placeholders do not imply completed human verification. Before submission, the team should
+review the numerical claims, interpretation, auto decisions, disclosure and course requirements,
+and accept responsibility for the final work.
+
 
 Compiled from HANDOVER.md session records. Human authors remain responsible for research claims, protocol amendments and course submission.
 

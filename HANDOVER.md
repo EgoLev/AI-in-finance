@@ -1,7 +1,7 @@
 ## v1.1 final polish in progress
 
-Post-hoc exploratory (not pre-registered), authorized by D-047 [human]. Stages 1–2 complete;
-next: disclosure, presentation kit, offline reproduction and release.
+Post-hoc exploratory (not pre-registered), authorized by D-047 [human]. Stages 1–3 complete;
+next: presentation kit, offline reproduction and release.
 All v1.0 artifact bytes and original numerical source hashes pass preservation checks.
 
 Stage 1 results: Transformer minus SPY Sharpe -0.164178 (paired CI [-0.312419, -0.046937]);
@@ -351,6 +351,16 @@ change; no research setting was changed to gain admission.
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-22 — v1.1 stage 3
+
+- **Work:** Added Claude (Opus 5.5, claude.ai) attribution for every human-listed contribution,
+  human relay/approval language, pending Team verification, root llm_use.md pointer and a separate
+  report disclosure snapshot. Original v1.0 disclosure remains unchanged.
+- **Verified:** 208 fast tests passed in 28.91 s; format/lint/strict mypy passed; disclosure coverage
+  test and artifact/source preservation checks passed; executed notebook and offline HTML refreshed.
+- **LLM use:** Codex (GPT-6) drafted the disclosure from the human's supplied attribution and checked
+  required topics. It did not claim independent access to or verification of the Claude conversation.
 
 ### 2026-11-22 — v1.1 stage 2
 
