@@ -1,0 +1,28 @@
+{
+  "complete_units": 21,
+  "policy_jobs": 20,
+  "diagnostic_static_jobs": 1,
+  "test_weeks": 52,
+  "training_rows": 351,
+  "all_hashes_verified": true,
+  "common_fold_inputs_bit_identical": true,
+  "allocations_CPU_float64_simplex": true,
+  "partial_outputs_used": false,
+  "performance_statistics_computed": false,
+  "freeze_commit": "253abc42725272fadc086d101b6cce03947b9515",
+  "sessions": [
+    {
+      "end": {
+        "elapsed_is_lower_bound": false,
+        "end_utc": "2026-11-22T23:34:39.425743+00:00",
+        "wall_seconds": 148.28100000001723
+      },
+      "start": {
+        "free_ram_bytes": 5306568704,
+        "host": "LAPTOP-N7STKSEP",
+        "pid": 1676,
+        "start_utc": "2026-11-22T23:32:11.147175+00:00"
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "scope": "Study 2 D-066 artifacts; separate from untouched Study 1 inventory",
+  "sha256": {
+    "configs/study2/protocol.lock": "6eb4e93f474b2ec4bac9bf52360055b48a7df5fb6c7fe71a8c309d0010a0febb",
+    "configs/study2/protocol.yaml": "1835e20790116a92967208a4a3d3c247ad72fd5572c77aeba0c12424e7699d98",
+    "docs/study2/DECISIONS.md": "616a69ff1818a2ac332fa53421cd5ec8043ad300886982a0831791866256c6a3",
+    "docs/study2/LAUNCH.md": "d092de32af6b9f77c7d5d8f6a26316d876e837d2cecaa02489758f1dc1416a83",
+    "docs/study2/PLAN.md": "8e5d3fd902171cabae48259ae83d301c3e564944255584558c130f52103a49e7",
+    "docs/study2/PROTOCOL.md": "16c7ea3be89376dddc3caea4d9856133dc153c936eaf0220f95fc8bf882cb83b",
+    "docs/study2/STAGE2_RUNTIME.md": "c28ae5ec3861eb13f4bcc0439301bebafc35d32e48cc1389af39be5a107de191",
+    "docs/study2/evidence/A1a-calibration.json": "05970ef42000b222693fd323b50518ec49c75f3d44e2d23bd89b5f31f0432468",
+    "docs/study2/evidence/controls-A1a-D066.json": "40d4a745b792e8cc877588e5ffc096224bc86e86737e4c35b8bd5ea5a7d2324c",
+    "docs/study2/evidence/controls-A1a-selected.json": "91dab3be4a460a119e403c915cd619a9c817d03e6c8d10036a6c97861685f6bd",
+    "docs/study2/evidence/controls-A1a.json": "495f687c65c2889c3a469bf73e139a4df35939425205d6b7a4610c6abe91010e",
+    "docs/study2/evidence/controls-A1b.json": "44087d5416271f3b3852eef2246a4f6b5942e9b83b0ac6e7636bba0fd15f95b5",
+    "docs/study2/evidence/forecaster-calibration.json": "ef8063646a3e141384f0652a7080a51b6220c6ae9f3b3fd1f1807776a0832921",
+    "docs/study2/evidence/forecaster-control.json": "45ea0515980343a07a11b3c30d99bfcd1a51cbfb92bfc5ed5e2b9ec14cb86a58",
+    "docs/study2/evidence/risk-linear-replay.json": "524b1f311f1ea1800d90f933579d9decdf37967faaf0090366fe80d8a69bca60",
+    "docs/study2/evidence/risk-linear.json": "198bc4740f06956d42e048de76fb7a633c28b33c396d9b7c8dd345e55e63906e",
+    "docs/study2/evidence/scratch-A1a.json": "fb76dc0dbc6875371ada64bb276d2ad05f6e8100cbb983d0d6d208d2e5236497",
+    "docs/study2/evidence/scratch-verification.json": "4c505b1906b8f30ccd1e74c7c09e33bce064b8d2bea7020ea125d135e9df5f8f",
+    "docs/study2/freeze.json": "1a54b0dfb4b99232b5bc6ee360c33a42cf18f8fc0169705f8908cf5f801fbd11",
+    "docs/study2/runtime-D066.json": "fc1ec9dc693c09a472aa17cae324a674e31c9a855391fc3b665005014f8c5394",
+    "scripts/study2_launch_K.py": "03098d7c7f01630487641ed90f5d69dad78ea9bf8c976303437b0069a9e424ff"
+  }
+}

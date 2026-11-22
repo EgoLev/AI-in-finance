@@ -20,6 +20,13 @@ docs/plans/study2-d066.md. No real walk-forward launch by the agent.
 
 The earlier sections below are historical and cannot authorize withdrawn runs or override D-066.
 
+**D-066 completed:** corrected inherited28/28; complete dev grid72/72; selected controls28/28;
+software/causality/resume gates; frozen source253abc4 and tagstudy2-freeze89cf82c; independent
+2013 scratch21/21 with hashes/common inputs verified, no OOS performance statistic. Runtime
+A1a+K2.746627h at10GiB passes40h; optional forecast0.353299h passes2h and remains unexecuted.
+Exact human commands are in HANDOVER and LAUNCH.md. No real walk-forward or unseal was started.
+Current task ends after final quality/publication; no automatic next training action.
+
 ## Historical Stage2 execution under D-060
 
 **BLOCKED under D-064: required Linear risk gate failed.** Initial A1a/A1b inherited controls,

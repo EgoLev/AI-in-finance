@@ -1,4 +1,32 @@
-# D-060 stage2 execution envelope
+# Study 2 D-066 runtime and execution envelope
+
+## Final measured D-066 gate
+
+Frozen source253abc4, tagstudy2-freeze89cf82c. Independent2013 scratch:21 units (20 policy
+fits plus one fresh diagnostic-static),351 training rows,52 OOS weeks,148.281s session wall;
+summed unit elapsed274.719s, peak646111232 bytes (616.18MiB). Complete hashes/common inputs
+verified; no partial outputs and no OOS performance statistic. Runtime-D066.json binds the
+local scratch completion hash and hostLAPTOP-N7STKSEP. A1a+K at10GiB free projects2.746627h,
+below40h. Optional standalone forecasts project0.353299h, below2h; eligible, not executed.
+
+| Free RAM | A1a hours | K hours |
+|---|---:|---:|
+| 4GiB | 2.4241 | 2.5215 |
+| 6GiB | 1.7136 | 1.7516 |
+| 8GiB | 1.5564 | 1.5938 |
+| 10GiB | 1.3758 | 1.3709 |
+| 12GiB | 1.3758 | 1.3709 |
+
+Method: measured new per-model times/peaks,53 additional annual training weeks, full peak
+scaled by rows,25% time margin,K5/4 accounting factor,8s per pool,first shape serial and
+independent K reference included. Summing per-model batches is conservative relative to
+the actual mixed known-shape pool. Live RAM uses25% headroom/1GiB reserve/ceiling11 and is
+resampled at pool starts; larger shapes are measured first. These are estimates, not promises.
+The isolated GPU dev fit's full measured32.25s is scaled across14 annual fits by date span
+100/84,25% margin and600s setup/scoring allowance; its original5-epoch budget is unchanged.
+Another host cannot treat these measurements as its own. See LAUNCH.md for human commands.
+
+All following planning/failed-scope sections are historical and do not authorize A1b/A1c.
 
 ## D-066 current prerequisite envelope
 

@@ -2,6 +2,19 @@
 
 This separate log preserves the Study 1 v1.1 documentation and export hashes.
 
+**D-070 · 2026-11-23 · [auto] Post-freeze confirmation integrity preflight.**
+Final review found that the frozen K path checked calendar/endpoints but did not invoke the
+inherited whole-snapshot schema/corporate-action/TR acceptance after opening a new asset.
+Add a separate human entry scripts/study2_launch_K.py: first the existing sealed reader proves
+freeze/A1a/explicit unseal; then unchanged verify_market validates EWJ in the equity slot;
+only on success does it invoke the frozen K supervisor. A failed data check is latched and
+stops before fitting, with no repair, adjustment or replacement. Status/stop remain read-only.
+This enforces the already registered after-unseal acceptance rule; no new research parameter,
+frozen numerical file, protocol, test or tag changes. Hash the supplemental execution script
+in the new D-066 artifact inventory and record it in the final Git commit. Synthetic constant-
+price hand cases pass; calendar and stock-split faults are rejected. No actual EWJ observation
+is decoded during preparation. Use the guarded K command in HANDOVER/LAUNCH, not a bare backend.
+
 **D-069 · 2026-11-23 · [auto] Passed freeze prerequisites and execution-only portability.**
 Selected-setting corrected controls passed 28/28 once: all unit verdicts true; Transformer
 sequence deltaSharpe1.505529 versus MLP-0.323823; Linear noise mean-0.905042, SE0.138005.
