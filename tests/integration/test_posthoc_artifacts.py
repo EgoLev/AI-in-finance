@@ -18,6 +18,11 @@ POST = FINAL / "posthoc"
 
 def test_original_numerical_source_and_primary_are_unchanged():
     context = json.loads((FINAL / "study_context.json").read_text("utf-8"))
+    analysis = json.loads((POST / "analysis.json").read_text("utf-8"))
+    assert (
+        hashlib.sha256((FINAL / "artifacts.json").read_bytes()).hexdigest()
+        == analysis["original_inventory_sha256"]
+    )
     for name, digest in context["source_sha256"].items():
         assert hashlib.sha256(Path(name).read_bytes()).hexdigest() == digest, name
     original = pd.read_csv(FINAL / "ladder.csv").set_index("policy")

@@ -107,6 +107,10 @@ supplemental inventories. It needs no raw run and makes no research fits. For a 
 offline environment use `uv sync --all-extras --offline`, then
 `uv run --offline python scripts/reproduce.py --report-only`. A fresh-clone check is recorded
 separately in `results/final/posthoc/fresh_clone.json`, including the tested source commit.
+The local fresh-clone check passed at `b057dd0`: offline locked installation and report-only
+execution both succeeded without a raw run or downloads, and the clone was removed afterward.
+Installation took 12.08 seconds and report-only execution 30.06 seconds on this machine; these
+are single observed timings, not performance guarantees.
 
 Full numerical reproduction is a separate, explicit **human-launched** command on a clean tree:
 

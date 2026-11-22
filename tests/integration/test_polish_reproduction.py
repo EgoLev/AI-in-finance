@@ -1,6 +1,7 @@
 """Release packaging and README claims reuse artifact values; no fits or network."""
 
 import importlib.util
+import json
 from pathlib import Path
 
 import nbformat
@@ -26,3 +27,13 @@ def test_reproduction_verifies_supplemental_inventories_and_no_execution_times()
     module.verify_final()
     notebook = nbformat.read("notebooks/report.ipynb", as_version=4)
     assert all("execution" not in c.metadata for c in notebook.cells)
+
+
+def test_archived_fresh_clone_completed_offline_and_was_removed():
+    record = json.loads(Path("results/final/posthoc/fresh_clone.json").read_text("utf-8"))
+    assert record["success"] and record["clone_removed"]
+    assert not record["raw_runs_present_in_clone"]
+    assert all(c["returncode"] == 0 for c in record["commands"])
+    assert "--offline" in record["commands"][1]["argv"]
+    assert "--offline" in record["commands"][2]["argv"]
+    assert not Path(".repro_check").exists()

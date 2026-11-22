@@ -5595,12 +5595,13 @@ dtype: float64</pre>
   &#x27;design.png&#x27;: &#x27;55aede630566af7db28b129ad615ee286b575cd2ff066078560564d57fec98a8&#x27;,
   &#x27;editorial.json&#x27;: &#x27;264bc3997856aae12bee506f2f0d7f6fd692e2da620aa0c44785e4edda5951c2&#x27;,
   &#x27;fold_mean_path.csv&#x27;: &#x27;6b023efff7dd09e8d63460a049788d37f61c5fdccbf04ee2556e44526e7f4164&#x27;,
+  &#x27;fresh_clone.json&#x27;: &#x27;bfac715c57b1fb60215604084357c7a717bc5996a489a44b8cb2196f1fe7ca22&#x27;,
   &#x27;heatmap_linear_ensemble.png&#x27;: &#x27;36fe06a224178a4d45ba9ebebfd16d13fa51dde75bf9024fb2ba249910aa8ae3&#x27;,
   &#x27;heatmap_linear_flat_ensemble.png&#x27;: &#x27;5c861dac931c11b1e744cd5b7fa0b76a254d74d1cb3113fcd5595e2f52f02d5a&#x27;,
   &#x27;heatmap_mlp_ensemble.png&#x27;: &#x27;df63f2085321c59eb4f80235161b029a106df5ba237220ce7af9c61f08ec03ee&#x27;,
   &#x27;heatmap_static_optimal.png&#x27;: &#x27;9dff907160a1068945df2864baf97834e6085b975e7d5749e18e4270aa7fba70&#x27;,
   &#x27;heatmap_transformer_ensemble.png&#x27;: &#x27;5b4a86fbe41ef5d0f35b073b28a0313bc5c550954a7be12edfae1384f2817817&#x27;,
-  &#x27;llm_use.md&#x27;: &#x27;0de9968b287315253779d884915512d046ac6246715fcf235a96b13060036ed3&#x27;,
+  &#x27;llm_use.md&#x27;: &#x27;566a62a86433920ca5f2ec82447e5f5027a54331aea34e79caeace8215ceaa21&#x27;,
   &#x27;placebo_intensity.csv&#x27;: &#x27;9bb19f21235d482d02f8e2b30164f2333c6c8f5dfc4156e7d074128d66303ad3&#x27;,
   &#x27;static_anchor.csv&#x27;: &#x27;c2d4a159a5c6d3e275be3a5cf92957b16aceb6cd264328561ab60fefaba599fd&#x27;,
   &#x27;timing_tilt.csv&#x27;: &#x27;60c25a807b63e8d7fd51ea5ec25972820e233e01daf9ad823eea70283c0bd77b&#x27;,
@@ -18144,6 +18145,7 @@ dtype: float64</pre>
 <p>These contributions shaped design, diagnosis, execution requirements and editorial review. Claude did not independently verify the stored run through the repository tools in this session. The human approved the relayed requests; approval is distinct from independent numerical replication.</p>
 <h2>Codex v1.1 work</h2>
 <p>Codex (GPT-6) generated the new post-hoc analysis module and tests, separate artifacts, revised artifact-only report, numerical-claims audit and offline HTML exporter. It also prepares the presentation kit, README and local offline reproduction check requested in D-047. Per-stage checks and their outcomes are recorded in HANDOVER.md. No research training, new learned-model fits or post-OOS tuning are authorized for this release. Original results and numerical source are guarded by their v1.0 hashes. Synthetic fast-suite fixtures exercise software only.</p>
+<p>The local fresh-clone check passed with an offline locked uv installation, report-only notebook execution and HTML export, with no raw run present; its command logs and tested source SHA are archived in results/final/posthoc/fresh_clone.json. Presentation files contain figures and text, not an authored slide deck. No offline PDF tool was installed, so browser printing is documented.</p>
 <h2>Team verification</h2>
 <p>[FILL IN: member names, which calculations and source files each member independently checked, what was reproduced on another machine, any discrepancies, and the date of verification.]</p>
 <p>The placeholders do not imply completed human verification. Before submission, the team should review the numerical claims, interpretation, auto decisions, disclosure and course requirements, and accept responsibility for the final work.</p>

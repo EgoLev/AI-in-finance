@@ -1,7 +1,7 @@
 ## v1.1 final polish in progress
 
-Post-hoc exploratory (not pre-registered), authorized by D-047 [human]. Stages 1–4 complete;
-next: offline fresh-clone check and final release. README polish and clone preflight prepared.
+Post-hoc exploratory (not pre-registered), authorized by D-047 [human]. Stages 1–5 complete;
+next: final execution, release audit, human to-do summary and v1.1 tag.
 All v1.0 artifact bytes and original numerical source hashes pass preservation checks.
 
 Stage 1 results: Transformer minus SPY Sharpe -0.164178 (paired CI [-0.312419, -0.046937]);
@@ -351,6 +351,19 @@ change; no research setting was changed to gain admission.
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-22 — v1.1 stage 5
+
+- **Work:** Completed grader README, expanded root disclosure and archived successful fresh-clone
+  commands at source b057dd009fb1ef4d3fbd222e49745b5a2a815b5e. Local clone 0.476 s; offline locked
+  uv install 12.083 s; report-only notebook/HTML 30.059 s. No downloads or raw runs; clone removed.
+- **Verified:** Format/lint/strict mypy pass; 213 fast tests in 21.75 s, plus twelve read-only real
+  snapshot/calendar/schedule/spot checks in 3.17 s. Original results outside posthoc, frozen files,
+  original numerical modules and v1.0 have no diff. Required synthetic fast fixtures only; no slow
+  training controls or research fits. Benign notebook selector/TCP and inherited VIRTUAL_ENV warning
+  are retained in the fresh-clone log (uv correctly used the clone environment).
+- **LLM use:** Codex (GPT-6) generated reproduction evidence, documentation and tests; verified the
+  offline command exits and cleanup. Independent team verification remains a human to-do.
 
 ### 2026-11-22 — v1.1 stage 5 preflight
 

@@ -32,6 +32,11 @@ and their outcomes are recorded in HANDOVER.md. No research training, new learne
 post-OOS tuning are authorized for this release. Original results and numerical source are guarded
 by their v1.0 hashes. Synthetic fast-suite fixtures exercise software only.
 
+The local fresh-clone check passed with an offline locked uv installation, report-only notebook
+execution and HTML export, with no raw run present; its command logs and tested source SHA are
+archived in results/final/posthoc/fresh_clone.json. Presentation files contain figures and text,
+not an authored slide deck. No offline PDF tool was installed, so browser printing is documented.
+
 ## Team verification
 
 [FILL IN: member names, which calculations and source files each member independently checked,
