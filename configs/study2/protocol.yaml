@@ -1,5 +1,5 @@
 study: A1
-status: draft-human-review
+status: draft-human-review-D052
 frozen: false
 study1_tag: v1.1
 study1_protocol: configs/protocol.yaml
@@ -9,28 +9,59 @@ data:
   cutoff: '2026-11-13'
   base_snapshot: data/snapshot
   risk_snapshot: data/study2/risk
-  sealed_snapshot: data/study2/sealed
-  equities: {primary: SPY, E1: EFA, E2: EEM}
+  global_snapshot: data/study2/primary_global
+  breadth_snapshot: data/study2/breadth
+  french_snapshot: data/study2/french
+  sealed_snapshot: data/study2/sealed_k
+  primary_risky_assets: [SPY, IEF, GLD]
+  breadth_risky_assets: [SPY, EFA, EEM, IEF, TLT, LQD, GLD, DBC, VNQ]
+  cash: SHY
+  confirmation_C: [EWJ, EWU, EWC]
   vix: ^VIX
   max_vix_stale_sessions: 5
 variants:
   A1a: {features: 35, sleeves: [A, B, C], anchor: equal}
   A1b: {features: 39, sleeves: [A, B, C, D], anchor: equal}
+  A1c: {features: 45, sleeves: [A, B, C, D], anchor: equal}
 risk:
-  har_windows: [1, 5, 22]
+  forecaster: pooled-LSTM-unless-pre-freeze-control-fails
+  lstm: {layers: 1, hidden: 32, lookback: 60, input_features: 5, dropout: 0, seed: 12345}
+  inputs: [log_return, abs_log_return, squared_log_return, mean_5_squared_log_return, mean_22_squared_log_return]
+  target: log-sum-next-five-squared-log-total-returns
+  variance_floor: 1.0e-12
   horizon_sessions: 5
+  har_windows: [1, 5, 22]
   min_fit_rows: 4
-  variance_proxy: squared-close-to-close-log-total-return
-  target: sum-next-five-daily-proxies
-  regression: unregularized-OLS-with-intercept
-  nonnegative_forecast: clip-at-zero
-  feature: square-root-weekly-variance
-  training_forecasts: expanding-prefix-settled-labels-only
-  test_forecasts: frozen-full-training-coefficients
+  ewma_lambda: 0.94
+  train_loss: mean-squared-log-variance
+  optimizer: AdamW
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  batch_size: 256
+  gradient_clip: 1.0
+  forecaster_epoch_grid: [5, 10, 30]
+  selected_forecaster_epochs: null
+  training_forecasts: annual-expanding-prefix-cross-fit-labels-settled-before-forecast-year
+  test_forecasts: fixed-for-test-year-no-warm-starts
+  scoring: {primary: QLIKE, secondary: MSE-log-variance, DM_HAC_lag: 4, Holm_family_size: 48}
+  fallback: {decided_before_freeze: true, synthetic_pass: LSTM, synthetic_fail: HAR-RV}
+breadth:
+  momentum_months: [1, 3, 6, 12]
+  sessions_per_month: 21
+  volatility_window: null
+  annualization: 252
+  annual_volatility_scale: null
+  per_asset_cap: null
+  inverse_volatility_window: null
+  sleeve_dev_grid: {volatility_window: [21, 63, 126], annual_volatility_scale: [0.10, 0.20, 0.40], per_asset_cap: [0.20, 0.40, 0.60]}
+  sleeve_selection: dev-validation-equal-sleeve-anchor-mean-variance-loss-lambda-0.5
+  sleeve_tie_break: smaller-volatility-scale-smaller-cap-longer-volatility-window
+  parameters_origin: human-horizons-and-written-dev-only-selection-rule
 calibration:
   status: not-started
   selected_A1a: null
   selected_A1b: null
+  selected_A1c: null
   lambda_grid: [0.5, 1, 2, 4, 8, 16, 32, 64]
   lambda_target_volatility: 0.10
   lambda_reference: freshly-fitted-dev-static-never-controller-anchor
@@ -55,19 +86,41 @@ risk_control:
   state_stream: 0
   risky_stream: 1
   legacy_stream: 2
+  A1c_risky_stream_mapping: [0, 0, 0, 1, 1, 1, 2, 2, 2]
+  A1c_sleeve_baskets: [[0, 1, 2], [3, 4, 5], [6, 7, 8]]
   lambda: 0.5
   se_multiplier: 2
   A1b: mean-delta-CEQ-greater-than-plus-two-SE
   A1a: mean-delta-CEQ-no-greater-than-plus-two-SE
+forecaster_control:
+  datasets: 20
+  seeds: [2000, 2019]
+  training_days: 2500
+  test_days: 1000
+  burn_in_days: 1000
+  omega: 0.000002
+  alpha: 0.05
+  beta: 0.85
+  nonlinear_gamma: 0.10
+  criterion: mean-OOS-QLIKE-EWMA-minus-LSTM-greater-than-two-SE-across-datasets
 execution:
   runtime_authorized: false
   training_authorized_in_stage1: false
+  A1c_deadline_local: '2026-11-28T23:59:59+01:00'
+  A1c_condition: whole-ladder-frozen-and-A1a-and-A1b-first-real-job-launched-by-deadline
 secondary:
   alpha: 0.05
   correction: Holm
-  family_size: 22
+  family_size: 26
   metrics: [delta_sharpe, delta_ceq]
   common_ceq_lambda: A1b-selected
+confirmation:
+  models: [linear, transformer]
+  seeds: [0, 1, 2, 3, 4]
+  reduction_rule: full-three-universe-controller-estimate-exceeds-10h-at-historical-T10-RAM
+  altered_component: sleeve-C-ticker-only
+  settings_from: A1c
+  Holm_family_size: 6
 runtime:
   sensitivity_free_ram_gib: [4, 6, 8, 10, 12]
   decision_hours: 10
@@ -78,6 +131,11 @@ runtime:
   baseline_sleeves: 3
   process_base_mib: 256
   har_setup_seconds_per_fold_allowance: 60
+  forecaster_epoch_scenarios: [5, 10, 30]
+  forecaster_kernel_factors: [0.5, 1.0, 4.0]
+  forecaster_workers: 1
+  forecast_years: [2005, 2026]
+  forecaster_prefix_window_overhead: 85
 sealing:
   freeze_record: docs/study2/freeze.json
   primary_completion: results/study2/primary_complete.json

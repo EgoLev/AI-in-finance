@@ -1,311 +1,280 @@
-# A1 / Study 2 — draft protocol
+# A1 / Study 2 — revised draft protocol
 
-**DRAFT, NOT FROZEN; stage 1 only, human review required.** No calibration, research training,
-walk-forward evaluation or sealed-data unsealing is authorized in this stage. Machine-readable
-draft: `configs/study2/protocol.yaml`; decision authority: D-051 [human]. Study 1 v1.1 and its
-protocol/configuration, results, frozen tests and tags are immutable. All Study 2 outputs use a
-separate namespace. The inherited design is Study 1 `docs/PROTOCOL.md`, frozen v1.0, as preserved
-at v1.1; changes are enumerated below, and no unlisted research change is permitted.
+**DRAFT, NOT FROZEN; D-051 and D-052 [human]; stage 1 only.** Training, calibration, test-period
+statistics, freeze and unseal are not authorized now. Machine draft: `configs/study2/protocol.yaml`.
+Study 1 v1.1 numerical modules, protocol, results, frozen tests and tags stay untouched. New code
+lives in new modules with tests; unlisted parameters inherit Study 1's frozen protocol.
 
-## 1. Motivation, question and evidence hierarchy
+## 1. Question and evidence
 
-Study 1 (A) found no detectable incremental value from learned return timing around a fitted
-static sleeve mix. Its optimized static mix trailed equal sleeves by about 0.19 Sharpe and moved
-between near-corner allocations. Individual Transformer seeds had exact vertices in about
-57–70% of OOS weeks; its post-hoc timing component was about -0.02 Sharpe. These human-supplied
-Study 1 findings motivate hypotheses about estimation error, saturation and weak return signals;
-they do not establish those mechanisms causally. The estimation-error interpretation is consistent
-with DeMiguel, Garlappi and Uppal (2009), not a new test of that paper.
+Study 1 (A) found no detectable learned return-timing value around a fitted static mix. Human-
+supplied motivations: static trailed equal sleeves by about .19 Sharpe, individual Transformer
+seeds occupied exact vertices in 57–70% of weeks, and timing contributed about -.02 Sharpe.
+These inherited findings motivate hypotheses, not identified causes. The weak-anchor account is
+consistent with estimation error in DeMiguel, Garlappi and Uppal (2009).
 
-**A1 was designed after seeing Study 1's 2013–2026 test results. Its evidence on that same period
-is weaker, even with a new freeze and honest per-fold fitting. The sealed E1/E2 confirmation is
-the decisive test of transfer.** EFA/EEM share historical global regimes with SPY, so this is
-cross-market confirmation, not independent future-time evidence. No claim that the original
-2013–2026 history became a pristine holdout again is permitted.
+**A1 was designed after seeing Study 1's 2013–2026 test results. Its evidence on 2013–2026 is
+weaker; sealed K confirmation is the decisive test.** K is cross-market transfer in historical
+regimes, not independent future-time evidence. Changing only sleeve C is a narrower test than
+replacing the whole equity universe. Repeat this disclosure in all Study 2 reports/presentations.
 
-Question: does a controller around an equal-weight sleeve anchor add net utility when given
-causal risk information and a direct defensive action? There are exactly three changes:
+## 2. Ladder, priority and one freeze
 
-1. Replace the fitted static controller anchor with equal sleeve weights.
-2. Use that interior anchor, retaining the residual map and reporting saturation again.
-3. Add three HAR risk forecasts and decision-known VIX, plus sleeve D = SHY.
-
-## 2. Ablations and fixed dimensions
-
-| Variant | Anchor | Daily features | Sleeves | Execution |
+| Step | Anchor | Daily inputs | Sleeves | Run |
 |---|---|---:|---|---|
-| A | Study 1 fitted static | 35 | A/B/C | Reuse committed Study 1 final tables; no rerun |
-| A1a | (1/3, 1/3, 1/3) | Same 35 | Same A/B/C | One full fresh walk-forward |
-| A1b (primary) | (1/4, 1/4, 1/4, 1/4) | Same 35 + 3 HAR + VIX = 39 | A/B/C/D | One full fresh walk-forward |
+| A | Fitted static | 35 | Original A/B/C | Reuse Study 1 committed final tables; no rerun |
+| A1a | Equal three | 35 unchanged | Original A/B/C | Mandatory full walk-forward |
+| A1b, primary | Equal four | 35 + three risk forecasts + VIX = 39 | Original A/B/C; D=SHY | Mandatory full walk-forward |
+| A1c | Equal four | Same 35 + nine risk forecasts + VIX = 45 | Broader A/B; C=SPY; D=SHY | Conditional full walk-forward |
 
-A1a is the anchor-only ablation; A1b bundles risk inputs and cash as the human requested. There
-is no additional feature-only/cash-only search. The design cannot separately identify those two
-parts of the bundle. Run A1a then A1b; do not inspect their performance to alter any later setting.
+The claim "changes exactly these and nothing else" applies to A1a/A1b only: interior equal anchor,
+risk information and cash. A1c separately bundles breadth and multi-aspect momentum under D-052.
+No feature-only/cash-only search or causal attribution of the bundled changes is claimed.
 
-Base assets remain SPY, IEF, GLD, SHY. Existing A/B/C formulas, windows, caps, water-filling and
-information timing are unchanged. D has constant target (0,0,0,1), incurs costs through the same
-simulator and earns SHY total returns; it is not assumed riskless or identical to IRX. The asset
-dimension stays four; only the sleeve dimension expands. Legacy sleeve shadow features remain
-the same six A/B/C features; do not add D shadows or any other unlisted feature.
+Freeze **the whole ladder, forecaster/fallback and confirmation together before any real run**,
+including full-fold real-data forecaster pretraining. The necessary pre-freeze exceptions are
+synthetic controls/dev-only calibration, after human authorization to continue. A1c executes only
+if A1a and A1b are both frozen and genuinely launched by **2026-11-28 23:59:59 Europe/Bratislava
+(+01:00)**. Record freeze commit and first real job timestamps; a dry run/idle launcher is not a
+launch. Otherwise report A1c as pre-registered but unexecuted, and K likewise. A1a/A1b remain
+mandatory. Launch A1a then A1b; deterministic supervised sessions may interleave jobs, without
+looking at results. A1c starts after both mandatory runs complete. No deadline extension by agent.
 
-Controller: `a = project_simplex(u_K + 1.0 * (softmax(g(x)) - u_K))`, where `u_K=1/K`.
-Zero output heads reproduce the anchor exactly. In exact arithmetic this simplifies to softmax
-when epsilon is one; there is no projection-boundary kink for finite interior softmax outputs.
-Large logits can still saturate and floating-point underflow can still produce exact vertices.
-Keep the registered projection call and report exact vertices without a tuned tolerance.
+All controllers: inherited Linear/MLP/Transformer and secondary Linear-flat, seeds 0–9, CPU
+float64, one torch thread/worker, zero output heads, same sizes/dropout/loss/lambda rule, annual
+2013–2026 expanding folds. No warm starts across folds/variants/universes. Mean seed targets
+before simulation; report all seeds. The new supervised LSTM forecaster is not reinstatement
+of the excluded Study 1 LSTM policy. Residual `project_simplex(u_K+(softmax(g)-u_K))`, epsilon
+one, retains projection; algebraically softmax at uniform anchor. Underflow/logit saturation can
+still produce vertices; report exact vertex shares without tuning a tolerance.
 
-Linear, MLP and Transformer remain candidates; Linear-flat is secondary. Do not reinstate
-Study 1's excluded MLP-flat/LSTM. Keep hidden widths, Transformer heads/layer/feed-forward size,
-dropout, positional initialization and sequence length from the inherited design. Only input and
-output layers change dimensions. Use fresh seeds 0–9 for every model/fold/variant; ensemble mean
-sleeve targets before continuous simulation. No warm starts between folds, variants or universes.
+## 3. Data and timing
 
-## 3. Data and execution
+A1a/A1b retain SPY/IEF/GLD/SHY, original A/B/C rules, Friday closes, next-open execution, 5 bp,
+shared simulator, open-to-open dividends, training-exit purging, IRX and annualization 52.
+D is 100% SHY, not riskless IRX. Report D allocation and total SHY asset exposure separately.
+Acquisition range remains 2005-01-01 through 2026-11-13, with separate immutable new manifests.
 
-Keep Study 1's 2005-01-01 to 2026-11-13 acquisition range, committed snapshot, Friday schedule,
-next-trading-open execution, open-to-open dividend convention, purged training exits, annual
-execution-year folds 2013–2026, exact continuous stitching and 5 bp proportional costs. Reuse
-the shared simulator by import; do not implement another return/cost engine. Annualization 52,
-sample variance/std, IRX at the decision and actual-day compounding remain unchanged.
+VIX: `data/study2/risk`; EFA/EEM: `primary_global`; TLT/LQD/DBC/VNQ: `breadth`; French: `french`;
+new sealed K: `sealed_k`. `reclassification.json` records history/source audit **before** the
+dated opaque EFA/EEM move, with unchanged hashes. Repository evidence supports only prior
+hash/count/date computation; unrecorded external access cannot be disproved. Retain the old
+sealed manifest as provenance. EFA/EEM are now primary data; E1/E2 confirmation is retired.
 
-Download ^VIX Close to `data/study2/risk/`, never into Study 1's snapshot. Record retrieval UTC,
-vendor version, hashes, row counts and date bounds. Align backward/as-of only to the common ETF
-calendar; no backfill/interpolation or future quote. A missing initial quote or quote older than
-five common trading sessions fails input validation; do not silently choose a different sample.
-VIX is a US risk-context feature, retained unchanged for EFA/EEM; it is not a forecast of their
-own implied volatility. All 2013 onward values are excluded from feasibility/setting decisions.
+French official daily market factors and value-weighted 49 industries both start 1926-07-01
+and end 2026-09-30 in the acquired vintage. Preserve vendor ZIP/hash and normalized snapshot.
+Units are percent: replace -99.99/-999 missing codes before dividing by 100. Market total return
+is Mkt-RF+RF; SMB/HML are not pool series. Select first, value-weighted daily industry return
+block, not equal-weighted. Missing observations invalidate windows; never fill or bridge gaps.
+Current-vintage French histories may have revisions/retrospective classifications/publication
+lags; chronological training does not establish vintage point-in-time availability. French/ETF
+series overlap and are not independent replications. Disclose this limitation.
 
-Download EFA/EEM separately to `data/study2/sealed/` as one acquisition-only operation. The vendor
-process necessarily handles its returned frames once to serialize them. Only hashes, row counts
-and first/last dates may be recorded or viewed. No return, price summary, plot, calendar-selection
-rule, split count or other value inspection is allowed before unseal. After publication, do not
-load these files, including for quality checks or test fixtures. Hash raw bytes only. Corporate
-action and exact calendar validation remain pending until unseal; any inherited validation failure
-then triggers the hard-stop process, not a silent exception or universe-specific repair.
+Only acquisition metadata/format/units/missing-code checks were computed, no test-period outcome
+statistics. DBC starts 2006-02-06: A1c development decisions begin after full common 252-return
+warmup, never fabricated DBC prehistory or shortened horizons. Validate full OOS calendar coverage
+before freeze; fail instead of choosing a favorable sample. Report the different dev history.
+VIX Close uses backward/as-of quotes known at decision close, at most five sessions stale; fail
+missing initial/stale quotes, never bfill/interpolate. Keep US VIX unchanged in K.
 
-## 4. HAR risk feature definition (draft assumption requiring review)
+The original 35 features/order and six legacy sleeve-shadow features stay based on original
+SPY/IEF/GLD/SHY and original A/B/C even in A1c, explicitly labelled legacy context. Only added
+risk columns expand to nine; no quiet expansion of every old asset feature or D shadow.
 
-The available snapshot is daily OHLC/dividends, not intraday realized variance. Therefore define
-a **HAR-style daily-return variance proxy**, not a high-frequency HAR-RV measurement:
+## 4. Pooled LSTM, causal historical forecasts and benchmarks
 
-- For equity, IEF and GLD, `v[t] = log(1 + close_to_close_total_return[t])**2`.
-- Predictors at daily close t: intercept, v[t], mean(v[t-4:t]), mean(v[t-21:t]). Endpoints inclusive.
-- Target: `sum(v[t+1:t+5])`, next five common trading sessions. It is unavailable until the fifth
-  future close. This fixed horizon is a volatility input, not an assertion that holiday holdings
-  always span five sessions or that close-to-close variance equals open-to-open variance.
-- Fit unregularized float64 OLS with intercept, minimum four complete rows, deterministic
-  least-squares pseudoinverse for rank deficiency. No lag/horizon/regularization/transform search.
-- Feature = `sqrt(max(predicted_next_five_variance, 0))`, in weekly volatility units, no annualization.
-- Train targets must be fully settled by the permitted fitting date. For historical training
-  feature rows, use expanding-prefix HAR estimates with labels settled by that row's close.
-  This conservative restriction prevents feeding a training decision its own future variance
-  through an in-sample fitted forecast. Full-fold coefficients use only targets settled by
-  training end and remain frozen throughout the subsequent test year; no test-year HAR refit.
-- The three HAR features plus raw VIX Close enter the inherited fold z-score/sample-std/clip-at-five
-  normalizer with the original 35 columns, producing 39 daily features and length-60 sequences.
-  Fit that normalizer on training rows only; use the same feature order in all models/universes.
+One layer, hidden32, no dropout, scalar linear head, last60 daily rows. Five per-series inputs:
+log total return, absolute log return, squared log return, trailing 5/22 means of squared logs.
+No asset IDs/price levels/future values. French simple returns become log1p; ETF total returns
+use inherited close-to-close dividend code. Target = log(max(sum(next5 squared logs),1e-12)).
+This is a daily-return **realized-variance proxy**, not intraday realized variance. Floor is a
+numerical decimal-return safeguard, not a data-selected economic threshold.
 
-For E1/E2, replace the equity role everywhere, including base features, sleeves A/B/C and HAR,
-with EFA/EEM's own causal observations. IEF/GLD/SHY and VIX are unchanged. Code uses a ticker-role
-adapter; no SPY values may remain in the substituted equity feature or sleeve C.
+Pool market+49 industries+SPY/IEF/GLD for A1b; add six other risky ETFs for A1c. No SHY forecast.
+One shared model forecasts each ETF; French predictions are not controller features. Every fit
+starts from scratch on available samples whose entire target settles before its forecast year.
+Fit input normalizers on its training rows only (sample std, constant std one, clip five).
+Use one pooled five-column forecaster normalizer over unique eligible series/date feature rows,
+not duplicated overlapping windows or per-ticker estimates; do not standardize targets. Reset
+hidden/cell state to zero for every 60-day window; no state is carried across series or years.
+Use seeded PyTorch default initialization for this scalar forecaster, distinct from the
+mandatory zero-initialized controller output heads. Every complete pooled training window gets
+equal loss weight; the longer French histories therefore contribute more windows than ETFs.
+**Historical controller-training inputs use annual expanding-prefix cross-fitted forecasts**:
+each year 2005–2026 has its own cold fit using labels settled through previous year end, frozen
+through the forecast year. Earliest prefixes may have only French data. Fold OOS uses its own
+full-training fit. No test-year refits. This prevents in-sample fitted risk features from leaking
+their own future variance labels into controller training. Stream windows, do not materialize all
+60-day sequences. A data/spec/cutoff-hashed causal feature bank may cache identical historical
+predictions, not warm-start fitted state; require cold/cache bit equivalence. There are 22 annual
+fits/variant (eight initial training-history prefixes and fourteen OOS folds); naive repeated
+prefix fitting within each real fold requires 217. Show both runtime costs, without choosing an
+execution shortcut now. Dev-validation fits respect the earlier dev-training cutoff too.
 
-## 5. Calibration, loss and fresh objects
+Draft forecaster defaults [auto], requiring review: AdamW lr .001/decay .0001, batch256, gradient
+clip1, fixed seed12345, deterministic series/time order, CPU float64/one thread. Train mean
+squared log-variance loss. Dev-only checkpoints {5,10,30} of one trajectory; select mean ETF
+validation QLIKE on 2011–2012 with fit end2010, ties fewer epochs. No other forecaster search.
+These are written proposals, not paper-attributed/empirically selected facts. Primary risk input
+is sqrt(exp(predicted log variance)); nonfinite values fail. Policy grid remains unchanged.
 
-The loss remains `-mean(net_r) + lambda*sample_var(net_r) + 0*mean(turnover)`, exact costs in net
-returns and inherited training-only turnover smoothing. CPU float64, deterministic algorithms,
-AdamW, gradient clipping and one torch thread per worker remain unchanged.
+Benchmarks: EWMA v[t]=.94*v[t-1]+.06*r[t]^2, initialized at first squared return, next5 forecast
+5*v[t]. HAR: OLS/intercept, squared log-return windows1/5/22, next5-sum target, minimum four
+complete rows, deterministic least squares, variance clipped zero; input sqrt(max(forecast,0)).
+HAR obeys the same settled-prefix/frozen-year rules; daily proxies are not claimed intraday HAR-RV.
 
-Calibrate A1a and A1b separately, dev data only through 2012-12-31. Keep T07's grid and selection:
-dev-train exits <= 2010-12-31, dev-validation decisions in 2011–2012 with exits <= 2012-12-31;
-learning rates {0.01,0.001,0.0001}, decay {0.0001,0.01}, epochs {100,300,1000}, seeds 0–2;
-checkpoints of one 1000-epoch trajectory per optimizer/seed. Select mean validation loss, never
-Sharpe; exact ties prefer fewer epochs, larger decay, then smaller learning rate. Log every point.
-HAR, normalization and all fitted preprocessing in calibration obey the dev-train boundary.
+Separate forecast sub-result: held-out ETF daily QLIKE y/h-log(y/h)-1 primary and squared error
+of log variance secondary; use y=max(realized variance,1e-12) and h=max(forecast variance,1e-12)
+before scoring. Report each asset and
+equal-asset aggregate. Diebold–Mariano tests LSTM–HAR and EWMA–HAR, two-sided normal p-values,
+Newey–West/Bartlett lag4 for overlapping next5 daily targets. Fixed separate Holm48 = (3 A1b+9
+A1c assets)*two losses*two contrasts. Unexecuted/excluded tests keep p=1. Patton (2011) motivates
+proxy-robust QLIKE, without removing proxy noise. No real forecast result selects fallback.
 
-**Preserve the lambda selection rule, not the old fitted lambda object.** A fixed equal anchor's
-returns do not depend on lambda, so applying the volatility grid to that anchor would make the
-selection meaningless. Fit a fresh diagnostic static-optimal reference on each variant's own dev
-sleeves, at the inherited grid {0.5,1,2,4,8,16,32,64}; select annualized net volatility nearest 10%,
-ties toward larger lambda. This static reference is only for lambda calibration and reporting;
-it never becomes the controller anchor. Likewise fit a fresh train-only diagnostic static baseline
-per real fold for the full ladder and inherited suspicious-result guard. Reuse no Study 1 object.
-All models within each variant use that variant's selected lambda. Freeze both selections.
+Before freeze, exactly one nonlinear GARCH control: 20 datasets/seeds2000–2019, 1000 burn-in,
+2500 training/1000 test sessions, Gaussian z, r[t]=sqrt(h[t])*z[t],
+h[t]=.000002+.05*r[t-1]^2+.85*h[t-1]+.10*I(r[t-1]<0)*r[t-1]^2;
+initialize h=.000002/(1-.05-.85-.10/2). Conditional mean zero, variance predictable. Same LSTM
+recipe/dev-selected epochs, settled five-day targets. Pass iff across-dataset mean
+QLIKE(EWMA)-QLIKE(LSTM)>+2 SE OOS. Failure fixes HAR fallback for all A1b/A1c/K **before freeze**;
+no repeat/tune/reinstate. This D-052 forecaster exception does not weaken policy hard stop3.
+Retain all control/forecast outcomes; never fall back based on 2013+ performance or runtime.
 
-For cross-variant CEQ differences use **A1b's frozen lambda for both paths**, including reused A
-returns. Label this a common-utility secondary comparison; do not subtract CEQs using different
-lambdas or modify Study 1's published CEQ. E1/E2 use exactly A1b's frozen lambda and model settings;
-no universe-specific calibration, hyperparameter selection or exclusions are allowed.
+## 5. A1c breadth/momentum
 
-## 6. Estimands, secondary family and multiplicity
+Risky order SPY/EFA/EEM/IEF/TLT/LQD/GLD/DBC/VNQ; residual SHY. A/B use all nine, C=SPY, D=SHY.
+Moskowitz, Ooi and Pedersen (2012) motivate TSMOM and volatility scaling, not this exact long-only
+multi-horizon adaptation. Human horizons1/3/6/12 months mean21/63/126/252 sessions. Other draft
+parameters are **not selected**. Predeclare the dev-only grid: volatility window21/63/126,
+annual target scale.10/.20/.40, per-asset cap.20/.40/.60 (27 points). Training eligibility uses
+the same full252-session warmup at every point. Select equal-four-sleeve-anchor net mean-variance
+validation loss at fixed lambda.5 on2011–2012 (exits<=2012), ties smaller scale, smaller cap,
+longer window; log every point. No learned model is fitted for sleeve selection. These candidate
+sets/rule are written [auto] proposals; selected parameters will come **only from dev data** and
+must be recorded before controller calibration/freeze. No literature provenance is invented.
 
-Primary: A1b Transformer seed ensemble minus A1b's equal-weight A/B/C/D anchor, annualized net
-delta Sharpe and delta CEQ. Keep Study 1's paired stationary bootstrap: 5,000 draws, mean block 8,
-sensitivities 4/13, seed 12345, paired risk-free observations, percentile 95% intervals. Report
-both endpoints neutrally; no primary replacement if Transformer fails controls.
+A: horizon signal is one if trailing compounded excess total return over IRX is positive, zero
+otherwise (including ties). sigma=sample std(last selected-window daily simple returns)*sqrt252.
+For each horizon weight_i=signal_i*min(1,selected-scale/sigma_i)/9; zero sigma gives zero.
+Average four horizon weights, apply selected cap, put remaining mass in SHY. No shorts/leverage.
+Since raw weights<=1/9 and every candidate cap>=.20,
+the A cap is only a safety guard; disclose that it is normally nonbinding. B: normalize positive
+inverse-sigma scores then apply inherited cap/water-filling redistribution; infeasible residual
+to SHY, zero sigma excluded, all-zero scores all SHY. Require all horizons/volatility windows
+before the first eligible common decision. Hand-test ties, caps, zero vol, holidays and cash.
 
-The following **eleven** contrasts each have Sharpe and CEQ endpoints, for **one Holm family of
-22 secondary tests** at familywise alpha .05:
+## 6. Calibration, estimands and multiplicity
 
-1. A1b Transformer minus A Transformer.
-2. A1a Transformer minus A Transformer.
-3. A1b Transformer minus A1a Transformer.
-4–7. Within A1b, adjacent ladder pairs equal sleeves -> freshly fitted diagnostic static -> Linear
--> MLP -> Transformer.
-8. A1b Linear-flat minus A1b Linear.
-9–11. A1b Transformer minus respectively SPY, 60/40 SPY/IEF, and equal weight over four assets.
+Separately for A1a/A1b/A1c, preserve T07 grid lr{.01,.001,.0001}, decay{.0001,.01}, epochs
+{100,300,1000}, seeds0–2; train exits<=2010-12-31, validation2011–2012 exits<=2012-12-31.
+Select mean net mean-variance validation loss, ties fewer epochs/larger decay/smaller lr.
+The fixed equal anchor cannot identify lambda: use fresh diagnostic dev-static fits at
+{.5,1,2,4,8,16,32,64}, volatility nearest10%, ties larger lambda. Fresh fold diagnostic static
+references support ladders/guards only, never controller anchors. Reuse no Study1 fitted object.
+Cross-variant CEQ uses A1b's frozen lambda on both paths; K uses A1c settings/lambda unchanged.
 
-SPY means the equity role in confirmation (EFA/EEM); balanced equity/IEF substitutes identically.
-Equal assets is distinct from equal sleeves. Retain all full tables, not just this family.
-Pair comparisons on the exact common registered calendar; mismatched coverage is a validation
-failure, not permission to select a favorable intersection. The final A comparisons alone may
-read Study 1 committed weekly tables for pairing, with original hashes verified.
+Primary unchanged: A1b Transformer ten-seed ensemble minus its equal-four-sleeve anchor, delta
+Sharpe/CEQ. Registered paired stationary bootstrap block8,5000 draws,seed12345,95% percentile
+CIs, block4/13 sensitivity; exact common dates/IRX, no favorable selected intersection.
 
-For each secondary endpoint, derive a two-sided centered bootstrap p-value from the block-eight
-paired draws: `(1 + count(abs(delta_boot-delta_hat) >= abs(delta_hat)))/(5000+1)`.
-Sort all 22 p-values; adjusted p at rank i is the capped cumulative maximum of
-`(22-i+1)*p_sorted[i]`. Also retain unadjusted CIs; they are not simultaneous Holm intervals.
-Missing/excluded endpoints remain listed and assigned p=1 for the fixed family; do not shrink it.
-Block-four/thirteen sensitivity intervals are descriptive, not extra selected tests.
+Secondary Holm26 = thirteen contrasts times two endpoints at .05:
+1 A1b Transformer–A; 2 A1a Transformer–A; 3 A1b–A1a Transformer;
+4–7 A1b adjacent EW sleeves→fresh static→Linear→MLP→Transformer;
+8 A1b Linear-flat–Linear; 9–11 A1b Transformer–SPY/60:40 SPY:IEF/equal-four-assets;
+12 A1c–A1b Transformer; 13 A1c Transformer–its own equal-sleeve anchor.
+Keep absent/excluded/unexecuted endpoints p=1; full A1c ladder/passive tables descriptive.
+A1c equal-assets means nine risky assets plus SHY. SPY/60:40 definitions stay fixed in K.
+Centered two-sided p=(1+count(|delta_boot-delta_hat|>=|delta_hat|))/(5000+1); Holm cumulative
+max of (m-rank+1)*sorted_p capped1. CIs remain pointwise. Only final isolated comparison may
+read hash-verified committed Study1 weekly final tables; no such training entry point exists now.
 
-Registered placebo: same AR(1), stationary initialization per fold, phi .9, sd .5, 1,000 draws,
-seed 2026, continuous portfolio drift and shared allocation map. Replace anchor with 1/K and
-innovation dimension with K (three or four), epsilon one. Never match its intensity after seeing
-the learned path. Report performance percentiles and allocation L1 intensity for transparency.
+Placebo unchanged: AR1 phi.9/sd.5, stationary per-fold init,1000 draws,seed2026, uniform anchor,
+K-dimensional innovations and same simulator/map. Never match intensity after outcomes. Report
+all seeds, exact vertices, descriptive fold-mean-OOS timing/tilt (not tradable), L1 intensity,
+cash/D exposure and2022 case. Keep hard stop4 for real deltaSharpe>.5 vs fresh diagnostic static
+and performance-placebo percentile>99%; also report the new anchor contrasts without weakening it.
 
-## 7. Controls before freeze (not executed in stage 1)
+## 7. Controls and hard stops
 
-Rerun the inherited synthetic overfit, last-day positive, sequence-positive and applicable noise
-controls for each variant, including one complete selected-settings pass after calibration. Keep
-their seeds, periods, splits and thresholds. Adapt only feature/output dimensions and the equal
-anchor. Preserve the original base generator streams; draw added input columns from an independent
-predeclared RNG stream. For legacy return controls, append the fourth identity sleeve using the
-generator's existing fourth asset return; do not select a new favorable generator. All inherited
-loss improvement/last-day/sequence thresholds and one-sided noise rule remain. Required Linear/MLP
-failure or absence of a surviving Transformer triggers hard stop; no runner-up, retry or repair
-for admission. Linear-flat failure is exclusion, not promotion of a different model.
+Rerun inherited overfit/last-day/sequence/noise controls for every variant, adapting only specified
+dimensions. Required Linear/MLP or absent surviving Transformer stops; optional failure excludes,
+never retry to reinstate. Noise mean deltaSharpe<=+2 SE. Post-calibration gate remains required.
+Retain risk-control config:20 seeds1000–1019,20 warmup+256 weeks,160train, persistent volatility
+state stays.9 (uniform initial), risky weekly log-vol.004/.08, conditional simple mean.001,
+cash.0001. Five daily risky logs=log(1+.001)/5-sigma^2/10+sigma*z/sqrt5. Independent RNG streams
+0state/1innovations/2legacy-noise(sd.1). Synthetic VIX=100*sqrt52*sigma known before innovations.
+Risk forecasts use selected causal forecaster only. A1a uses three identity risky sleeves;
+A1b adds cash, retaining four outputs/four assets. A1c also keeps four outputs: three risky
+streams are each replicated over three of its nine assets (mapping0,0,0,1,1,1,2,2,2), and A/B/C
+each hold one disjoint three-asset basket; D holds the tenth, cash asset. This preserves the
+three-stream risk problem instead of changing to ten controller outputs or making the control
+easier/harder through extra independent diversification. It is an accounting/control adaptation,
+not the actual real-data momentum rule. All paths use the shared simulator.
+A1b/A1c required controllers must exceed own
+anchor OOS CEQ by mean>+2 SE; A1a must not (>+2 SE). Lambda.5/costs unchanged. Separate noise
+control; report oracle and train-only constant-cash diagnostic because this bundled control alone
+cannot attribute improvement to timing versus a cash tilt. Hand-test generator before training.
 
-Additionally fix a **risk control** before any run: twenty synthetic datasets, seeds 1000–1019,
-256 weekly observations, train 160/test 96, independent 60x35 old-feature noise. Persistent common
-volatility state has transition probability .9 of remaining unchanged; low/high weekly risky
-log-volatility parameters .004/.08; three conditionally independent risky innovations with constant
-conditional
-mean .001; synthetic cash return .0001. The next innovation is independent of information at the
-decision: there is predictable variance, not predictable conditional mean. New inputs expose a
-causal training-only HAR forecast and a synthetic decision-known volatility quote; never realized
-future variance. Initialize the common two-state chain uniformly; add twenty warmup weeks before
-the 256 scored weeks. State for week w is revealed at its decision close, before any week-w
-return innovation. For risky asset i and each of its five synthetic sessions j, generate
-`l[i,w,j] = log(1+.001)/5 - sigma[w]**2/10 + sigma[w]/sqrt(5)*z[i,w,j]`, with independent standard
-normal z. The weekly simple asset return is `exp(sum_j l)-1`; its conditional mean is exactly
-.001 in either state. The volatility settings are log-volatility parameters, not exact simple-return
-standard deviations. Synthetic SHY logs are `log(1+.0001)/5` each session. Daily-close squared logs
-supply HAR inputs/settled targets; weekly asset returns feed the shared simulator. Previous-week
-logs are known at the next decision; the new week's logs are not. Synthetic VIX at the decision
-is `100*sqrt(52)*sigma[w]`; hold the quote constant in its following five-session week, never
-retroactively filling it into earlier dates. Sequences contain only quotes/returns revealed by
-their decision. Old 35-column features are independent Gaussian noise with sd .1; conditional
-symmetry makes A1a's equal-risky anchor the population variance minimum within its sleeves.
-Q is the first three identity asset rows for A1a and all four for A1b. RNGs use
-`SeedSequence([dataset_seed, stream_id])` with identifiers 0 for states, 1 for risky innovations,
-2 for independent legacy noise. S04 hand-tests this exact daily/weekly/reveal construction before
-training; no generator trials are chosen by outcomes.
+All AGENTS hard stops remain. Runtime>8h still needs human resolution; D-040 applied only to
+Study1 T10. The ~10h planning threshold is not execution authority. Document prospective stops,
+do no research fit now. Failed controls, suspicious results, frozen-test changes, irreconcilable
+spec and three failed genuine acceptance fixes stop the affected stage; only independent
+authorized stage1 work may continue. No tuning or model substitution on real outcomes.
 
-At the inherited synthetic-control lambda .5 and registered costs, compare net OOS CEQ versus each
-variant's own equal anchor. A1b must have mean delta CEQ > +2 SE; A1a must have mean delta CEQ <=
-+2 SE (the no-detectable-gain criterion, not a claim its population effect is exactly zero).
-Apply to required Linear/MLP/Transformer; optional Linear-flat follows the exclusion rule.
-Run the noise control separately, on seeds 0–19 and independent features/returns, retaining the
-one-sided mean delta Sharpe <= +2 SE criterion. No repeat to reinstate a model.
+## 8. Dedicated leakage guards
 
-The risk control tests the combined risk-feature/cash capability, not feature attribution alone.
-A cash tilt can help even without learning risk timing. Report an analytic risk oracle and a
-train-only constant-cash-mix diagnostic so that limitation stays visible; do not tune the control
-or add a post-outcome admission threshold. This draft generator and interpretation need human
-review; neither synthetic performance nor real training is calculated in stage 1.
+**No fitted Study1 reuse:** fresh folds, parameters/optimizer, normalizers, HAR/LSTM and static
+references. Do not load Study1 weights, normalizers, anchors, allocations or anything under
+`results/runs/` or `results/final/`. AST/path/import/decoder tests enforce reviewed pure-definition
+imports only. Isolate future comparison reader from training. Feasibility reads authorized
+T09/T10 timing/RAM metadata only, never raw runs/final state.
 
-## 8. Dedicated leakage guards and test obligations
+**Per-fold causality:** truncate every series at training end before transformations; all target
+horizons settle by fitting end. VIX known at decision. Poison all data after training end and
+require bit-identical HAR coefficients, LSTM parameters, both normalizers, training arrays and
+all controller parameters. Also poison after individual decisions and test prefix-cache/cold
+equivalence. Stage1 tests only non-training preprocessing/init/window guards; actual learned
+forecaster/all-architecture trained-state tests are pending S04, mandatory before freeze.
 
-**No fitted Study 1 reuse.** Every variant/fold/universe starts fresh: HAR, normalizer, parameters,
-optimizer and diagnostic static reference. Study 2 production source may import reviewed pure
-Study 1 simulator, returns, schedule, sleeves/features, simplex and normalizer definitions, not
-saved objects. It must not read or alias `results/runs/` or `results/final/`, model checkpoints,
-Study 1 allocations, fitted anchors, normalizers or selected calibration outputs. An AST/source
-scanner enforces a reviewed import allowlist, rejects these paths and deserialization shortcuts,
-and disallows training-source imports of the later comparison reader. Only that final comparison
-entry point may read hash-verified committed final tables. Runtime feasibility is separate and
-uses only the expressly authorized timing/resource metadata, never outcomes or fitted state.
+**Dev-only choices:** no settings/features/models/thresholds/order from2013+. Written spec or
+dev<=2012 only, logged [auto]; post-dev poison must leave calibration arrays/selection unchanged.
+**Design leakage:** repeat weaker-evidence/decisive-K disclosure above.
+**Sealed K:** acquisition once only for serialization/hash/count/date. Normal readers deny until
+whole-ladder committed freeze + completed primary + explicit human command:
+`uv run python -m aatc.study2.data unseal --confirm K-after-primary`.
+One exclusive UTC receipt opens all three together strictly after freeze/primary, binding every
+file/manifest/completion hash. Revalidate Git ancestry and current protocol/config hashes on each
+read. Reader-spy tests deny absent/forged/premature/future/changed receipts without decoding.
+No real freeze or unseal exists. Software seal is auditable, not filesystem encryption.
 
-**Per-fold causality.** Bound source data to the fitting end before estimating anything. All HAR
-labels settle by their fitting end; training HAR forecasts use settled prefixes; normalizers fit
-only training. VIX is backward aligned. Poison every observation after training end and assert
-bit-identical HAR coefficients, normalizer means/std, training arrays and model state dicts.
-Stage 1 verifies synthetic preprocessing/initialization and includes a slow tiny-model trained-state
-regression for S04; it does not execute any new model training. Full actual Study 2 trainer/each
-architecture poisoning and worker-count equivalence are mandatory acceptance checks before freeze.
+## 9. K confirmation and runtime-only reduction
 
-**Dev-only calibration.** Truncate to 2012 before input construction, then enforce the earlier
-dev-training boundary for each fit. Poison everything after dev end and require exact calibration
-input/selection invariance. Settings/features/thresholds/order come from this draft or written
-dev-only rules, never 2013 onward statistics. Record any ambiguity in this separate decision log.
+A1c C=EWJ, then EWU, then EWC; **only C ticker changes**. A/B nine ETFs including SPY/EFA/EEM,
+D=SHY, base35/nine forecasts/VIX and settings stay fixed. Asset accounting expands to eleven
+assets, no extra feature. No universe-specific choices/calibration/repairs/exclusions. Actual
+calendar/actions checked after unseal; fail rather than replace a universe.
 
-**Design leakage disclosure.** Put the section-one disclosure in every Study 2 results summary,
-report and presentation; no retrospective preregistration claim.
+Before-freeze runtime-only choice: Linear+Transformer seeds0–4 in every K market, since full
+four-model/ten-seed confirmation exceeds10h at historical-T10 RAM (FEASIBILITY.md). No reduction
+of mandatory primary runs; no execution authorization/promise that reduced total<=10h. K uses
+A1c lambda and settings. Each market's primary Transformer-minus-equal-anchor two endpoints
+form Holm6; Linear diagnostic. Conservative transfer support requires positive estimates and
+adjusted p<=.05 for both endpoints in all three markets; otherwise mixed/no support. Keep all
+outcomes and disclose narrower C-only scope and five-seed ensemble. If A1c unexecuted, K is
+unexecuted too, never switch confirmation to a different design after results.
 
-**Sealing.** Normal data APIs reject E1/E2 before a verified Study 2 freeze commit and explicit
-unseal command. Hashing opaque bytes and metadata-only acquisition are the sole pre-unseal
-exceptions. Test with a reader spy that no parquet decoder is called on a denied request; repeat
-for absent/forged receipt, invalid or unrelated freeze, changed protocol/config, premature receipt,
-and incomplete primary analysis. Validate the freeze commit and current protocol/config hashes
-against Git. Unseal both E1/E2 together, only after primary completion, with an exclusive UTC
-receipt strictly later than freeze commit time. Record the sealed-file hashes and completion
-receipt identity; reject changes on every subsequent load. The unseal command is not authorized
-now and cannot succeed with this draft. This is an auditable software guard, not filesystem
-encryption; raw access deliberately bypassing the guard is a protocol violation.
+## 10. Deliberately excluded
 
-## 9. Sealed confirmation
+- RL: training already directly optimizes policies on net returns through a differentiable
+  simulator; another RL method/environment is a separate question (Moody and Saffell2001).
+- LLM signals/fine-tuning: pretraining on later knowledge risks historical look-ahead.
+- Futures: roll artifacts/construction in free histories require a separate data study.
+- Single stocks: survivorship and point-in-time constituent histories unresolved here.
+- Revised macro: vintage revisions create look-ahead; no point-in-time archive in this design.
+- FX/crypto: do not fit the ETF sleeve design; future work, no opportunistic additions.
 
-After freeze, primary analysis completion and explicit human unseal, execute the identical A1b
-code path separately for E1=(EFA,IEF,GLD,SHY) and E2=(EEM,IEF,GLD,SHY). Only equity ticker changes;
-each fold fits fresh HAR/normalizer/controller/diagnostic-static objects from its own training
-data. Use the same frozen hyperparameters, lambda, seeds, sample/timing rules and reporting code.
-No universe-specific choices, calibration, eligibility repair or replacement universe.
-
-Evaluate each once, save both outcomes even if unfavorable, and report their two primary endpoints
-with the inherited paired CIs/placebo ranks. Also report a separate Holm family of four
-confirmation p-values (two universes x two endpoints, the same centered bootstrap rule). Do not
-pool universes, select the stronger one or combine them with development of the design.
-Human review before freeze must approve the meaning of “decisive”: proposed conservative support
-requires positive increments and Holm-adjusted p<=.05 for both endpoints in both universes, plus
-all hard-stop gates passing. Otherwise report confirmation as not established, without tuning.
-
-## 10. Reporting, resources and hard stops
-
-Report full model/seed/fold distributions, exact vertices, targets/asset exposures, turnover/costs,
-L1 placebo intensity, cash-sleeve weight and **total SHY exposure** (A can also hold SHY), the same
-descriptive fold-mean timing/tilt decomposition and its nontradable OOS-mean warning, plus the fixed
-2022 execution-year case with all allocations/moves. Keep inherited 2/10 bp sensitivities and
-all non-neural weekday outputs, fitting any Study 2 reference freshly. Optional extra universes,
-neural weekday retraining and extra feature searches are not authorized.
-
-Keep all inherited integrity stops: repeated acceptance failure; frozen-file modification;
-required-control/sequence failure; suspicious full-path real OOS delta Sharpe >.5 versus freshly
-fitted diagnostic static, or registered performance placebo percentile >99%; download failure
-after three backed-off attempts; unresolved contradiction. Also flag any gain >.5 versus the
-new equal anchor. Synthetic planted positives are not real OOS suspicious-result checks; noise
-follows the one-sided control gate. No change to Study 1 stops or numerical behavior is implied.
-
-Study 1's >8-hour runtime stop was resolved only for its human-run T10. It is **not** automatic
-authorization for Study 2. Stage 1 uses the requested ~10-hour planning trigger, lists alternatives
-without choosing them and stops regardless. Before S07/S08 the human must explicitly resolve the
-inherited eight-hour execution stop if exceeded. Fewer Linear/MLP epochs would be a design change
-requiring pre-freeze approval, not an execution-only optimization. Multi-night sessions, fewer
-concurrent workers under low RAM, a clean laptop and launcher sleep/process-tree protection can
-preserve the design. Never use GPU, float32 or fewer seeds/folds as an implicit runtime fix.
-
-## 11. Human review before continuation
-
-Approve/replace the daily HAR variance proxy and prefix rule; lambda-rule diagnostic reference
-and common secondary utility; the fixed secondary family/p-value procedure; exact synthetic risk
-generator and acceptance interpretation; sealed confirmation criterion; possible corporate-action
-validation limitations; and runtime authorization. Nothing is frozen by this draft. See PLAN.md
-and FEASIBILITY.md. Stage 1 ends after quality gates, commit and study2 push.
+References: DeMiguel/Garlappi/Uppal2009, RFS22:1915–1953; Moskowitz/Ooi/Pedersen2012,
+JFE104:228–250; Patton2011, Journal of Econometrics160:246–256; Diebold/Mariano1995,
+JBES13:253–263; Moody/Saffell2001, IEEE TNN12:875–889. Official French URLs/raw hashes are in
+the manifest. No new internet literature review or exact-paper replication is claimed. Written
+defaults/families require human review. Stage1 stops after gates, commit and push.

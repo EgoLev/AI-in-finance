@@ -26,13 +26,19 @@ def acquire(
     *,
     history: Callable[..., pd.DataFrame] | None = None,
     sleep: Callable[[float], None] = time.sleep,
+    destinations: dict[str, tuple[str, ...]] | None = None,
 ) -> dict[str, Any]:
     """Acquire original date bounds; inspect sealed data only for count and date-range metadata."""
     config = load_protocol(root / "configs/protocol.yaml")
-    destinations = {"risk": ("^VIX",), "sealed": ("EFA", "EEM")}
+    if destinations is None:
+        if (root / "docs/study2/reclassification.json").exists():
+            raise FileExistsError(
+                "legacy E1/E2 acquisition retired by D-052; use revision-download"
+            )
+        destinations = {"risk": ("^VIX",), "sealed": ("EFA", "EEM")}
     for group in destinations:
         directory = root / f"data/study2/{group}"
-        if directory.exists() and any(directory.iterdir()):
+        if directory.exists() and any(p.name != "AGENTS.md" for p in directory.iterdir()):
             raise FileExistsError("separate Study 2 acquisition already exists; never overwrite")
     if history is None:
         yf.set_tz_cache_location(str(root / "results/cache/study2/yfinance"))
@@ -73,10 +79,10 @@ def acquire(
                         ) from error
                     sleep(float(2**attempt))
         directory = root / f"data/study2/{group}"
-        directory.mkdir(parents=True, exist_ok=False)
+        directory.mkdir(parents=True, exist_ok=True)
         manifest: dict[str, Any] = {
             "study": "A1",
-            "sealed": group == "sealed",
+            "sealed": group in {"sealed", "sealed_k"},
             "downloaded_at_utc": datetime.now(UTC).isoformat(),
             "yfinance_version": yf.__version__,
             "start": config.data.start.isoformat(),
@@ -105,12 +111,24 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("download")
+    sub.add_parser("revision-download")
     opening = sub.add_parser("unseal")
     opening.add_argument("--confirm", required=True)
     args = parser.parse_args()
     root = Path.cwd()
     if args.command == "download":
         LOGGER.info("Acquisition metadata: %s", acquire(root))
+    elif args.command == "revision-download":
+        LOGGER.info(
+            "Revision acquisition metadata: %s",
+            acquire(
+                root,
+                destinations={
+                    "breadth": ("TLT", "LQD", "DBC", "VNQ"),
+                    "sealed_k": ("EWJ", "EWU", "EWC"),
+                },
+            ),
+        )
     else:
         LOGGER.info("Unseal receipt: %s", unseal(root, args.confirm))
 

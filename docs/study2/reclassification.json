@@ -1,0 +1,36 @@
+{
+  "decision": "D-052 [human] Revised A1 stage 1",
+  "audited_at_utc": "2026-11-22T17:12:16.536313+00:00",
+  "pre_revision_head": "7f3605cf7385152966ffcfb9d4bf6435d9266c73",
+  "history_source_sha256": {
+    "7f3605cf7385152966ffcfb9d4bf6435d9266c73": {
+      "src/aatc/study2/data.py": "cdf0d6dc2c716b3adcf56940d709e158f90af6a5c624209b67498136d9a4288d",
+      "src/aatc/study2/seal.py": "30ddf62eff8b9c835bf6d5df4a7a0ffaa1971267111de24fc0d031143815a3cd"
+    },
+    "73782ac142fde1601e80a355a954e8b538925507": {
+      "src/aatc/study2/data.py": "cdf0d6dc2c716b3adcf56940d709e158f90af6a5c624209b67498136d9a4288d",
+      "src/aatc/study2/seal.py": "30ddf62eff8b9c835bf6d5df4a7a0ffaa1971267111de24fc0d031143815a3cd"
+    }
+  },
+  "conclusion": "Repository history/code review supports acquisition-only handling: vendor frames serialized once; only hashes, row counts and date bounds recorded. The sole production decoder required absent freeze/unseal receipts; tests used synthetic temporary files. Runtime artifacts contain metadata only. No evidence of other EFA/EEM computation. This cannot prove absence of unrecorded external access.",
+  "original_manifest_sha256": "8e2ffbafe3b44400bb1b14dce578f31234bf95a1a88e910f56c630f41ebfcfe1",
+  "files": {
+    "EFA.parquet": {
+      "ticker": "EFA",
+      "rows": 5502,
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "sha256": "658a6aee773c5820b52706ab908ed4770d45f65ecf61c38133626198685ffce0"
+    },
+    "EEM.parquet": {
+      "ticker": "EEM",
+      "rows": 5502,
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "sha256": "7f2d91592bca80a484cc1b93bce69547efc6fa05a7d0775e35b9785d1461f110"
+    }
+  },
+  "source": "data/study2/sealed",
+  "destination": "data/study2/primary_global",
+  "inspected_observations": false
+}

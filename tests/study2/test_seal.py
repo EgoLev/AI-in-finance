@@ -58,10 +58,10 @@ def frozen_fixture(root):
         root / "docs/study2/freeze.json",
         dict(commit=sha, protocol_sha256=digest(protocol), config_sha256=digest(config)),
     )
-    sealed = root / "data/study2/sealed"
+    sealed = root / "data/study2/sealed_k"
     sealed.mkdir(parents=True)
     files = {}
-    for ticker in ("EFA", "EEM"):
+    for ticker in ("EWJ", "EWU", "EWC"):
         path = sealed / f"{ticker}.parquet"
         pd.DataFrame({"Close": [1.0, 2.0]}).to_parquet(path)
         files[path.name] = {"sha256": digest(path)}
@@ -72,6 +72,7 @@ def frozen_fixture(root):
         root / "results/study2/primary_complete.json",
         dict(
             status="complete",
+            variants={"A1a": "complete", "A1b": "complete", "A1c": "complete"},
             freeze_commit=sha,
             completed_at_utc="2000-01-02T00:00:00+00:00",
             artifact="results/study2/primary_summary.json",
@@ -85,7 +86,7 @@ def test_real_study2_is_still_sealed_without_decoding(monkeypatch):
         raise AssertionError("decoder reached sealed observations")
 
     monkeypatch.setattr(pd, "read_parquet", forbidden)
-    for ticker in ("EFA", "EEM"):
+    for ticker in ("EWJ", "EWU", "EWC"):
         with pytest.raises(SealedDataError):
             load_confirmation(Path.cwd(), ticker)
     assert not Path("data/study2/unseal.json").exists()
@@ -96,7 +97,7 @@ def test_freeze_alone_cannot_unseal_or_decode(tmp_path, monkeypatch):
     calls = []
     monkeypatch.setattr(pd, "read_parquet", lambda *a, **k: calls.append(a))
     with pytest.raises(SealedDataError):
-        load_confirmation(tmp_path, "EFA")
+        load_confirmation(tmp_path, "EWJ")
     with pytest.raises(SealedDataError):
         unseal(tmp_path, "not-acknowledged")
     assert not calls
@@ -104,43 +105,73 @@ def test_freeze_alone_cannot_unseal_or_decode(tmp_path, monkeypatch):
 
 def test_valid_explicit_unseal_and_changed_data_denied(tmp_path, monkeypatch):
     frozen_fixture(tmp_path)
-    receipt = unseal(tmp_path, "E1-and-E2-after-primary")
+    receipt = unseal(tmp_path, "K-after-primary")
     assert receipt.exists()
     # The only successful decoder call in this file is for synthetic fixture bytes.
     pd.testing.assert_frame_equal(
-        load_confirmation(tmp_path, "EFA"), pd.DataFrame({"Close": [1.0, 2.0]})
+        load_confirmation(tmp_path, "EWJ"), pd.DataFrame({"Close": [1.0, 2.0]})
     )
     calls = []
     monkeypatch.setattr(pd, "read_parquet", lambda *a, **k: calls.append(a))
-    (tmp_path / "data/study2/sealed/EFA.parquet").write_bytes(b"changed synthetic file")
+    (tmp_path / "data/study2/sealed_k/EWJ.parquet").write_bytes(b"changed synthetic file")
     with pytest.raises(SealedDataError):
-        load_confirmation(tmp_path, "EFA")
+        load_confirmation(tmp_path, "EWJ")
     assert not calls
 
 
-@pytest.mark.parametrize("fault", ["config", "commit", "primary", "early", "future", "manifest"])
-def test_tampered_or_premature_proofs_never_decode(tmp_path, monkeypatch, fault):
+def test_tampered_or_premature_proofs_never_decode(tmp_path, monkeypatch):
     frozen_fixture(tmp_path)
-    receipt = unseal(tmp_path, "E1-and-E2-after-primary")
-    if fault == "config":
-        (tmp_path / "configs/study2/protocol.yaml").write_text("frozen: false\n", encoding="utf-8")
-    elif fault == "commit":
-        path = tmp_path / "docs/study2/freeze.json"
-        value = json.loads(path.read_text("utf-8"))
-        value["commit"] = "0" * 40
-        write_json(path, value)
-    elif fault == "primary":
-        (tmp_path / "results/study2/primary_complete.json").unlink()
-    elif fault == "manifest":
-        write_json(tmp_path / "data/study2/sealed/manifest.json", {"files": {}})
-    else:
-        value = json.loads(receipt.read_text("utf-8"))
-        value["unsealed_at_utc"] = (
-            "1999-01-01T00:00:00+00:00" if fault == "early" else "2999-01-01T00:00:00+00:00"
-        )
-        write_json(receipt, value)
+    receipt = unseal(tmp_path, "K-after-primary")
+    protected = [
+        "configs/study2/protocol.yaml",
+        "docs/study2/freeze.json",
+        "results/study2/primary_complete.json",
+        "data/study2/sealed_k/manifest.json",
+        "data/study2/sealed_k/EWC.parquet",
+        "data/study2/unseal.json",
+    ]
+    baseline = {name: (tmp_path / name).read_bytes() for name in protected}
     calls = []
     monkeypatch.setattr(pd, "read_parquet", lambda *a, **k: calls.append(a))
-    with pytest.raises(SealedDataError):
-        load_confirmation(tmp_path, "EEM")
-    assert not calls
+    # One real temporary Git freeze suffices: restore all fixture bytes before each fault.
+    for fault in (
+        "config",
+        "commit",
+        "primary",
+        "early",
+        "future",
+        "manifest",
+        "A1c",
+        "other_market",
+    ):
+        for name, raw in baseline.items():
+            (tmp_path / name).write_bytes(raw)
+        if fault == "config":
+            (tmp_path / "configs/study2/protocol.yaml").write_text(
+                "frozen: false\n", encoding="utf-8"
+            )
+        elif fault == "commit":
+            path = tmp_path / "docs/study2/freeze.json"
+            value = json.loads(path.read_text("utf-8"))
+            value["commit"] = "0" * 40
+            write_json(path, value)
+        elif fault == "primary":
+            (tmp_path / "results/study2/primary_complete.json").unlink()
+        elif fault == "manifest":
+            write_json(tmp_path / "data/study2/sealed_k/manifest.json", {"files": {}})
+        elif fault == "A1c":
+            path = tmp_path / "results/study2/primary_complete.json"
+            value = json.loads(path.read_text("utf-8"))
+            value["variants"]["A1c"] = "unexecuted"
+            write_json(path, value)
+        elif fault == "other_market":
+            (tmp_path / "data/study2/sealed_k/EWC.parquet").write_bytes(b"changed other fixture")
+        else:
+            value = json.loads(receipt.read_text("utf-8"))
+            value["unsealed_at_utc"] = (
+                "1999-01-01T00:00:00+00:00" if fault == "early" else "2999-01-01T00:00:00+00:00"
+            )
+            write_json(receipt, value)
+        with pytest.raises(SealedDataError):
+            load_confirmation(tmp_path, "EWU")
+        assert not calls, fault

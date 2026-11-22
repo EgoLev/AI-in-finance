@@ -74,6 +74,7 @@ def primary_proof(root: Path, freeze: dict[str, Any]) -> dict[str, Any]:
             raise SealedDataError("primary artifact must remain in the Study 2 namespace")
         if (
             proof["status"] != "complete"
+            or proof["variants"] != {"A1a": "complete", "A1b": "complete", "A1c": "complete"}
             or proof["freeze_commit"] != freeze["commit"]
             or timestamp(proof["completed_at_utc"]) <= timestamp(freeze["committed_at_utc"])
             or digest(artifact) != proof["artifact_sha256"]
@@ -86,25 +87,25 @@ def primary_proof(root: Path, freeze: dict[str, Any]) -> dict[str, Any]:
 
 
 def unseal(root: Path, acknowledgement: str) -> Path:
-    """Explicitly open both universes after freeze and primary analysis; never decode a parquet."""
-    if acknowledgement != "E1-and-E2-after-primary":
-        raise SealedDataError("explicit acknowledgement of both confirmation universes required")
+    """Open all K markets after freeze/primary analysis; never decode observations here."""
+    if acknowledgement != "K-after-primary":
+        raise SealedDataError("explicit acknowledgement of all three confirmation markets required")
     frozen = freeze_proof(root)
     primary = primary_proof(root, frozen)
     now = datetime.now(UTC)
     if now <= timestamp(primary["completed_at_utc"]):
         raise SealedDataError("unseal must occur strictly after primary completion")
-    directory = root / "data/study2/sealed"
+    directory = root / "data/study2/sealed_k"
     metadata = document(directory / "manifest.json")
     hashes = {}
-    for ticker in ("EFA", "EEM"):
+    for ticker in ("EWJ", "EWU", "EWC"):
         name = ticker + ".parquet"
         expected = metadata["files"][name]["sha256"]
         if digest(directory / name) != expected:
             raise SealedDataError("sealed acquisition hash changed")
         hashes[name] = expected
     receipt = {
-        "universes": ["E1", "E2"],
+        "universes": ["K-JP", "K-UK", "K-CA"],
         "freeze_commit": frozen["commit"],
         "unsealed_at_utc": now.isoformat(),
         "acknowledgement": acknowledgement,
@@ -119,24 +120,29 @@ def unseal(root: Path, acknowledgement: str) -> Path:
 
 
 def load_confirmation(root: Path, ticker: str) -> pd.DataFrame:
-    """Decode EFA/EEM only after revalidating the committed freeze and explicit opening receipt."""
-    if ticker not in ("EFA", "EEM"):
-        raise ValueError("only the two registered confirmation equities are supported")
+    """Decode K only after revalidating the committed freeze and explicit opening receipt."""
+    if ticker not in ("EWJ", "EWU", "EWC"):
+        raise ValueError("only the three registered confirmation sleeve-C equities are supported")
     try:
         frozen = freeze_proof(root)
         primary = primary_proof(root, frozen)
         receipt = document(root / "data/study2/unseal.json")
-        directory = root / "data/study2/sealed"
+        directory = root / "data/study2/sealed_k"
         name = ticker + ".parquet"
         if (
             receipt["freeze_commit"] != frozen["commit"]
-            or receipt["universes"] != ["E1", "E2"]
-            or receipt["acknowledgement"] != "E1-and-E2-after-primary"
+            or receipt["universes"] != ["K-JP", "K-UK", "K-CA"]
+            or receipt["acknowledgement"] != "K-after-primary"
             or timestamp(receipt["unsealed_at_utc"]) <= timestamp(primary["completed_at_utc"])
             or timestamp(receipt["unsealed_at_utc"]) > datetime.now(UTC)
             or receipt["primary_completion_sha256"] != primary["receipt_sha256"]
             or digest(directory / "manifest.json") != receipt["manifest_sha256"]
             or digest(directory / name) != receipt["sealed_sha256"][name]
+            or any(
+                digest(directory / (market + ".parquet"))
+                != receipt["sealed_sha256"][market + ".parquet"]
+                for market in ("EWJ", "EWU", "EWC")
+            )
         ):
             raise SealedDataError("confirmation receipt/hash/order mismatch")
     except (OSError, ValueError, KeyError, TypeError) as error:

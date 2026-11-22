@@ -1,78 +1,101 @@
 ## Study 2 (A1) stage 1: human review needed
 
-**STOP HERE.** Branch `study2`, based on Study 1 v1.1 (`561e09c`). D-051 [human] authorizes
-this draft/feasibility stage only. Study 1 protocol, results, numerical modules, tests and tags
-are unchanged. Study 2 is **not frozen**; no research training, calibration, primary evaluation,
-new real-data timing fit or confirmation unseal has run. No new test-period performance statistic
-was computed. Legacy fast-suite synthetic software tests are the only inherited training fixtures.
+**STOP HERE — revised under D-052 [human].** Branch `study2`, based on Study 1 v1.1
+(`561e09c`). Study 1 protocol/results/numerical modules/frozen tests/tags remain unchanged.
+Study 2 is **draft, not frozen**. No research training, calibration, new timing fit, test-period
+performance statistic or K unseal was run. Legacy fast-suite synthetic software fixtures remain
+software verification only. Do not continue S00–S10 automatically.
 
-Draft: `docs/study2/PROTOCOL.md`; tasks S00–S10: `docs/study2/PLAN.md`; metadata/runtime evidence:
-`docs/study2/FEASIBILITY.md` and `feasibility.json`; decisions: `docs/study2/DECISIONS.md`.
+Review: [protocol](docs/study2/PROTOCOL.md), [plan](docs/study2/PLAN.md),
+[feasibility](docs/study2/FEASIBILITY.md), [machine evidence](docs/study2/feasibility.json),
+[decisions](docs/study2/DECISIONS.md), [dated EFA/EEM audit](docs/study2/reclassification.json).
 
-Design: A reuses Study 1 without rerunning it. A1a replaces only the controller anchor with equal
-A/B/C weights. Primary A1b uses equal A/B/C/D weights, adds three causal HAR-style volatility
-inputs and VIX, and D=100% SHY. Controller widths, timing, simulator, loss/grid, models and seeds
-remain inherited. Primary = A1b Transformer ensemble minus its own equal-sleeve anchor; secondary
-family = eleven contrasts x two endpoints, Holm 22. E1/E2 substitute only EFA/EEM's equity role
-after freeze, primary completion and explicit unseal. Design followed Study 1 test results:
-2013–2026 A1 evidence is weaker; sealed cross-market confirmation is decisive, not independent
-future-time evidence. Motivations about weak anchors/saturation/timing are hypotheses, not causal proof.
+Design: A reused without rerun; mandatory A1a=equal-three anchor only; primary A1b=equal-four
+anchor, SHY sleeve D, pooled LSTM risk forecasts for SPY/IEF/GLD and VIX. LSTM is one layer,
+hidden32, 60 days, next-five log variance, pooled French market+49 industries+primary ETFs.
+EWMA.94/HAR benchmarks, QLIKE/log-MSE and DM tests are separate results. One fixed nonlinear
+GARCH control chooses LSTM or HAR fallback **before freeze**, never by real outcomes/runtime.
+A1c additionally broadens A/B to nine ETFs and multi-horizon volatility-scaled momentum
+(1/3/6/12 months); risk inputs cover nine. Its cap/scale/window selections are still null,
+pending the explicit dev-only rule. Inputs are 35/39/45; policy models/seeds remain inherited.
 
-### Data feasibility — metadata only
+Freeze the **entire ladder/forecaster/confirmation together**. A1c runs only if A1a/A1b are
+frozen and genuinely launched by **2026-11-28 23:59:59 Europe/Bratislava**; otherwise A1c/K are
+registered but unexecuted. K changes **sleeve C only** to EWJ/EWU/EWC; A/B retain SPY/EFA/EEM,
+all inputs/settings stay fixed. Runtime-only K reduction is Linear+Transformer/seeds0–4.
+Primary stays A1b Transformer–equal anchor; secondary Holm26, forecast Holm48, K Holm6 are draft
+families for review. Design followed Study 1 test results: 2013–2026 evidence is weaker, sealed K
+is decisive but tests limited C-only cross-market transfer, not independent future-time evidence.
 
-| Data | Rows | First date | Last date | State |
+### Data feasibility — metadata/format only
+
+| Data | Rows | First | Last | State |
 |---|---:|---|---|---|
-| SPY, IEF, GLD, SHY | 5,502 each | 2005-01-03 | 2026-11-13 | Existing snapshot, unchanged |
-| IRX | 5,497 | 2005-01-03 | 2026-11-13 | Existing snapshot, unchanged |
-| VIX | 5,504 | 2005-01-03 | 2026-11-13 | New hashed `data/study2/risk/` |
-| EFA | 5,502 | 2005-01-03 | 2026-11-13 | Sealed, never reopened/decoded |
-| EEM | 5,502 | 2005-01-03 | 2026-11-13 | Sealed, never reopened/decoded |
+| SPY, IEF, GLD, SHY | 5,502 each | 2005-01-03 | 2026-11-13 | Original snapshot untouched |
+| IRX | 5,497 | 2005-01-03 | 2026-11-13 | Original snapshot untouched |
+| VIX | 5,504 | 2005-01-03 | 2026-11-13 | Separate hashed snapshot |
+| EFA, EEM | 5,502 each | 2005-01-03 | 2026-11-13 | Audited then reclassified to primary_global; bytes unchanged |
+| TLT, LQD, VNQ | 5,502 each | 2005-01-03 | 2026-11-13 | New breadth snapshot |
+| DBC | 5,227 | 2006-02-06 | 2026-11-13 | New; full 252-return warmup required |
+| French market, 49 industries | 26,338 dates each | 1926-07-01 | 2026-09-30 | Raw ZIPs + normalized daily blocks hashed |
+| EWJ, EWU, EWC | 5,502 each | 2005-01-03 | 2026-11-13 | New K snapshot, sealed |
 
-Full hashes are in the separate risk/sealed manifests and FEASIBILITY.md. Sealed acquisition
-handled vendor frames once for serialization/count/date metadata only; subsequent verification
-hashed opaque bytes. No EFA/EEM values, returns, plots, corporate-action counts or exact-calendar
-analysis were inspected. Real freeze/unseal receipts do not exist. The original daily snapshot
-supports the proposed daily squared-return HAR proxy, **not intraday realized variance**.
+French percent-to-decimal conversion and -99.99/-999 missing codes are checked; no missing
+window may be filled. Current-vintage revisions/availability remain a limitation. EFA/EEM audit
+reviewed both prior branch commits/code and absent freeze/unseal receipts before moving opaque
+bytes; repository evidence supports only earlier hashes/counts/date bounds, without claiming
+proof against unrecorded external access. K acquisition only serialized vendor frames and
+recorded hashes/counts/date bounds; no subsequent decoding or calendar/action/performance
+inspection. Full hashes and source URLs are in the manifests/FEASIBILITY.md.
 
-### Runtime planning — no execution option chosen
+### Runtime — planning scenarios, no execution authority
 
-| RAM scenario, Study 1 epoch assumption | A1a | A1b |
-|---|---:|---:|
-| Historical per-fold T10 RAM | 11.64 h | 24.84 h |
-| Constant 8 GiB free | 11.94 h | 22.66 h |
-| Current sampled 3.576 GiB free, held constant | 36.73 h | 55.89 h |
+| Historical-T10-RAM illustration | Controllers | Causal forecaster bank | Combined |
+|---|---:|---:|---:|
+| A1a | 11.64 h | 0 | 11.64 h |
+| A1b | 24.84 h | 40.87 h | 65.71 h |
+| A1c | 63.39 h | 41.41 h | 104.81 h |
 
-Historical-RAM all-upper-grid estimates: 12.05/25.79 h. Method: all-seed T09 time means, training
-row/epoch/dimension scaling, greedy scheduling under inherited RAM headroom/reserve/ceiling,
-plus 25% time margin and disclosed unmeasured HAR preparation allowance. Input/output dimensions
-change 35/3 -> 39/4; parameter counts are recorded per model. These are uncertain planning
-heuristics, not measured bounds. T10's >=9.009839 h remains an observed lower bound. Estimates
-exclude calibration, controls, weekday fits and two additional A1b-sized confirmation runs.
-Both historical-RAM runs exceed the requested ~10-hour planning trigger. The inherited eight-hour
-execution stop is **not lifted** for A1; D-040 authorized old T10 only.
+Controller epochs above assume Study 1 selections, **not A1 selections**. Forecaster columns
+illustrate **unselected** ten epochs/kernel-factor one. Method: saved all-seed T09 timings,
+row/epoch/input/output/parameter/asset scaling, historical T10 RAM budgets, safe greedy workers
+and 25% time margin. LSTM uses a disclosed MAC/example-epoch proxy with 5/10/30 epochs and
+kernel factors .5/1/4, not measured CPU throughput or bounds. Per-variant causal forecast banks
+need 22 annual cold fits, including initial historical prefixes; naive repeated prefix fitting
+needs 217 and is much costlier. All scenarios/cold costs are in FEASIBILITY.md. Saved training
+row counts can overstate A1c work after its later warmup; new preparation costs are unmeasured.
 
-### Open questions for human review before continuation
+Full three-market K controllers: **246.02 h**; permitted reduction to Linear+Transformer/seeds0–4:
+**130.83 h total**, 43.61 h/market. Cold new K forecast banks add **124.24 h** in the illustrative
+scenario; identical previously computed A1c causal inputs could avoid those fits only after
+cold/cache equivalence and later execution approval. Controls/calibration/robustness are excluded,
+not zero. HAR may remove LSTM cost only if the synthetic fallback rule chooses it. T10's
+>=9.009839 h remains an unchanged observed lower bound with deliberate human shutdowns.
 
-- Approve the daily HAR variance proxy (windows 1/5/22, next-five-session target), settled-prefix
-  training forecasts and frozen test-year coefficients; true intraday HAR-RV requires more data.
-- Approve fresh diagnostic static fits solely to preserve lambda calibration/ladder/guards,
-  never as controller anchors, and A1b's common lambda for cross-variant CEQ.
-- Approve the 22-endpoint secondary Holm family/p-value definition and proposed four-endpoint
-  confirmation criterion requiring support across both universes/endpoints.
-- Review the fully written synthetic risk generator and its no-detectable-A1a-gain criterion;
-  the combined risk/cash control alone cannot attribute gains specifically to risk information.
-- Choose/authorize execution later: multi-night sessions with new Study 2 launcher wrappers,
-  execution-only RAM measures, or an explicit pre-freeze epoch amendment. Nothing selected here.
-- Accept that exact sealed calendars/corporate actions cannot be validated until unseal; inherited
-  validation failure then stops rather than silently repairing a confirmation universe.
+All primary runs exceed the ~10h planning trigger. **Prospective runtime execution stop:**
+the inherited eight-hour rule is not lifted; D-040 authorized old T10 only. No multi-night,
+primary epoch reduction, hardware or cache option is selected. Only the expressly permitted
+K model/seed reduction is set. No new training was launched.
 
-Guard status: source/path/import/decoder scans and synthetic future-poisoning of HAR, normalizers,
-training arrays and initialization pass. A new slow tiny trained-state poisoning regression is
-present but deliberately unexecuted; actual Study 2 trainer/all-architecture poisoning, controls,
-calibration and worker equivalence are S04/S05/S06 acceptance requirements before freeze.
-Quality gates: format/lint pass, strict mypy 41 source files, fast suite **246 passed in 28.46 s**
-(45 slow tests deselected). All 32 new non-training Study 2 tests are included. No Study 1 judge
-was edited. Commit/push study2 and stop for review; do not continue S00–S10 automatically.
+### Review items before any continuation
+
+- Approve forecaster inputs/target/annual cross-fitting, dev checkpoint recipe and fixed nonlinear
+  control; daily-return variance is a proxy, and current-vintage French data is not proven point-in-time.
+- Approve the explicit dev-only A1c parameter rule and the long-only adaptation of momentum;
+  it adds dev selection and its A cap is normally nonbinding under the proposed normalization.
+- Approve Holm26/48/6 families, common secondary CEQ utility, fresh diagnostic static references,
+  and the limited C-only K support criterion.
+- Resolve execution resources/runtime authority and assess the Nov28 genuine-launch condition;
+  no estimate or outcome can silently extend the deadline or reduce mandatory seeds/models.
+- Actual learned LSTM/all-policy trained-state poisoning, controls, dev calibration, cache/worker
+  equivalence and primary calendar validation remain mandatory before freeze. K exact calendars
+  and corporate actions await authorized unseal; failure then stops rather than repairs a universe.
+
+Quality gates and preservation checks are recorded in the newest session entry below.
+**Fast-suite timing target remains unmet:** all 249 tests pass, but the final run took 71.71 s
+against the repository's 60 s target. Consolidated fixture setup retains every tampering case;
+process-local one-thread overrides did not improve legacy-dominated runtime. No coverage,
+assertion, frozen test or numerical behavior was weakened. Review this before future stages.
 
 ## Study 1 human to-do (preserved)
 
@@ -449,6 +472,33 @@ change; no research setting was changed to gain admission.
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-22 — Study 2 stage 1 revision D-052 · Codex / GPT-6
+
+- **Work:** Revised unfrozen A1a/A1b/A1c protocol/config/plan; pooled LSTM/benchmark/fallback,
+  causal annual-prefix forecasts, dev-only sleeve selection, full-ladder freeze/deadline and K
+  C-only transfer. Recorded D-052 [human] before work; historical duplicate auto identifier retained.
+- **Data:** Audited both prior commits/source and absent opening receipts before opaque EFA/EEM
+  relocation; hashes unchanged. Acquired TLT/LQD/DBC/VNQ, official French market/49 industries
+  (raw ZIPs plus normalized percent/sentinel-checked snapshot), and sealed EWJ/EWU/EWC metadata.
+  No ETF value statistics, research fit, test-period performance or real K decoding/unseal.
+- **Feasibility:** Saved T09/T10 metadata only for controller extrapolation; explicit LSTM MAC/
+  sample/epoch/kernel scenarios include causal-prefix construction. Selected only the expressly
+  allowed K Linear+Transformer/seeds0–4 reduction from runtime; other execution options unselected.
+  All real execution still needs review/runtime resolution; stage 1 stops here.
+- **Verified:** Format/lint, strict mypy (43 source files), source-boundary scanner, hash and
+  protected Study 1/frozen-test checks pass. Full fast suite: 249 passed, 45 slow deselected,
+  71.71 s with coverage; 30 existing pandas warnings retained. Initial 256-case run took78.53 s;
+  grouping all eight tampering cases in one temporary Git fixture reduced collected tests, not
+  cases/assertions (grouped70.50 s). Final one-thread environment did not improve elapsed time;
+  **60-second target unmet**, explicitly recorded under D-059. No slow training tests run.
+- **Pending:** Actual pooled forecaster/policy trained-state poisoning, controls/calibration,
+  cache/worker equivalence and exact primary-data validation before any freeze. Draft details
+  and [auto] D-056–D-059 need review; no new research result is claimed.
+- **LLM use:** Codex (GPT-6) generated revised draft mechanics, acquisition/guards/tests, runtime
+  estimator and review documentation from human D-052. Verified raw hashes, units/sentinels,
+  synthetic hand cases/poisoning, real-Git synthetic seal proofs and quality commands. No LLM
+  claim substitutes for pending learned-control or human verification evidence.
 
 ### 2026-11-22 — Study 2 A1 stage 1 · Codex / GPT-6
 

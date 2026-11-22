@@ -1,49 +1,49 @@
-# A1 implementation and acceptance plan — S00–S10
+# Revised A1 implementation and acceptance plan — S00–S10
 
-**Stage 1 ends here for human review.** Only acquisition metadata, draft risk/seal scaffolding,
-synthetic non-training guard tests and runtime feasibility were authorized. No task below authorizes
-automatic continuation from this draft. Study 1 v1.1 remains untouched on its tag/main branch.
+**Stage 1 only; stop for human review. D-052 [human].** This draft plan does not authorize its
+execution. No training, real timing probe, test-period statistics, freeze or K unseal in this stage.
+Study 1 v1.1 stays untouched. Current outputs: protocol/config draft, separate data snapshots,
+dated EFA/EEM audit/reclassification, non-training guards/tests, operational runtime estimates.
 
-Every task: short plan, tests before/with new code, format/lint, strict mypy, fast suite, source
-boundary scan, Study 1 preservation/frozen-test check, new Study 2 decision/session log, commit
-and push study2. No modification of Study 1 numerical modules or frozen tests. All real results
-go to a separate `results/study2/` namespace, with atomic immutable publication and own manifests.
+Every future task: short plan, new-code hand tests, format/lint/strict mypy/fast suite, leakage
+scanner, Study 1 preservation/frozen-test checks, decision/session entry, commit/push study2.
+New research outputs only in immutable `results/study2/`; use the shared simulator by import.
 
 | Task | Work | Acceptance checks |
 |---|---|---|
-| S00 — Data and protection | Review draft; verify original snapshot by its hashes, VIX quote chronology/quality on allowed development data; preserve sealed EFA/EEM opaque files. Stage 1 acquired the new files; full research validation remains pending. | New acquisition retry/refusal tests; original file bytes and tags unchanged; no EFA/EEM decoder calls before unseal; metadata matches hashes; no new OOS statistics used to choose anything. Fail missing/stale required inputs rather than silently adjusting the sample. |
-| S01 — Causal risk features | Finalize HAR definition after review; implement full 35+4 feature/sequence pipeline, fixed column order and per-fold frozen test forecasts; add guarded dev-only construction. Current risk module is a tested synthetic prototype, not a production training runner. | Hand HAR target/window/forecast arithmetic; backward VIX/stale tests; poison after train end and after decision; HAR coefficients, all 39-column normalizers and training sequences bit-identical; whole dev-input invariance under post-2012 poison; target exits/horizons settled by fitting end; no inherited fitted-state reads. |
-| S02 — Sleeve D and ticker roles | A/B/C unchanged; add D=(0,0,0,1), equal-sleeve/asset references and equity-role adapter. Preserve original six sleeve-shadow features. | Exact D allocation; simplex accounting and shared-simulator differential tests; no additional asset dimension; A1a legacy sleeves/feature values match definitions; EFA/EEM role tests synthetic only; forbid SPY leakage into substituted equity; report total SHY separately from D. |
-| S03 — Equal anchor and fresh models | Dimension-aware new controllers preserving architectures, residual/projection, init, stochastic layers and training recipe; fresh diagnostic static baseline only for lambda/ladder/guards. | Exact uniform init for three/four outputs; gradients, finite projections, CPU/float64/determinism; parameter counts; fresh optimizer/state per fold/variant/universe; no loaded Study 1 normalizers/weights/allocations; one/two-worker bit equivalence on synthetic mini paths. |
-| S04 — Controls and full poisoning | Implement the exact approved synthetic risk generator and noise/control adaptations; run inherited controls for A1a/A1b once, then again only as the predeclared post-calibration gate in S05. Do not retry exclusions. | Overfit/last-day/sequence/noise admission rules; risk-control mean CEQ criteria and all per-dataset outcomes; day/weekly generator timing hand cases; no conditional-mean signal; actual production trainer and every architecture's trained state dict byte-identical after future poison; execute the deferred tiny trained-state regression too. Any required failure stops; optional failure excludes. |
-| S05 — Separate dev-only calibration | Each ablation's fresh lambda rule and T07 optimizer/checkpoint grid; normalizer/HAR bounds use the dev-training split; record every configuration, tie-break and exclusion. | Post-dev poison cannot change inputs/selected result; all configurations/seeds/checkpoints present; prefix/RNG equivalence; no Sharpe selection; fresh dev static for lambda only; common secondary CEQ lambda declared; post-selection controls once; no runner-up reinstatement. Measure dev-only preparation cost/resources before extrapolating, never a new real OOS timing fit. |
-| S06 — Freeze | Human resolves draft questions and runtime stop, accepts design; mechanically fill selected settings into new Study 2 config, mark frozen, commit/tag separately and publish a freeze proof pointing at that commit. | Full Study 2 controls/causal tests pass; new protocol/config raw hashes match Git commit; same allowed objects/settings for E1/E2; original freeze/tag untouched; E1/E2 still sealed; trained-parameter guard actually executed before freeze. No real A1 OOS result inspected. |
-| S07 — A1a full run | Human-authorized complete 14-fold x four-candidate x ten-seed walk-forward, fresh fit per fold; retain admitted/excluded status, no tuning. | Completion/hashes/provenance for all required jobs; old source-state paths inaccessible; exact ensemble/target/stitching replay through shared simulator; all seeds retained; unknown session stops remain unknown. No A1a result may alter A1b. |
-| S08 — A1b full run | Same full design with 39 inputs/four sleeves, independent fresh objects and namespace. | Same complete job/hash/continuous-simulation checks; actual worker/peak memory recorded, CPU/float64/one thread; no implicit resource-design reduction; cash and target exposure accounting; no EFA/EEM decoding. |
-| S09 — Primary and secondary analysis | Evaluate once: primary vs equal anchor, 22 fixed secondary endpoints/Holm, registered placebo/bootstrap, diagnostics/2022, all seeds. Only the isolated final comparison script can read Study 1 committed final tables, and only at this step. Publish primary-completion receipt. | Hand metrics/centered-bootstrap p-values/Holm ties and missing endpoints; exact date/rf pairing; both paths use common lambda for cross-variant CEQ; original A hashes and numbers retained; all guards enforced including diagnostic-static and equal-anchor checks; no cherry-picking. Receipt binds completed primary artifact hash, freeze commit and UTC. |
-| S10 — Sealed confirmation | After explicit human command, open both E1/E2 together and run identical A1b code/settings once per equity role; no per-universe choices or calibration. | Receipt UTC strictly after freeze and completed primary; freeze/config/manifest/file hashes reverified before every decoder call; only ticker role differs; exact original calendars/corporate actions checked after unseal, fail conservatively; four-endpoint Holm confirmation family, all outcomes retained. No replacement universe or tuning after failure. |
+| S00 — Data/protection | Verify original/new hashes; review D-052 audit and dated EFA/EEM relocation. French market/49 value-weighted industries, VIX and nine risky ETF sources; protect K. | Old byte hashes unchanged; French percent/sentinels/block tests; date-only acquisition audit; DBC full warmup; causal VIX alignment; missing/no calendar coverage fails, never silently repairs. K decoder spy must deny absent freeze/unseal. |
+| S01 — Risk forecaster/features | Implement one-layer hidden32 pooled LSTM, five returns-based inputs/60 days, settled next5 log-variance target, per-year prefix cross-fitting and train-only normalizers. EWMA.94/HAR benchmarks; 39/45 inputs. | Hand windows/targets/floors/QLIKE/MSE/DM-HAC4 tests; all targets settled before cutoff; missing gaps never bridged; stream batches; fixed feature order; yearly weights frozen OOS. Source scan rejects Study1 fitted objects. Forecast cache only after cold equivalence. |
+| S02 — Sleeves/anchor | D=SHY; A1a/b legacy A/B/C; A1c four-horizon volatility-scaled long-only A and capped inverse-vol B over nine ETFs. Uniform residual anchor, dimension-aware fresh models. | Hand excess-return signals/ties/caps/zero-vol/cash/holidays; shared-simulator accounting; exact uniform zero-head init; unchanged legacy35/shadows; no warm starts; K changes C only with eleven-asset accounting and unchanged inputs. Candidate sleeve parameters remain unset until S05 dev rule. |
+| S03 — Controls | Inherited controls adapted to A1a/b/c, additional risk/cash and independent noise controls; forecaster nonlinear-GARCH-vs-EWMA control specified once. | Test generator reveal timing and mean-zero GARCH; required policy failures stop, optional failures exclude. Forecaster synthetic failure invokes pre-registered HAR fallback before freeze, never retries. No real-data fallback. Keep every dataset/model outcome. |
+| S04 — Full leakage/resource checks | Actual production LSTM/each policy trained-parameter future poisoning; original HAR/normalizer checks; post-dev poison; one/two-worker equivalence. | Bit-identical parameters, normalizers, training arrays and coefficients under future poison; entire pooled French+ETF future poisoned. Dev selection invariant after2012. Run deferred slow trained-state test only in this later authorized stage. Guard all fitted/source boundaries and memory streaming. |
+| S05 — Dev calibration | A1c sleeve 27-point rule on <=2012 first; each variant's fresh lambda/T07 grid separately. Forecaster 5/10/30 checkpoint selection on 2011–2012; fixed other settings. Final selected-setting controls once. | Log all dev points/seeds/ties, no Sharpe selection; dev fit end2010/labels settled; no 2013+ selection. Freeze synthetic-pass LSTM or failed-control HAR outcome, no runner-up rescue. Include measured dev throughput in runtime re-estimate, not a new OOS fit. |
+| S06 — Whole-ladder freeze | Human approves draft/fallback/parameters/families/runtime resolution; freeze all variants+K together before any research run/pretraining. | All controls/poisoning pass; settings populated; Git protocol/config hashes/ancestry proof; K still sealed; Study1 tags/tests untouched. Record A1c eligibility rule and local Nov28 deadline; future launcher receipts must prove both mandatory genuine starts before cutoff. |
+| S07 — Mandatory A1a | Full 14-fold/four-candidate/ten-seed walk-forward, fresh fits, no old state. | All required jobs/manifests/hashes, seed targets and continuous stitching independently verified. All results kept; suspicious result guards stop affected analysis. No A1a-driven A1b choice. |
+| S08 — Mandatory A1b, conditional A1c | A1b full run with chosen pre-freeze forecaster. A1c full run only after both mandatory runs complete and their freeze/launch deadline receipts qualify. | Same 560-job coverage per admitted four-model design, 39/45 feature contracts, CPU/float64/RAM/thread provenance, causal forecast provenance and cash accounting. If deadline missed, immutable unexecuted A1c/K record, no agent deadline extension. |
+| S09 — Evaluation | Primary A1b–anchor, fixed Holm26 secondaries, separate forecast Holm48, all model/seed tables, placebo, timing/tilt, vertices/cash/2022. Final A comparison reader isolated here only. | Hand metrics/paired-bootstrap/Holm missing-endpoint tests; exact date/IRX pairing; A1b common cross-variant CEQ utility; Study1 committed final hash check; hard stop4 intact. Primary-completion UTC receipt binds final new artifact and freeze. No K read. |
+| S10 — K confirmation | After explicit human command, open all three K files; same A1c code/settings except C=EWJ/EWU/EWC. Linear+Transformer seeds0–4 selected from runtime before freeze. | Freeze/completion/receipt/file proofs verified before every decode; exact calendar/actions validation after unseal; no universe choices/repair/calibration. Holm6 Transformer–anchor endpoints, Linear diagnostic; preserve all outcomes, narrow C-only interpretation. If A1c unexecuted, K likewise. |
 
-## Launcher/status reuse plan
+## Launcher/status and timing
 
-Reuse reviewed platform-neutral atomic publication, process leases and RAM-budget concepts by
-import only where the source is demonstrably free of Study 1 state/path assumptions. Reuse the
-Windows supervisor/Job Object, sleep-inhibition and process-tree cleanup mechanism through a new
-Study 2 wrapper. **Do not call the old `aatc t10` controller or status entry point:** they bind to
-Study 1 run paths, source guards and scratch comparisons. Do not edit the original launcher/status
-scripts. New wrappers use A1a/A1b/E1/E2 namespaced locks, logs, manifests, per-session timing,
-separate resume signatures and a read-only Study 2 status implementation. No launcher is started
-or promised unchanged in stage 1. A cold independent synthetic mini and worker-count comparison
-replace the Study 1 scratch-run dependency; no old fitted allocations may be loaded for that check.
+Reuse reviewed atomic publication, process leases, RAM budgeting and Windows Job Object/sleep
+inhibition concepts through **new Study 2 wrappers**. Do not call old `aatc t10` or old status:
+they bind Study 1 paths/source guards/scratch outputs. Original launcher/status files stay intact.
+Separate namespaced locks/logs/manifests for A1a/b/c, forecaster prefixes and K markets, atomic
+completion/resume signatures, per-session times and lower-bound handling for lost timing. No
+old fitted allocations may support scratch checks. Verify cold independent synthetic mini and
+worker equivalence. No launch occurs in stage 1; multi-night execution requires later authorization.
 
-## Human review needed before S00 continuation
+## Review before continuation
 
-- Daily squared-return HAR variance proxy, fixed next-five-session target and prefix-only training forecasts.
-- Fresh diagnostic static fits solely to preserve lambda selection/full ladder/guards, never as anchors;
-  A1b lambda as the common secondary utility, unchanged in E1/E2.
-- The 22-endpoint secondary Holm family, bootstrap p-value definition and four-endpoint confirmation criterion.
-- Exact risk-control daily-to-weekly synthetic construction and the inability of that bundled control
-  alone to attribute gains specifically to risk information rather than a cash tilt.
-- Runtime authorization: historical-RAM estimates exceed ten hours, and D-040 applies only to old T10.
-  No reduced epoch schedule, pool choice or multi-night launch has been selected.
-- Sealed corporate-action/calendar feasibility cannot be settled without unsealing; inherited data
-  validation may stop confirmation. Approval now is not authorization to unseal or run training.
+- Approve pooled input/target/annual cross-fitting and forecaster recipe/control; current-vintage
+  French limitations and daily variance proxies remain material.
+- Approve the dev-only sleeve parameter selection rule and limited long-only TSMOM adaptation;
+  all selected A1c values are still null. It adds dev selection beyond policy calibration.
+- Approve Holm26/48/6 families, common CEQ utility, fresh diagnostic static role and conservative
+  K support rule; K changes C only and leaves other global-equity exposures intact.
+- Resolve runtime hard stop explicitly for this study. FEASIBILITY.md covers controller,
+  forecaster banks/cold recomputation and confirmation. No multi-night, reduced primary epochs,
+  cache reuse or hardware option has been selected. Only authorized K seed/model reduction is set.
+- Decide whether the Nov28 genuine-launch condition remains feasible; no outcome can change it.
+- Full learned-state causality, synthetic controls, calibration and exact primary data validation
+  are pending. Approval of a draft is not authorization to open K or launch a research run.

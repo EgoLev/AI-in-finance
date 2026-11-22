@@ -40,7 +40,7 @@ def test_production_sources_have_no_forbidden_paths_or_imports():
         "import importlib",
         "x = torch.load('weights.pt')",
         "x = __import__('aatc.walkforward')",
-        "x = pd.read_parquet('data/study2/sealed/EFA.parquet')",
+        "x = pd.read_parquet('data/study2/sealed_k/EWJ.parquet')",
         "from torch import load",
     ],
 )

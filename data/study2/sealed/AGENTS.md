@@ -1,5 +1,10 @@
 # Sealed confirmation observations
 
+Historical E1/E2 folder: D-052 [human] supersedes the restrictions below for EFA/EEM after the
+recorded repository audit. Their unchanged bytes moved to ../primary_global; manifest.json is
+retained as acquisition provenance. No observations remain here. New confirmation K is ../sealed_k
+and remains sealed. The original policy below documents the boundary in force before relocation.
+
 EFA.parquet and EEM.parquet are real sealed confirmation data. Until a verified Study 2 freeze,
 completed primary analysis and explicit human-authorized unseal command have produced the valid
 timestamped receipt, never decode them with pandas/pyarrow or inspect their values, returns,
