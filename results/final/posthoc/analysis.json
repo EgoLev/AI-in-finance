@@ -1,0 +1,27 @@
+{
+  "analysis_status": "Post-hoc exploratory (not pre-registered)",
+  "run_id": "20261120T214021068584Z_3b073a5",
+  "bootstrap": {
+    "method": "stationary",
+    "mean_block": 8,
+    "block_sensitivity": [
+      4,
+      13
+    ],
+    "draws": 5000,
+    "seed": 12345
+  },
+  "hac_lag": 8,
+  "hac_small_sample_correction": false,
+  "timing_tilt": {
+    "timing_delta_sharpe": -0.02315243271135603,
+    "timing_delta_ceq": -0.0005990423339735373,
+    "tilt_delta_sharpe": 0.05512023856442749,
+    "tilt_delta_ceq": 0.0039975139624316425
+  },
+  "transformer_intensity": 0.4751875136786489,
+  "placebo_intensity_mean": 0.1823293404847654,
+  "intensity_percentile": 100.0,
+  "fold_mean_warning": "Uses each fold's OOS mean weights: descriptive and not tradable.",
+  "original_inventory_sha256": "19cf84d4204ced02efe07f285d6bbc60ad0a0d70c1cd9052de3d09b87ade47b3"
+}

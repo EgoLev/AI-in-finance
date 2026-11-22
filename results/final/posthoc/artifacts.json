@@ -1,0 +1,17 @@
+{
+  "analysis_status": "Post-hoc exploratory (not pre-registered)",
+  "original_inventory_sha256": "19cf84d4204ced02efe07f285d6bbc60ad0a0d70c1cd9052de3d09b87ade47b3",
+  "sha256": {
+    "analysis.json": "817be3621ee6372addc8bfbcddc965896d0089addaec2b4299de1b773cdf7949",
+    "attribution.csv": "3e40371ca82948db6297cd3c4321d188cde78cba905edcf28a3a10d9d8740d47",
+    "benchmark_cis.csv": "608304e5dc3f98165f85fa40c79846e2ed2e64f5bdcb60c110f57f5586a45fcf",
+    "benchmarks.csv": "fe02a051992386a2e6a62bae2de9ea608d550325acd89f3ac2cea21d57e34b97",
+    "case2022.csv": "ae3143a001a2f361d9d920c03587a1e99c7924c645e76631ed473f69d9aa58e5",
+    "fold_mean_path.csv": "6b023efff7dd09e8d63460a049788d37f61c5fdccbf04ee2556e44526e7f4164",
+    "placebo_intensity.csv": "9bb19f21235d482d02f8e2b30164f2333c6c8f5dfc4156e7d074128d66303ad3",
+    "static_anchor.csv": "c2d4a159a5c6d3e275be3a5cf92957b16aceb6cd264328561ab60fefaba599fd",
+    "timing_tilt.csv": "60c25a807b63e8d7fd51ea5ec25972820e233e01daf9ad823eea70283c0bd77b",
+    "wealth.csv": "26531d88f21d31cd85c588f75fce2fbdaad3d1ba95816a8312e9dc751a2d8a8e",
+    "wealth.png": "fc042863238e09946bdbff1ecee219878b54d9b1b8cac01e21e13a27afb6e3ba"
+  }
+}

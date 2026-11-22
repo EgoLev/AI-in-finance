@@ -1,0 +1,3 @@
+analysis_status,policy,annualized_intercept,intercept_hac_se,slope,slope_hac_se
+Post-hoc exploratory (not pre-registered),transformer_ensemble,0.00212868075314981,0.008120587139638409,0.006857579705193086,0.026794799070338212
+Post-hoc exploratory (not pre-registered),linear_ensemble,0.003352506376705816,0.012399689794822345,-0.05109495769656627,0.04255783618264802

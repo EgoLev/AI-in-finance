@@ -1,4 +1,17 @@
-## Project complete — T00–T13
+## v1.1 final polish in progress
+
+Post-hoc exploratory (not pre-registered), authorized by D-047 [human]. Stage 1 complete;
+next: paper-style report, disclosure, presentation kit, offline reproduction and release.
+All v1.0 artifact bytes and original numerical source hashes pass preservation checks.
+
+Stage 1 results: Transformer minus SPY Sharpe -0.164178 (paired CI [-0.312419, -0.046937]);
+static minus SPY -0.196146 ([-0.377922, -0.048176]). Descriptive timing/tilt Sharpe components
+-0.023152/+0.055120; fold means use OOS weights and are not tradable. Transformer mean L1
+intensity 0.475188 versus placebo mean 0.182329, above all draws: the registered null is not
+intensity matched. This descriptive rank is not a registered performance-placebo percentile.
+No research fit or training command was run; frozen performance hard-stop checks remain passed.
+
+## Project complete — T00–T13 (v1.0)
 
 Final report: `notebooks/report.ipynb` (executed, final artifacts only). Reproduction and results:
 `README.md`; all final raw-byte hashes: `results/final/artifacts.json`; validation record:
@@ -338,6 +351,18 @@ change; no research setting was changed to gain admission.
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-22 — v1.1 stage 1
+
+- **Work:** Added separate tested post-hoc computations and saved-Friday-path artifacts for passive
+  benchmarks/CIs, HAC attribution, timing/tilt, placebo intensity, static IS/OOS anchors and case moves.
+- **Verified:** Format/lint/strict mypy (37 source files); fast suite 204 passed in 21.84 s;
+  frozen tests unchanged; every original final digest and original numerical source digest unchanged.
+  New hand cases cover HAC sandwich, fold means, continuous turnover, telescoping metrics, L1 and moves.
+  Initial new artifact-test failures concerned empty CSV dtype inference and boolean numpy indexing;
+  corrected those new tests, without changing numerical results or any original judge.
+- **LLM use:** Codex (GPT-6) generated new analysis code/tests and this documentation, inspected saved
+  artifacts, and ran software checks. No new research training, tuning or learned-model fit.
 
 ### 2026-11-22 · T13 report and final review · Codex / GPT-6
 - **Done:** executed artifact-only notebook with results, all sensitivities/2022 evidence, controls,

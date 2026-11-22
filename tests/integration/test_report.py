@@ -35,11 +35,23 @@ def test_final_inventory_and_reported_primary_identity():
     expected = {
         p.relative_to(final).as_posix()
         for p in final.rglob("*")
-        if p.is_file() and p.name != "artifacts.json"
+        if p.is_file() and p.name != "artifacts.json" and "posthoc" not in p.parts
     }
     assert set(manifest["sha256"]) == expected
     for name, digest in manifest["sha256"].items():
         assert hashlib.sha256((final / name).read_bytes()).hexdigest() == digest, name
+    # Additions have a separate inventory; the original inventory and every digest stay fixed.
+    posthoc = final / "posthoc"
+    if posthoc.exists():
+        additions = json.loads((posthoc / "artifacts.json").read_text("utf-8"))
+        actual = {
+            p.relative_to(posthoc).as_posix()
+            for p in posthoc.rglob("*")
+            if p.is_file() and p.name != "artifacts.json"
+        }
+        assert set(additions["sha256"]) == actual
+        for name, digest in additions["sha256"].items():
+            assert hashlib.sha256((posthoc / name).read_bytes()).hexdigest() == digest, name
     primary = json.loads((final / "primary.json").read_text("utf-8"))
     summary = json.loads(Path("results/t10_manifest_summary.json").read_text("utf-8"))
     assert primary["run_id"] == summary["run_id"]

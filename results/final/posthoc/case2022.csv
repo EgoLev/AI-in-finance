@@ -1,0 +1,4 @@
+analysis_status,policy,c_to_a_moves,mean_A,mean_C
+Post-hoc exploratory (not pre-registered),transformer_ensemble,25,0.1427384286038071,0.857261571396193
+Post-hoc exploratory (not pre-registered),static_optimal,0,4.874613859521307e-05,0.999906957063399
+Post-hoc exploratory (not pre-registered),linear_ensemble,18,0.21102336169604655,0.7659806587672932

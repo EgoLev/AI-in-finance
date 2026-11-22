@@ -456,3 +456,31 @@ writer regression, and normalize generated final text to LF before publishing it
 inventory. Existing CSV content is byte-identical to Git after newline normalization; no number
 or research result is recalculated. Immutable raw-run artifacts and their raw-byte hashes remain
 unchanged. This is artifact packaging, not a new statistical convention or weaker hash check.
+
+**D-047 · 2026-11-22 · Accepted · [human] v1.1 final polish.**
+The human authorizes five ordered stages: saved-Friday-path exploratory analyses, paper-style
+report and offline exports, expanded LLM disclosure, a presentation kit without slides, and an
+offline fresh-clone reproduction check plus README polish. All additions are labeled
+"Post-hoc exploratory (not pre-registered)". Preserve the frozen design, primary estimands,
+stored results, existing final artifacts and v1.0 tag. No research training, new learned-model
+fits, tuning or T10 execution. New computations belong in new modules/scripts with hand-checked
+tests. Run quality gates, commit and push after each stage; finish with v1.1. Record any hard
+stop, skip that stage and continue independent stages. Human tasks remain explicitly identified.
+
+**D-048 · 2026-11-22 · Accepted · [auto] Append-only polish and operational scope.**
+Preserve every v1.0 final-artifact byte and existing numerical source module. New derived files
+live under results/final/posthoc/; supplemental inventories cover additions without replacing the
+original inventory. Update its non-frozen coverage test to require both inventories while retaining
+every original digest assertion. The explicitly requested notebook, README and living documentation
+may change; the original final documentation snapshots remain intact. Git pushes are the explicit
+exception to the task's network restriction; the fresh clone is local and uv installation offline.
+Required fast-suite synthetic fixture exercises are software verification, not new research fits;
+do not run slow training controls or any research fitting command. Strict mypy also covers new
+analysis modules. Descriptive intensity ranks are not the registered performance-placebo
+percentiles governed by hard stop 4; retain and report both without changing its performance gate.
+Newey-West uses Bartlett weights through lag eight and the uncorrected sandwich (no small-sample
+multiplier); annualize intercept and its SE by 52, leaving slope and its SE unchanged. Fold-mean
+targets use all that fold's saved OOS allocations and continuous stitched turnover, never a fit.
+Training anchor diagnostics replay the saved constant anchor on its original purged training
+decisions, with initial turnover zero; OOS diagnostics retain continuous-path turnover. Weekly
+case move counts compare adjacent observations within the case year, matching the existing summary.
