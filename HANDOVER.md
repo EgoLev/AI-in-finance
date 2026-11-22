@@ -1,4 +1,43 @@
-## HUMAN ACTION: run T10
+## T10 VERIFIED — continue T11
+
+Human reported "T10 finished" on 2026-11-22. Independent audit passed for production run
+`20261120T214021068584Z_3b073a5`: 14 folds × 4 admitted models × 10 seeds = 560 complete jobs;
+700 artifact hashes; 40 raw fold-2013 dtype/shape/C-order byte comparisons against original scratch;
+all seed ensembles, targets, stitching and exact continuous simulator replay (52 paths, 722 weeks).
+Run bytes and modification times are unchanged; no training was rerun. Audit code:
+`scripts/diagnostics/verify_t10.py`; committed provenance/timing: `results/t10_manifest_summary.json`.
+
+### T10 interruptions and timing (Europe/Bratislava, UTC+01:00)
+
+| Session prefix | Start | Last observed progress / end | Fold / complete jobs | Duration evidence |
+|---|---|---|---|---|
+| e92a1cb4 | Nov 20 22:40:20.886 | Nov 20 22:40:39.957; lost before 22:42:19.893 | 2013 / 20 | ≥19.071420 s; end unknown |
+| c3a0c2ce | Nov 20 22:42:19.924 | Nov 21 07:21:10.221; lost before 09:23:31.449 | 2026 / 558 | ≥31,130.296561 s; end unknown |
+| 609a13ff | Nov 21 09:23:32.810 | Nov 21 09:23:42.003; lost before 23:00:52.775 | 2026 / 558 | ≥9.193363 s; end unknown |
+| 0f5dfcd2 | Nov 21 23:00:53.171 | Nov 21 23:22:10.041 complete | 2026 / 560 | 1,276.859323 s |
+
+**Total evidenced session wall time ≥32,435.420667 s (9.009839 h)**, adding last-progress lower
+bounds to the final session's monotonic duration. Calendar span including downtime is 24h 41m 49s;
+it is not compute time. Immutable completion.json's narrower 1,275.521904 s lower bound covers
+only the successful command before final end publication; it omits three lost sessions. Preserve it.
+
+Likely failure class is abrupt controller/supervisor/host termination bypassing Python finally.
+Specific cause **unknown**: no exception, traceback, power telemetry or crash-time RAM exists in
+these records. OOM, manual sleep/shutdown, window close and battery loss cannot be distinguished.
+Idle sleep was inhibited; this does not rule out manual sleep or power loss. The last-stop cache
+contains only "Jobs remaining: 0/560" without a timestamp/reason and cannot diagnose earlier losses.
+No files outside the repository were accessed. Do not invent a crash end time or a definitive cause.
+
+**No partial output used:** all 560 published seed archives and hash inventories passed, every
+ensemble/position and saved simulator field reproduces exactly. Source review confirms fsync then
+atomic exclusive publication; resume reads only complete published seeds, ignores staging and
+refits unpublished jobs from scratch. Final resume starts at 558 and publishes the remaining two.
+Frozen protocol hash is `f185880f943fedd5fd583e6ded6407b745af73a7ac963a1000f7b790615133f9`;
+data hash `8780f8b6ae867138557c0182354508ad8a2559b9579932f052d90faca1f92735`;
+source `3b073a59c7b0afb897f54fefe292b00b28b3e10a`, clean at launch, CPU/float64/one thread.
+Completed-fold pools were 8/7/6/6/6/5/5/5/5/4/4/4/4/2; session plans retain partial-fold pools too.
+
+### Archived T10 human-launch instructions (completed)
 
 T09 is done: **D-040 [human], 2026-11-20** resolves hard stop 6 for T10 only. The human authorizes
 a multi-session run exceeding eight hours; all frozen research settings remain unchanged.
@@ -60,11 +99,11 @@ If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very to
 
 ## Current state
 
-- **Last updated:** 2026-11-20 by Codex (GPT-6)
-- **Next task:** human launches/resumes T10 with the command above; agent preparation stops here
+- **Last updated:** 2026-11-22 by Codex (GPT-6)
+- **Next task:** T11 primary evaluation; T10 independently verified, no rerun
 - **Protocol:** FROZEN v1.0; tag protocol-freeze; never edit protocol/YAML/lock
 - **Data snapshot:** downloaded and verified; ETF dates 2005-01-03 through 2026-11-13 (5,502 each)
-- **Latest run_id:** 20261120T181513865292Z_3894da2 (scratch/reference only; production T10 not started)
+- **Latest run_id:** 20261120T214021068584Z_3b073a5 (production T10 complete and verified)
 
 ### T09 done; T10 prepared for human execution
 
@@ -180,7 +219,7 @@ change; no research setting was changed to gain admission.
 | T07 | Optimizer and epoch calibration | done | tag m4; implementation bf5989d | full grid retained; calibrated gate passed with four admitted models |
 | T08 | Protocol freeze | done | tag protocol-freeze | v1.0 locked; full suite 193 passed; no real OOS evaluation |
 | T09 | Walk-forward implementation | done | implementation 3894da2; evidence 73da92d | runtime hard stop resolved by D-040 [human] for T10 only |
-| T10 | Walk-forward real run | awaiting human | preparation in this session | start/resume launcher ready; real run not launched |
+| T10 | Walk-forward real run | done | tag m5 | 560 jobs, hashes/bytes/stitching verified; timing lower bound ≥9.009839 h |
 | T11 | Primary evaluation | todo | | |
 | T12 | Robustness + 2022 case study | todo | | |
 | T13 | Report, reproducibility, final review | todo | | tag v1.0 |
@@ -254,6 +293,10 @@ change; no research setting was changed to gain admission.
 
 ## Open issues (non-blocking)
 
+- Current: specific causes/end times of three T10 abrupt session losses cannot be recovered from
+  repository evidence. Completion and integrity verified independently; no rerun needed. Earlier
+  T07/T09 next-action statements below are historical and superseded by current state above.
+
 - T07 numerical calibration and its single post-calibration control gate are complete. Do not
   rerun calibration, try runner-up settings or change frozen protocol/YAML/lock. T09 is next.
 - Full synthetic mini-walk-forward one/two-worker regression is implemented and bit-identical,
@@ -265,6 +308,21 @@ change; no research setting was changed to gain admission.
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-22 · T10 independent completion audit · Codex / GPT-6
+- **Done:** independently verified 560 jobs, 700 artifact hashes, 40 raw scratch byte comparisons,
+  52 stitched paths/722 periods, seed means, target combinations and every simulator output field.
+  Reconstructed four sessions (three lost, one complete), recorded timing lower bounds and cause
+  uncertainty in separate committed manifest summary; never modified immutable runs or retrained.
+- **Verification:** run byte/mtime inventory identical before/after audit; snapshot/protocol/config
+  provenance match; complete atomic publication/resume source reviewed. Format/lint/strict mypy
+  (32 source files) pass; fast suite 185 passed/62.99 s (3 s above the target on this host; no test
+  weakened). Frozen-judge/protocol diffs and whitespace checks empty.
+- **Self-review:** R1–R10 checked, no OOS performance yet, no protocol/frozen judge change; full
+  registered coverage retained. Specific crash cause is unavailable, not guessed.
+- **LLM use (course declaration):** Codex / GPT-6 generated independent audit script, plan, provenance
+  archive and handover; verified with SHA256, dtype/shape/raw bytes, exact array comparisons,
+  continuous simulator replay, chronology and session/log evidence.
 
 ### 2026-11-20 · T10 launcher additions (D-041) · Codex / GPT-6
 - **Done:** read-only ASCII/PowerShell 5.1 status entry point with per-fold/overall progress,
