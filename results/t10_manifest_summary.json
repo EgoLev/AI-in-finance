@@ -47,7 +47,8 @@
     "calendar_span_seconds_including_downtime": 88909.155804,
     "completion_record_lower_bound_seconds": 1275.5219037000206,
     "completion_record_note": "Immutable completion predates final session end and has no durations for the three lost sessions. Log-derived session lower bound adds observed progress intervals; never substitutes recovery time for an unknown end.",
-    "likely_failure_class": "Abrupt controller/supervisor or host termination, bypassing Python finally; specific cause unidentifiable from repository evidence.",
+    "human_clarification_2026_11_22": "These were deliberate training stops because the user needed to turn off the laptop; not accidental crashes. Exact stop times remain unavailable.",
+    "likely_failure_class": "Human-confirmed deliberate training stops before laptop shutdown; termination bypassed Python finally. Repository records alone did not identify the cause.",
     "cause_assessment": {
       "out_of_memory": "Possible, unproven. No MemoryError, worker-death exception or traceback; RAM plans were budgeted. Start RAM and worker peaks cannot establish RAM at failure.",
       "sleep": "Ordinary idle sleep was temporarily inhibited by launcher; manual sleep/hibernate or shutdown remains possible, unproven. A log gap alone is not evidence of sleep.",

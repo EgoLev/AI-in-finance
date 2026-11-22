@@ -21,12 +21,12 @@ bounds to the final session's monotonic duration. Calendar span including downti
 it is not compute time. Immutable completion.json's narrower 1,275.521904 s lower bound covers
 only the successful command before final end publication; it omits three lost sessions. Preserve it.
 
-Likely failure class is abrupt controller/supervisor/host termination bypassing Python finally.
-Specific cause **unknown**: no exception, traceback, power telemetry or crash-time RAM exists in
-these records. OOM, manual sleep/shutdown, window close and battery loss cannot be distinguished.
-Idle sleep was inhibited; this does not rule out manual sleep or power loss. The last-stop cache
-contains only "Jobs remaining: 0/560" without a timestamp/reason and cannot diagnose earlier losses.
-No files outside the repository were accessed. Do not invent a crash end time or a definitive cause.
+**Human clarification (2026-11-22): these were deliberate training stops because the laptop needed
+to be turned off, not accidental crashes.** The saved sessions show termination bypassing Python
+finally; exact stop times remain unknown. There is no evidence of OOM or battery failure. The
+last-stop cache contains only "Jobs remaining: 0/560" without a timestamp/reason and cannot date
+the earlier stops. No files outside the repository were accessed. Retain the lower bound; the
+human supplied the cause, while the manifests/logs supplied timing and completeness evidence.
 
 **No partial output used:** all 560 published seed archives and hash inventories passed, every
 ensemble/position and saved simulator field reproduces exactly. Source review confirms fsync then
@@ -293,8 +293,8 @@ change; no research setting was changed to gain admission.
 
 ## Open issues (non-blocking)
 
-- Current: specific causes/end times of three T10 abrupt session losses cannot be recovered from
-  repository evidence. Completion and integrity verified independently; no rerun needed. Earlier
+- Current: exact end times of three deliberate human T10 stops cannot be recovered from repository
+  evidence. Completion and integrity verified independently; no rerun needed. Earlier
   T07/T09 next-action statements below are historical and superseded by current state above.
 
 - T07 numerical calibration and its single post-calibration control gate are complete. Do not
@@ -322,7 +322,8 @@ change; no research setting was changed to gain admission.
   registered coverage retained. Specific crash cause is unavailable, not guessed.
 - **LLM use (course declaration):** Codex / GPT-6 generated independent audit script, plan, provenance
   archive and handover; verified with SHA256, dtype/shape/raw bytes, exact array comparisons,
-  continuous simulator replay, chronology and session/log evidence.
+  continuous simulator replay, chronology and session/log evidence. Human later clarified the
+  three losses were deliberate stops to turn off the laptop; exact end times remain unknown.
 
 ### 2026-11-20 · T10 launcher additions (D-041) · Codex / GPT-6
 - **Done:** read-only ASCII/PowerShell 5.1 status entry point with per-fold/overall progress,
