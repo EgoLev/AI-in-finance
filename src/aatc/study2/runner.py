@@ -80,7 +80,7 @@ def records(folder: Path) -> list[dict[str, Any]]:
 
 def memory_class(unit: dict[str, Any]) -> str:
     """A new architecture/shape is measured serially before assuming any safe parallel pool."""
-    shape = 30 if unit.get("control") == "overfit" else 160
+    shape = unit.get("year", 30 if unit.get("control") == "overfit" else 160)
     return json.dumps(
         [unit.get(key) for key in ("kind", "variant", "model", "device", "epochs")] + [shape],
         sort_keys=True,
@@ -194,11 +194,16 @@ def execute(
     remaining = [u for u in units if u["id"] not in completed]
     try:
         while remaining:
-            if any(memory_class(u) not in peaks for u in remaining):
+            if memory_class(remaining[0]) not in peaks:
                 workers = 1
             else:
-                peak = max(peaks[memory_class(u)] for u in remaining)
-                workers = choose_workers(peak, max_workers=max_workers).workers
+                known = []
+                for unit in remaining:
+                    if memory_class(unit) not in peaks:
+                        break
+                    known.append(unit)
+                peak = max(peaks[memory_class(u)] for u in known)
+                workers = min(len(known), choose_workers(peak, max_workers=max_workers).workers)
             if any(u.get("device") == "cuda" for u in remaining):
                 workers = 1  # Single 4-GB GPU: never overbook independent CUDA contexts.
             group, remaining = remaining[:workers], remaining[workers:]

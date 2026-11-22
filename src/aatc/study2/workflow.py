@@ -16,7 +16,9 @@ import pandas as pd
 import torch
 
 from aatc.config import load_protocol
+from aatc.features.normalizer import Normalizer
 from aatc.study2.accounting import engine
+from aatc.study2.calibration import calibration_units, fit_trajectory, select_grid
 from aatc.study2.forecaster import ForecastSpec, Pool, Volatility, ewma, fit_volatility, qlike
 from aatc.study2.inputs import draft, load_pool
 from aatc.study2.policy import Batch, fit_policy
@@ -54,6 +56,10 @@ def plan(root: Path, step: str, *, synthetic: bool = False) -> list[dict[str, An
     if synthetic:
         return [dict(id=f"unit-{i}", kind="synthetic", index=i, step_type=step) for i in range(3)]
     spec = draft(root)
+    if step == "A1a-calibration":
+        if not completed(root, "controls-A1a-D066").get("passed"):
+            raise RuntimeError("corrected A1a controls must pass first")
+        return calibration_units(spec)
     hardware = json.loads((root / "docs/study2/hardware.json").read_text("utf-8"))
     if step == "forecaster-calibration":
         return [dict(id="dev-through-2010", kind=step, device=hardware["device"])]
@@ -70,8 +76,8 @@ def plan(root: Path, step: str, *, synthetic: bool = False) -> list[dict[str, An
             )
             for seed in range(c["seeds"][0], c["seeds"][1] + 1)
         ]
-    if step in ("controls-A1a", "controls-A1b"):
-        variant = step.split("-", 1)[1]
+    if step in ("controls-A1a", "controls-A1b", "controls-A1a-D066", "controls-A1a-selected"):
+        variant = step.split("-")[1]
         # Initial inherited controls use written pre-calibration lr/decay, never saved fits.
         config = load_protocol(root / "configs/protocol.yaml")
         units = [
@@ -122,6 +128,12 @@ def plan(root: Path, step: str, *, synthetic: bool = False) -> list[dict[str, An
             )
             for seed in range(20)
         ]
+        if step in ("controls-A1a-D066", "controls-A1a-selected"):
+            for unit in units:
+                unit["normalize"] = True
+                if step == "controls-A1a-selected":
+                    selected = completed(root, "A1a-calibration")["selected"][unit["model"]]
+                    unit.update({k: selected[k] for k in ("lr", "decay", "epochs")})
         return units
     if step in ("risk-linear", "risk-mlp", "risk-transformer"):
         completed(root, "controls-A1a")
@@ -321,6 +333,20 @@ def control_data(variant: str, seed: int, signal: str, periods: int = 256) -> Ba
     return torch.tensor(x), torch.tensor(q), torch.tensor(r)
 
 
+def normalized_control(batch: Batch, split: int, clip: float) -> tuple[Batch, Normalizer]:
+    """Fit the production normalizer on training sequence rows only; freeze it for test rows.
+
+    Synthetic windows have independently generated rows, rather than overlapping daily quotes.
+    Each generated training row therefore enters once; no held-out row estimates statistics.
+    """
+    x, q, r = batch
+    dates = pd.bdate_range("1900-01-01", periods=x.shape[0] * x.shape[1])
+    frame = pd.DataFrame(x.numpy().reshape(-1, x.shape[-1]), index=dates)
+    norm = Normalizer.fit(frame, dates[split * x.shape[1] - 1], clip)
+    values = norm.transform(frame).to_numpy().reshape(x.shape)
+    return (torch.tensor(values), q, r), norm
+
+
 def policy_control(root: Path, unit: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
     """One fixed control fit; uniform anchor replaces the old anchor, with thresholds unchanged."""
     config = load_protocol(root / "configs/protocol.yaml")
@@ -329,6 +355,8 @@ def policy_control(root: Path, unit: dict[str, Any]) -> tuple[dict[str, Any], di
         unit["variant"], unit["seed"], signal, periods=30 if signal == "overfit" else 256
     )
     split = 30 if signal == "overfit" else 160
+    if unit.get("normalize"):
+        batch, _ = normalized_control(batch, split, config.features.zscore_clip)
     train = tuple(t[:split] for t in batch)
     model, _ = fit_policy(
         unit["model"],
@@ -337,8 +365,8 @@ def policy_control(root: Path, unit: dict[str, Any]) -> tuple[dict[str, Any], di
         epochs=unit["epochs"],
         seed=0,
         lambda_=0.5,
-        lr=config.training.lr,
-        decay=config.training.weight_decay,
+        lr=unit.get("lr", config.training.lr),
+        decay=unit.get("decay", config.training.weight_decay),
     )
     loss, simulator = engine(4, batch[1].shape[1])
     x, q, r = batch if signal == "overfit" else tuple(t[split:] for t in batch)
@@ -365,8 +393,8 @@ def policy_control(root: Path, unit: dict[str, Any]) -> tuple[dict[str, Any], di
         model_seed=0,
         data_seed=unit["seed"],
         epochs=unit["epochs"],
-        lr=config.training.lr,
-        weight_decay=config.training.weight_decay,
+        lr=unit.get("lr", config.training.lr),
+        weight_decay=unit.get("decay", config.training.weight_decay),
         lambda_=0.5,
         device="cpu",
         dtype="float64",
@@ -417,6 +445,7 @@ def perform(root: Path, unit: dict[str, Any]) -> tuple[dict[str, Any], dict[str,
         }
         return fit_case(unit["seed"], unit["model"], spec, config, unit["family"])
     handlers = {
+        "A1a-calibration": fit_trajectory,
         "forecaster-calibration": calibrate_forecaster,
         "forecaster-control": forecaster_control,
         "policy-control": policy_control,
@@ -428,6 +457,8 @@ def perform(root: Path, unit: dict[str, Any]) -> tuple[dict[str, Any], dict[str,
 
 def finalize(root: Path, step: str, records: list[dict[str, Any]]) -> dict[str, Any]:
     """Aggregate all registered datasets, never selecting a favorable seed or retrying failures."""
+    if step == "A1a-calibration":
+        return select_grid(records, draft(root))
     if step == "forecaster-calibration":
         return {**records[0]["metrics"], "arrays_sha256": records[0]["arrays_sha256"]}
     if step == "forecaster-control":
@@ -469,7 +500,10 @@ def finalize(root: Path, step: str, records: list[dict[str, Any]]) -> dict[str, 
         )
         mean, se = float(noise.mean()), float(noise.std(ddof=1) / np.sqrt(len(noise)))
         return dict(
-            passed=sequence["transformer"] > sequence["mlp"] and mean <= 2 * se,
+            passed=all(r["metrics"].get("passed", True) for r in records)
+            and sequence["transformer"] > sequence["mlp"]
+            and mean <= 2 * se,
+            all_unit_verdicts=all(r["metrics"].get("passed", True) for r in records),
             sequence=sequence,
             noise_mean=mean,
             noise_SE=se,

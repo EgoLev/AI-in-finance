@@ -1,5 +1,5 @@
 study: A1
-status: implementation-D060-not-frozen
+status: implementation-D066-not-frozen
 frozen: false
 study1_tag: v1.1
 study1_protocol: configs/protocol.yaml
@@ -22,9 +22,9 @@ data:
   vix: ^VIX
   max_vix_stale_sessions: 5
 variants:
-  A1a: {features: 35, sleeves: [A, B, C], anchor: equal}
-  A1b: {features: 39, sleeves: [A, B, C, D], anchor: equal}
-  A1c: {features: 45, sleeves: [A, B, C, D], anchor: equal}
+  A1a: {features: 35, sleeves: [A, B, C], anchor: equal, execution: mandatory}
+  A1b: {features: 39, sleeves: [A, B, C, D], anchor: equal, execution: withdrawn-not-executed}
+  A1c: {features: 45, sleeves: [A, B, C, D], anchor: equal, execution: withdrawn-not-executed}
 risk:
   forecaster: pooled-LSTM-unless-pre-freeze-control-fails
   lstm: {layers: 1, hidden: 32, lookback: 60, input_features: 5, dropout: 0, seed: 12345}
@@ -62,6 +62,7 @@ breadth:
   parameters_origin: D060-fixed-human-defaults-no-dev-selection
 calibration:
   status: not-started
+  fixed_lambda: 0.5
   selected_A1a: null
   selected_A1b: null
   selected_A1c: null
@@ -107,6 +108,7 @@ forecaster_control:
   nonlinear_gamma: 0.10
   criterion: mean-OOS-QLIKE-EWMA-minus-LSTM-greater-than-two-SE-across-datasets
 execution:
+  variants: [A1a]
   runtime_authorized: true
   training_authorized_in_stage1: false
   seeds: [0, 1, 2, 3, 4]
@@ -114,21 +116,32 @@ execution:
   prefreeze_agent_step_limit_hours: 2
   fast_suite_target_seconds: 90
   multi_session_human_launch: true
-  A1c_condition: only-human-launch-after-A1a-A1b-K-complete
+  A1c_condition: withdrawn-D066-never-execute
 secondary:
   alpha: 0.05
   correction: Holm
   family_size: 26
   metrics: [delta_sharpe, delta_ceq]
-  common_ceq_lambda: A1b-selected
+  common_ceq_lambda: 0.5
 confirmation:
   models: [linear, transformer]
   seeds: [0, 1, 2, 3, 4]
   reduction_rule: D060-human-one-market
   altered_component: sleeve-C-ticker-only
-  settings_from: A1b
+  settings_from: A1a
   retrain_forecaster: false
   Holm_family_size: 2
+forecast_evaluation:
+  optional: true
+  policy_input: false
+  assets: [SPY, IEF, GLD]
+  years: [2013, 2026]
+  cost_limit_hours: 2
+  LSTM_epochs: 5
+  metrics: [QLIKE, MSE-log-variance]
+  DM_reference: HAR-RV
+  DM_HAC_lag: 4
+  Holm_family_size: 12
 runtime:
   sensitivity_free_ram_gib: [4, 6, 8, 10, 12]
   decision_hours: 10

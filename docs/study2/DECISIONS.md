@@ -2,6 +2,44 @@
 
 This separate log preserves the Study 1 v1.1 documentation and export hashes.
 
+**D-067 · 2026-11-22 · [auto] D-066 conservative implementation details.**
+Fixed lambda 0.5 takes precedence over the superseded lambda search; the unchanged T07 optimizer/
+checkpoint grid and calibration seeds remain. Optional forecast Holm family is 12: three primary
+ETFs x two loss functions x two competitors versus HAR. No pooled/universe endpoint is selected
+after outcomes. Corrected controls use controls-A1a-D066, never mutate the old completed units.
+Normalize independently generated synthetic training rows through the original production
+Normalizer, then freeze/clip held-out rows. A new hand regression caught a step-name parsing
+error before any corrected control fit; corrected parsing preserves the exact A1a dimensions.
+The imported audit scripts are historical evidence and retain their exact committed bytes;
+their local Ruff discovery configuration excludes them from formatting/lint, leaving all new
+production scripts/source/tests covered. This is not a test exclusion or a numerical change.
+
+**D-066 · 2026-11-22 · Accepted · [human] Audit acceptance and narrowed execution.**
+Merge study2-audit-claude (d469a7c) into study2, documentation and scripts/audit_claude only.
+Accept docs/study2/audit-claude.md: no forecaster software defect; the -7.5066 synthetic QLIKE
+gap reflects 10 optimizer steps versus about 975 in real dev training, with an unstandardized
+target. Never interpret that gap as LSTM skill; cite sufficient-budget diagnostics and oracle
+headroom about +0.026 QLIKE. HAR fallback stands. At lambda 0.5 the loss-optimal risk oracle
+fails on the registered datasets (+0.0015 CEQ; Monte Carlo pass probability about 0.22), while
+the learned A1b already has perfect synthetic VIX information and acts opposite the oracle
+in 14/20 datasets. Retain the audit's qualification: near-anchor oracle rules can pass; this
+is inadequate power for the loss-optimal rule, not mathematical impossibility for every rule.
+
+Before freeze, using synthetic evidence only: withdraw A1b and dependent A1c, retaining both
+as registered, not executed. Lambda remains 0.5. Execute only A1a, all four models/seeds 0–4,
+plus sealed K on the A1a design, C=EWJ, Linear/Transformer seeds 0–4; EWU/EWC stay sealed.
+Optional, newly registered secondary: primary ETF 2013–2026 forecast accuracy only, EWMA/HAR/
+LSTM with original dev-selected budget, QLIKE and log-MSE, DM versus HAR with Holm; execute
+only if measured projected cost <=2h, never feed forecasts to a policy.
+
+Fix software deviations: train-only z-score/clip control inputs exactly as production, and
+aggregate every unit verdict. Rerun corrected A1a inherited controls once; any failure stops.
+Then dev-only A1a calibration, revised whole-design freeze/tag study2-freeze, one independent
+A1a scratch fold, measured runtime/RAM estimate and T10-style human launch preparation.
+K explicit unseal only after A1a completes. Remove the previous active BLOCKED section once
+this revision is recorded; preserve historical evidence. Do not launch real walk-forwards.
+Finish gates, commit/push study2 and exact human commands/runtime/RAM notes in HANDOVER, stop.
+
 **D-064 · 2026-11-22 · BLOCKED · [auto] Required Linear risk gate.**
 All20 registered datasets1000–1019 finished once with the fixed HAR fallback. A1a mean annual
 deltaCEQ0.018073497582882236, SE0.024845587880423032 passes <=+2SE. A1b mean

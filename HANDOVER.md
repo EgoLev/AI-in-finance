@@ -1,62 +1,19 @@
 ## HUMAN ACTION: Study 2 runs
 
-### ⛔ BLOCKED — required Linear risk control failed (D-060)
+D-066 [human] resolves the previous active stop by withdrawing A1b and A1c before freeze.
+Both remain registered, not executed; their failed synthetic evidence is retained unchanged.
+The independent Claude audit was merged unchanged from d469a7c (docs/audit scripts only).
 
-**Do not launch, repair, retry or continue Study2 training.** D-060 [human] explicitly says:
-"A failed control is a hard stop: record and stop, never repair or retry."
-All 20 registered Linear risk datasets finished once; hashes verified. A1b failed the required
-mean delta CEQ > +2 SE condition. A1a passed its no-detectable-gain condition.
+Current authorized work: correct control input scaling and aggregate verdicts, run the corrected
+A1a controls once, dev-only A1a calibration, freeze, one scratch fold and human launch preparation.
+A1a uses the equal three-sleeve anchor, all four models and seeds 0–4, fixed lambda 0.5.
+K uses the A1a design with C=EWJ, Linear/Transformer seeds 0–4, after A1a completion and explicit
+unseal. EWU/EWC stay sealed. Optional forecast evaluation is separate from every policy and
+executes only if measured projected cost is at most two hours.
 
-| Variant | Mean annualized delta CEQ | SE across 20 datasets | 2 SE | Gate |
-|---|---:|---:|---:|---|
-| A1a | 0.018073497583 | 0.024845587880 | 0.049691175761 | Pass: mean <= 2 SE |
-| A1b | 0.032876491924 | 0.038973744618 | 0.077947489235 | **Fail: mean does not exceed 2 SE** |
-
-The A1b point estimate is positive; the pre-registered detection threshold was not met.
-Evidence: docs/study2/evidence/risk-linear.json and risk-linear-replay.json. All 20 saved
-synthetic OOS allocation/return/sleeve paths (96 weeks/variant/dataset) replay CEQ differences
-**bit-exactly**, using the original shared accounting, with zero refits and no partial output.
-Raw immutable units remain locally under results/study2/runs/risk-linear/ (gitignored).
-The supervisor and lock are inactive; all child processes stopped and temporary sleep inhibition
-was released. No failing control was repaired or repeated.
-
-### Completed before this stop
-
-- D-060 [human] recorded verbatim; lean config/protocol revision; independent ten-industry snapshot.
-- Isolated CUDA12.4 environment (torch2.6.0+cu124), same-GPU two-fit identity on RTX3050; default
-  CPU pyproject/uv.lock and every Study1 v1.1 numerical/protocol/result/frozen-test byte preserved.
-- New dimension-aware policies/input/forecaster scaffolding and atomic Windows long-step engine.
-  Original combine/simulate/loss code objects execute with private dimensions, no old-module changes.
-- All five synthetic long-step stop/resume/one-two-worker cases passed; full production-input
-  and all-controller trained-state future poisoning passed for A1a/A1b.
-- Initial inherited A1a/A1b overfit, last-day, sequence and Linear noise gates passed once.
-  Full outcomes and timing/resource provenance are in docs/study2/evidence/controls-A1a.json
-  and controls-A1b.json.
-- Dev forecaster fit: 49,904 windows, 20 epochs, 28.031 seconds; daily dev QLIKE mechanically
-  selected 5 epochs (training <= 2010, validation <= 2012). The four-hour fit-cost gate did not trigger.
-- Nonlinear GARCH LSTM control failed: mean EWMA-minus-LSTM QLIKE improvement -7.506610884101,
-  SE 0.026249225197. The explicit pre-registered **HAR-RV fallback** was fixed; no LSTM retry or
-  tuning. This forecaster exception does not override the subsequent Linear-policy hard stop.
-
-### Incomplete — not frozen or ready for launch
-
-Risk MLP/Transformer controls, dev policy calibration/post-selection gates, remaining production
-handlers, scratch folds, measured controller 40-hour runtime gate, final freeze/lock/tag and per-run
-launch preparation are **not complete**. No `study2-freeze` tag exists. No real walk-forward,
-real test-period performance analysis or confirmation unseal ran. EWJ/EWU/EWC remain sealed.
-Optional A1c has not run. Do not treat the foundation launcher as permission for a real run.
-
-Human review of the failed Linear risk gate is required before further research work. There is
-no automatic next training action and no valid start/resume command for bypassing this stop.
-Read-only status: `powershell -File scripts/run_study2.ps1 -Step risk-linear -Status`.
-Its own start/resume is latched off by BLOCKED.json. Other step handlers remain implementation
-scaffolding; do not invoke them to continue past the hard stop.
-
-The requested eventual order (forecaster GPU alongside A1a CPU; A1b; explicit unseal then K;
-optional human-launched A1c), exact production commands, other-machine assignments and final
-runtime/RAM tips remain pending the unresolved gate. No launch-ready commands are fabricated.
-The normative D-060 revision, decisions and plan document what was implemented and what remains.
-Latest verification/session details are below; branch `study2`, Study1/main/v1.1 unchanged.
+No real walk-forward has been launched and no confirmation data unsealed. Exact commands and
+runtime/RAM tips will replace this in-progress note when prerequisite gates finish.
+Any corrected A1a control failure is a new hard stop; never repair or repeat it.
 
 ## Study 1 human to-do (preserved)
 
@@ -433,6 +390,24 @@ change; no research setting was changed to gain admission.
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-22 — D-066 audit merge and corrected A1a controls · Codex / GPT-6
+
+- Merged audit d469a7c into study2, only docs/study2/audit-claude.md and scripts/audit_claude.
+  Recorded D-066 before implementation; A1b/A1c withdrawn, lambda 0.5 unchanged, K=A1a C=EWJ.
+  The audit's -7.5 diagnosis is a training-budget artifact, not evidence about LSTM skill;
+  retain sufficient-budget comparison, small oracle headroom and risk-oracle power qualification.
+- Corrected train-only input normalization and conjunction of every unit verdict. New immutable
+  controls-A1a-D066 completed 28/28 once: all unit verdicts pass; sequence MLP -0.878368,
+  Transformer 16.261900; Linear noise mean -0.905042, SE 0.138005. No control retry.
+  Scalar/hash/session evidence exported; original failed outputs and audit bytes preserved.
+- Added dev-only A1a grid and pure fold/stitch scaffolding; calibration has not started at this
+  checkpoint, no freeze, scratch, real walk-forward or unseal. Calibration serial envelope from
+  measured new control throughput is under two hours; RAM pools measure each new shape first.
+- Format/lint/strict mypy (53 files), source guard pass. Fast suite 270 passed in 31.17s plus
+  three new fold/stitch hand tests passed separately; 30 existing pandas warnings retained.
+  No Study 1 numerical/protocol/result/frozen-test changes. Codex/GPT-6 generated scope records,
+  repairs, regression tests and calibration/fold scaffolding; verified hand cases and actual gates.
 
 ### 2026-11-22 — Study 2 mandatory Linear risk hard stop · Codex / GPT-6
 

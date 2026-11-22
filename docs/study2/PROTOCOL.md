@@ -1,5 +1,50 @@
 # A1 / Study 2 — revised draft protocol
 
+## D-066 normative revision (supersedes conflicting historical sections)
+
+The independent audit in audit-claude.md is accepted. The historical -7.5066 synthetic QLIKE
+gap diagnoses an optimization budget mismatch (about 10 versus 975 steps), not LSTM forecasting
+skill. Its sufficient-budget diagnostics still do not beat EWMA; the oracle headroom is only
+about +0.026 QLIKE. The HAR fallback stands. At lambda 0.5 the loss-optimal risk oracle fails
+on the registered datasets (+0.0015 CEQ, Monte Carlo pass probability about 0.22); near-anchor
+oracle rules can pass, as the audit qualifies. The learned A1b has perfect synthetic VIX risk
+information and acts opposite to the oracle in 14/20 datasets. No real test result informed
+this revision. The audit diagnostics cannot reinstate a failed model or select a new budget.
+
+**Executed scope: A1a and sealed K only.** A1b and dependent A1c are withdrawn: registered,
+not executed. Their design and all failed evidence remain historical, with no further fits.
+A1a is equal-weight A/B/C, unchanged 35 inputs and assets; all four models, seeds 0–4. Fixed
+lambda 0.5 is not searched or changed to pass a control. Dev-only lr/weight-decay/checkpoint
+calibration retains the inherited grid and seeds 0–2. K uses identical A1a settings/code with
+sleeve C=EWJ, Linear and Transformer, seeds 0–4; original context and A/B stay unchanged.
+EWU/EWC remain sealed and unused. No risk feature, VIX or cash sleeve enters either policy.
+The primary contrast becomes A1a Transformer ensemble minus its equal three-sleeve anchor,
+delta Sharpe and delta CEQ, using the inherited paired bootstrap. The secondary family of 26
+is retained conservatively, with withdrawn endpoints p=1; A1a-versus-A and the A1a model ladder
+are reported. K retains its separate two-endpoint Holm family. All other inherited reporting,
+placebo and suspicious-result guards remain applicable. Study 1 outputs are read only by the
+final comparison, never policy fitting. Design-after-Study-1 disclosure below remains mandatory.
+
+Software repairs before one corrected A1a inherited-control run: production Normalizer fitted
+on training rows only (sample SD, constant scale 1, inherited clipping); aggregate includes all
+unit verdicts as well as sequence/noise gates. New immutable namespace controls-A1a-D066 retains
+the original outputs. Any corrected control failure stops without retry. Selected-setting
+controls follow the same rule. Lambda stays 0.5. Freeze/tag follows passed prerequisite evidence;
+one independent A1a scratch fold then measures runtime/RAM before any human walk-forward.
+
+Optional newly registered secondary: out-of-sample accuracy of EWMA 0.94, HAR-RV and the pooled
+LSTM on SPY/IEF/GLD in 2013–2026, annual training-only fits, settled next-five-day targets and
+the existing dev-selected five-epoch LSTM budget without normalization changes. QLIKE primary,
+log-MSE secondary, paired Diebold–Mariano HAC lag 4 versus HAR. Holm across 12 tests (2 competitors
+x 3 ETFs x 2 losses); report every forecast method, loss and year, no selection from outcomes.
+It never feeds a policy and does not reverse the HAR fallback. Run only if a measured projected
+total cost including setup/scoring is <=2h; otherwise registered, unexecuted. K is never used.
+
+K access requires committed study2-freeze plus explicit timestamped unseal command after complete,
+hash-verified A1a outputs; it no longer requires withdrawn A1b. No real walk-forward agent launch.
+Runtime ceiling applies to the revised mandatory A1a+K total at 10 GiB free RAM. All launches use
+atomic outputs, process-tree stop/resume/status, measured RAM, one CPU thread and float64 policies.
+
 ## D-060 stage-2 normative revision (not yet frozen)
 
 The human approved stage1 and explicitly authorized implementation, synthetic controls and

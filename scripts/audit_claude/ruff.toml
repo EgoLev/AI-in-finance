@@ -1,0 +1,3 @@
+# Preserve the independently committed audit verbatim; it is historical evidence, not production.
+extend = "../../pyproject.toml"
+extend-exclude = ["*.py"]

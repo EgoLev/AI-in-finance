@@ -1,6 +1,26 @@
 # Revised A1 implementation and acceptance plan — S00–S10
 
-## Stage2 execution under D-060 (authoritative over historical stage1 table)
+## D-066 execution plan (current)
+
+The previous D-064 active stop is resolved by explicit human withdrawal of A1b/A1c, not by
+repairing their failed control. Both are registered, not executed; lambda remains 0.5.
+Accepted independent evidence: audit-claude.md. Exact implementation checklist:
+docs/plans/study2-d066.md. No real walk-forward launch by the agent.
+
+| Step | Acceptance |
+|---|---|
+| Audit/scope | Merge only independent docs/audit scripts; preserve their bytes; record D-066; retain failed evidence. |
+| Corrected A1a controls | Train-only production normalization; aggregate every unit verdict; one new immutable controls-A1a-D066 run, stop on any failure. |
+| A1a dev calibration | Registered lr/decay/epoch grid and seeds 0–2; lambda fixed 0.5; no post-2012 computation or fitted Study 1 reuse; complete candidate/tie record. |
+| Selected-setting controls | Corrected production path once at selected settings; any failure stops. |
+| Production/seal acceptance | A1a three sleeves/35 inputs; K changes C to EWJ only, no risk/cash features; scratch identity, causal folds, atomic stop/resume and workers; A1a-only completion required for explicit K unseal. |
+| Revised freeze | Passed evidence, populated settings, committed hashes/lock, tag study2-freeze; A1b/A1c withdrawn, independent optional forecast design retained. |
+| Scratch/runtime | One independent A1a fold; measure times/RAM, extrapolate A1a+K at live/10 GiB RAM without changing settings; preserve 40h gate. |
+| Human launch preparation | Exact A1a start/stop/resume/status, then explicit unseal + K, optional independent forecast evaluation only at measured projected cost <=2h; commit/push and stop. |
+
+The earlier sections below are historical and cannot authorize withdrawn runs or override D-066.
+
+## Historical Stage2 execution under D-060
 
 **BLOCKED under D-064: required Linear risk gate failed.** Initial A1a/A1b inherited controls,
 dev forecaster checkpoint selection and the nonlinear forecaster control were executed once;

@@ -1,5 +1,18 @@
 # D-060 stage2 execution envelope
 
+## D-066 current prerequisite envelope
+
+Corrected A1a controls passed once (28 units). The measured 1000-epoch sequence Transformer
+trajectory on 160 rows took 130.485 seconds, peak 480,718,848 bytes. The development training
+span has no more than 52*6 weekly rows; using a conservative twofold row factor, 18 Transformer
+trajectories require about 78 minutes serial. The remaining 54 trajectories at 30 seconds each
+add 27 minutes; process setup adds six minutes: approximately 111 minutes even serial, below
+the inherited two-hour per-step authorization ceiling. Live RAM scheduling can shorten this
+without changing settings. This is an execution-only calibration estimate, not a real-run
+estimate. Never borrow fitted Study 1 settings. Measured new peaks govern every pool.
+
+The following D-060 sections are historical; A1b/A1c are now withdrawn under D-066.
+
 **Execution stopped at the required Linear risk gate.** This document is historical planning
 and measured prerequisite evidence, not a launch estimate or execution authorization. All20
 risk units completed; A1b mean annual deltaCEQ0.03287649 did not exceed2SE0.07794749.
