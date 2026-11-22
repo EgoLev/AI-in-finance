@@ -267,7 +267,7 @@ def main() -> None:
         "requires human resolution for A1. Stage 1 stops for review regardless.\n"
     )
     (ROOT / "docs/study2/FEASIBILITY.md").write_text(
-        "\n".join(text) + "\n", encoding="utf-8", newline="\n"
+        "\n".join(text).rstrip() + "\n", encoding="utf-8", newline="\n"
     )
     print(
         "Metadata and dimensional runtime scenarios saved; "

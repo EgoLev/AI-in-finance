@@ -63,4 +63,3 @@ The Study 1 epoch scenario is an estimating assumption, not selected A1 settings
 - Fewer Linear/MLP epochs require an explicit pre-freeze design amendment; do not choose them from this estimate or silently override calibration. Transformer cost may dominate.
 
 The ~10-hour flag is a planning trigger; the inherited eight-hour execution stop still requires human resolution for A1. Stage 1 stops for review regardless.
-
