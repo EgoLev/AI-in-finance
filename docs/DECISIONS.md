@@ -484,3 +484,13 @@ targets use all that fold's saved OOS allocations and continuous stitched turnov
 Training anchor diagnostics replay the saved constant anchor on its original purged training
 decisions, with initial turnover zero; OOS diagnostics retain continuous-path turnover. Weekly
 case move counts compare adjacent observations within the case year, matching the existing summary.
+
+**D-049 · 2026-11-22 · Note · [auto] Duplicate D-018 identifier.**
+The second D-018 is a duplicate number inherited from the kit merge. Both entries are retained
+verbatim; references should identify the entry by its title as well as its number. Neither entry
+is deleted or renumbered. For the new report, numerical prose is generated from artifact selectors
+and checked against a claim registry. Existing v1.0 tables and documentation snapshots remain
+available verbatim in the appendix. The report is a post-hoc editorial revision, and distinguishes
+registered results from every new exploratory analysis. No installed offline PDF tool was found
+(pandoc/TeX/browser on PATH, nbconvert/playwright/reportlab unavailable); supply standalone HTML
+with embedded images and browser print-to-PDF instructions, without installing software.

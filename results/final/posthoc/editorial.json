@@ -1,0 +1,10 @@
+{
+  "analysis_status": "Post-hoc exploratory (not pre-registered)",
+  "title": "Adaptive AI Trading Strategy Controller",
+  "course": "AI in Finance (HS 2026, Prof. Lukas Gonon)",
+  "team": "[FILL IN: names]",
+  "date": "2026-11-22",
+  "case_year": 2022,
+  "citation": "DeMiguel, V., Garlappi, L. and Uppal, R. (2009). Optimal Versus Naive Diversification: How Inefficient is the 1/N Portfolio Strategy? Review of Financial Studies, 22(5), 1915-1953. DOI: 10.1093/rfs/hhm075.",
+  "pdf": "No installed offline PDF export tool found. Open notebooks/report.html in a browser and print to PDF; see README."
+}

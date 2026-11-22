@@ -1,0 +1,215 @@
+{
+  "analysis_status": "Post-hoc exploratory (not pre-registered)",
+  "claims": [
+    {
+      "source": "posthoc/editorial.json",
+      "selector": "title",
+      "format": "",
+      "scale": 1,
+      "text": "Adaptive AI Trading Strategy Controller"
+    },
+    {
+      "source": "posthoc/editorial.json",
+      "selector": "course",
+      "format": "",
+      "scale": 1,
+      "text": "AI in Finance (HS 2026, Prof. Lukas Gonon)"
+    },
+    {
+      "source": "posthoc/editorial.json",
+      "selector": "team",
+      "format": "",
+      "scale": 1,
+      "text": "[FILL IN: names]"
+    },
+    {
+      "source": "posthoc/editorial.json",
+      "selector": "date",
+      "format": "",
+      "scale": 1,
+      "text": "2026-11-22"
+    },
+    {
+      "source": "primary.json",
+      "selector": "periods",
+      "format": "d",
+      "scale": 1,
+      "text": "722"
+    },
+    {
+      "source": "primary.json",
+      "selector": "delta_sharpe",
+      "format": "+.4f",
+      "scale": 1,
+      "text": "+0.0320"
+    },
+    {
+      "source": "primary.json",
+      "selector": "primary_cis/0/lower",
+      "format": "+.4f",
+      "scale": 1,
+      "text": "-0.0757"
+    },
+    {
+      "source": "primary.json",
+      "selector": "primary_cis/0/upper",
+      "format": "+.4f",
+      "scale": 1,
+      "text": "+0.1375"
+    },
+    {
+      "source": "primary.json",
+      "selector": "delta_ceq",
+      "format": "+.3f",
+      "scale": 100,
+      "text": "+0.340"
+    },
+    {
+      "source": "primary.json",
+      "selector": "primary_cis/1/lower",
+      "format": "+.3f",
+      "scale": 100,
+      "text": "-1.237"
+    },
+    {
+      "source": "primary.json",
+      "selector": "primary_cis/1/upper",
+      "format": "+.3f",
+      "scale": 100,
+      "text": "+1.803"
+    },
+    {
+      "source": "posthoc/benchmarks.csv",
+      "selector": "policy=spy/sharpe",
+      "format": ".3f",
+      "scale": 1,
+      "text": "0.811"
+    },
+    {
+      "source": "posthoc/benchmarks.csv",
+      "selector": "policy=ew/sharpe",
+      "format": ".3f",
+      "scale": 1,
+      "text": "0.800"
+    },
+    {
+      "source": "posthoc/benchmarks.csv",
+      "selector": "policy=static_optimal/sharpe",
+      "format": ".3f",
+      "scale": 1,
+      "text": "0.615"
+    },
+    {
+      "source": "primary.json",
+      "selector": "placebo_percentiles/0",
+      "format": ".1f",
+      "scale": 1,
+      "text": "86.5"
+    },
+    {
+      "source": "primary.json",
+      "selector": "placebo_percentiles/1",
+      "format": ".1f",
+      "scale": 1,
+      "text": "97.5"
+    },
+    {
+      "source": "posthoc/editorial.json",
+      "selector": "case_year",
+      "format": "d",
+      "scale": 1,
+      "text": "2022"
+    },
+    {
+      "source": "posthoc/analysis.json",
+      "selector": "timing_tilt/timing_delta_sharpe",
+      "format": "+.4f",
+      "scale": 1,
+      "text": "-0.0232"
+    },
+    {
+      "source": "posthoc/analysis.json",
+      "selector": "timing_tilt/timing_delta_ceq",
+      "format": "+.3f",
+      "scale": 100,
+      "text": "-0.060"
+    },
+    {
+      "source": "posthoc/analysis.json",
+      "selector": "timing_tilt/tilt_delta_sharpe",
+      "format": "+.4f",
+      "scale": 1,
+      "text": "+0.0551"
+    },
+    {
+      "source": "posthoc/analysis.json",
+      "selector": "timing_tilt/tilt_delta_ceq",
+      "format": "+.3f",
+      "scale": 100,
+      "text": "+0.400"
+    },
+    {
+      "source": "posthoc/analysis.json",
+      "selector": "transformer_intensity",
+      "format": ".4f",
+      "scale": 1,
+      "text": "0.4752"
+    },
+    {
+      "source": "posthoc/analysis.json",
+      "selector": "placebo_intensity_mean",
+      "format": ".4f",
+      "scale": 1,
+      "text": "0.1823"
+    },
+    {
+      "source": "posthoc/analysis.json",
+      "selector": "intensity_percentile",
+      "format": ".1f",
+      "scale": 1,
+      "text": "100.0"
+    },
+    {
+      "source": "posthoc/editorial.json",
+      "selector": "citation",
+      "format": "",
+      "scale": 1,
+      "text": "DeMiguel, V., Garlappi, L. and Uppal, R. (2009). Optimal Versus Naive Diversification: How Inefficient is the 1/N Portfolio Strategy? Review of Financial Studies, 22(5), 1915-1953. DOI: 10.1093/rfs/hhm075."
+    },
+    {
+      "source": "posthoc/benchmarks.csv",
+      "selector": "policy=static_optimal/sharpe",
+      "format": ".3f",
+      "scale": 1,
+      "text": "0.615"
+    },
+    {
+      "source": "weekdays.csv",
+      "selector": "weekday=0/policy=static_optimal/sharpe",
+      "format": ".3f",
+      "scale": 1,
+      "text": "0.729"
+    },
+    {
+      "source": "ladder.csv",
+      "selector": "policy~transformer_seed_/min:vertex_share",
+      "format": ".0%",
+      "scale": 1,
+      "text": "57%"
+    },
+    {
+      "source": "ladder.csv",
+      "selector": "policy~transformer_seed_/max:vertex_share",
+      "format": ".0%",
+      "scale": 1,
+      "text": "70%"
+    },
+    {
+      "source": "study_context.json",
+      "selector": "t10/interruption_investigation/session_time_lower_bound_hours",
+      "format": ".6f",
+      "scale": 1,
+      "text": "9.009839"
+    }
+  ]
+}

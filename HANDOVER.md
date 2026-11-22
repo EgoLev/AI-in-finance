@@ -1,7 +1,7 @@
 ## v1.1 final polish in progress
 
-Post-hoc exploratory (not pre-registered), authorized by D-047 [human]. Stage 1 complete;
-next: paper-style report, disclosure, presentation kit, offline reproduction and release.
+Post-hoc exploratory (not pre-registered), authorized by D-047 [human]. Stages 1–2 complete;
+next: disclosure, presentation kit, offline reproduction and release.
 All v1.0 artifact bytes and original numerical source hashes pass preservation checks.
 
 Stage 1 results: Transformer minus SPY Sharpe -0.164178 (paired CI [-0.312419, -0.046937]);
@@ -351,6 +351,18 @@ change; no research setting was changed to gain admission.
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-22 — v1.1 stage 2
+
+- **Work:** Reorganized the executed notebook as a paper; added standalone offline HTML, dynamic
+  numerical prose/claim registry, nearest-neighbor heatmaps, design diagram and duplicate-D-018 note.
+  Original tables and documentation snapshots remain intact, with complete ladder/fold appendix.
+- **Verified:** 207 fast tests passed in 23.44 s; format/lint/strict mypy passed; frozen judges
+  unchanged; all original final/source digests unchanged. Claim tests check artifact selectors,
+  seed identity, vertex range and weekday comparison. Notebook executed all 25 cells successfully.
+  PDF tools unavailable; README contains browser print-to-PDF steps. No software was installed.
+- **LLM use:** Codex (GPT-6) generated the editorial builder, offline exporter, claims audit and
+  revised prose from stored artifacts; checked execution, numerical claims and the diagram visually.
 
 ### 2026-11-22 — v1.1 stage 1
 

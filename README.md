@@ -49,6 +49,12 @@ Read the executed [report notebook](notebooks/report.ipynb), [ladder](results/fi
 [confidence intervals](results/final/confidence_intervals.md), [decisions](docs/DECISIONS.md) and
 [LLM-use disclosure](docs/LLM_USE.md). The notebook reads `results/final/` only and never trains.
 
+The revised paper is also available as [standalone HTML](notebooks/report.html), with embedded
+figures and no online assets. The v1.1 additions are **Post-hoc exploratory (not pre-registered)**.
+No offline PDF exporter was installed. To create a PDF, open the HTML in your browser, press
+Ctrl+P, select **Save as PDF**, enable background graphics, choose landscape for wide appendix
+tables if needed, inspect the preview and save. The HTML itself works offline.
+
 ## Reproduction from the committed snapshot
 
 Install the locked environment once with `uv sync --all-extras`. No market download is needed.
