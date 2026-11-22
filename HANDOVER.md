@@ -1,7 +1,7 @@
 ## v1.1 final polish in progress
 
-Post-hoc exploratory (not pre-registered), authorized by D-047 [human]. Stages 1–3 complete;
-next: presentation kit, offline reproduction and release.
+Post-hoc exploratory (not pre-registered), authorized by D-047 [human]. Stages 1–4 complete;
+next: offline reproduction, README polish and release.
 All v1.0 artifact bytes and original numerical source hashes pass preservation checks.
 
 Stage 1 results: Transformer minus SPY Sharpe -0.164178 (paired CI [-0.312419, -0.046937]);
@@ -351,6 +351,17 @@ change; no research setting was changed to gain admission.
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-22 — v1.1 stage 4
+
+- **Work:** Generated nine widescreen presentation figures (PNG 300 dpi plus SVG), an eleven-slide
+  outline with exact artifact references and speaker notes, and eighteen examiner questions/answers.
+  No slide file. All figures and documents carry the exploratory label; original numbers are reused.
+- **Verified:** 210 fast tests passed in 22.42 s; format/lint/strict mypy passed; inventory/dimensions/
+  DPI, slide structure and question coverage checked. Visually reviewed placebo, design, ladder and
+  crisis figures; shortened lower-panel date ticks to avoid overlap. Frozen/source/artifact checks pass.
+- **LLM use:** Codex (GPT-6) generated presentation plotting/text scripts and tests from artifacts;
+  drafted evidence-based explanations and limitations without new research fits or tuning.
 
 ### 2026-11-22 — v1.1 stage 3
 

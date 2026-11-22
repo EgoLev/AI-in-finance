@@ -50,7 +50,7 @@ def resolve(source: str, selector: str):
 def design_figure(target: Path, *, presentation: bool = False) -> None:
     """Explain original chronology and allocation map without creating a research observation."""
     plt.rcParams.update({"font.size": 18 if presentation else 13})
-    fig, ax = plt.subplots(figsize=(12.8, 7.2))
+    fig, ax = plt.subplots(figsize=(16, 9) if presentation else (12.8, 7.2))
     ax.set(xlim=(0, 12.8), ylim=(0, 7.2))
     ax.axis("off")
     boxes = [
@@ -79,7 +79,14 @@ def design_figure(target: Path, *, presentation: bool = False) -> None:
                 (x, y), w, h, boxstyle="round,pad=0.08", facecolor="#e5eef5", edgecolor="#34516c"
             )
         )
-        ax.text(x + w / 2, y + h / 2, label, ha="center", va="center", fontsize=14)
+        ax.text(
+            x + w / 2,
+            y + h / 2,
+            label,
+            ha="center",
+            va="center",
+            fontsize=18 if presentation else 14,
+        )
     for y in (5.35, 2.25):
         for x1, x2 in ((3.9, 4.4), (7.9, 8.4)):
             ax.add_patch(FancyArrowPatch((x1, y), (x2, y), arrowstyle="->", mutation_scale=20))

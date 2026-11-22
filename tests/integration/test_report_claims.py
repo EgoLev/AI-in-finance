@@ -67,6 +67,5 @@ def test_export_is_standalone_and_heatmaps_are_unsmoothed():
     exported = Path("notebooks/report.html").read_text("utf-8")
     assert 'src="data:image/png;base64,' in exported
     assert not re.search(r'src=["\']https?://', exported)
-    assert (
-        "Executive summary" in exported and "Team verification" in exported
-    ) or "LLM-use" in exported
+    assert "Executive summary" in exported
+    assert "Team verification" in exported
