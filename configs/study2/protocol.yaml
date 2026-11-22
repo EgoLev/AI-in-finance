@@ -1,0 +1,84 @@
+study: A1
+status: draft-human-review
+frozen: false
+study1_tag: v1.1
+study1_protocol: configs/protocol.yaml
+study1_protocol_sha256: f185880f943fedd5fd583e6ded6407b745af73a7ac963a1000f7b790615133f9
+data:
+  start: '2005-01-01'
+  cutoff: '2026-11-13'
+  base_snapshot: data/snapshot
+  risk_snapshot: data/study2/risk
+  sealed_snapshot: data/study2/sealed
+  equities: {primary: SPY, E1: EFA, E2: EEM}
+  vix: ^VIX
+  max_vix_stale_sessions: 5
+variants:
+  A1a: {features: 35, sleeves: [A, B, C], anchor: equal}
+  A1b: {features: 39, sleeves: [A, B, C, D], anchor: equal}
+risk:
+  har_windows: [1, 5, 22]
+  horizon_sessions: 5
+  min_fit_rows: 4
+  variance_proxy: squared-close-to-close-log-total-return
+  target: sum-next-five-daily-proxies
+  regression: unregularized-OLS-with-intercept
+  nonnegative_forecast: clip-at-zero
+  feature: square-root-weekly-variance
+  training_forecasts: expanding-prefix-settled-labels-only
+  test_forecasts: frozen-full-training-coefficients
+calibration:
+  status: not-started
+  selected_A1a: null
+  selected_A1b: null
+  lambda_grid: [0.5, 1, 2, 4, 8, 16, 32, 64]
+  lambda_target_volatility: 0.10
+  lambda_reference: freshly-fitted-dev-static-never-controller-anchor
+  dev_train_end: '2010-12-31'
+  dev_end: '2012-12-31'
+  lr_grid: [0.01, 0.001, 0.0001]
+  weight_decay_grid: [0.0001, 0.01]
+  epochs_grid: [100, 300, 1000]
+  seeds: [0, 1, 2]
+risk_control:
+  datasets: 20
+  first_seed: 1000
+  periods: 256
+  training_periods: 160
+  warmup_weeks: 20
+  sessions_per_week: 5
+  stay_probability: 0.9
+  risky_weekly_log_volatility: [0.004, 0.08]
+  risky_conditional_mean: 0.001
+  cash_weekly_return: 0.0001
+  legacy_feature_sd: 0.1
+  state_stream: 0
+  risky_stream: 1
+  legacy_stream: 2
+  lambda: 0.5
+  se_multiplier: 2
+  A1b: mean-delta-CEQ-greater-than-plus-two-SE
+  A1a: mean-delta-CEQ-no-greater-than-plus-two-SE
+execution:
+  runtime_authorized: false
+  training_authorized_in_stage1: false
+secondary:
+  alpha: 0.05
+  correction: Holm
+  family_size: 22
+  metrics: [delta_sharpe, delta_ceq]
+  common_ceq_lambda: A1b-selected
+runtime:
+  sensitivity_free_ram_gib: [4, 6, 8, 10, 12]
+  decision_hours: 10
+  parameter_margin: 1.25
+  epoch_scenarios: {study1_selected: [100, 1000, 1000, 100], all_upper_grid: [1000, 1000, 1000, 1000]}
+  models: [linear, mlp, transformer, linear_flat]
+  baseline_features: 35
+  baseline_sleeves: 3
+  process_base_mib: 256
+  har_setup_seconds_per_fold_allowance: 60
+sealing:
+  freeze_record: docs/study2/freeze.json
+  primary_completion: results/study2/primary_complete.json
+  receipt: data/study2/unseal.json

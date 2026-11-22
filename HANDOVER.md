@@ -1,4 +1,80 @@
-## Human to-do
+## Study 2 (A1) stage 1: human review needed
+
+**STOP HERE.** Branch `study2`, based on Study 1 v1.1 (`561e09c`). D-051 [human] authorizes
+this draft/feasibility stage only. Study 1 protocol, results, numerical modules, tests and tags
+are unchanged. Study 2 is **not frozen**; no research training, calibration, primary evaluation,
+new real-data timing fit or confirmation unseal has run. No new test-period performance statistic
+was computed. Legacy fast-suite synthetic software tests are the only inherited training fixtures.
+
+Draft: `docs/study2/PROTOCOL.md`; tasks S00–S10: `docs/study2/PLAN.md`; metadata/runtime evidence:
+`docs/study2/FEASIBILITY.md` and `feasibility.json`; decisions: `docs/study2/DECISIONS.md`.
+
+Design: A reuses Study 1 without rerunning it. A1a replaces only the controller anchor with equal
+A/B/C weights. Primary A1b uses equal A/B/C/D weights, adds three causal HAR-style volatility
+inputs and VIX, and D=100% SHY. Controller widths, timing, simulator, loss/grid, models and seeds
+remain inherited. Primary = A1b Transformer ensemble minus its own equal-sleeve anchor; secondary
+family = eleven contrasts x two endpoints, Holm 22. E1/E2 substitute only EFA/EEM's equity role
+after freeze, primary completion and explicit unseal. Design followed Study 1 test results:
+2013–2026 A1 evidence is weaker; sealed cross-market confirmation is decisive, not independent
+future-time evidence. Motivations about weak anchors/saturation/timing are hypotheses, not causal proof.
+
+### Data feasibility — metadata only
+
+| Data | Rows | First date | Last date | State |
+|---|---:|---|---|---|
+| SPY, IEF, GLD, SHY | 5,502 each | 2005-01-03 | 2026-11-13 | Existing snapshot, unchanged |
+| IRX | 5,497 | 2005-01-03 | 2026-11-13 | Existing snapshot, unchanged |
+| VIX | 5,504 | 2005-01-03 | 2026-11-13 | New hashed `data/study2/risk/` |
+| EFA | 5,502 | 2005-01-03 | 2026-11-13 | Sealed, never reopened/decoded |
+| EEM | 5,502 | 2005-01-03 | 2026-11-13 | Sealed, never reopened/decoded |
+
+Full hashes are in the separate risk/sealed manifests and FEASIBILITY.md. Sealed acquisition
+handled vendor frames once for serialization/count/date metadata only; subsequent verification
+hashed opaque bytes. No EFA/EEM values, returns, plots, corporate-action counts or exact-calendar
+analysis were inspected. Real freeze/unseal receipts do not exist. The original daily snapshot
+supports the proposed daily squared-return HAR proxy, **not intraday realized variance**.
+
+### Runtime planning — no execution option chosen
+
+| RAM scenario, Study 1 epoch assumption | A1a | A1b |
+|---|---:|---:|
+| Historical per-fold T10 RAM | 11.64 h | 24.84 h |
+| Constant 8 GiB free | 11.94 h | 22.66 h |
+| Current sampled 3.576 GiB free, held constant | 36.73 h | 55.89 h |
+
+Historical-RAM all-upper-grid estimates: 12.05/25.79 h. Method: all-seed T09 time means, training
+row/epoch/dimension scaling, greedy scheduling under inherited RAM headroom/reserve/ceiling,
+plus 25% time margin and disclosed unmeasured HAR preparation allowance. Input/output dimensions
+change 35/3 -> 39/4; parameter counts are recorded per model. These are uncertain planning
+heuristics, not measured bounds. T10's >=9.009839 h remains an observed lower bound. Estimates
+exclude calibration, controls, weekday fits and two additional A1b-sized confirmation runs.
+Both historical-RAM runs exceed the requested ~10-hour planning trigger. The inherited eight-hour
+execution stop is **not lifted** for A1; D-040 authorized old T10 only.
+
+### Open questions for human review before continuation
+
+- Approve the daily HAR variance proxy (windows 1/5/22, next-five-session target), settled-prefix
+  training forecasts and frozen test-year coefficients; true intraday HAR-RV requires more data.
+- Approve fresh diagnostic static fits solely to preserve lambda calibration/ladder/guards,
+  never as controller anchors, and A1b's common lambda for cross-variant CEQ.
+- Approve the 22-endpoint secondary Holm family/p-value definition and proposed four-endpoint
+  confirmation criterion requiring support across both universes/endpoints.
+- Review the fully written synthetic risk generator and its no-detectable-A1a-gain criterion;
+  the combined risk/cash control alone cannot attribute gains specifically to risk information.
+- Choose/authorize execution later: multi-night sessions with new Study 2 launcher wrappers,
+  execution-only RAM measures, or an explicit pre-freeze epoch amendment. Nothing selected here.
+- Accept that exact sealed calendars/corporate actions cannot be validated until unseal; inherited
+  validation failure then stops rather than silently repairing a confirmation universe.
+
+Guard status: source/path/import/decoder scans and synthetic future-poisoning of HAR, normalizers,
+training arrays and initialization pass. A new slow tiny trained-state poisoning regression is
+present but deliberately unexecuted; actual Study 2 trainer/all-architecture poisoning, controls,
+calibration and worker equivalence are S04/S05/S06 acceptance requirements before freeze.
+Quality gates: format/lint pass, strict mypy 41 source files, fast suite **246 passed in 28.46 s**
+(45 slow tests deselected). All 32 new non-training Study 2 tests are included. No Study 1 judge
+was edited. Commit/push study2 and stop for review; do not continue S00–S10 automatically.
+
+## Study 1 human to-do (preserved)
 
 - Fill in team names in the report title block (`posthoc/editorial.json`, then rebuild/execute).
 - Complete the Team verification text in `docs/LLM_USE.md` and `llm_use.md` from actual human checks.
@@ -373,6 +449,24 @@ change; no research setting was changed to gain admission.
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-22 — Study 2 A1 stage 1 · Codex / GPT-6
+
+- **Work:** Created study2 from v1.1; recorded D-051 in a separate Study 2 decision log; drafted
+  protocol/config/plan, metadata-only VIX/EFA/EEM acquisition, dimensional timing feasibility,
+  guarded seal access, synthetic causal HAR/VIX preprocessing and source-boundary tests.
+- **Verified:** Format/lint/strict mypy (41 files); 246 fast tests passed/28.46 s; 45 slow tests
+  deselected, including the new deferred trained-state regression. The 32 Study 2 non-training
+  tests cover real denial/synthetic successful seal access, tampered proofs, causal HAR labels,
+  backward VIX, future-poison equality and forbidden-import/path canaries. New temporary Git
+  fixture read-only cleanup was repaired locally without changing shared fixtures (D-055).
+  Study 1 v1.1 protected-file/frozen-test diffs empty; original hashes remain valid.
+- **Decisions:** D-051 [human], D-052–D-055 [auto]/draft, all in docs/study2/DECISIONS.md.
+  No research fit, OOS statistic, control, calibration, freeze or real unseal was executed.
+- **LLM use:** Codex (GPT-6) generated draft design details, feasibility/guard code/tests and
+  documentation from the human's storyline and existing written specification. Verified metadata,
+  hashes, synthetic hand cases, Git freeze proof/order, source boundaries and quality gates.
+  Real model/control evidence remains pending, and the task stops for human review.
 
 ### 2026-11-22 — v1.1 final release
 
