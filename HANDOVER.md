@@ -1,7 +1,7 @@
 ## v1.1 final polish in progress
 
 Post-hoc exploratory (not pre-registered), authorized by D-047 [human]. Stages 1–4 complete;
-next: offline reproduction, README polish and release.
+next: offline fresh-clone check and final release. README polish and clone preflight prepared.
 All v1.0 artifact bytes and original numerical source hashes pass preservation checks.
 
 Stage 1 results: Transformer minus SPY Sharpe -0.164178 (paired CI [-0.312419, -0.046937]);
@@ -351,6 +351,16 @@ change; no research setting was changed to gain admission.
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-22 — v1.1 stage 5 preflight
+
+- **Work:** Expanded grader README with passive table/wealth, map and reproduction/runtime notes;
+  added local-clone/offline-cache check script, supplementary hash verification and stable notebook
+  execution metadata. Normalized only new SVGs to LF before supplementary hashing (D-050).
+- **Verified:** Format/lint/strict mypy pass; preceding fast suite 210 passed in 20.49 s, plus two
+  new README/reproduction tests passed in 2.29 s. Headless notebook/HTML refreshed; originals and
+  frozen judges unchanged. Fresh-clone outcome is pending the committed preflight source.
+- **LLM use:** Codex (GPT-6) generated reproduction/packaging checks and grader documentation.
 
 ### 2026-11-22 — v1.1 stage 4
 

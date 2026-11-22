@@ -558,6 +558,13 @@ def main() -> None:
     DEST.mkdir(parents=True, exist_ok=True)
     figures()
     text_kit()
+    inventory()
+
+
+def inventory() -> None:
+    """Normalize new SVG packaging before raw-byte hashing; preserve original final artifacts."""
+    for path in DEST.glob("*.svg"):
+        path.write_text(path.read_text("utf-8"), encoding="utf-8", newline="\n")
     inventory = {
         p.name: hashlib.sha256(p.read_bytes()).hexdigest()
         for p in sorted(DEST.iterdir())

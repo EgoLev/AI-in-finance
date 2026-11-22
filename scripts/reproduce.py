@@ -31,6 +31,20 @@ def verify_final() -> None:
         path = ROOT / "results/final" / relative
         if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
             raise ValueError(f"final artifact mismatch: {relative}")
+    for directory in (ROOT / "results/final/posthoc", ROOT / "docs/presentation"):
+        supplementary = directory / "artifacts.json"
+        if supplementary.exists():
+            entries = json.loads(supplementary.read_text("utf-8"))["sha256"]
+            actual = {
+                p.relative_to(directory).as_posix()
+                for p in directory.rglob("*")
+                if p.is_file() and p.name != "artifacts.json"
+            }
+            if actual != set(entries):
+                raise ValueError(f"supplemental artifact coverage mismatch: {directory}")
+            for relative, expected in entries.items():
+                if hashlib.sha256((directory / relative).read_bytes()).hexdigest() != expected:
+                    raise ValueError(f"supplemental artifact mismatch: {relative}")
     print("Snapshot, protocol and all final artifact hashes verified.")
 
 
@@ -100,6 +114,7 @@ def main() -> None:
         compare_tables(output)
         print(f"New immutable run: {run_id}; separate analysis: {output.relative_to(ROOT)}")
     subprocess.run([sys.executable, str(ROOT / "scripts/run_report.py")], cwd=ROOT, check=True)
+    subprocess.run([sys.executable, str(ROOT / "scripts/export_report.py")], cwd=ROOT, check=True)
 
 
 if __name__ == "__main__":

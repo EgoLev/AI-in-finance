@@ -27,6 +27,8 @@ def test_nine_widescreen_figures_and_inventory():
         )
     for name, digest in inventory.items():
         assert hashlib.sha256((DEST / name).read_bytes()).hexdigest() == digest
+        if name.endswith((".svg", ".md", ".json")):
+            assert b"\r" not in (DEST / name).read_bytes()
     assert not list(DEST.glob("*.ppt*")) and not list(DEST.glob("*.odp"))
 
 

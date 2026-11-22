@@ -2,6 +2,7 @@
 __pycache__/
 *.py[cod]
 .venv/
+.repro_check/
 .uv-cache/
 .pytest_tmp/
 .pytest_cache/

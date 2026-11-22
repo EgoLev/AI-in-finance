@@ -494,3 +494,14 @@ available verbatim in the appendix. The report is a post-hoc editorial revision,
 registered results from every new exploratory analysis. No installed offline PDF tool was found
 (pandoc/TeX/browser on PATH, nbconvert/playwright/reportlab unavailable); supply standalone HTML
 with embedded images and browser print-to-PDF instructions, without installing software.
+
+**D-050 · 2026-11-22 · Accepted · [auto] Supplementary release portability.**
+Stage 4's Git publication revealed Windows CRLF in newly generated SVGs, while checkout preserves
+LF. Normalize only these new presentation SVGs before hashing; assert LF and compare working
+bytes with committed bytes. No original result or final artifact changes. Extend report-only
+verification to the separate post-hoc and presentation inventories. Disable notebook execution
+timing metadata and remove old timing metadata: wall-clock cell metadata is not research evidence
+and otherwise causes meaningless byte changes on report-only execution. Historical T10 timing
+remains untouched. A fresh local clone uses the parent repository's existing uv cache by explicit
+cache path, without copying caches, external downloads or access to raw runs. Record the tested
+source commit and command outcomes, then remove only the validated .repro_check child directory.

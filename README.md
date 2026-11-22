@@ -2,6 +2,14 @@
 
 HSG "AI in Finance" group project (HS 2026).
 
+This frozen course experiment asks whether learned weekly allocation among momentum, inverse
+volatility and passive-equity sleeves adds value beyond a train-only optimized static mix.
+The Transformer ensemble's primary Sharpe increment is +0.03197 with a paired confidence interval
+spanning zero; greater complexity did not demonstrate a detectable improvement. SPY and equal-weight
+sleeves had higher historical Sharpe than the optimized static mix. The **v1.1 final polish** adds
+**Post-hoc exploratory (not pre-registered)** diagnostics and presentation material; the frozen
+protocol, primary estimands, original result bytes and v1.0 tag are preserved.
+
 **Question.** Does a neural controller that allocates weekly among three fixed rule-based strategy
 sleeves (time-series momentum, inverse volatility, passive equity) on SPY / IEF / GLD / SHY add
 out-of-sample value through *timing*, beyond an optimized static mix of the same sleeves, net of costs?
@@ -29,6 +37,15 @@ Requires `git` and `uv`. The script installs the environment and checks the tool
 | `docs/TASKS.md` | ordered implementation tasks T00–T13 |
 | `docs/TEST_PLAN.md` | required tests |
 | `docs/DECISIONS.md` | decision log |
+| `src/aatc/` | guarded data, sleeves, controllers, shared simulator and evaluation |
+| `configs/protocol.yaml` / `.lock` | frozen machine-readable design and hash |
+| `data/snapshot/` | committed offline prices, dividends and manifest |
+| `results/final/` | original immutable report artifacts and SHA256 inventory |
+| `results/final/posthoc/` | separately labeled v1.1 additions and supplemental inventory |
+| `results/runs/` | immutable raw training archives (gitignored) |
+| `notebooks/report.ipynb` / `.html` | executed paper and standalone offline export |
+| `docs/presentation/` | nine PNG/SVG figures, slide outline and examiner preparation |
+| `docs/LLM_USE.md` / `llm_use.md` | human-relayed LLM contributions; team verification pending |
 
 ## Results
 
@@ -44,6 +61,27 @@ Both intervals include zero. Equal weight has higher Sharpe than static-optimal,
 has higher CEQ; the training objective is mean-variance loss. No binary accept/reject claim is made.
 Costs, all five non-neural weekdays, all ten seeds and all folds are retained. The 2022 case shows
 no Transformer B-to-A shift. MLP-flat and LSTM remain excluded for their recorded control failures.
+
+Main saved-Friday paths, net of registered costs. This expanded presentation is
+**Post-hoc exploratory (not pre-registered)**; CEQ is annualized and EW means equal sleeve weights.
+
+| Policy | Sharpe | Annualized CEQ | CAGR |
+|---|---:|---:|---:|
+| SPY / sleeve C | 0.8114 | 13.423% | 14.391% |
+| 60/40 SPY/IEF | 0.7941 | 8.886% | 9.317% |
+| Risk-matched SPY/SHY | 0.7940 | 7.032% | 7.306% |
+| EW sleeves | 0.8004 | 8.122% | 8.483% |
+| Static-optimal | 0.6152 | 9.703% | 10.212% |
+| Linear ensemble | 0.6418 | 9.535% | 10.027% |
+| MLP ensemble | 0.6377 | 9.820% | 10.340% |
+| Transformer ensemble | 0.6472 | 10.043% | 10.587% |
+| Linear-flat ensemble | 0.6479 | 9.657% | 10.163% |
+
+Source: [expanded table](results/final/posthoc/benchmarks.csv), copied from the preserved
+[original ladder](results/final/ladder.csv). All additional intervals and diagnostics are in
+[posthoc/](results/final/posthoc/); the fold-mean decomposition uses OOS weights and is not tradable.
+
+![Saved Friday net wealth including passive benchmarks](docs/presentation/wealth.png)
 
 Read the executed [report notebook](notebooks/report.ipynb), [ladder](results/final/ladder.md),
 [confidence intervals](results/final/confidence_intervals.md), [decisions](docs/DECISIONS.md) and
@@ -63,6 +101,12 @@ One offline command verifies snapshot/protocol/final SHA256 inventories and exec
 ```powershell
 uv run python scripts/reproduce.py --report-only
 ```
+
+This executes the notebook and rebuilds its standalone HTML, verifying both original and
+supplemental inventories. It needs no raw run and makes no research fits. For a fully cached
+offline environment use `uv sync --all-extras --offline`, then
+`uv run --offline python scripts/reproduce.py --report-only`. A fresh-clone check is recorded
+separately in `results/final/posthoc/fresh_clone.json`, including the tested source commit.
 
 Full numerical reproduction is a separate, explicit **human-launched** command on a clean tree:
 
@@ -86,6 +130,12 @@ for raw allocation inspection. [Its committed manifest summary](results/t10_mani
 preserves provenance, sessions, completeness and the independent byte/hash audit. Three deliberate
 human stops before laptop shutdown have unknown exact end times; observed session wall time is
 at least 9.009839 hours. The 24h 41m 49s calendar span includes downtime and is not compute time.
+
+Runtime/hardware: the original Windows laptop had 16 GiB installed RAM (15.628 GiB usable).
+All research ran on CPU in float64 with one torch thread per worker; live RAM bounds the pool,
+with a ceiling of eleven, system reserve and worker headroom. The measured original session time
+above is a lower bound, not a forecast for another machine. Report-only execution takes seconds
+after installation; fresh training takes many hours. No new research training was run for v1.1.
 Fresh full reproduction does not claim to recreate the historical scratch run or its session times;
 the original study's fold-2013 byte comparison is preserved in the audit summary.
 

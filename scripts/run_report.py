@@ -24,8 +24,14 @@ def run_report() -> None:
 
     path = ROOT / "notebooks/report.ipynb"
     notebook = nbformat.read(path, as_version=4)
+    for cell in notebook.cells:
+        cell.metadata.pop("execution", None)
     NotebookClient(
-        notebook, timeout=120, kernel_name="python3", resources={"metadata": {"path": str(ROOT)}}
+        notebook,
+        timeout=120,
+        kernel_name="python3",
+        resources={"metadata": {"path": str(ROOT)}},
+        record_timing=False,
     ).execute()
     path.write_text(nbformat.writes(notebook), encoding="utf-8", newline="\n")
     print(f"Executed {path.relative_to(ROOT)} ({len(notebook.cells)} cells)")
