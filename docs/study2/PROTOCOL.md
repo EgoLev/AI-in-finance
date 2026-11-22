@@ -4,7 +4,9 @@
 
 The independent audit in audit-claude.md is accepted. The historical -7.5066 synthetic QLIKE
 gap diagnoses an optimization budget mismatch (about 10 versus 975 steps), not LSTM forecasting
-skill. Its sufficient-budget diagnostics still do not beat EWMA; the oracle headroom is only
+skill. Audit Table T-A4 reports QLIKE 0.3421 for the 300-epoch diagnostic versus EWMA 0.3014
+(improvement -0.0407); bias-initialized 20 epochs gives 0.3257 (-0.0243). These sufficient-budget
+diagnostics are not admitted model runs or permission to retry. The oracle headroom is only
 about +0.026 QLIKE. The HAR fallback stands. At lambda 0.5 the loss-optimal risk oracle fails
 on the registered datasets (+0.0015 CEQ, Monte Carlo pass probability about 0.22); near-anchor
 oracle rules can pass, as the audit qualifies. The learned A1b has perfect synthetic VIX risk

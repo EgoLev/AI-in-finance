@@ -15,6 +15,12 @@ No real walk-forward has been launched and no confirmation data unsealed. Exact 
 runtime/RAM tips will replace this in-progress note when prerequisite gates finish.
 Any corrected A1a control failure is a new hard stop; never repair or repeat it.
 
+Checkpoint: corrected controls passed 28/28; A1a calibration completed 72/72 trajectories in
+1868.843 seconds (31.15 minutes), training exits through 2010 and validation exits through 2012.
+Selected-setting controls are next, once. Freeze/scratch/real launch remain prohibited until
+the remaining gates pass. The new launch modules are preparation scaffolding, not yet wired
+into real-step execution or advertised as launch-ready.
+
 ## Study 1 human to-do (preserved)
 
 - Fill in team names in the report title block (`posthoc/editorial.json`, then rebuild/execute).
@@ -390,6 +396,30 @@ change; no research setting was changed to gain admission.
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-22–23 — D-066 A1a dev calibration complete · Codex / GPT-6
+
+- Completed all 72 cold trajectories from committed 9307103, 246 train rows each, full registered
+  lr/decay grid, seeds 0–2, checkpoints 100/300/1000, fixed lambda 0.5. Session wall 1868.843s;
+  no lost timing. Preserved all candidates, checkpoint losses, state hashes and session/resource
+  records in evidence/A1a-calibration.json. No 2013+ selection or performance statistic.
+- Selected Linear lr .001/decay .01/1000 epochs; MLP .001/.0001/100; Transformer .01/.0001/100;
+  Linear-flat .0001/.01/100. No runner-up or altered budget. Corrected selected-setting controls
+  run next once; any failure stops. No freeze, scratch, real walk-forward or unseal yet.
+- Numerical calibration/policy/input/accounting code stayed unchanged during the whole grid.
+  Independent launch modules were prepared separately: C-only EWJ adapter, fold/byte/stitch
+  barriers, suspicious-result checks, standalone forecast accuracy, authorization/status and
+  freeze/runtime helpers. They remain scaffolding until gated integration/acceptance completes.
+- Generic pre-freeze manifest header model_seeds=[0] underreports calibration seeds; every
+  unit explicitly records its true seed, and complete 0–2 coverage was verified. Preserve the
+  immutable manifest; correct future headers rather than edit results. Read-only boolean-mask
+  warnings do not change indexing or results; no calibration retry to suppress warnings.
+- Quality: 282 fast tests passed/54 slow deselected in 24.14s after calibration stopped,
+  meeting the 90s target; 30 original pandas warnings retained. Format/lint, strict mypy57,
+  source guard and audit-byte preservation pass. New actual A1a/K fold future-poison tests
+  (all four architectures) pass, 2 cases/5.70s; no real EWJ decoding. Codex/GPT-6 generated the
+  new code/tests/docs and verified hand cases, complete grid, hashes, seed/tie selection and
+  parameter/normalizer identity. Real launch supervisor integration/acceptance remains pending.
 
 ### 2026-11-22 — D-066 audit merge and corrected A1a controls · Codex / GPT-6
 

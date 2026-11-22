@@ -10,16 +10,18 @@ import numpy.typing as npt
 import pandas as pd
 import torch
 
-from aatc.config import load_protocol
+from aatc.config import Protocol, load_protocol
+from aatc.data.returns import open_to_open
 from aatc.study2.accounting import engine
-from aatc.study2.inputs import confirmation_frames, draft, load_primary, prepare
+from aatc.study2.inputs import Prepared, confirmation_frames, draft, load_primary, prepare
 from aatc.study2.policy import Batch, fit_policy, fresh_static
+from aatc.training.trainer import seed_everything
 
 
 def fold_masks(schedule: pd.DataFrame, year: int) -> tuple[npt.NDArray[np.bool_], ...]:
     """Training exits precede test year; executions (not decision dates) assign test folds."""
-    train = (schedule["exit"] < pd.Timestamp(year=year, month=1, day=1)).to_numpy()
-    test = (schedule["execution"].dt.year == year).to_numpy()
+    train = (schedule["exit"] < pd.Timestamp(year=year, month=1, day=1)).to_numpy(copy=True)
+    test = (schedule["execution"].dt.year == year).to_numpy(copy=True)
     if np.any(train & test) or train.sum() < 2 or not test.any():
         raise ValueError("purged nonempty train/test folds required")
     return train, test
@@ -59,15 +61,40 @@ def walk_units(spec: dict[str, Any], variant: str, years: list[int]) -> list[dic
     return units
 
 
+def confirmation_batch(prepared: Prepared, equity: pd.DataFrame) -> Prepared:
+    """Change only C's asset to EWJ; keep all A1a features, normalizer, A/B and dates exact."""
+    schedule = prepared.schedule
+    starts, ends = pd.DatetimeIndex(schedule["execution"]), pd.DatetimeIndex(schedule["exit"])
+    if not starts.isin(equity.index).all() or not ends.isin(equity.index).all():
+        raise ValueError("EWJ lacks a required execution/exit; never choose a new intersection")
+    x, q, r = prepared.batch
+    extra = torch.zeros((*q.shape[:2], 1), dtype=torch.float64)
+    expanded = torch.cat((q, extra), dim=-1)
+    expanded[:, 2] = 0
+    expanded[:, 2, -1] = 1
+    equity_returns = torch.tensor(open_to_open(equity, starts, ends).to_numpy(dtype=np.float64))
+    returns = torch.cat((r, equity_returns[:, None]), dim=-1)
+    return Prepared(
+        (x, expanded, returns), schedule, prepared.normalizer, (*prepared.assets, "EWJ")
+    )
+
+
 def fit_fold(root: Path, unit: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
     """Fit fresh state only on purged training; hold the year's normalizer/model fixed OOS."""
     spec, config = draft(root), load_protocol()
     year, variant = unit["year"], unit["variant"]
+    if variant not in ("A1a", "K"):
+        raise ValueError("A1b/A1c withdrawn; no fold fitting authorized")
+    seed_everything(unit["seed"])
     end = pd.Timestamp(year=year - 1, month=12, day=31)
     # Include the next year's first exit so the last execution-year holding interval is retained.
     until = min(pd.Timestamp(spec["data"]["cutoff"]), pd.Timestamp(year=year + 1, month=1, day=10))
     frames = confirmation_frames(root, until) if variant == "K" else load_primary(root, until)
-    prepared = prepare(frames, config, spec, variant, until=until, fit_end=end)
+    if variant == "K" and not frames["EWJ"].index.equals(frames["SPY"].index):
+        raise ValueError("K requires the identical ETF calendar; never select an intersection")
+    prepared = prepare(frames, config, spec, "A1a", until=until, fit_end=end)
+    if variant == "K":
+        prepared = confirmation_batch(prepared, frames["EWJ"])
     train_mask, test_mask = fold_masks(prepared.schedule, year)
     training = cast(Batch, tuple(t[train_mask] for t in prepared.batch))
     x, q, r = (t[test_mask] for t in prepared.batch)
@@ -114,7 +141,7 @@ def fit_fold(root: Path, unit: dict[str, Any]) -> tuple[dict[str, Any], dict[str
 
 
 def replay_stitched(
-    blocks: list[dict[str, Any]], config: Any
+    blocks: list[dict[str, Any]], config: Protocol
 ) -> dict[str, npt.NDArray[np.float64]]:
     """Stitch chronologically before one simulation so year boundaries retain drift and costs."""
     if not blocks:

@@ -12,6 +12,7 @@ ALLOWED_AATC = {
     "aatc.data.returns",
     "aatc.data.view",
     "aatc.data.calendar",
+    "aatc.data.verify",
     "aatc.schedule",
     "aatc.features.daily",
     "aatc.features.normalizer",
@@ -23,6 +24,8 @@ ALLOWED_AATC = {
     "aatc.training.loss",
     "aatc.training.trainer",
     "aatc.execution",
+    "aatc.evaluation.metrics",
+    "aatc.evaluation.inference",
 }
 
 

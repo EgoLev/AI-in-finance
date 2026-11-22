@@ -2,6 +2,31 @@
 
 This separate log preserves the Study 1 v1.1 documentation and export hashes.
 
+**D-068 · 2026-11-22 · [auto] Prerequisite evidence and future launch boundaries.**
+Corrected A1a inherited controls passed once, 28/28; all unit verdicts true, sequence Transformer
+16.261900 versus MLP -0.878368; Linear noise mean -0.905042, SE 0.138005. Preserve new namespace
+and old evidence. Dev-only calibration runs from committed 9307103; its numerical calibration,
+policy, normalization and accounting code stays unchanged while independent launch modules are
+prepared. New launch source is not used to choose calibration settings. Fixed lambda 0.5;
+registered post-selection controls run once, with the corrected scaling and selected settings.
+
+Executed primary is A1a Transformer minus its equal-three anchor, inherited Sharpe/CEQ/bootstrap;
+A1a-minus-A retains its secondary family slot, withdrawn slots p=1. Other A1a ladder tables are
+descriptive; do not repurpose withdrawn inferential slots. New evaluation imports are reviewed
+pure metrics/bootstrap/placebo definitions, never result readers. K reuses A1a preparation and
+changes only C plus one accounting return column; no risk input or cash sleeve. Validate its
+calendar after explicit unseal, never choose a favorable intersection. First-fold comparison
+checks all numeric arrays/state/normalizers exactly before later jobs; hard stop 4 retains
+both Sharpe and CEQ placebo-percentile checks, including individual seeds conservatively.
+
+The optional forecast cost bound from the full measured 32.25-second dev unit is 0.353299h
+(21.2min), using 14 annual fits, date-span ratio100/84, 25% margin and 600s setup/scoring allowance;
+no real test values inform eligibility. Initial full fast suite 279 passed/53 deselected in
+99.69s while six Transformer calibration jobs competed for CPU: assertions pass, 90s target
+is unmet in this contended run. Repeat final gates after research workers stop; do not weaken
+or exclude tests. Warnings from read-only pandas boolean masks are harmless indexing; copies
+preserve exact values and avoid the warning in the new fold path.
+
 **D-067 · 2026-11-22 · [auto] D-066 conservative implementation details.**
 Fixed lambda 0.5 takes precedence over the superseded lambda search; the unchanged T07 optimizer/
 checkpoint grid and calibration seeds remain. Optional forecast Holm family is 12: three primary
