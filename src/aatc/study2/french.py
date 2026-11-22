@@ -143,6 +143,51 @@ def acquire_french(
     return manifest
 
 
+def acquire_ten(root: Path) -> dict[str, Any]:
+    """D-060 immutable ten-industry acquisition; no forecaster or return-performance analysis."""
+    directory = root / "data/study2/french10"
+    if directory.exists():
+        raise FileExistsError("ten-industry snapshot is immutable")
+    filename = "10_Industry_Portfolios_Daily_CSV.zip"
+    for attempt in range(3):
+        try:
+            raw = fetch(BASE + filename)
+            with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+                member = next(n for n in archive.namelist() if n.lower().endswith(".csv"))
+                frame, checks = parse_daily(archive.read(member).decode("utf-8-sig"), "2026-11-13")
+            if len(frame.columns) != 10 or "Value Weighted" not in checks["source_preamble"]:
+                raise ValueError("expected ten value-weighted daily industries")
+            break
+        except Exception as error:
+            if attempt == 2:
+                raise RuntimeError("hard stop 5: ten-industry acquisition failed") from error
+            time.sleep(float(2**attempt))
+    directory.mkdir(parents=True)
+    (directory / filename).write_bytes(raw)
+    frame.to_parquet(directory / "industry10.parquet")
+    metadata = dict(
+        decision="D-060 [human]",
+        downloaded_at_utc=datetime.now(UTC).isoformat(),
+        source_url=BASE + filename,
+        archive=filename,
+        archive_sha256=digest(directory / filename),
+        checks=checks,
+        files={
+            "industry10.parquet": dict(
+                ticker="French-industry10",
+                rows=len(frame),
+                first_date=frame.index.min().date().isoformat(),
+                last_date=frame.index.max().date().isoformat(),
+                sha256=digest(directory / "industry10.parquet"),
+            )
+        },
+    )
+    (directory / "manifest.json").write_text(
+        json.dumps(metadata, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
+    return metadata
+
+
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
     LOGGER.info("French metadata: %s", acquire_french(Path.cwd()))

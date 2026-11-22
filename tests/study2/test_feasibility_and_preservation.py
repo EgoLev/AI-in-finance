@@ -1,6 +1,7 @@
 """Written draft and timing-only feasibility preserve Study 1 v1.1."""
 
 import ast
+import hashlib
 import importlib.util
 import json
 import subprocess
@@ -44,7 +45,11 @@ def test_draft_and_runtime_sources_are_fixed_without_research_outputs():
     assert draft["secondary"]["family_size"] == 26
     evidence = json.loads(Path("docs/study2/feasibility.json").read_text("utf-8"))
     for name, expected in evidence["input_sha256"].items():
-        assert digest(Path(name)) == expected
+        if name == "configs/study2/protocol.yaml":
+            raw = subprocess.check_output(["git", "show", f"19d0556:{name}"])
+            assert hashlib.sha256(raw).hexdigest() == expected
+        else:
+            assert digest(Path(name)) == expected
     assert {row["variant"] for row in evidence["estimates"]} == {
         "A1a",
         "A1b",

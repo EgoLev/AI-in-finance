@@ -2,6 +2,58 @@
 
 This separate log preserves the Study 1 v1.1 documentation and export hashes.
 
+**D-062 · 2026-11-22 · [auto] Before-control checks and inherited epoch rule.**
+The original docs/plans/t06.md explicitly requires the largest registered epoch candidate for
+initial controls. Use1000 for every initial policy-control trajectory, not the later Study1
+selected100-epoch Linear/Linear-flat values. Initial lr.001/decay.01 come from frozen protocol
+section8. This resolves the written-spec ambiguity before any new research control is run;
+no outcome-based choice or failed-control retry. Post-calibration controls use the newly selected
+settings once as registered. The conservative step envelope remains below2h.
+Windows long temporary paths initially broke atomic session publication; add extended-length
+path support without weakening the path/resume test. One subsequent comparison was invalidated
+by changing the synthetic workload while its earlier run was active; rerun all cases against
+the final workload and preserve the distinction from research controls. Actual forecaster/policy
+fits now supply the synthetic interrupt/resume outputs, not placeholder arithmetic. No real
+walk-forward or research-control outcome was produced during those software checks.
+
+**D-061 · 2026-11-22 · [auto] Conservative D-060 implementation boundaries.**
+Private globals bind the original combine/simulate/loss code objects to new dimensions, with
+no original module mutation or duplicated accounting body; test exact old behavior and hand
+new-dimension accounting. Reviewed pure architecture/seeding/loss imports are allowed, never
+Study1 fitted objects. The dedicated primary-data reader verifies fixed snapshot hashes and
+cannot reach sealed directories; the dedicated own-artifact reader verifies namespace/hashes
+and disallows pickle. Update scanner allowlists only for these reviewed boundaries.
+Initial synthetic controls retain frozen generator streams/thresholds and pre-calibration
+lr.001/decay.01; replace the controller anchor consistently with uniform targets. Control dataset
+seeds and calibration seeds remain registered; five policy seeds apply real runs. Forecaster
+failure invokes only the explicitly retained pre-freeze HAR fallback; any policy-control failure
+stops without repair/retry. Stage1 timing evidence remains historical and verified against its
+committed source/config version, never overwritten to look like a measured Stage2 estimate.
+The CUDA environment has its own project/lock/venv; default pyproject/lock hashes stay identical.
+One fit at a time on the4GB GPU is a VRAM constraint in addition to the system-RAM worker rule.
+Old A1c cap/scale search is removed by the human; fixed63-day vol inherits the existing window.
+Risk control still tests the combined capability, not a causal claim about forecasting alone.
+No real walk-forward or unseal is authorized. Do not manufacture a freeze if gates remain pending.
+
+**D-060 · 2026-11-22 · Accepted · [human] Stage 2 implementation and launch preparation.**
+The complete human instruction is preserved verbatim in D-060-human.md and is incorporated
+here by reference. It supersedes the prior seed count, forecaster series/precision/sampling/
+checkpoint cap, K design, A1c parameters/deadline, runtime authority and fast-suite timing target.
+All Study 2 policy runs use seeds0–4; lean forecaster uses market+10 industries+primary ETFs,
+every fifth window, <=20 epochs, float32 with optional isolated deterministic CUDA12.4 or CPU
+fallback. Controllers/calibration/simulator remain CPU float64 and Study1's environment unchanged.
+K is A1b C=EWJ only, forecaster inference without retraining; EWU/EWC remain sealed/unused.
+A1c uses fixed cap.25 momentum/inverse-vol defaults, optional human launch after A1a/A1b/K.
+The branch fast-suite target is90s, with no weakened tests. Human-launched multi-session runs
+may exceed8h, each run stays on one machine with complete hardware/software provenance.
+Implement interruptible atomic/resumable launchers for every long step, measured RAM rules,
+synthetic resume/worker identity, controls/poisoning, dev calibration, then freeze only if gates
+pass. No real walk-forward launch by agent. Pre-freeze steps expected>2h go to HUMAN ACTION.
+Measured forecaster total>4h or mandatory runs>40h at10GiB is a stop/report, no design changes.
+Any failed control stops without repair/retry. Prepare exact human commands, commit/push study2,
+then stop. Reading the explicitly attached instruction outside the workspace is authorized;
+all implementation/data/environment changes stay inside this repository.
+
 **D-052 · 2026-11-22 · Accepted · [human] Revised A1 stage 1.**
 Revise the unfrozen ladder to A1a/A1b/A1c. A1b uses a pooled one-layer hidden-32 LSTM
 volatility forecaster, with EWMA/HAR benchmarks and a pre-freeze synthetic-control HAR fallback.

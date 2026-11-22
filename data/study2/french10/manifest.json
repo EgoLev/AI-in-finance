@@ -1,0 +1,40 @@
+{
+  "decision": "D-060 [human]",
+  "downloaded_at_utc": "2026-11-22T19:01:59.992727+00:00",
+  "source_url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/10_Industry_Portfolios_Daily_CSV.zip",
+  "archive": "10_Industry_Portfolios_Daily_CSV.zip",
+  "archive_sha256": "4c79bad80b6f4eee9d08e649ce223d1c51aadd65043b65baca50b54981d38d25",
+  "checks": {
+    "source_units": "percent (French daily return-file convention)",
+    "stored_units": "decimal simple daily return",
+    "conversion": "divide by 100 after replacing -99.99 and -999 with NaN",
+    "missing_codes": [
+      -99.99,
+      -999.0
+    ],
+    "missing_code_cells": 0,
+    "selected_block": "first daily return block; industries are value-weighted",
+    "columns": [
+      "NoDur",
+      "Durbl",
+      "Manuf",
+      "Enrgy",
+      "HiTec",
+      "Telcm",
+      "Shops",
+      "Hlth",
+      "Utils",
+      "Other"
+    ],
+    "source_preamble": "This file was created using the 202609 CRSP database.\nIt contains value- and equal-weighted returns for 10 industry portfolios.\n\nThe portfolios are constructed at the end of June.\n\nMissing data are indicated by -99.99 or -999.\n\n\n  Average Value Weighted Returns -- Daily"
+  },
+  "files": {
+    "industry10.parquet": {
+      "ticker": "French-industry10",
+      "rows": 26338,
+      "first_date": "1926-07-01",
+      "last_date": "2026-09-30",
+      "sha256": "17d46dae97dc616420281c26b002c8dda3cffc133909309222043bfa1ea8a622"
+    }
+  }
+}

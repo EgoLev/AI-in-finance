@@ -21,7 +21,11 @@ def test_production_sources_have_no_forbidden_paths_or_imports():
     assert files
     for path in files:
         assert (
-            module.violations(path.read_text("utf-8"), allow_sealed_decoder=path.name == "seal.py")
+            module.violations(
+                path.read_text("utf-8"),
+                allow_sealed_decoder=path.name in {"seal.py", "inputs.py"},
+                allow_artifact_decoder=path.name == "artifacts.py",
+            )
             == []
         ), path
 

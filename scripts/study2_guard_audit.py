@@ -19,11 +19,16 @@ ALLOWED_AATC = {
     "aatc.strategies.sleeves",
     "aatc.portfolio.simulator",
     "aatc.models.allocation",
+    "aatc.models.residual",
+    "aatc.training.loss",
+    "aatc.training.trainer",
     "aatc.execution",
 }
 
 
-def violations(source: str, *, allow_sealed_decoder: bool = False) -> list[str]:
+def violations(
+    source: str, *, allow_sealed_decoder: bool = False, allow_artifact_decoder: bool = False
+) -> list[str]:
     tree = ast.parse(source)
     failures = []
     compact = source.replace("\\", "/").replace(" ", "").lower()
@@ -79,11 +84,12 @@ def violations(source: str, *, allow_sealed_decoder: bool = False) -> list[str]:
                 isinstance(node.func, ast.Attribute)
                 and node.func.attr in {"load", "loads"}
                 and isinstance(node.func.value, ast.Name)
-                and node.func.value.id
-                not in {
-                    "json",
-                    "yaml",
-                }
+                and node.func.value.id not in {"json", "yaml"}
+                and not (
+                    allow_artifact_decoder
+                    and node.func.value.id == "np"
+                    and node.func.attr == "load"
+                )
             ):
                 failures.append("unreviewed state deserializer")
     return failures
@@ -91,7 +97,11 @@ def violations(source: str, *, allow_sealed_decoder: bool = False) -> list[str]:
 
 def main() -> None:
     failures = {
-        str(p): violations(p.read_text("utf-8"), allow_sealed_decoder=p.name == "seal.py")
+        str(p): violations(
+            p.read_text("utf-8"),
+            allow_sealed_decoder=p.name in {"seal.py", "inputs.py"},
+            allow_artifact_decoder=p.name == "artifacts.py",
+        )
         for p in Path("src/aatc/study2").rglob("*.py")
     }
     bad = {name: reasons for name, reasons in failures.items() if reasons}

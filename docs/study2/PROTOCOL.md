@@ -1,5 +1,68 @@
 # A1 / Study 2 — revised draft protocol
 
+## D-060 stage-2 normative revision (not yet frozen)
+
+The human approved stage1 and explicitly authorized implementation, synthetic controls and
+dev-only calibration. Real walk-forward launch by the agent is **not authorized**. D-060-human.md
+is the complete instruction. This section supersedes conflicting D-052 text below; that earlier
+draft remains historical provenance, not an alternative design to select after results.
+
+- Policy runs use seeds0–4 for all four admitted models. Calibration retains registered seeds0–2
+  and the T07 grid; synthetic-control dataset/model seeds and thresholds are inherited unchanged.
+  A-versus-A1 uses a separately recomputed saved Study1 five-seed ensemble at final comparison only,
+  also retaining its ten-seed reference. No old fitted objects enter Study2 training.
+- Lean forecaster: French market +10 value-weighted industries +primary ETFs, every fifth training
+  decision window, one layer/hidden32/60 days, float32, checkpoints5/10/20 (same dev-only QLIKE rule,
+  maximum20). CPU float32 or isolated deterministic CUDA12.4; never alter default CPU resolution.
+  Same-GPU-type/software reproducibility only. Controls/calibration for policies and simulator
+  stay CPU float64. CUBLAS_WORKSPACE_CONFIG=:4096:8; deterministic algorithms; fixed seeds;
+  two same-GPU fits must be bit-identical. Record hardware, driver, CUDA, torch, host and RAM.
+- Annual causal cross-fitting/target settlement/normalizers remain mandatory. A first measured
+  dev fit projects total forecaster cost including prefixes/control/calibration; >4h is a stop,
+  not permission to shorten training. It cannot select epochs from runtime or test data.
+- K now means **A1b with sleeve C=EWJ only**, Linear+Transformer/seeds0–4. The equity-risk forecast
+  slot uses EWJ at inference with the original primary pooled model, without retraining it.
+  Original35 context, A/B and IEF/GLD forecasts remain; controller/normalizer fits are fresh.
+  EWU/EWC stay sealed, registered and unexecuted. Unseal only after A1a/A1b completion plus explicit
+  human command and committed freeze. K Holm family2; secondary26/forecast48 remain as drafted,
+  unused optional endpoints retained p=1. K inherits A1b settings/lambda, never universe-specific.
+- A1c stays registered but executes only by human launch after A1a/A1b/K are complete. The Nov28
+  condition and 27-point sleeve selection are removed. Fixed cap.25 for A/B, inherited63-day
+  volatility and 21-day months. A averages signed1/3/6/12-month excess-return signals scaled by
+  inverse volatility; truncate negative mean scores, normalize by all nine inverse-vol scores,
+  cap and send residual SHY. Thus weak/inactive signals retain cash. B uses capped inverse-vol
+  water-filling. This is a long-only literature-motivated adaptation, not an exact futures-paper
+  replication; no parameter selection. Optional A1c inherits A1b optimizer/lambda settings.
+- Initial policy controls retain pre-calibration lr.001/decay.01;
+  epochs use the largest registered grid candidate1000 as required by the original T06 plan,
+  rather than borrowing Study1's later selected100-epoch settings. No new control has run.
+  Overfit/last-day/sequence/noise generator streams remain unchanged, adding only the prescribed
+  independent feature dimensions/SHY output. The benchmark is the controller's uniform anchor,
+  replacing the old anchor consistently with the ablation; thresholds unchanged (.001 loss gain,
+  .5 positive deltaSharpe, sequence>last-day MLP, noise mean<=+2SE). Every policy-control failure
+  stops without repair/retry; the explicit failed-forecaster HAR fallback is the sole exception.
+- Every long step uses atomic per-unit publication, OS single-instance/process-tree protection,
+  stop/resume/status, progress log, sleep inhibition only while running, session timing and
+  measured RAM. No partial result counts. RAM pools use new measured peaks,25% headroom,1GiB
+  reserve, ceiling11, one torch thread. A single 4GB GPU fit runs at a time to avoid VRAM context
+  overbooking. Start GPU forecaster before A1a so available system RAM includes its context.
+- Human-launched multi-session runs may exceed8h; each individual run remains on one machine.
+  Agent may run prerequisite long steps only when expected<2h; longer prerequisites become
+  HUMAN ACTION. Measured A1a+A1b+K projection at10GiB>40h stops without changing the design.
+  Fast-suite timing target on study2 is90s, assertions/tests unchanged. All other hard stops stay.
+
+The numerical accounting implementation is imported unchanged: private function-global bindings
+change ASSETS/SLEEVES dimensions but execute the original combine/simulate/loss code objects.
+No original module/global is mutated and no second accounting algorithm is introduced. Hand
+tests compare exact original four-asset behavior and a five-asset calculation.
+
+**Freeze remains prohibited until actual controls, trained-state poisoning, dev selections and
+resource evidence pass.** A lock/tag is evidence of completed gates, never a substitute for them.
+
+---
+
+## Historical D-052 draft (superseded where stated above)
+
 **DRAFT, NOT FROZEN; D-051 and D-052 [human]; stage 1 only.** Training, calibration, test-period
 statistics, freeze and unseal are not authorized now. Machine draft: `configs/study2/protocol.yaml`.
 Study 1 v1.1 numerical modules, protocol, results, frozen tests and tags stay untouched. New code

@@ -74,7 +74,7 @@ def primary_proof(root: Path, freeze: dict[str, Any]) -> dict[str, Any]:
             raise SealedDataError("primary artifact must remain in the Study 2 namespace")
         if (
             proof["status"] != "complete"
-            or proof["variants"] != {"A1a": "complete", "A1b": "complete", "A1c": "complete"}
+            or proof["variants"] != {"A1a": "complete", "A1b": "complete"}
             or proof["freeze_commit"] != freeze["commit"]
             or timestamp(proof["completed_at_utc"]) <= timestamp(freeze["committed_at_utc"])
             or digest(artifact) != proof["artifact_sha256"]
@@ -88,7 +88,7 @@ def primary_proof(root: Path, freeze: dict[str, Any]) -> dict[str, Any]:
 
 def unseal(root: Path, acknowledgement: str) -> Path:
     """Open all K markets after freeze/primary analysis; never decode observations here."""
-    if acknowledgement != "K-after-primary":
+    if acknowledgement != "K-EWJ-after-primary":
         raise SealedDataError("explicit acknowledgement of all three confirmation markets required")
     frozen = freeze_proof(root)
     primary = primary_proof(root, frozen)
@@ -105,7 +105,7 @@ def unseal(root: Path, acknowledgement: str) -> Path:
             raise SealedDataError("sealed acquisition hash changed")
         hashes[name] = expected
     receipt = {
-        "universes": ["K-JP", "K-UK", "K-CA"],
+        "universes": ["K-JP"],
         "freeze_commit": frozen["commit"],
         "unsealed_at_utc": now.isoformat(),
         "acknowledgement": acknowledgement,
@@ -121,8 +121,8 @@ def unseal(root: Path, acknowledgement: str) -> Path:
 
 def load_confirmation(root: Path, ticker: str) -> pd.DataFrame:
     """Decode K only after revalidating the committed freeze and explicit opening receipt."""
-    if ticker not in ("EWJ", "EWU", "EWC"):
-        raise ValueError("only the three registered confirmation sleeve-C equities are supported")
+    if ticker != "EWJ":
+        raise SealedDataError("EWU/EWC remain sealed and unused under D-060")
     try:
         frozen = freeze_proof(root)
         primary = primary_proof(root, frozen)
@@ -131,8 +131,8 @@ def load_confirmation(root: Path, ticker: str) -> pd.DataFrame:
         name = ticker + ".parquet"
         if (
             receipt["freeze_commit"] != frozen["commit"]
-            or receipt["universes"] != ["K-JP", "K-UK", "K-CA"]
-            or receipt["acknowledgement"] != "K-after-primary"
+            or receipt["universes"] != ["K-JP"]
+            or receipt["acknowledgement"] != "K-EWJ-after-primary"
             or timestamp(receipt["unsealed_at_utc"]) <= timestamp(primary["completed_at_utc"])
             or timestamp(receipt["unsealed_at_utc"]) > datetime.now(UTC)
             or receipt["primary_completion_sha256"] != primary["receipt_sha256"]

@@ -1,5 +1,5 @@
 study: A1
-status: draft-human-review-D052
+status: implementation-D060-not-frozen
 frozen: false
 study1_tag: v1.1
 study1_protocol: configs/protocol.yaml
@@ -12,11 +12,13 @@ data:
   global_snapshot: data/study2/primary_global
   breadth_snapshot: data/study2/breadth
   french_snapshot: data/study2/french
+  lean_industry_snapshot: data/study2/french10
   sealed_snapshot: data/study2/sealed_k
   primary_risky_assets: [SPY, IEF, GLD]
   breadth_risky_assets: [SPY, EFA, EEM, IEF, TLT, LQD, GLD, DBC, VNQ]
   cash: SHY
-  confirmation_C: [EWJ, EWU, EWC]
+  confirmation_C: [EWJ]
+  sealed_unused: [EWU, EWC]
   vix: ^VIX
   max_vix_stale_sessions: 5
 variants:
@@ -38,8 +40,12 @@ risk:
   learning_rate: 0.001
   weight_decay: 0.0001
   batch_size: 256
+  stride: 5
+  dtype: float32
+  training_industries: 10
+  total_cost_limit_hours: 4
   gradient_clip: 1.0
-  forecaster_epoch_grid: [5, 10, 30]
+  forecaster_epoch_grid: [5, 10, 20]
   selected_forecaster_epochs: null
   training_forecasts: annual-expanding-prefix-cross-fit-labels-settled-before-forecast-year
   test_forecasts: fixed-for-test-year-no-warm-starts
@@ -48,15 +54,12 @@ risk:
 breadth:
   momentum_months: [1, 3, 6, 12]
   sessions_per_month: 21
-  volatility_window: null
+  volatility_window: 63
   annualization: 252
-  annual_volatility_scale: null
-  per_asset_cap: null
-  inverse_volatility_window: null
-  sleeve_dev_grid: {volatility_window: [21, 63, 126], annual_volatility_scale: [0.10, 0.20, 0.40], per_asset_cap: [0.20, 0.40, 0.60]}
-  sleeve_selection: dev-validation-equal-sleeve-anchor-mean-variance-loss-lambda-0.5
-  sleeve_tie_break: smaller-volatility-scale-smaller-cap-longer-volatility-window
-  parameters_origin: human-horizons-and-written-dev-only-selection-rule
+  per_asset_cap: 0.25
+  inverse_volatility_window: 63
+  sleeve_selection: none
+  parameters_origin: D060-fixed-human-defaults-no-dev-selection
 calibration:
   status: not-started
   selected_A1a: null
@@ -104,10 +107,14 @@ forecaster_control:
   nonlinear_gamma: 0.10
   criterion: mean-OOS-QLIKE-EWMA-minus-LSTM-greater-than-two-SE-across-datasets
 execution:
-  runtime_authorized: false
+  runtime_authorized: true
   training_authorized_in_stage1: false
-  A1c_deadline_local: '2026-11-28T23:59:59+01:00'
-  A1c_condition: whole-ladder-frozen-and-A1a-and-A1b-first-real-job-launched-by-deadline
+  seeds: [0, 1, 2, 3, 4]
+  agent_real_walkforward_authorized: false
+  prefreeze_agent_step_limit_hours: 2
+  fast_suite_target_seconds: 90
+  multi_session_human_launch: true
+  A1c_condition: only-human-launch-after-A1a-A1b-K-complete
 secondary:
   alpha: 0.05
   correction: Holm
@@ -117,10 +124,11 @@ secondary:
 confirmation:
   models: [linear, transformer]
   seeds: [0, 1, 2, 3, 4]
-  reduction_rule: full-three-universe-controller-estimate-exceeds-10h-at-historical-T10-RAM
+  reduction_rule: D060-human-one-market
   altered_component: sleeve-C-ticker-only
-  settings_from: A1c
-  Holm_family_size: 6
+  settings_from: A1b
+  retrain_forecaster: false
+  Holm_family_size: 2
 runtime:
   sensitivity_free_ram_gib: [4, 6, 8, 10, 12]
   decision_hours: 10
@@ -131,7 +139,9 @@ runtime:
   baseline_sleeves: 3
   process_base_mib: 256
   har_setup_seconds_per_fold_allowance: 60
-  forecaster_epoch_scenarios: [5, 10, 30]
+  forecaster_epoch_scenarios: [5, 10, 20]
+  mandatory_controller_hours_limit: 40
+  comparison_ram_gib: 10
   forecaster_kernel_factors: [0.5, 1.0, 4.0]
   forecaster_workers: 1
   forecast_years: [2005, 2026]

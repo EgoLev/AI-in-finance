@@ -1,5 +1,30 @@
 # Revised A1 implementation and acceptance plan — S00–S10
 
+## Stage2 execution under D-060 (authoritative over historical stage1 table)
+
+Human review is complete. D-060-human.md and the normative protocol revision replace the
+stage1-only stop, ten policy seeds,49-industry/30-epoch forecaster, three-market A1c-based K,
+A1c parameter search/deadline and60-second target. Study1 stays untouched. Never launch a real
+walk-forward. Freeze only after measured actual prerequisite evidence, not this plan.
+
+Current order: source/hand/poisoning tests and synthetic supervisor acceptance; initial controls
+A1a/A1b once; lean forecaster dev checkpoints and nonlinear control (HAR fallback if failed);
+causal development forecast bank; risk controls/actual end-to-end poisoning; dev-only policy
+calibration and post-selection controls; full freeze; scratch/resource gates; human launch prep.
+Any failed policy control stops immediately without repair/retry. Every expected>2h prerequisite
+is HUMAN ACTION; measured forecaster>4h or mandatory controller projection>40h is a stop/report.
+The old table below is historical scope, not authorization to execute superseded steps.
+
+Completed implementation so far: isolated CUDA environment/two-fit identity, ten-industry snapshot,
+dimension-bound original accounting, fresh three/four-output policies, lean causal pooled sampler,
+forecaster fit/benchmarks, data/input/sleeve scaffolding, atomic long-step engine/Windows supervisor
+and initial control handlers. Actual control evidence and later handlers remain pending until
+the earlier gates pass. This is not yet a launch-ready release or a frozen protocol.
+
+---
+
+## Historical D-052 plan
+
 **Stage 1 only; stop for human review. D-052 [human].** This draft plan does not authorize its
 execution. No training, real timing probe, test-period statistics, freeze or K unseal in this stage.
 Study 1 v1.1 stays untouched. Current outputs: protocol/config draft, separate data snapshots,

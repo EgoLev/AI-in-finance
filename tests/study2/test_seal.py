@@ -72,7 +72,7 @@ def frozen_fixture(root):
         root / "results/study2/primary_complete.json",
         dict(
             status="complete",
-            variants={"A1a": "complete", "A1b": "complete", "A1c": "complete"},
+            variants={"A1a": "complete", "A1b": "complete"},
             freeze_commit=sha,
             completed_at_utc="2000-01-02T00:00:00+00:00",
             artifact="results/study2/primary_summary.json",
@@ -105,7 +105,7 @@ def test_freeze_alone_cannot_unseal_or_decode(tmp_path, monkeypatch):
 
 def test_valid_explicit_unseal_and_changed_data_denied(tmp_path, monkeypatch):
     frozen_fixture(tmp_path)
-    receipt = unseal(tmp_path, "K-after-primary")
+    receipt = unseal(tmp_path, "K-EWJ-after-primary")
     assert receipt.exists()
     # The only successful decoder call in this file is for synthetic fixture bytes.
     pd.testing.assert_frame_equal(
@@ -121,7 +121,7 @@ def test_valid_explicit_unseal_and_changed_data_denied(tmp_path, monkeypatch):
 
 def test_tampered_or_premature_proofs_never_decode(tmp_path, monkeypatch):
     frozen_fixture(tmp_path)
-    receipt = unseal(tmp_path, "K-after-primary")
+    receipt = unseal(tmp_path, "K-EWJ-after-primary")
     protected = [
         "configs/study2/protocol.yaml",
         "docs/study2/freeze.json",
@@ -141,7 +141,7 @@ def test_tampered_or_premature_proofs_never_decode(tmp_path, monkeypatch):
         "early",
         "future",
         "manifest",
-        "A1c",
+        "A1b",
         "other_market",
     ):
         for name, raw in baseline.items():
@@ -159,10 +159,10 @@ def test_tampered_or_premature_proofs_never_decode(tmp_path, monkeypatch):
             (tmp_path / "results/study2/primary_complete.json").unlink()
         elif fault == "manifest":
             write_json(tmp_path / "data/study2/sealed_k/manifest.json", {"files": {}})
-        elif fault == "A1c":
+        elif fault == "A1b":
             path = tmp_path / "results/study2/primary_complete.json"
             value = json.loads(path.read_text("utf-8"))
-            value["variants"]["A1c"] = "unexecuted"
+            value["variants"]["A1b"] = "unexecuted"
             write_json(path, value)
         elif fault == "other_market":
             (tmp_path / "data/study2/sealed_k/EWC.parquet").write_bytes(b"changed other fixture")
@@ -173,5 +173,5 @@ def test_tampered_or_premature_proofs_never_decode(tmp_path, monkeypatch):
             )
             write_json(receipt, value)
         with pytest.raises(SealedDataError):
-            load_confirmation(tmp_path, "EWU")
+            load_confirmation(tmp_path, "EWJ")
         assert not calls, fault
