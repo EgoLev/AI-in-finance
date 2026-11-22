@@ -1,0 +1,20 @@
+{
+  "analysis_status": "Post-hoc exploratory (not pre-registered)",
+  "original_inventory_sha256": "19cf84d4204ced02efe07f285d6bbc60ad0a0d70c1cd9052de3d09b87ade47b3",
+  "sha256": {
+    "notebooks/report.ipynb": "4529e87d349113b334e6314307443a054d914be367636134febda087c6764f52",
+    "notebooks/report.html": "9ee3b704ca9c524be139735db160042e176bd985fc76cee306d5cfde5c03f9e0",
+    "README.md": "e247dea1e82e5f212dd7d9443a807ed7a1c11f983564153897b2cad54a582ce9",
+    "llm_use.md": "a661d1985c36d6ec0bc92fe976d8259751f0a07caa097be5db2dc01914df6ed4",
+    "docs/LLM_USE.md": "566a62a86433920ca5f2ec82447e5f5027a54331aea34e79caeace8215ceaa21",
+    "docs/DECISIONS.md": "d49be4a59083f7ec563b16c6a0050e693c4d31c51b0ebb8e0b4154093a5aaa44",
+    "docs/release_v1_1_audit.json": "f1865b6571795cea197a21314dbc0d19c508646d83d4d0eba52e08d67ea390c8",
+    "docs/presentation/artifacts.json": "0b5defc8d11167b903b8f36e210256ee3cf04170d967ea8af588acced98447bd",
+    "results/final/posthoc/artifacts.json": "8e659f1bdfb77e2a875c430342472192e75939bf6ad42f2ca9d770588e74c490"
+  },
+  "nested_inventories": [
+    "results/final/artifacts.json",
+    "results/final/posthoc/artifacts.json",
+    "docs/presentation/artifacts.json"
+  ]
+}

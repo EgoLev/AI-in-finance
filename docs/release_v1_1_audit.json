@@ -1,0 +1,29 @@
+{
+  "analysis_status": "Post-hoc exploratory (not pre-registered)",
+  "v1_0_tag": "0a60467e1ebd0c0e7edf06eb980bd0e09d633616",
+  "protected_tracked_files_unchanged": true,
+  "original_numerical_source_files_verified": 36,
+  "original_final_artifacts_verified": 51,
+  "raw_run_hashes_and_all_folds_verified": true,
+  "folds": [
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+  ],
+  "run_id": "20261120T214021068584Z_3b073a5",
+  "no_research_training": true,
+  "hard_stop_4": "Original performance guards unchanged and passed; descriptive L1 rank is not a performance percentile.",
+  "fresh_clone_evidence": "results/final/posthoc/fresh_clone.json",
+  "quality_gates": "See HANDOVER.md final session: format, lint, strict mypy, fast suite and read-only real-snapshot checks."
+}

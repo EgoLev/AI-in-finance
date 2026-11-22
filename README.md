@@ -92,6 +92,8 @@ figures and no online assets. The v1.1 additions are **Post-hoc exploratory (not
 No offline PDF exporter was installed. To create a PDF, open the HTML in your browser, press
 Ctrl+P, select **Save as PDF**, enable background graphics, choose landscape for wide appendix
 tables if needed, inspect the preview and save. The HTML itself works offline.
+The [v1.1 export inventory](docs/release_v1_1.json) hashes the executed report, HTML and living
+documentation; its nested inventories retain original, post-hoc and presentation artifact hashes.
 
 ## Reproduction from the committed snapshot
 

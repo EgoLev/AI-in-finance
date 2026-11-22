@@ -1,5 +1,6 @@
 """Release packaging and README claims reuse artifact values; no fits or network."""
 
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -37,3 +38,9 @@ def test_archived_fresh_clone_completed_offline_and_was_removed():
     assert "--offline" in record["commands"][1]["argv"]
     assert "--offline" in record["commands"][2]["argv"]
     assert not Path(".repro_check").exists()
+
+
+def test_release_export_inventory():
+    inventory = json.loads(Path("docs/release_v1_1.json").read_text("utf-8"))
+    for name, expected in inventory["sha256"].items():
+        assert hashlib.sha256(Path(name).read_bytes()).hexdigest() == expected, name

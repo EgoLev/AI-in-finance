@@ -1,7 +1,16 @@
-## v1.1 final polish in progress
+## Human to-do
 
-Post-hoc exploratory (not pre-registered), authorized by D-047 [human]. Stages 1–5 complete;
-next: final execution, release audit, human to-do summary and v1.1 tag.
+- Fill in team names in the report title block (`posthoc/editorial.json`, then rebuild/execute).
+- Complete the Team verification text in `docs/LLM_USE.md` and `llm_use.md` from actual human checks.
+- Review the [auto] decisions, particularly D-048–D-050; both original D-018 entries are retained.
+- Rehearse the presentation using `docs/presentation/slides_outline.md` and `qa_prep.md`.
+
+## v1.1 final polish complete
+
+Post-hoc exploratory (not pre-registered), authorized by D-047 [human]. All five stages complete.
+Next task: none; stop after v1.1 publication. Report: `notebooks/report.ipynb` / `report.html`;
+new analyses: `results/final/posthoc/`; presentation: `docs/presentation/`. PDF export tools were
+unavailable; README contains browser print-to-PDF steps. No slide file was created.
 All v1.0 artifact bytes and original numerical source hashes pass preservation checks.
 
 Stage 1 results: Transformer minus SPY Sharpe -0.164178 (paired CI [-0.312419, -0.046937]);
@@ -10,6 +19,19 @@ static minus SPY -0.196146 ([-0.377922, -0.048176]). Descriptive timing/tilt Sha
 intensity 0.475188 versus placebo mean 0.182329, above all draws: the registered null is not
 intensity matched. This descriptive rank is not a registered performance-placebo percentile.
 No research fit or training command was run; frozen performance hard-stop checks remain passed.
+
+Transformer-minus-SPY annualized CEQ is -3.379642 pp (CI [-5.559525, -1.643516]); static-minus-SPY
+is -3.719489 pp ([-6.413987, -1.438416]). Timing/tilt CEQ differences are -0.059904/+0.399751 pp.
+Transformer HAC annualized intercept +0.212868 pp (SE 0.812059), slope +0.006858 (SE 0.026795);
+Linear +0.335251 pp (SE 1.239969), slope -0.051095 (SE 0.042558), Bartlett lag eight.
+Case-year C-to-A move counts Transformer/static/Linear: 25/0/18; mean A weights
+0.142738/0.000049/0.211023, mean C weights 0.857262/0.999907/0.765981. Full fold-anchor IS/OOS
+diagnostics are retained without refitting. These are descriptive findings, not strategy selection.
+
+Offline fresh-clone installation and report-only execution passed without raw runs or downloads;
+the clone was removed. Evidence: `results/final/posthoc/fresh_clone.json` (source b057dd0).
+Original/supplementary artifact inventories remain separate; `docs/release_v1_1.json` covers
+exports and nested inventories; `docs/release_v1_1_audit.json` records preservation checks.
 
 ## Project complete — T00–T13 (v1.0)
 
@@ -351,6 +373,20 @@ change; no research setting was changed to gain admission.
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-22 — v1.1 final release
+
+- **Work:** Added top-of-handover human to-do and neutral post-hoc summary, supplemental export
+  inventory and read-only release audit. All five stages complete; publish tag v1.1 and stop.
+- **Verified:** Final headless notebook/standalone HTML execution; format/lint pass; strict mypy
+  passes all 37 source files; fast suite 214 passed in 25.90 s, with 44 slow tests deselected.
+  Twelve read-only snapshot/calendar/schedule/spot checks also passed (3.17 s). Slow training
+  controls were not repeated. Full original raw-run/fold hashes reverified; 51 original final
+  artifact digests and 36 original source digests match. Original results, frozen tests/protocol,
+  snapshot and v1.0 tag unchanged. Offline clone passed and was removed. PDF unavailable as recorded.
+- **LLM use:** Codex (GPT-6) generated final preservation/export checks and handover, verified the
+  documented results against artifacts and performed release checks. Names, independent human
+  verification, review of auto decisions and presentation rehearsal remain explicit human tasks.
 
 ### 2026-11-22 — v1.1 stage 5
 
