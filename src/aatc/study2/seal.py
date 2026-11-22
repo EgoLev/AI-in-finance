@@ -33,6 +33,15 @@ def timestamp(value: str) -> datetime:
     return parsed.astimezone(UTC)
 
 
+def gate_proof(root: Path, step: str, expected: str) -> dict[str, Any]:
+    """Validate committed scalar gate evidence; a fresh clone needs no old fitted objects."""
+    done = document(root / "docs/study2/evidence" / (step + ".json"))["DONE.json"]
+    canonical = (json.dumps(done, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    if hashlib.sha256(canonical).hexdigest() != expected or done.get("passed") is not True:
+        raise SealedDataError("committed gate evidence differs from the freeze")
+    return cast(dict[str, Any], done)
+
+
 def freeze_proof(root: Path) -> dict[str, Any]:
     """Verify current frozen documents against an ancestor Git commit before any sealed decoding."""
     try:
@@ -54,6 +63,20 @@ def freeze_proof(root: Path) -> dict[str, Any]:
         config = yaml.safe_load((root / "configs/study2/protocol.yaml").read_text("utf-8"))
         if config.get("frozen") is not True:
             raise SealedDataError("Study 2 is not frozen")
+        if "source_sha256" in proof:
+            if (root / "configs/study2/protocol.lock").read_text("utf-8").strip() != proof[
+                "config_sha256"
+            ]:
+                raise SealedDataError("Study 2 config lock differs")
+            for name, expected in proof["source_sha256"].items():
+                blob = subprocess.check_output(["git", "show", f"{commit}:{name}"], cwd=root)
+                if digest(root / name) != expected or hashlib.sha256(blob).hexdigest() != expected:
+                    raise SealedDataError("frozen execution source differs: " + name)
+            for name, expected in proof["data_manifest_sha256"].items():
+                if digest(root / name) != expected:
+                    raise SealedDataError("frozen data manifest differs")
+            for step, expected in proof["gates"].items():
+                gate_proof(root, step, expected)
         committed = subprocess.check_output(
             ["git", "show", "-s", "--format=%cI", commit], cwd=root, text=True
         ).strip()
@@ -72,9 +95,11 @@ def primary_proof(root: Path, freeze: dict[str, Any]) -> dict[str, Any]:
         permitted = (root / "results/study2").resolve()
         if permitted not in artifact.parents:
             raise SealedDataError("primary artifact must remain in the Study 2 namespace")
+        config = yaml.safe_load((root / "configs/study2/protocol.yaml").read_text("utf-8"))
+        variants = config.get("execution", {}).get("variants", ["A1a", "A1b"])
         if (
             proof["status"] != "complete"
-            or proof["variants"] != {"A1a": "complete", "A1b": "complete"}
+            or proof["variants"] != {v: "complete" for v in variants}
             or proof["freeze_commit"] != freeze["commit"]
             or timestamp(proof["completed_at_utc"]) <= timestamp(freeze["committed_at_utc"])
             or digest(artifact) != proof["artifact_sha256"]
@@ -87,9 +112,9 @@ def primary_proof(root: Path, freeze: dict[str, Any]) -> dict[str, Any]:
 
 
 def unseal(root: Path, acknowledgement: str) -> Path:
-    """Open all K markets after freeze/primary analysis; never decode observations here."""
+    """Open EWJ after freeze/A1a completion; hash all opaque files, never decode here."""
     if acknowledgement != "K-EWJ-after-primary":
-        raise SealedDataError("explicit acknowledgement of all three confirmation markets required")
+        raise SealedDataError("explicit acknowledgement of EWJ after primary completion required")
     frozen = freeze_proof(root)
     primary = primary_proof(root, frozen)
     now = datetime.now(UTC)

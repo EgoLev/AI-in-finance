@@ -1,6 +1,14 @@
-# A1 / Study 2 — revised draft protocol
+# A1 / Study 2 — frozen D-066 protocol
 
 ## D-066 normative revision (supersedes conflicting historical sections)
+
+**FROZEN after the corrected inherited controls, complete dev calibration and selected-setting
+controls passed.** Freeze hash/commit evidence is in freeze.json and configs/study2/protocol.lock;
+the tag is study2-freeze. Numerical Study 1 code, tests, snapshots, results and tags are unchanged.
+Software acceptance passed: causal A1a/K trained-state poisoning, hand cases, full-tree stop/resume,
+one/two-worker identity, exact first-fold barrier, continuous stitching and completion receipt.
+Under D-066 the independent A1a scratch/runtime gate follows freeze and precedes human launch;
+this explicitly supersedes the older requirement for resource evidence before freeze.
 
 The independent audit in audit-claude.md is accepted. The historical -7.5066 synthetic QLIKE
 gap diagnoses an optimization budget mismatch (about 10 versus 975 steps), not LSTM forecasting
@@ -47,7 +55,7 @@ hash-verified A1a outputs; it no longer requires withdrawn A1b. No real walk-for
 Runtime ceiling applies to the revised mandatory A1a+K total at 10 GiB free RAM. All launches use
 atomic outputs, process-tree stop/resume/status, measured RAM, one CPU thread and float64 policies.
 
-## D-060 stage-2 normative revision (not yet frozen)
+## Historical D-060 stage-2 revision (superseded where stated above)
 
 The human approved stage1 and explicitly authorized implementation, synthetic controls and
 dev-only calibration. Real walk-forward launch by the agent is **not authorized**. D-060-human.md

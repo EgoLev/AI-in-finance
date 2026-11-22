@@ -60,7 +60,23 @@ def plan(root: Path, step: str, *, synthetic: bool = False) -> list[dict[str, An
         if not completed(root, "controls-A1a-D066").get("passed"):
             raise RuntimeError("corrected A1a controls must pass first")
         return calibration_units(spec)
+    if step in ("scratch-A1a", "A1a", "K"):
+        from aatc.study2.production import production_plan
+
+        return production_plan(root, step)
     hardware = json.loads((root / "docs/study2/hardware.json").read_text("utf-8"))
+    if step == "forecaster-evaluation":
+        from aatc.study2.forecast_evaluation import cost_bound
+        from aatc.study2.seal import freeze_proof
+
+        freeze_proof(root)
+        if not cost_bound(root)["eligible"]:
+            return []
+        first, last = spec["forecast_evaluation"]["years"]
+        return [
+            dict(id=str(year), kind="forecast-evaluation", year=year, device=hardware["device"])
+            for year in range(first, last + 1)
+        ]
     if step == "forecaster-calibration":
         return [dict(id="dev-through-2010", kind=step, device=hardware["device"])]
     if step == "forecaster-control":
@@ -424,7 +440,7 @@ def perform(root: Path, unit: dict[str, Any]) -> tuple[dict[str, Any], dict[str,
             model, _ = fit_volatility(pool, epochs=1, device="cpu")
         else:
             config = load_protocol()
-            batch = control_data("A1b", unit["index"], "last", periods=6)
+            batch = control_data("A1a", unit["index"], "last", periods=6)
             model, _ = fit_policy(
                 "linear",
                 batch,
@@ -450,6 +466,14 @@ def perform(root: Path, unit: dict[str, Any]) -> tuple[dict[str, Any], dict[str,
         "forecaster-control": forecaster_control,
         "policy-control": policy_control,
     }
+    if unit["kind"] == "walk-fit":
+        from aatc.study2.walk import fit_fold
+
+        return fit_fold(root, unit)
+    if unit["kind"] == "forecast-evaluation":
+        from aatc.study2.forecast_evaluation import fit_year
+
+        return fit_year(root, unit)
     if unit["kind"] not in handlers:
         raise ValueError("unknown unit handler")
     return handlers[unit["kind"]](root, unit)
@@ -459,6 +483,24 @@ def finalize(root: Path, step: str, records: list[dict[str, Any]]) -> dict[str, 
     """Aggregate all registered datasets, never selecting a favorable seed or retrying failures."""
     if step == "A1a-calibration":
         return select_grid(records, draft(root))
+    if step in ("A1a", "K"):
+        from aatc.study2.production import finish_walk
+
+        return finish_walk(root, step, records)
+    if step == "scratch-A1a":
+        return dict(
+            passed=True,
+            units=len(records),
+            performance_computed=False,
+            note="independent first fold: timings/arrays only, no OOS statistics",
+        )
+    if step == "forecaster-evaluation":
+        from aatc.study2.forecast_evaluation import cost_bound, summarize
+        from aatc.study2.production import arrays_for
+
+        if not records:
+            return dict(passed=True, execution="registered-unexecuted", cost=cost_bound(root))
+        return summarize([arrays_for(root, step, r) for r in records], draft(root))
     if step == "forecaster-calibration":
         return {**records[0]["metrics"], "arrays_sha256": records[0]["arrays_sha256"]}
     if step == "forecaster-control":

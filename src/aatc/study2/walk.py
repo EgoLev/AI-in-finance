@@ -32,8 +32,9 @@ def walk_units(spec: dict[str, Any], variant: str, years: list[int]) -> list[dic
     if variant not in ("A1a", "K"):
         raise ValueError("A1b/A1c are withdrawn, registered but not executed")
     models = spec["runtime"]["models"] if variant == "A1a" else spec["confirmation"]["models"]
-    units = []
+    units: list[dict[str, Any]] = []
     for year in years:
+        start = len(units)
         units.append(
             dict(
                 id=f"{year}-diagnostic-static",
@@ -58,6 +59,15 @@ def walk_units(spec: dict[str, Any], variant: str, years: list[int]) -> list[dic
                         **{k: settings[k] for k in ("lr", "decay", "epochs")},
                     )
                 )
+        # Measure one of every architecture/shape first, then maximize the known-shape pool.
+        fold = units[start:]
+        first_seed = spec["execution"]["seeds"][0]
+        units[start:] = [
+            u for u in fold if u["model"] == "diagnostic_static" or u["seed"] == first_seed
+        ]
+        units.extend(
+            u for u in fold if u["model"] != "diagnostic_static" and u["seed"] != first_seed
+        )
     return units
 
 

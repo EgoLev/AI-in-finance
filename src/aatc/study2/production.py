@@ -24,7 +24,7 @@ from aatc.evaluation.metrics import paired_estimands
 from aatc.study2.accounting import bind, engine
 from aatc.study2.artifacts import publish_json, read_arrays, write_arrays
 from aatc.study2.inputs import BASE_ASSETS, draft, load_primary
-from aatc.study2.seal import digest, freeze_proof, load_confirmation
+from aatc.study2.seal import digest, freeze_proof, gate_proof, load_confirmation
 from aatc.study2.walk import replay_stitched, walk_units
 
 
@@ -36,11 +36,9 @@ def arrays_for(root: Path, step: str, record: dict[str, Any]) -> dict[str, Any]:
 
 def production_plan(root: Path, step: str) -> list[dict[str, Any]]:
     """Require frozen passed evidence; K additionally requires primary completion and unseal."""
-    freeze_proof(root)
+    frozen = freeze_proof(root)
     spec, config = draft(root), load_protocol()
-    controls = json.loads(
-        (root / "results/study2/runs/controls-A1a-selected/DONE.json").read_text()
-    )
+    controls = gate_proof(root, "controls-A1a-selected", frozen["gates"]["controls-A1a-selected"])
     if not controls["passed"]:
         raise RuntimeError("selected-setting controls must pass")
     years = list(range(config.walkforward.first_test_year, config.walkforward.last_test_year + 1))

@@ -1,25 +1,22 @@
 ## HUMAN ACTION: Study 2 runs
 
-D-066 [human] resolves the previous active stop by withdrawing A1b and A1c before freeze.
-Both remain registered, not executed; their failed synthetic evidence is retained unchanged.
-The independent Claude audit was merged unchanged from d469a7c (docs/audit scripts only).
+D-066 [human] scope: A1a (all four models, seeds 0–4, equal-three anchor, lambda 0.5) plus
+sealed K on A1a with C=EWJ (Linear/Transformer, seeds 0–4). A1b/A1c are withdrawn: registered,
+not executed; EWU/EWC remain sealed. The independent audit and all previous failures are retained.
 
-Current authorized work: correct control input scaling and aggregate verdicts, run the corrected
-A1a controls once, dev-only A1a calibration, freeze, one scratch fold and human launch preparation.
-A1a uses the equal three-sleeve anchor, all four models and seeds 0–4, fixed lambda 0.5.
-K uses the A1a design with C=EWJ, Linear/Transformer seeds 0–4, after A1a completion and explicit
-unseal. EWU/EWC stay sealed. Optional forecast evaluation is separate from every policy and
-executes only if measured projected cost is at most two hours.
+Corrected inherited controls passed 28/28 once; complete dev calibration passed 72/72 trajectories
+in 31.15 minutes; selected-setting corrected controls passed 28/28 once. All unit verdicts passed.
+The chosen settings and optional standalone forecast design are now frozen in the revised protocol.
 
-No real walk-forward has been launched and no confirmation data unsealed. Exact commands and
-runtime/RAM tips will replace this in-progress note when prerequisite gates finish.
-Any corrected A1a control failure is a new hard stop; never repair or repeat it.
+Freeze source/record/tag publication is in progress. Next: the explicitly authorized independent
+A1a scratch fold and timing/RAM projection, with no OOS performance statistic. No real walk-forward
+or unseal has been launched by the agent. Wait for the final runtime/human-command section before
+launching; actual launch is gated on a local scratch/runtime receipt and explicit HumanLaunch.
 
-Checkpoint: corrected controls passed 28/28; A1a calibration completed 72/72 trajectories in
-1868.843 seconds (31.15 minutes), training exits through 2010 and validation exits through 2012.
-Selected-setting controls are next, once. Freeze/scratch/real launch remain prohibited until
-the remaining gates pass. The new launch modules are preparation scaffolding, not yet wired
-into real-step execution or advertised as launch-ready.
+Latest gates: format/lint/strict mypy57/source guard pass; 285 fast tests passed in 27.77s.
+Five full-tree stop/resume/one-two-worker cases passed in 171.36s, actual A1a/K trained-state
+future poisoning passed, and synthetic publication/stitch/primary-receipt acceptance passed.
+Study 1/main/v1.1/default CPU resolution/frozen tests and original audit bytes remain unchanged.
 
 ## Study 1 human to-do (preserved)
 
@@ -396,6 +393,25 @@ change; no research setting was changed to gain admission.
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-23 — D-066 selected controls and freeze acceptance · Codex / GPT-6
+
+- Selected-setting controls passed 28/28 once, all unit verdicts true, session 74.937s. Sequence
+  Transformer deltaSharpe1.505529 versus MLP-0.323823; Linear noise mean-0.905042/SE0.138005.
+  Canonical public evidence matches all three immutable producer DONE hashes; no failed retry.
+- Completed real-step dispatch, explicit HumanLaunch, withdrawn-step denial, source/data/gate
+  freeze proof, A1a-only explicit K opening, host-bound scratch/runtime gate, first-fold barrier,
+  source/package resume checks, version/seed provenance and read-only lower-bound session status.
+  Profiles precede RAM-maximized known-shape pools. K's independent reference fits on its run host.
+- Fast suite285 passed/54 slow deselected in27.77s,30 existing warnings; format/lint/mypy57,
+  source guard and protected Study1 checks pass. Five supervisor stop/resume/one-two-worker cases
+  passed171.36s; A1a/K all-architecture future poisoning passed; synthetic full completion/receipt
+  test passes. Study2's historical-draft test now pins the historical Git blob and additionally
+  checks the current frozen lock/settings/scope. No frozen Study1 test was changed.
+- Protocol/config are frozen after passed gates under D-066; source commit/proof/tag next, then
+  the authorized independent scratch and runtime projection. No real full run or unseal yet.
+  Codex/GPT-6 generated launch/proof/status/test scaffolding and verified exact arrays, causal
+  parameters, coverage, hashes, session cleanup and all prerequisites. Publication remains pending.
 
 ### 2026-11-22–23 — D-066 A1a dev calibration complete · Codex / GPT-6
 

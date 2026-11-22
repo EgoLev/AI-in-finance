@@ -1,5 +1,6 @@
 """Sealed data deny decoding until a real Git freeze and explicit later opening; synthetic only."""
 
+import hashlib
 import json
 import os
 import stat
@@ -19,10 +20,13 @@ def write_json(path, value):
     path.write_text(json.dumps(value) + "\n", encoding="utf-8", newline="\n")
 
 
-def frozen_fixture(root):
+def frozen_fixture(root, variants=None):
     protocol = root / "docs/study2/PROTOCOL.md"
     config = root / "configs/study2/protocol.yaml"
-    for path, content in ((protocol, "FROZEN synthetic fixture\n"), (config, "frozen: true\n")):
+    configuration = "frozen: true\n"
+    if variants is not None:
+        configuration += "execution:\n  variants: [" + ", ".join(variants) + "]\n"
+    for path, content in ((protocol, "FROZEN synthetic fixture\n"), (config, configuration)):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8", newline="\n")
     subprocess.run(["git", "init", "--quiet", str(root)], check=True, capture_output=True)
@@ -72,7 +76,7 @@ def frozen_fixture(root):
         root / "results/study2/primary_complete.json",
         dict(
             status="complete",
-            variants={"A1a": "complete", "A1b": "complete"},
+            variants={v: "complete" for v in (variants or ("A1a", "A1b"))},
             freeze_commit=sha,
             completed_at_utc="2000-01-02T00:00:00+00:00",
             artifact="results/study2/primary_summary.json",
@@ -175,3 +179,28 @@ def test_tampered_or_premature_proofs_never_decode(tmp_path, monkeypatch):
         with pytest.raises(SealedDataError):
             load_confirmation(tmp_path, "EWJ")
         assert not calls, fault
+
+
+def test_d066_requires_a1a_only_and_keeps_ewu_ewc_sealed(tmp_path):
+    frozen_fixture(tmp_path, variants=("A1a",))
+    receipt = unseal(tmp_path, "K-EWJ-after-primary")
+    assert receipt.exists()
+    pd.testing.assert_frame_equal(
+        load_confirmation(tmp_path, "EWJ"), pd.DataFrame({"Close": [1.0, 2.0]})
+    )
+    for ticker in ("EWU", "EWC"):
+        with pytest.raises(SealedDataError):
+            load_confirmation(tmp_path, ticker)
+
+
+def test_canonical_gate_export_is_readable_without_raw_fit_outputs():
+    from aatc.study2.seal import gate_proof
+
+    for step in ("controls-A1a-D066", "A1a-calibration", "controls-A1a-selected"):
+        exported = json.loads(Path(f"docs/study2/evidence/{step}.json").read_text("utf-8"))
+        canonical = (json.dumps(exported["DONE.json"], indent=2, sort_keys=True) + "\n").encode()
+        expected = hashlib.sha256(canonical).hexdigest()
+        assert gate_proof(Path.cwd(), step, expected)["passed"]
+        # Fresh clones intentionally have no raw fit outputs; these committed exports suffice.
+        with pytest.raises(SealedDataError, match="gate evidence differs"):
+            gate_proof(Path.cwd(), step, "0" * 64)

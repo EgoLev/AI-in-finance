@@ -7,7 +7,7 @@ from pathlib import Path
 
 from aatc.study2.artifacts import publish_json
 from aatc.study2.inputs import draft
-from aatc.study2.seal import digest
+from aatc.study2.seal import digest, gate_proof
 
 
 def main() -> None:
@@ -21,6 +21,7 @@ def main() -> None:
     for step in ("controls-A1a-D066", "A1a-calibration", "controls-A1a-selected"):
         path = root / "results/study2/runs" / step / "DONE.json"
         evidence = json.loads(path.read_text("utf-8"))
+        gate_proof(root, step, digest(path))
         if not evidence["passed"]:
             raise RuntimeError("failed gate, never manufacture a freeze")
         if step == "A1a-calibration":
@@ -57,6 +58,10 @@ def main() -> None:
         protocol_sha256=digest(root / "docs/study2/PROTOCOL.md"),
         config_sha256=config_hash,
         source_sha256=hashes,
+        data_manifest_sha256={
+            p.relative_to(root).as_posix(): digest(p)
+            for p in (root / "data").rglob("manifest.json")
+        },
         gates={
             step: digest(root / "results/study2/runs" / step / "DONE.json")
             for step in ("controls-A1a-D066", "A1a-calibration", "controls-A1a-selected")

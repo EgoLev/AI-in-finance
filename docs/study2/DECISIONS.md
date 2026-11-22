@@ -2,6 +2,30 @@
 
 This separate log preserves the Study 1 v1.1 documentation and export hashes.
 
+**D-069 · 2026-11-23 · [auto] Passed freeze prerequisites and execution-only portability.**
+Selected-setting corrected controls passed 28/28 once: all unit verdicts true; Transformer
+sequence deltaSharpe1.505529 versus MLP-0.323823; Linear noise mean-0.905042, SE0.138005.
+No control retry or runner-up. Preserve canonical public gate exports and their immutable
+producer hashes; other Windows machines need no calibration/control fitted objects to launch
+the frozen design. Historical raw risk handlers remain withdrawn and execution authorization
+denies them; no repaired/rerun A1b is hidden behind a software test.
+
+Every real run requires explicit HumanLaunch; agent scratch is the sole real-fold exception.
+Profile each architecture first, then maximize the known-shape RAM pool, with one torch thread.
+K includes its own independent first-fold reference on its run host. A1a needs a local scratch
+and host-bound runtime receipt; transferring partial runs between machines remains forbidden.
+Future manifests record actual policy/calibration seeds, package/Python versions and runtime
+host; the old generic calibration header is retained with its verified per-unit seed correction.
+Status is read-only and missing session ends remain lower bounds. Freeze binds source, data
+manifests and canonical passed gates. Independent scratch computes no OOS performance metric.
+
+Format/lint/strict mypy57 and source guard pass; latest fast suite283 passed/54 deselected
+in28.86s plus new full synthetic completion test passed. Five supervisor stop/resume/worker
+identity cases passed against stable final numerical handlers in171.36s. New A1a/K trained-state
+poisoning passed (all four architectures). Study1/frozen tests and independent audit bytes stay
+unchanged. Full final gates follow the scratch/runtime documentation. Freeze/tag is authorized;
+no human walk-forward or unseal has been launched by the agent.
+
 **D-068 · 2026-11-22 · [auto] Prerequisite evidence and future launch boundaries.**
 Corrected A1a inherited controls passed once, 28/28; all unit verdicts true, sequence Transformer
 16.261900 versus MLP -0.878368; Linear noise mean -0.905042, SE 0.138005. Preserve new namespace

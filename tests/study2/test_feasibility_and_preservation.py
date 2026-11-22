@@ -39,7 +39,18 @@ def test_runtime_hand_scheduling_and_architecture_counts():
 
 def test_draft_and_runtime_sources_are_fixed_without_research_outputs():
     draft = yaml.safe_load(Path("configs/study2/protocol.yaml").read_text("utf-8"))
-    assert draft["frozen"] is False
+    historical = yaml.safe_load(
+        subprocess.check_output(["git", "show", "19d0556:configs/study2/protocol.yaml"], text=True)
+    )
+    assert historical["frozen"] is False
+    assert draft["frozen"] == (draft["status"] == "frozen-D066")
+    if draft["frozen"]:
+        assert Path("configs/study2/protocol.lock").read_text("utf-8").strip() == digest(
+            Path("configs/study2/protocol.yaml")
+        )
+        assert draft["calibration"]["selected_A1a"] is not None
+        assert draft["calibration"]["fixed_lambda"] == 0.5
+        assert draft["execution"]["variants"] == ["A1a"]
     assert draft["runtime"]["forecaster_prefix_window_overhead"] == 21 + 59 + 5
     assert draft["study1_protocol_sha256"] == digest(Path("configs/protocol.yaml"))
     assert draft["secondary"]["family_size"] == 26

@@ -19,6 +19,7 @@ from typing import Any
 
 import psutil
 
+from aatc.config import load_protocol
 from aatc.execution import choose_workers
 from aatc.study2.artifacts import publish_json, within, write_arrays
 from aatc.study2.seal import digest
@@ -95,7 +96,10 @@ def status(root: Path, step: str) -> dict[str, Any]:
         return dict(step=step, state="not-started", done=0, total=None)
     manifest = json.loads(path.read_text("utf-8"))
     done = records(folder)
+    from aatc.study2.status import describe
+
     return dict(
+        **describe(folder, done),
         step=step,
         done=len(done),
         total=len(manifest["units"]),
@@ -116,8 +120,16 @@ def execute(
     *,
     synthetic: bool = False,
     max_workers: int = 11,
+    human_launch: bool = False,
 ) -> None:
     """Resume completed units only; first unknown unit measures peak before planning safe pools."""
+    from aatc.study2.authorization import check
+
+    check(root, step, synthetic=synthetic, human_launch=human_launch)
+    if not synthetic and step in ("scratch-A1a", "A1a", "K", "forecaster-evaluation"):
+        from aatc.study2.seal import freeze_proof
+
+        freeze_proof(root)
     folder = within(root, root / "results/study2/runs" / step / "manifest.json").parent
     folder.mkdir(parents=True, exist_ok=True)
     signature = hashlib.sha256(json.dumps(units, sort_keys=True).encode()).hexdigest()
@@ -126,6 +138,16 @@ def execute(
         manifest = json.loads(manifest_path.read_text("utf-8"))
         if manifest["signature"] != signature or manifest["host"] != platform.node():
             raise ValueError("resume requires identical units and the original machine")
+        if not synthetic and step in ("scratch-A1a", "A1a", "K", "forecaster-evaluation"):
+            resume_provenance = manifest["provenance"]
+            if (
+                resume_provenance["protocol_sha256"]
+                != digest(root / "configs/study2/protocol.yaml")
+                or resume_provenance["package_versions"]
+                != {n: version(n) for n in resume_provenance["package_versions"]}
+                or resume_provenance["python_version"] != platform.python_version()
+            ):
+                raise ValueError("resume software/config differs from the frozen run")
     else:
         provenance: dict[str, Any] = {}
         if not synthetic:
@@ -146,12 +168,21 @@ def execute(
                     for p in (root / "data").rglob("manifest.json")
                 },
                 torch_version=version("torch"),
+                package_versions={
+                    name: version(name)
+                    for name in ("torch", "numpy", "pandas", "pyarrow", "psutil", "PyYAML")
+                },
+                python_version=platform.python_version(),
                 CPU=platform.processor(),
                 OS=platform.platform(),
                 GPU="only forecaster may use GPU; see each forecaster hardware record",
                 dtype="float32" if step.startswith("forecaster") else "float64",
                 torch_threads_per_worker=1,
-                model_seeds=[12345] if step.startswith("forecaster") else [0],
+                model_seeds=[12345]
+                if step.startswith("forecaster")
+                else [0]
+                if step.startswith("controls-")
+                else sorted({u.get("seed", 0) for u in units}),
             )
             if step.startswith("forecaster"):
                 provenance["forecaster_hardware"] = json.loads(
@@ -163,6 +194,7 @@ def execute(
             host=platform.node(),
             units=units,
             synthetic=synthetic,
+            human_launch=human_launch,
             provenance=provenance,
             created_at_utc=datetime.now(UTC).isoformat(),
         )
@@ -173,6 +205,10 @@ def execute(
         )
     if (folder / "DONE.json").exists():
         records(folder)
+        if step == "A1a" and not synthetic:
+            from aatc.study2.production import primary_receipt
+
+            primary_receipt(root)
         return
     session = folder / "sessions" / uuid.uuid4().hex
     start = time.monotonic()
@@ -194,19 +230,35 @@ def execute(
     remaining = [u for u in units if u["id"] not in completed]
     try:
         while remaining:
-            if memory_class(remaining[0]) not in peaks:
+            ready = remaining
+            if not synthetic and step in ("A1a", "K"):
+                from aatc.study2.production import first_fold_barrier
+
+                first_year = load_protocol().walkforward.first_test_year
+                first = [u for u in remaining if u["year"] == first_year]
+                if first:
+                    ready = first
+                else:
+                    try:
+                        first_fold_barrier(root, step, records(folder))
+                    except ValueError as error:
+                        publish_json(folder / "BLOCKED.json", dict(reason=str(error)))
+                        raise
+            if memory_class(ready[0]) not in peaks:
                 workers = 1
             else:
                 known = []
-                for unit in remaining:
+                for unit in ready:
                     if memory_class(unit) not in peaks:
                         break
                     known.append(unit)
                 peak = max(peaks[memory_class(u)] for u in known)
                 workers = min(len(known), choose_workers(peak, max_workers=max_workers).workers)
-            if any(u.get("device") == "cuda" for u in remaining):
+            if any(u.get("device") == "cuda" for u in ready):
                 workers = 1  # Single 4-GB GPU: never overbook independent CUDA contexts.
-            group, remaining = remaining[:workers], remaining[workers:]
+            group = ready[:workers]
+            selected_ids = {u["id"] for u in group}
+            remaining = [u for u in remaining if u["id"] not in selected_ids]
             availability = psutil.virtual_memory().available
             with ProcessPoolExecutor(max_workers=workers) as pool:
                 futures = [pool.submit(unit_task, str(root), str(folder), u) for u in group]
@@ -249,6 +301,10 @@ def execute(
             publish_json(folder / "BLOCKED.json", summary)
             raise RuntimeError("hard stop: aggregate control failed")
         publish_json(folder / "DONE.json", summary)
+        if step == "A1a" and not synthetic:
+            from aatc.study2.production import primary_receipt
+
+            primary_receipt(root)
     finally:
         publish_json(
             session / "end.json",
@@ -272,13 +328,18 @@ def main() -> None:
     parser.add_argument("--root", type=Path, default=Path.cwd())
     parser.add_argument("--synthetic", action="store_true")
     parser.add_argument("--workers", type=int, default=11)
+    parser.add_argument("--human-launch", action="store_true")
     args = parser.parse_args()
+    from aatc.study2.authorization import check
+
+    check(args.root, args.step, synthetic=args.synthetic, human_launch=args.human_launch)
     execute(
         args.root,
         args.step,
         plan(args.root, args.step, synthetic=args.synthetic),
         synthetic=args.synthetic,
         max_workers=args.workers,
+        human_launch=args.human_launch,
     )
 
 

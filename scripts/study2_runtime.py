@@ -27,12 +27,24 @@ def main() -> int:
     parser.add_argument("--synthetic", action="store_true")
     parser.add_argument("--root", type=Path, default=Path.cwd())
     parser.add_argument("--workers", type=int, default=11)
+    parser.add_argument("--human-launch", action="store_true")
     args = parser.parse_args()
     if not args.step.replace("-", "").replace("_", "").isalnum():
         raise ValueError("step must be a simple identifier")
     if args.status:
-        print(json.dumps(status(args.root, args.step), indent=2))
+        state = status(args.root, args.step)
+        state.pop("manifest", None)
+        print(json.dumps(state, indent=2))
         return 0
+    if (
+        args.step in ("A1a", "K", "forecaster-evaluation")
+        and not args.synthetic
+        and not args.stop
+        and not args.human_launch
+    ):
+        raise PermissionError(
+            "real runs require --human-launch; agent preparation may not start them"
+        )
     folder = args.root / "results/study2/runs" / args.step
     folder.mkdir(parents=True, exist_ok=True)
     owner_path = folder / "owner.json"
@@ -127,6 +139,8 @@ def main() -> int:
             ]
             if args.synthetic:
                 command.append("--synthetic")
+            if args.human_launch:
+                command.append("--human-launch")
             write_owner()
             handle, child_pid = job.spawn(command, Path.cwd())
             owner["controller_pid"] = child_pid
