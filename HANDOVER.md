@@ -1,19 +1,25 @@
-## BLOCKED: A1a gate
+## A1a released under D-067; evaluation pending — stop
 
-A1a completed 294/294 units but its immutable BLOCKED.json records **hard stop 4**:
-ten MLP/Transformer individual-seed or ensemble CEQ placebo ranks exceeded the strict 99%
-threshold. No delta-Sharpe trigger is recorded. The runner's line-302 "aggregate control failed"
-is generic final-summary wording; canonical synthetic controls pass. The later start's exact
-traceback is not persisted; with BLOCKED present the runner refuses earlier, before a session.
-D-067 checks (a) and (b) passed: all 14 folds, 140 trained states byte-identical after future
-poisoning, all 722 input windows/sleeve/quote timing checks passed. Diagnostic (c), HAC lag 8,
-finds ensemble incremental SPY slopes 0.3045 (MLP) / 0.3465 (Transformer), with annual intercepts
--2.202 / -2.013 percentage points; mean SPY weights 73.63% / 81.44% versus anchor 52.63%.
-Full seed tables, SEs, evidence hashes and the restart distinction are in
-[`docs/study2/a1a-block-diagnosis.md`](docs/study2/a1a-block-diagnosis.md).
-Original evidence is unchanged; **results remain withheld and the human decides release**.
-**Do not relaunch, repair, retry, release, unseal or start K.** The old commands below are
-historical preparation, suspended. Stop here for the human decision.
+**hard stop 4 triggered; pre-registered leak checks passed; released under D-067**
+
+The human explicitly authorized release on 2026-11-23 after checks (a)/(b) passed all 14 folds,
+140 trained states and 722 decisions. Published 11:09:47 UTC (12:09:47 Bratislava):
+[`results/study2/releases/A1a-D067/`](results/study2/releases/A1a-D067/) contains all 26 stitched
+paths/722 weeks from 294 verified units, labeled summary, check (c), verbatim gate/metadata
+archive, original file hashes and primary completion receipt. Canonical receipt:
+`results/study2/primary_complete.json`; its identical archival copy is committed. Both explicitly
+say `evaluation_computed:false`, `evaluation_status:pending`. No primary inference was computed.
+
+Full publication details, all tripping-policy HAC coefficients/SEs and exposures:
+[`docs/study2/a1a-D067-release.md`](docs/study2/a1a-D067-release.md). Existing check (c) is
+re-published numerically unchanged: ensemble incremental SPY slopes 0.3045 / 0.3465 (MLP /
+Transformer), annual intercepts -2.202 / -2.013 pp and mean SPY weights 73.63% / 81.44% versus
+anchor 52.63%. The original run and BLOCKED are archived in place and unchanged, with no added
+raw DONE/summary/stitched file; the old status may still say blocked. The separate released
+summary/receipt is the current publication proof. Do not restart the raw run.
+
+**Stop: do not compute A1a evaluation, optional forecasts, unseal or start K.** K remains sealed
+and unstarted. The old launch commands below remain historical preparation, suspended.
 
 ## HUMAN ACTION: Study 2 runs (prior preparation; suspended)
 
@@ -537,6 +543,32 @@ change; no research setting was changed to gain admission.
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-23 — Human D-067 A1a release publication · Codex / GPT-6
+
+- Recorded the explicit human release decision and exact instruction, referencing the committed
+  diagnostic hash; added D-073 for append-only publication without statistical evaluation.
+  Generated a standalone publisher, hand/synthetic tests and release documentation. No frozen
+  source/config/protocol/lock/tag or prior diagnosis artifact was changed.
+- Reverified 294 complete-unit hashes and frozen coverage, compared all 21 first-fold arrays
+  against scratch without fitting, and required every recorded leak-check verdict/hash. Published
+  26 continuous paths over 722 weeks, averaging seed allocations before the shared 5 bp simulator;
+  no training, production restart, control/diagnostic retry, new metrics, placebo or bootstrap.
+- Exact label: "hard stop 4 triggered; pre-registered leak checks passed; released under D-067".
+  Released check (c)'s existing full-precision coefficients/SEs and weights without refitting.
+  Wrote a genuine primary completion receipt pointing to the new released summary; frozen
+  primary_proof passes. Receipt/summary explicitly distinguish pending evaluation from completed
+  fitting/stitching and the human-resolved suspicious gate, which remains failed in its archive.
+- All original A1a and opaque sealed bytes are unchanged. Raw run remains archived in place;
+  verbatim BLOCKED/metadata/diagnostics copies and full hash inventory accompany the release.
+  No raw DONE, summary or stitched file; no unseal receipt, K run or evaluation stage. The ignored
+  canonical primary receipt has a byte-identical committed archival copy, explicitly force-added
+  outside runs; no ignore-rule change. Existing audit bytes and Study 1/frozen tests/tags preserved.
+- Validation: 304 fast tests passed, 54 deselected, 30 existing warnings, 36.82s; strict mypy
+  passes 57 files. Scoped Ruff format and lint pass; unqualified checks retain eight
+  unchanged full-audit formatting failures/76 lint findings. Self-review: no research change,
+  result mutation, new inference, receipt forgery or automatic next-stage launch. Commit/push
+  study2 and stop; A1a evaluation and K await separate human instructions.
 
 ### 2026-11-23 — A1a hard-stop diagnosis and D-067 checks · Codex / GPT-6
 

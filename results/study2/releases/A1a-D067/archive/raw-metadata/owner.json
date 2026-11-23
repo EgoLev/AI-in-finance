@@ -1,0 +1,10 @@
+{
+  "controller_pid": 16672,
+  "create_time": 1795425954.064217,
+  "end_utc": "2026-11-23T09:26:03.802502+00:00",
+  "host": "LAPTOP-N7STKSEP",
+  "pid": 25888,
+  "start_utc": "2026-11-23T09:25:54.971590+00:00",
+  "state": "stopped",
+  "stop_event": "Local\\aatc-study2-50522dc6f1484cfd8c529d999a3b0e1d"
+}

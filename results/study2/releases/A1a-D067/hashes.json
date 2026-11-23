@@ -1,0 +1,20 @@
+{
+  "release_label": "hard stop 4 triggered; pre-registered leak checks passed; released under D-067",
+  "sha256": {
+    "archive/D067-diagnostics.json": "a8426491109c8af12c962da9bd61c746b569742b842d294a9b3264e7ee2a70d7",
+    "archive/raw-metadata/BLOCKED.json": "5a3344262f6429fa13f0495d4fdd77784866c5422f4f336d2bb00f3d2eecf76a",
+    "archive/raw-metadata/FIRST_FOLD.json": "59172dd36cfc5b064bdf2d38de43828c9e2af67e07226aaba14101c470018a21",
+    "archive/raw-metadata/manifest.json": "3aeee40f0df87aa7f1f49e7130ab4edd28042bb953a4d4e7d5933afdb75c270d",
+    "archive/raw-metadata/owner.json": "784a9985e2d870fbe40296771a2b58bdf5474ca341b929a40b5befd3c6006fb0",
+    "archive/raw-metadata/progress.log": "047f4f45dcd6b1e80c0c2c4560ab4f795fe700f8c6818539e56c9d8bdcbe529c",
+    "archive/raw-metadata/sessions/610ad3e9ed484c77b44c2841374030b0/end.json": "525b6cac3c8a7c19ad66cf752cadd6dba532d74708dfbc9e56ec3f6758abc2bf",
+    "archive/raw-metadata/sessions/610ad3e9ed484c77b44c2841374030b0/start.json": "5f3093573588219f75cff61f30d01d4c951a50559c274c562e55978ed40bca50",
+    "archive/raw-metadata/supervisor.lock": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+    "authorization.json": "5394a1409baeadcdd9725213a10b1afc6c36e59d79214ff63b60de2d32bc11e8",
+    "check-c.json": "f868907010c2dd7f2b5770ee03b224d231d2059f4d3a7e466a09a15b1f00d54a",
+    "primary_complete.json": "dd86df983049027f3aa397f1c4272e17a0662d30b9301c1e14f34a0ccd7de70a",
+    "raw-inventory.json": "cccf9327ce1675b00116ba0fd5f833168276745f26cb58a15da0f2504dd8b94c",
+    "stitched.npz": "3285c9250fffe15b04008f96ff3e15a6f9f990811d8be4412069f19a45f34893",
+    "summary.json": "1e19e54d7a987a27156b98e7a6d170ff780735e6098b56948e0a3967373d9c69"
+  }
+}

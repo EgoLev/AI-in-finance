@@ -2,6 +2,31 @@
 
 This separate log preserves the Study 1 v1.1 documentation and export hashes.
 
+**D-067 release · 2026-11-23 · Accepted · [human] Release A1a after the passed checks.**
+The human reviewed checks (a) and (b): all 14 folds and 140 trained states passed, along with
+the causal input checks. Explicitly release withheld A1a under the exact label
+"hard stop 4 triggered; pre-registered leak checks passed; released under D-067", and publish
+the existing check (c) with it. Publish stitched paths and the primary completion receipt;
+archive the original raw run and BLOCKED evidence without modifying or deleting either.
+No A1a evaluation, new inference, unseal or K launch is authorized. Commit/push study2 and stop.
+The exact human text and diagnostic hash are recorded in
+evidence/a1a-D067-release-authorization.json. Earlier withholding entries remain historical.
+
+**D-073 · 2026-11-23 · [auto] Append-only publication separate from evaluation.**
+The frozen finish_walk combines stitching with new metrics/placebo/bootstrap computation and
+writes inside the raw run; the human requested release/stitching without evaluation and an
+untouched raw run. Use a new standalone publication script outside frozen source, importing
+only the unchanged reader, stitching/simulator and integrity functions. Publish in
+results/study2/releases/A1a-D067/, with a verbatim BLOCKED/metadata archive, prior diagnostics,
+explicit human authorization and hashes. Issue the genuine primary completion receipt pointing
+to this released summary, with evaluation_computed:false and evaluation_status:pending.
+Completion means verified fitting/stitching plus the human-resolved gate, not completed
+statistical evaluation. The original frozen suspicious gate remains failed in the archive;
+no raw DONE/summary/stitched file is added. No primary CI, new statistic, placebo generation,
+training, source/config/protocol/tag change or seal opening. The receipt retains the frozen
+schema and must pass primary_proof without reading confirmation data. Its ignored canonical
+path gets an identical committed archival copy; do not alter ignore rules or force-add runs.
+
 **D-072 · 2026-11-23 · [auto] Execution-only diagnostic worker handoff.**
 The human requested more workers if RAM permits. Available RAM now permits a larger pool
 under the unchanged 25% headroom/1 GiB reserve/11-worker cap. The original private diagnostic
