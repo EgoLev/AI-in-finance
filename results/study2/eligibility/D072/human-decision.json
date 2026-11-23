@@ -1,0 +1,12 @@
+{
+  "decision": "D-072",
+  "actor": "human",
+  "recorded_date_local": "2026-11-23",
+  "timezone": "Europe/Bratislava",
+  "recorded_before_EWU_EWC_decode": true,
+  "reason": "EWJ is ineligible under the unchanged inherited no-splits check: 2016-11-07 Stock Splits ratio 0.25; aliasing maps the correct EWJ frame to the validation label SPY.",
+  "ordered_candidates": ["EWU", "EWC"],
+  "selection_rule": "first candidate passing exactly the inherited data checks; no performance, return statistic or universe-specific choice",
+  "scope": "eligibility inspection and launch preparation only; do not launch K",
+  "request_verbatim": "K launch stopped at the pre-training data check: \"ValueError: unexpected stock split: SPY\" in\nverify_market/validate_schema (EWJ aliased as the sleeve-C ticker), then \"RuntimeError: hard stop:\nsealed confirmation data failed inherited checks\". The EWJ unseal receipt exists.\n\nDo not repair data, add split handling, relax any check or retry EWJ.\n1. Determine whether this is a genuine corporate action in the EWJ data (date and ratio of the\n   split row) or a launcher/aliasing defect (wrong column, wrong ticker mapping). Report only the\n   corporate-action evidence; compute no return or performance statistic for EWJ. If it is a\n   launcher defect, stop and report with file/line evidence; do not fix it.\n2. If it is a genuine split, record EWJ as ineligible under the frozen inherited checks, and record\n   D-072 [human], decided before any EWU/EWC data is read: substitution by data eligibility only.\n   Unseal EWU and run exactly the same inherited checks (pass/fail, no return statistics). If EWU\n   passes, K = A1a design with sleeve C = EWU (same code path, Linear + Transformer, seeds 0-4).\n   If EWU fails, repeat with EWC. If both fail, K is reported as registered but not executable\n   because no sealed market passed the pre-registered data checks. Record every check outcome.\n3. Prepare the K launch for the eligible market through scripts/study2_launch_K.py (pinned launcher\n   path, with the ticker as an explicit recorded argument), update HANDOVER with the exact command,\n   commit, push study2 and stop. Do not launch K."
+}

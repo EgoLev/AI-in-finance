@@ -1,0 +1,13 @@
+{
+  "check_result_scalars_published": false,
+  "checked_at_utc": "2026-11-23T12:34:17.142347+00:00",
+  "data_sha256": "c9d5836a8fbac05b0d990ec1acb6dbb9f5e071f94987e9e9c3874db74621c05b",
+  "failed_check": null,
+  "identical_pinned_inherited_checks": true,
+  "passed": true,
+  "performance_statistics_computed": false,
+  "split_rows": [],
+  "ticker": "EWC",
+  "training_started": false,
+  "unseal_receipt_sha256": "2af3cd6a7dc99f300e798baddb95c42274d98fd2d0aa51900be10d4fbfcd1f5e"
+}

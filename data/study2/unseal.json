@@ -1,0 +1,15 @@
+{
+  "universes": [
+    "K-JP"
+  ],
+  "freeze_commit": "253abc42725272fadc086d101b6cce03947b9515",
+  "unsealed_at_utc": "2026-11-23T12:21:52.500179+00:00",
+  "acknowledgement": "K-EWJ-after-primary",
+  "primary_completion_sha256": "dd86df983049027f3aa397f1c4272e17a0662d30b9301c1e14f34a0ccd7de70a",
+  "manifest_sha256": "f3e17ed431d566cc2556c9febf70bd7f4787d537d24b092ebe862daa15ff5eaf",
+  "sealed_sha256": {
+    "EWJ.parquet": "a0d5668151c4ebdc3c1f10f6be50d727caa45098ab43891249e737d4ca84fdde",
+    "EWU.parquet": "60d089e1db27d02490030bf879513bb22a8ea49a62676089db959796ee0e82bc",
+    "EWC.parquet": "c9d5836a8fbac05b0d990ec1acb6dbb9f5e071f94987e9e9c3874db74621c05b"
+  }
+}

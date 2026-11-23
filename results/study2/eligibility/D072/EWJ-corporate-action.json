@@ -1,0 +1,17 @@
+{
+  "ticker": "EWJ",
+  "manifest_ticker": "EWJ",
+  "source": "data/study2/sealed_k/EWJ.parquet",
+  "data_sha256": "a0d5668151c4ebdc3c1f10f6be50d727caa45098ab43891249e737d4ca84fdde",
+  "column": "Stock Splits",
+  "nonzero_rows": [{"date": "2016-11-07", "ratio": 0.25}],
+  "interpretation": "1-for-4 reverse split",
+  "validation_label": "SPY",
+  "launcher_defect_found": false,
+  "passed": false,
+  "eligibility": "ineligible under the unchanged inherited no-splits check",
+  "failure_source": "results/study2/K-data-check.json",
+  "failure_reason": "unexpected stock split: SPY",
+  "preflight_retried": false,
+  "return_or_performance_statistics_computed_for_diagnosis": false
+}

@@ -1,0 +1,16 @@
+{
+  "authorization_sha256": "0c1aac4858e9ccde98a1744706edf97d46e27ce12b00a02685a0166fae120e87",
+  "binding_source_sha256": "915fba72cb97d39f439346d72acd19820de7c855b72676d63869591d386b4c97",
+  "command": "uv run python scripts/study2_launch_K.py --ticker EWC --human-launch",
+  "decision": "D-072 [human, 2026-11-23]",
+  "eligibility_statistics_reported": "pass/fail and corporate actions only",
+  "freeze_commit": "253abc42725272fadc086d101b6cce03947b9515",
+  "launch_prepared": true,
+  "launcher_source_sha256": "9a99399dfe39792282a557429fac21a4e300e9f234630edeae99f9f2c3dcd99e",
+  "original_checker_commit": "c4db684b165e0bb0f0d621437056cae65c1e2809",
+  "selected_at_utc": "2026-11-23T12:41:13.102720+00:00",
+  "selection_basis": "first eligible in EWU,EWC order; no performance",
+  "ticker": "EWC",
+  "training_started": false,
+  "verdict_sha256": "7e08a8b613a1c62325fb8f83ed04089a293c4bbff17b41353c98ef38efea18f0"
+}

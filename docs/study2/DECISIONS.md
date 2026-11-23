@@ -2,6 +2,44 @@
 
 This separate log preserves the Study 1 v1.1 documentation and export hashes.
 
+**D-074 · 2026-11-23 · [auto] Eligibility receipts and explicit confirmation I/O binding.**
+Under D-072 [human], candidate decoding follows a durable per-market eligibility-only receipt
+after freeze/released A1a and the recorded human decision. Check EWU once, then EWC only after
+a failed EWU verdict; preserve every verdict and original EWJ failure/unseal. Reuse the exact
+c4db684 launcher verify_frames and inherited checks, retaining only pass/fail and corporate
+actions. Internal TR computations required by those integrity checks are not retained or
+reported as return/performance statistics. No market is selected from their numeric values.
+EWC is the first eligible candidate. Frozen code hardcodes the confirmation input slot as EWJ;
+do not edit it. An explicit new I/O binding maps only that legacy C slot to approved EWC,
+leaving primary SPY context/A/B, all fitting/numerics/simulator/gates and the original Windows
+supervisor untouched. Two I/O references get the receipt-guarded reader, with the same binding
+installed in spawned workers. The original runner's pool uses only that worker initializer.
+Every planned unit (including independent first-fold references) records actual ticker/asset
+order, legacy slot and binding/selection/launcher hashes; its existing signature pins these
+for resume. The pinned launcher path now requires --ticker, with source hashes recorded in
+selection.json. EWJ is rejected without a decoder; neither failed market is checked again.
+Only the supervisor's controller entry points to the binding; its process-tree, stop/resume,
+RAM-worker and sleep behavior are unchanged. This is preparation, not a K launch. The old
+freeze/tag/thresholds and existing EWJ unseal receipt remain unchanged; no new data is acquired.
+The non-frozen live seal-access test now follows the human-created valid EWJ receipt: its
+decoder is mocked, and EWJ must pass all original proofs while the frozen reader must still
+deny EWU/EWC. Existing absent/forged/premature/tampered receipt tests remain unchanged.
+
+**D-072 · 2026-11-23 · Accepted · [human] K substitution by data eligibility only.**
+Recorded before any EWU/EWC observation is read. EWJ's acquired Stock Splits column contains
+2016-11-07 ratio 0.25 (1-for-4 reverse split), and the failed inherited gate is genuine.
+The launcher correctly aliases the EWJ frame as SPY for validation; no wrong-column/ticker
+defect was found. EWJ is ineligible, its failure/unseal evidence and data stay unchanged, and
+it is never retried. Explicitly open EWU and run exactly the inherited checks, recording only
+pass/fail and corporate-action evidence; if it fails, open/check EWC. Select the first eligible
+market in that order, without return/performance statistics or any research tuning. If both
+fail, report K as registered but not executable. Any eligible K retains the A1a design,
+Linear/Transformer and seeds 0-4; prepare only the pinned study2_launch_K.py path with an
+explicit recorded ticker. Do not launch K. No data repair, split handling, relaxed check,
+frozen protocol/config/source/tag edit, A1a evaluation or optional forecast task is authorized.
+Exact human instruction: evidence/K-D072-human.json. This requested human number coexists
+with the earlier D-072 [auto] worker-handoff entry; neither is deleted or renumbered.
+
 **D-067 release · 2026-11-23 · Accepted · [human] Release A1a after the passed checks.**
 The human reviewed checks (a) and (b): all 14 folds and 140 trained states passed, along with
 the causal input checks. Explicitly release withheld A1a under the exact label

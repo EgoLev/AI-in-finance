@@ -1,4 +1,36 @@
-## A1a released under D-067; evaluation pending — stop
+## HUMAN ACTION: K = EWC (D-072); launch prepared, not started
+
+EWJ has a genuine snapshot split entry: **2016-11-07, ratio 0.25 (1-for-4 reverse)**. Its
+original failed preflight and unseal receipt are preserved; the SPY error label was the correct
+validation alias, not a mapping defect. D-072 [human] was recorded before opening alternatives.
+EWU then failed the same unchanged check (**2016-11-07, ratio 0.5, 1-for-2 reverse**); EWC
+passed the exact inherited preflight. Only eligibility verdicts/corporate actions were reported;
+no return/performance statistics informed selection. No failed market was retried or repaired.
+
+K is now the same A1a design with **sleeve C = EWC**, Linear/Transformer, seeds 0-4. All numerical
+code/config/protocol/tags remain frozen. Explicit ticker, actual asset order, legacy input slot,
+receipt and adapter hashes are recorded in
+[`results/study2/eligibility/D072/`](results/study2/eligibility/D072/). No K run exists.
+The human launch/resume command, on this host/checkout only, is:
+
+```powershell
+uv run python scripts/study2_launch_K.py --ticker EWC --human-launch
+```
+
+Status/stop: same path with `--ticker EWC --status` / `--ticker EWC --stop`. Wait for inactive
+status before shutting down. Do not use `run_study2.ps1 -Step K` or any historical EWJ command.
+EWC's eligibility-only unseal receipt is already recorded; do not run the old EWJ unseal command.
+The original supervisor and RAM-maximized workers are retained (25% headroom, 1 GiB reserve,
+cap 11, one CPU thread, float64). Close memory-heavy applications to allow more workers.
+Plan: 154 production + 11 independent reference units. Existing estimate: ~1.37 h at 10 GiB
+free or ~2.03 h at 5.17 GiB, plus unbenchmarked metadata-check overhead; no timing fit repeated.
+Full corporate-action evidence, ordered receipts/verdicts and execution-binding explanation:
+[`docs/study2/K-D072-eligibility.md`](docs/study2/K-D072-eligibility.md).
+
+**Stop after preparation/commit/push. Do not launch K, retry EWJ/EWU, compute A1a evaluation or
+start an independent next task.** Old commands below are historical and superseded.
+
+## A1a released under D-067; evaluation pending (prior publication)
 
 **hard stop 4 triggered; pre-registered leak checks passed; released under D-067**
 
@@ -18,8 +50,9 @@ anchor 52.63%. The original run and BLOCKED are archived in place and unchanged,
 raw DONE/summary/stitched file; the old status may still say blocked. The separate released
 summary/receipt is the current publication proof. Do not restart the raw run.
 
-**Stop: do not compute A1a evaluation, optional forecasts, unseal or start K.** K remains sealed
-and unstarted. The old launch commands below remain historical preparation, suspended.
+The D-067 task stopped after release, with K then sealed/unstarted. The human subsequently
+opened EWJ and requested the D-072 eligibility sequence above. A1a evaluation remains pending;
+the old EWJ launch commands below are suspended and superseded.
 
 ## HUMAN ACTION: Study 2 runs (prior preparation; suspended)
 
@@ -543,6 +576,38 @@ change; no research setting was changed to gain admission.
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-23 — D-072 human K eligibility substitution/preparation · Codex / GPT-6
+
+- Inspected the original failed preflight, manifest, alias/schema source and only EWJ's
+  corporate-action column: genuine 2016-11-07 Stock Splits 0.25, correctly aliased as SPY.
+  No EWJ preflight retry, data repair, split handling, relaxed check or return/performance
+  statistic. Recorded D-072 [human] before any EWU/EWC decode; kept earlier D-072 [auto].
+- Added exclusive ordered eligibility receipts after freeze/released A1a. Reused the exact
+  c4db684 preflight once per candidate. EWU failed at 12:33:51 UTC (2016-11-07 split 0.5);
+  only then EWC opened and passed at 12:34:17 UTC. Discarded numeric integrity-check scalars;
+  reported pass/fail/corporate actions only. Original EWJ failure and receipt remain byte-exact,
+  archived with all candidate receipts/verdicts/hashes. Committed the unchanged human EWJ
+  receipt too; no snapshot/acquisition/frozen-source/config/protocol/lock/tag edit.
+- Prepared K=A1a with C=EWC, Linear/Transformer, seeds 0-4, 165 units including 11 independent
+  first-fold references. Added explicit --ticker to the pinned launcher path and a new guarded
+  I/O binding outside frozen source; original fitting, numeric functions, simulator, runner,
+  first-fold/suspicious gates and Windows supervisor remain unchanged. Every unit records EWC,
+  actual asset order, legacy EWJ slot and selection/binding/launcher hashes. Worker initializer
+  applies the same I/O binding in every spawned process. Source-pinned selection and exact
+  commands are in results/study2/eligibility/D072/ and docs/study2/K-D072-eligibility.md.
+- Generated eight synthetic/hand tests: action rows, ordering/no retry, original verifier AST,
+  wrong ticker/changed data denial before decoder, unchanged primary context/numerical function
+  identity, actual-ticker unit metadata, worker initializer and supervisor command interception.
+  The non-frozen live seal test now recognizes the valid human EWJ receipt using a mocked
+  decoder; all original missing/forged/tampered guards remain. No test decoded a real market.
+- 312 fast tests pass, 54 deselected, 30 existing warnings, 88.58s (over 60s target); strict
+  mypy passes 57 files; scoped Ruff format/lint pass. Global Ruff retains unchanged audit-only
+  eight formatting failures/76 lint findings, as previously accepted; no exclusion config or
+  audit cleanup. Self-review: selection uses data eligibility only, no market result/tuning;
+  original raw A1a/release/frozen/data bytes verified unchanged. K directory remains absent;
+  read-only `--ticker EWC --status` confirms not-started, done 0, without creating a run.
+  no training, K launch, A1a evaluation or next task. Commit/push study2 and stop.
 
 ### 2026-11-23 — Human D-067 A1a release publication · Codex / GPT-6
 

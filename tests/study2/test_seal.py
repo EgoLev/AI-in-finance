@@ -85,15 +85,23 @@ def frozen_fixture(root, variants=None):
     )
 
 
-def test_real_study2_is_still_sealed_without_decoding(monkeypatch):
+def test_real_confirmation_access_follows_explicit_unseal_without_decoding(monkeypatch):
+    class AuthorizedDecoderReached(Exception):
+        pass
+
     def forbidden(*args, **kwargs):
-        raise AssertionError("decoder reached sealed observations")
+        raise AuthorizedDecoderReached("no observations are decoded by this test")
 
     monkeypatch.setattr(pd, "read_parquet", forbidden)
-    for ticker in ("EWJ", "EWU", "EWC"):
+    for ticker in ("EWU", "EWC"):
         with pytest.raises(SealedDataError):
             load_confirmation(Path.cwd(), ticker)
-    assert not Path("data/study2/unseal.json").exists()
+    # Human-opened EWJ must pass every original proof before reaching the mocked decoder.
+    expected = (
+        AuthorizedDecoderReached if Path("data/study2/unseal.json").exists() else SealedDataError
+    )
+    with pytest.raises(expected):
+        load_confirmation(Path.cwd(), "EWJ")
 
 
 def test_freeze_alone_cannot_unseal_or_decode(tmp_path, monkeypatch):

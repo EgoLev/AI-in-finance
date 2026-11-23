@@ -1,0 +1,18 @@
+{
+  "check_result_scalars_published": false,
+  "checked_at_utc": "2026-11-23T12:33:51.528256+00:00",
+  "data_sha256": "60d089e1db27d02490030bf879513bb22a8ea49a62676089db959796ee0e82bc",
+  "failed_check": "unexpected stock split: SPY",
+  "identical_pinned_inherited_checks": true,
+  "passed": false,
+  "performance_statistics_computed": false,
+  "split_rows": [
+    {
+      "date": "2016-11-07",
+      "ratio": 0.5
+    }
+  ],
+  "ticker": "EWU",
+  "training_started": false,
+  "unseal_receipt_sha256": "26599126b97bb252fa066b135c5167762c890d7ea0b86cb617562a28ef2a4695"
+}

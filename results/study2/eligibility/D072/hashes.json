@@ -1,0 +1,15 @@
+{
+  "decision": "D-072 [human, 2026-11-23]",
+  "sha256": {
+    "EWC-unseal.json": "2af3cd6a7dc99f300e798baddb95c42274d98fd2d0aa51900be10d4fbfcd1f5e",
+    "EWC-verdict.json": "7e08a8b613a1c62325fb8f83ed04089a293c4bbff17b41353c98ef38efea18f0",
+    "EWJ-corporate-action.json": "5521353277b0b676ea67b57c9279e73ab3a6490c77d98e207b3fec5036882d2e",
+    "EWU-unseal.json": "26599126b97bb252fa066b135c5167762c890d7ea0b86cb617562a28ef2a4695",
+    "EWU-verdict.json": "9f7899c63547bdf7b484f81e2873526c174dd410bd2ae9a2f35d7e5fabb6f379",
+    "archive/EWJ-failed-check.json": "f3d265f26e3cf90284cdc7cde92c4fb48db1f2edd7d4e26a8a2e40886a1c2959",
+    "archive/EWJ-unseal.json": "5ce86b0c31bcd0c3f32c58511c2a0ce83c2c113bfbca20108bd2d3c9f7173255",
+    "human-decision.json": "0c1aac4858e9ccde98a1744706edf97d46e27ce12b00a02685a0166fae120e87",
+    "launch-plan.json": "c042f35b908b863c79b29baec3224efdb57d24ae6a8d7527440c08e55d777834",
+    "selection.json": "414e6710354f66e935e0fbcd8b8b1e5e58706ab0190bcc5bf81c7ac45d52fd4f"
+  }
+}
