@@ -1,0 +1,124 @@
+{
+  "study": "Study 4 stage 1 (A1 data acquisition)",
+  "downloaded_at_utc": "2026-11-23T18:23:11.409102+00:00",
+  "files": {
+    "industry49m.parquet": {
+      "rows": 1203,
+      "columns": 49,
+      "first_date": "1926-07-31",
+      "last_date": "2026-09-30",
+      "sha256": "8b6e496a4990f3067c4fb362998e27b0aeeafb8289058ff5dd71bcc10881e7bd"
+    },
+    "factorsm.parquet": {
+      "rows": 1203,
+      "columns": 4,
+      "first_date": "1926-07-31",
+      "last_date": "2026-09-30",
+      "sha256": "9490b15fd41ba3819cbdbd016ed2060143562e86ad63c840e65308c549e81bf6"
+    }
+  },
+  "sources": {
+    "industry49m": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/49_Industry_Portfolios_CSV.zip",
+      "archive": "49_Industry_Portfolios_CSV.zip",
+      "archive_sha256": "d1a3b0b9896e1e633ed2aa85e24ca144d7998f8ab2ff344e2379383ebeb7b836",
+      "vintage_note": "This file was created using the 202609 CRSP database.",
+      "selected_block": "Average Value Weighted Returns -- Monthly",
+      "source_units": "percent per month",
+      "stored_units": "decimal simple monthly return",
+      "conversion": "replace -99.99 and -999 with NaN, then divide by 100",
+      "missing_codes": [
+        -99.99,
+        -999.0
+      ],
+      "missing_code_cells": 2868,
+      "missing_code_cells_by_column": {
+        "Soda": 444,
+        "Hlth": 516,
+        "Rubbr": 60,
+        "FabPr": 444,
+        "Guns": 444,
+        "Gold": 444,
+        "PerSv": 12,
+        "Softw": 468,
+        "Paper": 36
+      },
+      "columns": [
+        "Agric",
+        "Food",
+        "Soda",
+        "Beer",
+        "Smoke",
+        "Toys",
+        "Fun",
+        "Books",
+        "Hshld",
+        "Clths",
+        "Hlth",
+        "MedEq",
+        "Drugs",
+        "Chems",
+        "Rubbr",
+        "Txtls",
+        "BldMt",
+        "Cnstr",
+        "Steel",
+        "FabPr",
+        "Mach",
+        "ElcEq",
+        "Autos",
+        "Aero",
+        "Ships",
+        "Guns",
+        "Gold",
+        "Mines",
+        "Coal",
+        "Oil",
+        "Util",
+        "Telcm",
+        "PerSv",
+        "BusSv",
+        "Hardw",
+        "Softw",
+        "Chips",
+        "LabEq",
+        "Paper",
+        "Boxes",
+        "Trans",
+        "Whlsl",
+        "Rtail",
+        "Meals",
+        "Banks",
+        "Insur",
+        "RlEst",
+        "Fin",
+        "Other"
+      ],
+      "source_preamble": "This file was created using the 202609 CRSP database.\nIt contains value- and equal-weighted returns for 49 industry portfolios.\nThe portfolios are constructed at the end of June.\nThe annual returns are from January to December.\nMissing data are indicated by -99.99 or -999.\nAverage Value Weighted Returns -- Monthly"
+    },
+    "factorsm": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_CSV.zip",
+      "archive": "F-F_Research_Data_Factors_CSV.zip",
+      "archive_sha256": "b03d39e4bb253dda0f14893db3b78e64b40b8d6549a0fc0fd4111dae84c98618",
+      "vintage_note": "This file was created using the 202609 CRSP database.",
+      "selected_block": "first monthly block",
+      "source_units": "percent per month",
+      "stored_units": "decimal simple monthly return",
+      "conversion": "replace -99.99 and -999 with NaN, then divide by 100",
+      "missing_codes": [
+        -99.99,
+        -999.0
+      ],
+      "missing_code_cells": 0,
+      "missing_code_cells_by_column": {},
+      "columns": [
+        "Mkt-RF",
+        "SMB",
+        "HML",
+        "RF"
+      ],
+      "source_preamble": "This file was created using the 202609 CRSP database.\nThe annual TBill return is compounded from the monthly T-bill rates from January to December."
+    }
+  },
+  "inspection": "format/units/missing codes and count/date metadata only; no performance"
+}

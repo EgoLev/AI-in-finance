@@ -107,6 +107,7 @@ def test_study1_protocol_results_sources_and_tests_have_no_diff():
         "data/snapshot",
         "results",
         ":!results/study2",
+        ":!results/study5",
         "src",
         ":!src/aatc/study2",
         "tests",

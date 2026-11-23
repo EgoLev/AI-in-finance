@@ -1,0 +1,3817 @@
+{
+  "purpose": "Study 4 A2: does the French library list international INDUSTRY portfolios?",
+  "accessed_at_utc": "2026-11-23T18:25:37.440718+00:00",
+  "index": {
+    "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html",
+    "sha256": "dd48316327898aea2e3ad3dd070b34c3325ce3b25ced7f719245efd5ad36146a",
+    "bytes": 245761
+  },
+  "vintage": {
+    "current_research_returns": [
+      "French - Data Library Current Research Returns CRSP's Stock and Indexes Legacy Format (FIZ) files were discontinued after the December 2024 data release.",
+      "Beginning with the January 2025 data release, we use the new Stock and Indexes Flat File Format 2.0 (CIZ) files to generate US research returns.",
+      "Historical data based on the Legacy (FIZ) format can be found here .",
+      "More details of the new Flat File Format 2.0 (CIZ) and the differences with the Legacy (FIZ) format can be found in the executive summary and the cross reference guide provided by CRSP.",
+      "One important change to note is that in the Legacy (FIZ) format, monthly returns are month to month holding period returns with dividends reinvested at month-end.",
+      "In the new Flat File Format (CIZ), monthly returns are compounded daily returns with dividends reinvested on their ex-dates."
+    ],
+    "routine_update_table_header": "September 2026",
+    "international_country_index_source": [
+      "The raw data are from Morgan Stanley Capital International for 1975 to 2006 and from Bloomberg for 2007 to present."
+    ]
+  },
+  "ftp_directory_listing": {
+    "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/",
+    "http_status": 403
+  },
+  "head_probes_unlisted_names": {
+    "note": "read-only HEAD requests; 404 is evidence of absence only for these exact names",
+    "status": {
+      "Developed_3_Factors_CSV.zip": 200,
+      "Developed_49_Industry_Portfolios_CSV.zip": 404,
+      "Developed_ex_US_10_Industry_Portfolios_CSV.zip": 404,
+      "Europe_10_Industry_Portfolios_CSV.zip": 404,
+      "Japan_10_Industry_Portfolios_CSV.zip": 404,
+      "Emerging_10_Industry_Portfolios_CSV.zip": 404,
+      "International_Industry_Portfolios_CSV.zip": 404
+    }
+  },
+  "counts": {
+    "entries_total": 311,
+    "entries_international": 163,
+    "files_international": 322,
+    "industry_entries_international": 0,
+    "industry_entries_any_region": 31,
+    "industry_entries_non_us": 0
+  },
+  "international_entries": [
+    {
+      "title": "Country Portfolios formed on B/M, E/P, CE/P, and D/P",
+      "files": [
+        "F-F_International_Countries.zip"
+      ],
+      "details": "Data_Library/int_country_port_formed.html",
+      "section_anchor": "International",
+      "international": true,
+      "region": "International countries (per-country files)",
+      "frequency": "monthly",
+      "n_portfolios": null,
+      "sort": "Value/growth: B/M, E/P, CE/P, D/P (top/bottom 30%, per country)",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_International_Countries.zip"
+      ]
+    },
+    {
+      "title": "Country Portfolios formed on B/M, E/P, CE/P, and D/P [ex. Dividends]",
+      "files": [
+        "F-F_International_Countries_Wout_Div.zip"
+      ],
+      "details": "Data_Library/int_country_port_formed.html",
+      "section_anchor": "International",
+      "international": true,
+      "region": "International countries (per-country files)",
+      "frequency": "monthly",
+      "n_portfolios": null,
+      "sort": "Value/growth: B/M, E/P, CE/P, D/P (top/bottom 30%, per country)",
+      "industry": false,
+      "ex_dividends": true,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_International_Countries_Wout_Div.zip"
+      ]
+    },
+    {
+      "title": "Index Portfolios formed on B/M, E/P, CE/P, and D/P",
+      "files": [
+        "F-F_International_Indices.zip"
+      ],
+      "details": "Data_Library/int_index_port_formed.html",
+      "section_anchor": "International",
+      "international": true,
+      "region": "International index (EAFE-weighted countries)",
+      "frequency": "monthly",
+      "n_portfolios": null,
+      "sort": "Value/growth: B/M, E/P, CE/P, D/P (top/bottom 30%, per country)",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_International_Indices.zip"
+      ]
+    },
+    {
+      "title": "Index Portfolios formed on B/M, E/P, CE/P, and D/P [ex. Dividends]",
+      "files": [
+        "F-F_International_Indices_Wout_Div.zip"
+      ],
+      "details": "Data_Library/int_index_port_formed.html",
+      "section_anchor": "International",
+      "international": true,
+      "region": "International index (EAFE-weighted countries)",
+      "frequency": "monthly",
+      "n_portfolios": null,
+      "sort": "Value/growth: B/M, E/P, CE/P, D/P (top/bottom 30%, per country)",
+      "industry": false,
+      "ex_dividends": true,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_International_Indices_Wout_Div.zip"
+      ]
+    },
+    {
+      "title": "Fama/French Developed 3 Factors",
+      "files": [
+        "Developed_3_Factors_TXT.zip",
+        "Developed_3_Factors_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_3developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed",
+      "frequency": "monthly",
+      "n_portfolios": null,
+      "sort": "Factors",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_3_Factors_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_3_Factors_CSV.zip"
+      ]
+    },
+    {
+      "title": "Fama/French Developed 3 Factors [Daily]",
+      "files": [
+        "Developed_3_Factors_Daily_TXT.zip",
+        "Developed_3_Factors_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_3developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed",
+      "frequency": "daily",
+      "n_portfolios": null,
+      "sort": "Factors",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_3_Factors_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_3_Factors_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "Fama/French Developed ex US 3 Factors",
+      "files": [
+        "Developed_ex_US_3_Factors_TXT.zip",
+        "Developed_ex_US_3_Factors_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_3developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed ex US",
+      "frequency": "monthly",
+      "n_portfolios": null,
+      "sort": "Factors",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_3_Factors_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_3_Factors_CSV.zip"
+      ]
+    },
+    {
+      "title": "Fama/French Developed ex US 3 Factors [Daily]",
+      "files": [
+        "Developed_ex_US_3_Factors_Daily_TXT.zip",
+        "Developed_ex_US_3_Factors_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_3developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed ex US",
+      "frequency": "daily",
+      "n_portfolios": null,
+      "sort": "Factors",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_3_Factors_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_3_Factors_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "Fama/French European 3 Factors",
+      "files": [
+        "Europe_3_Factors_TXT.zip",
+        "Europe_3_Factors_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_3developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Europe",
+      "frequency": "monthly",
+      "n_portfolios": null,
+      "sort": "Factors",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_3_Factors_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_3_Factors_CSV.zip"
+      ]
+    },
+    {
+      "title": "Fama/French European 3 Factors [Daily]",
+      "files": [
+        "Europe_3_Factors_Daily_TXT.zip",
+        "Europe_3_Factors_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_3developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Europe",
+      "frequency": "daily",
+      "n_portfolios": null,
+      "sort": "Factors",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_3_Factors_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_3_Factors_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "Fama/French Japanese 3 Factors",
+      "files": [
+        "Japan_3_Factors_TXT.zip",
+        "Japan_3_Factors_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_3developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Japan",
+      "frequency": "monthly",
+      "n_portfolios": null,
+      "sort": "Factors",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_3_Factors_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_3_Factors_CSV.zip"
+      ]
+    },
+    {
+      "title": "Fama/French Japanese 3 Factors [Daily]",
+      "files": [
+        "Japan_3_Factors_Daily_TXT.zip",
+        "Japan_3_Factors_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_3developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Japan",
+      "frequency": "daily",
+      "n_portfolios": null,
+      "sort": "Factors",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_3_Factors_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_3_Factors_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "Fama/French Asia Pacific ex Japan 3 Factors",
+      "files": [
+        "Asia_Pacific_ex_Japan_3_Factors_TXT.zip",
+        "Asia_Pacific_ex_Japan_3_Factors_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_3developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Asia Pacific ex Japan",
+      "frequency": "monthly",
+      "n_portfolios": null,
+      "sort": "Factors",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_3_Factors_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_3_Factors_CSV.zip"
+      ]
+    },
+    {
+      "title": "Fama/French Asia Pacific ex Japan 3 Factors [Daily]",
+      "files": [
+        "Asia_Pacific_ex_Japan_3_Factors_Daily_TXT.zip",
+        "Asia_Pacific_ex_Japan_3_Factors_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_3developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Asia Pacific ex Japan",
+      "frequency": "daily",
+      "n_portfolios": null,
+      "sort": "Factors",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_3_Factors_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_3_Factors_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "Fama/French North American 3 Factors",
+      "files": [
+        "North_America_3_Factors_TXT.zip",
+        "North_America_3_Factors_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_3developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "North America",
+      "frequency": "monthly",
+      "n_portfolios": null,
+      "sort": "Factors",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_3_Factors_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_3_Factors_CSV.zip"
+      ]
+    },
+    {
+      "title": "Fama/French North American 3 Factors [Daily]",
+      "files": [
+        "North_America_3_Factors_Daily_TXT.zip",
+        "North_America_3_Factors_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_3developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "North America",
+      "frequency": "daily",
+      "n_portfolios": null,
+      "sort": "Factors",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_3_Factors_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_3_Factors_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "Fama/French Developed 5 Factors",
+      "files": [
+        "Developed_5_Factors_TXT.zip",
+        "Developed_5_Factors_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_5developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed",
+      "frequency": "monthly",
+      "n_portfolios": null,
+      "sort": "Factors",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_5_Factors_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_5_Factors_CSV.zip"
+      ]
+    },
+    {
+      "title": "Fama/French Developed 5 Factors [Daily]",
+      "files": [
+        "Developed_5_Factors_Daily_TXT.zip",
+        "Developed_5_Factors_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_5developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed",
+      "frequency": "daily",
+      "n_portfolios": null,
+      "sort": "Factors",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_5_Factors_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_5_Factors_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "Fama/French Developed ex US 5 Factors",
+      "files": [
+        "Developed_ex_US_5_Factors_TXT.zip",
+        "Developed_ex_US_5_Factors_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_5developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed ex US",
+      "frequency": "monthly",
+      "n_portfolios": null,
+      "sort": "Factors",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_5_Factors_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_5_Factors_CSV.zip"
+      ]
+    },
+    {
+      "title": "Fama/French Developed ex US 5 Factors [Daily]",
+      "files": [
+        "Developed_ex_US_5_Factors_Daily_TXT.zip",
+        "Developed_ex_US_5_Factors_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_5developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed ex US",
+      "frequency": "daily",
+      "n_portfolios": null,
+      "sort": "Factors",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_5_Factors_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_5_Factors_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "Fama/French European 5 Factors",
+      "files": [
+        "Europe_5_Factors_TXT.zip",
+        "Europe_5_Factors_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_5developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Europe",
+      "frequency": "monthly",
+      "n_portfolios": null,
+      "sort": "Factors",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_5_Factors_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_5_Factors_CSV.zip"
+      ]
+    },
+    {
+      "title": "Fama/French European 5 Factors [Daily]",
+      "files": [
+        "Europe_5_Factors_Daily_TXT.zip",
+        "Europe_5_Factors_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_5developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Europe",
+      "frequency": "daily",
+      "n_portfolios": null,
+      "sort": "Factors",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_5_Factors_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_5_Factors_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "Fama/French Japanese 5 Factors",
+      "files": [
+        "Japan_5_Factors_TXT.zip",
+        "Japan_5_Factors_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_5developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Japan",
+      "frequency": "monthly",
+      "n_portfolios": null,
+      "sort": "Factors",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_5_Factors_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_5_Factors_CSV.zip"
+      ]
+    },
+    {
+      "title": "Fama/French Japanese 5 Factors [Daily]",
+      "files": [
+        "Japan_5_Factors_Daily_TXT.zip",
+        "Japan_5_Factors_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_5developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Japan",
+      "frequency": "daily",
+      "n_portfolios": null,
+      "sort": "Factors",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_5_Factors_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_5_Factors_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "Fama/French Asia Pacific ex Japan 5 Factors",
+      "files": [
+        "Asia_Pacific_ex_Japan_5_Factors_TXT.zip",
+        "Asia_Pacific_ex_Japan_5_Factors_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_5developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Asia Pacific ex Japan",
+      "frequency": "monthly",
+      "n_portfolios": null,
+      "sort": "Factors",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_5_Factors_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_5_Factors_CSV.zip"
+      ]
+    },
+    {
+      "title": "Fama/French Asia Pacific ex Japan 5 Factors [Daily]",
+      "files": [
+        "Asia_Pacific_ex_Japan_5_Factors_Daily_TXT.zip",
+        "Asia_Pacific_ex_Japan_5_Factors_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_5developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Asia Pacific ex Japan",
+      "frequency": "daily",
+      "n_portfolios": null,
+      "sort": "Factors",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_5_Factors_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_5_Factors_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "Fama/French North American 5 Factors",
+      "files": [
+        "North_America_5_Factors_TXT.zip",
+        "North_America_5_Factors_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_5developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "North America",
+      "frequency": "monthly",
+      "n_portfolios": null,
+      "sort": "Factors",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_5_Factors_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_5_Factors_CSV.zip"
+      ]
+    },
+    {
+      "title": "Fama/French North American 5 Factors [Daily]",
+      "files": [
+        "North_America_5_Factors_Daily_TXT.zip",
+        "North_America_5_Factors_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_5developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "North America",
+      "frequency": "daily",
+      "n_portfolios": null,
+      "sort": "Factors",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_5_Factors_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_5_Factors_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "Developed Momentum Factor (Mom)",
+      "files": [
+        "Developed_Mom_Factor_TXT.zip",
+        "Developed_Mom_Factor_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_developed_mom.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed",
+      "frequency": "monthly",
+      "n_portfolios": null,
+      "sort": "Factors (Mom)",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_Mom_Factor_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_Mom_Factor_CSV.zip"
+      ]
+    },
+    {
+      "title": "Developed Momentum Factor (Mom) [Daily]",
+      "files": [
+        "Developed_Mom_Factor_Daily_TXT.zip",
+        "Developed_Mom_Factor_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_developed_daily_mom.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed",
+      "frequency": "daily",
+      "n_portfolios": null,
+      "sort": "Factors (Mom)",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_Mom_Factor_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_Mom_Factor_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "Developed ex US Momentum Factor (Mom)",
+      "files": [
+        "Developed_ex_US_Mom_Factor_TXT.zip",
+        "Developed_ex_US_Mom_Factor_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_developed_mom.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed ex US",
+      "frequency": "monthly",
+      "n_portfolios": null,
+      "sort": "Factors (Mom)",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_Mom_Factor_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_Mom_Factor_CSV.zip"
+      ]
+    },
+    {
+      "title": "Developed ex US Momentum Factor (Mom) [Daily]",
+      "files": [
+        "Developed_ex_US_Mom_Factor_Daily_TXT.zip",
+        "Developed_ex_US_Mom_Factor_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_developed_daily_mom.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed ex US",
+      "frequency": "daily",
+      "n_portfolios": null,
+      "sort": "Factors (Mom)",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_Mom_Factor_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_Mom_Factor_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "European Momentum Factor (Mom)",
+      "files": [
+        "Europe_Mom_Factor_TXT.zip",
+        "Europe_Mom_Factor_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_developed_mom.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Europe",
+      "frequency": "monthly",
+      "n_portfolios": null,
+      "sort": "Factors (Mom)",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_Mom_Factor_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_Mom_Factor_CSV.zip"
+      ]
+    },
+    {
+      "title": "European Momentum Factor (Mom) [Daily]",
+      "files": [
+        "Europe_Mom_Factor_Daily_TXT.zip",
+        "Europe_Mom_Factor_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_developed_daily_mom.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Europe",
+      "frequency": "daily",
+      "n_portfolios": null,
+      "sort": "Factors (Mom)",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_Mom_Factor_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_Mom_Factor_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "Japanese Momentum Factor (Mom)",
+      "files": [
+        "Japan_Mom_Factor_TXT.zip",
+        "Japan_Mom_Factor_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_developed_mom.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Japan",
+      "frequency": "monthly",
+      "n_portfolios": null,
+      "sort": "Factors (Mom)",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_Mom_Factor_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_Mom_Factor_CSV.zip"
+      ]
+    },
+    {
+      "title": "Japanese Momentum Factor (Mom) [Daily]",
+      "files": [
+        "Japan_Mom_Factor_Daily_TXT.zip",
+        "Japan_Mom_Factor_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_developed_daily_mom.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Japan",
+      "frequency": "daily",
+      "n_portfolios": null,
+      "sort": "Factors (Mom)",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_Mom_Factor_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_Mom_Factor_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "Asia Pacific ex Japan Momentum Factor (Mom)",
+      "files": [
+        "Asia_Pacific_ex_Japan_MOM_Factor_TXT.zip",
+        "Asia_Pacific_ex_Japan_MOM_Factor_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_developed_mom.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Asia Pacific ex Japan",
+      "frequency": "monthly",
+      "n_portfolios": null,
+      "sort": "Factors (Mom)",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_MOM_Factor_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_MOM_Factor_CSV.zip"
+      ]
+    },
+    {
+      "title": "Asia Pacific ex Japan Momentum Factor (Mom) [Daily]",
+      "files": [
+        "Asia_Pacific_ex_Japan_MOM_Factor_Daily_TXT.zip",
+        "Asia_Pacific_ex_Japan_MOM_Factor_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_developed_daily_mom.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Asia Pacific ex Japan",
+      "frequency": "daily",
+      "n_portfolios": null,
+      "sort": "Factors (Mom)",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_MOM_Factor_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_MOM_Factor_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "North American Momentum Factor (Mom)",
+      "files": [
+        "North_America_Mom_Factor_TXT.zip",
+        "North_America_Mom_Factor_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_developed_mom.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "North America",
+      "frequency": "monthly",
+      "n_portfolios": null,
+      "sort": "Factors (Mom)",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_Mom_Factor_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_Mom_Factor_CSV.zip"
+      ]
+    },
+    {
+      "title": "North American Momentum Factor (Mom) [Daily]",
+      "files": [
+        "North_America_Mom_Factor_Daily_TXT.zip",
+        "North_America_Mom_Factor_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_developed_daily_mom.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "North America",
+      "frequency": "daily",
+      "n_portfolios": null,
+      "sort": "Factors (Mom)",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_Mom_Factor_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_Mom_Factor_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 Developed Portfolios Formed on Size and Book-to-Market (2 x 3)",
+      "files": [
+        "Developed_6_Portfolios_ME_BE-ME_TXT.zip",
+        "Developed_6_Portfolios_ME_BE-ME_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed",
+      "frequency": "monthly",
+      "n_portfolios": 6,
+      "sort": "Size x B/M",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_6_Portfolios_ME_BE-ME_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_6_Portfolios_ME_BE-ME_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 Developed Portfolios Formed on Size and Book-to-Market (2 x 3) [Daily]",
+      "files": [
+        "Developed_6_Portfolios_ME_BE-ME_daily_TXT.zip",
+        "Developed_6_Portfolios_ME_BE-ME_daily_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed",
+      "frequency": "daily",
+      "n_portfolios": 6,
+      "sort": "Size x B/M",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_6_Portfolios_ME_BE-ME_daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_6_Portfolios_ME_BE-ME_daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 Developed ex US Portfolios Formed on Size and Book-to-Market (2 x 3)",
+      "files": [
+        "Developed_ex_US_6_Portfolios_ME_BE-ME_TXT.zip",
+        "Developed_ex_US_6_Portfolios_ME_BE-ME_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed ex US",
+      "frequency": "monthly",
+      "n_portfolios": 6,
+      "sort": "Size x B/M",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_6_Portfolios_ME_BE-ME_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_6_Portfolios_ME_BE-ME_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 Developed ex US Portfolios Formed on Size and Book-to-Market (2 x 3) [Daily]",
+      "files": [
+        "Developed_ex_US_6_Portfolios_ME_BE-ME_daily_TXT.zip",
+        "Developed_ex_US_6_Portfolios_ME_BE-ME_daily_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed ex US",
+      "frequency": "daily",
+      "n_portfolios": 6,
+      "sort": "Size x B/M",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_6_Portfolios_ME_BE-ME_daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_6_Portfolios_ME_BE-ME_daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 European Portfolios Formed on Size and Book-to-Market (2 x 3)",
+      "files": [
+        "Europe_6_Portfolios_ME_BE-ME_TXT.zip",
+        "Europe_6_Portfolios_ME_BE-ME_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Europe",
+      "frequency": "monthly",
+      "n_portfolios": 6,
+      "sort": "Size x B/M",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_6_Portfolios_ME_BE-ME_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_6_Portfolios_ME_BE-ME_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 European Portfolios Formed on Size and Book-to-Market (2 x 3) [Daily]",
+      "files": [
+        "Europe_6_Portfolios_ME_BE-ME_daily_TXT.zip",
+        "Europe_6_Portfolios_ME_BE-ME_daily_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Europe",
+      "frequency": "daily",
+      "n_portfolios": 6,
+      "sort": "Size x B/M",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_6_Portfolios_ME_BE-ME_daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_6_Portfolios_ME_BE-ME_daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 Japanese Portfolios Formed on Size and Book-to-Market (2 x 3)",
+      "files": [
+        "Japan_6_Portfolios_ME_BE-ME_TXT.zip",
+        "Japan_6_Portfolios_ME_BE-ME_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Japan",
+      "frequency": "monthly",
+      "n_portfolios": 6,
+      "sort": "Size x B/M",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_6_Portfolios_ME_BE-ME_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_6_Portfolios_ME_BE-ME_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 Japanese Portfolios Formed on Size and Book-to-Market (2 x 3) [Daily]",
+      "files": [
+        "Japan_6_Portfolios_ME_BE-ME_daily_TXT.zip",
+        "Japan_6_Portfolios_ME_BE-ME_daily_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Japan",
+      "frequency": "daily",
+      "n_portfolios": 6,
+      "sort": "Size x B/M",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_6_Portfolios_ME_BE-ME_daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_6_Portfolios_ME_BE-ME_daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 Asia Pacific ex Japan Portfolios Formed on Size and Book-to-Market (2 x 3)",
+      "files": [
+        "Asia_Pacific_ex_Japan_6_Portfolios_ME_BE-ME_TXT.zip",
+        "Asia_Pacific_ex_Japan_6_Portfolios_ME_BE-ME_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Asia Pacific ex Japan",
+      "frequency": "monthly",
+      "n_portfolios": 6,
+      "sort": "Size x B/M",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_6_Portfolios_ME_BE-ME_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_6_Portfolios_ME_BE-ME_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 Asia Pacific ex Japan Portfolios Formed on Size and Book-to-Market (2 x 3) [Daily]",
+      "files": [
+        "Asia_Pacific_ex_Japan_6_Portfolios_ME_BE-ME_daily_TXT.zip",
+        "Asia_Pacific_ex_Japan_6_Portfolios_ME_BE-ME_daily_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Asia Pacific ex Japan",
+      "frequency": "daily",
+      "n_portfolios": 6,
+      "sort": "Size x B/M",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_6_Portfolios_ME_BE-ME_daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_6_Portfolios_ME_BE-ME_daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 North American Portfolios Formed on Size and Book-to-Market (2 x 3)",
+      "files": [
+        "North_America_6_Portfolios_ME_BE-ME_TXT.zip",
+        "North_America_6_Portfolios_ME_BE-ME_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "North America",
+      "frequency": "monthly",
+      "n_portfolios": 6,
+      "sort": "Size x B/M",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_6_Portfolios_ME_BE-ME_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_6_Portfolios_ME_BE-ME_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 North American Portfolios Formed on Size and Book-to-Market (2 x 3) [Daily]",
+      "files": [
+        "North_America_6_Portfolios_ME_BE-ME_daily_TXT.zip",
+        "North_America_6_Portfolios_ME_BE-ME_daily_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "North America",
+      "frequency": "daily",
+      "n_portfolios": 6,
+      "sort": "Size x B/M",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_6_Portfolios_ME_BE-ME_daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_6_Portfolios_ME_BE-ME_daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 Developed Portfolios Formed on Size and Book-to-Market (5 x 5)",
+      "files": [
+        "Developed_25_Portfolios_ME_BE-ME_TXT.zip",
+        "Developed_25_Portfolios_ME_BE-ME_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed",
+      "frequency": "monthly",
+      "n_portfolios": 25,
+      "sort": "Size x B/M",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_25_Portfolios_ME_BE-ME_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_25_Portfolios_ME_BE-ME_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 Developed Portfolios Formed on Size and Book-to-Market (5 x 5) [Daily]",
+      "files": [
+        "Developed_25_Portfolios_ME_BE-ME_daily_TXT.zip",
+        "Developed_25_Portfolios_ME_BE-ME_daily_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed",
+      "frequency": "daily",
+      "n_portfolios": 25,
+      "sort": "Size x B/M",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_25_Portfolios_ME_BE-ME_daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_25_Portfolios_ME_BE-ME_daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 Developed ex US Portfolios Formed on Size and Book-to-Market (5 x 5)",
+      "files": [
+        "Developed_ex_US_25_Portfolios_ME_BE-ME_TXT.zip",
+        "Developed_ex_US_25_Portfolios_ME_BE-ME_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed ex US",
+      "frequency": "monthly",
+      "n_portfolios": 25,
+      "sort": "Size x B/M",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_25_Portfolios_ME_BE-ME_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_25_Portfolios_ME_BE-ME_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 Developed ex US Portfolios Formed on Size and Book-to-Market (5 x 5) [Daily]",
+      "files": [
+        "Developed_ex_US_25_Portfolios_ME_BE-ME_daily_TXT.zip",
+        "Developed_ex_US_25_Portfolios_ME_BE-ME_daily_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed ex US",
+      "frequency": "daily",
+      "n_portfolios": 25,
+      "sort": "Size x B/M",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_25_Portfolios_ME_BE-ME_daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_25_Portfolios_ME_BE-ME_daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 European Portfolios Formed on Size and Book-to-Market (5 x 5)",
+      "files": [
+        "Europe_25_Portfolios_ME_BE-ME_TXT.zip",
+        "Europe_25_Portfolios_ME_BE-ME_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Europe",
+      "frequency": "monthly",
+      "n_portfolios": 25,
+      "sort": "Size x B/M",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_25_Portfolios_ME_BE-ME_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_25_Portfolios_ME_BE-ME_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 European Portfolios Formed on Size and Book-to-Market (5 x 5) [Daily]",
+      "files": [
+        "Europe_25_Portfolios_ME_BE-ME_daily_TXT.zip",
+        "Europe_25_Portfolios_ME_BE-ME_daily_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Europe",
+      "frequency": "daily",
+      "n_portfolios": 25,
+      "sort": "Size x B/M",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_25_Portfolios_ME_BE-ME_daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_25_Portfolios_ME_BE-ME_daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 Japanese Portfolios Formed on Size and Book-to-Market (5 x 5)",
+      "files": [
+        "Japan_25_Portfolios_ME_BE-ME_TXT.zip",
+        "Japan_25_Portfolios_ME_BE-ME_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Japan",
+      "frequency": "monthly",
+      "n_portfolios": 25,
+      "sort": "Size x B/M",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_25_Portfolios_ME_BE-ME_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_25_Portfolios_ME_BE-ME_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 Japanese Portfolios Formed on Size and Book-to-Market (5 x 5) [Daily]",
+      "files": [
+        "Japan_25_Portfolios_ME_BE-ME_daily_TXT.zip",
+        "Japan_25_Portfolios_ME_BE-ME_daily_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Japan",
+      "frequency": "daily",
+      "n_portfolios": 25,
+      "sort": "Size x B/M",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_25_Portfolios_ME_BE-ME_daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_25_Portfolios_ME_BE-ME_daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 Asia Pacific ex Japan Portfolios Formed on Size and Book-to-Market (5 x 5)",
+      "files": [
+        "Asia_Pacific_ex_Japan_25_Portfolios_ME_BE-ME_TXT.zip",
+        "Asia_Pacific_ex_Japan_25_Portfolios_ME_BE-ME_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Asia Pacific ex Japan",
+      "frequency": "monthly",
+      "n_portfolios": 25,
+      "sort": "Size x B/M",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_25_Portfolios_ME_BE-ME_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_25_Portfolios_ME_BE-ME_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 Asia Pacific ex Japan Portfolios Formed on Size and Book-to-Market (5 x 5) [Daily]",
+      "files": [
+        "Asia_Pacific_ex_Japan_25_Portfolios_ME_BE-ME_daily_TXT.zip",
+        "Asia_Pacific_ex_Japan_25_Portfolios_ME_BE-ME_daily_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Asia Pacific ex Japan",
+      "frequency": "daily",
+      "n_portfolios": 25,
+      "sort": "Size x B/M",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_25_Portfolios_ME_BE-ME_daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_25_Portfolios_ME_BE-ME_daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 North American Portfolios Formed on Size and Book-to-Market (5 x 5)",
+      "files": [
+        "North_America_25_Portfolios_ME_BE-ME_TXT.zip",
+        "North_America_25_Portfolios_ME_BE-ME_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "North America",
+      "frequency": "monthly",
+      "n_portfolios": 25,
+      "sort": "Size x B/M",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_25_Portfolios_ME_BE-ME_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_25_Portfolios_ME_BE-ME_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 North American Portfolios Formed on Size and Book-to-Market (5 x 5) [Daily]",
+      "files": [
+        "North_America_25_Portfolios_ME_BE-ME_daily_TXT.zip",
+        "North_America_25_Portfolios_ME_BE-ME_daily_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "North America",
+      "frequency": "daily",
+      "n_portfolios": 25,
+      "sort": "Size x B/M",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_25_Portfolios_ME_BE-ME_daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_25_Portfolios_ME_BE-ME_daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 Developed Portfolios Formed on Size and Operating Profitability (2 x 3)",
+      "files": [
+        "Developed_6_Portfolios_ME_OP_TXT.zip",
+        "Developed_6_Portfolios_ME_OP_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_profitability_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed",
+      "frequency": "monthly",
+      "n_portfolios": 6,
+      "sort": "Size x OP",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_6_Portfolios_ME_OP_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_6_Portfolios_ME_OP_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 Developed Portfolios Formed on Size and Operating Profitability (2 x 3) [Daily]",
+      "files": [
+        "Developed_6_Portfolios_ME_OP_Daily_TXT.zip",
+        "Developed_6_Portfolios_ME_OP_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_profitability_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed",
+      "frequency": "daily",
+      "n_portfolios": 6,
+      "sort": "Size x OP",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_6_Portfolios_ME_OP_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_6_Portfolios_ME_OP_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 Developed ex US Portfolios Formed on Size and Operating Profitability (2 x 3)",
+      "files": [
+        "Developed_ex_US_6_Portfolios_ME_OP_TXT.zip",
+        "Developed_ex_US_6_Portfolios_ME_OP_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_profitability_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed ex US",
+      "frequency": "monthly",
+      "n_portfolios": 6,
+      "sort": "Size x OP",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_6_Portfolios_ME_OP_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_6_Portfolios_ME_OP_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 Developed ex US Portfolios Formed on Size and Operating Profitability (2 x 3) [Daily]",
+      "files": [
+        "Developed_ex_US_6_Portfolios_ME_OP_Daily_TXT.zip",
+        "Developed_ex_US_6_Portfolios_ME_OP_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_profitability_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed ex US",
+      "frequency": "daily",
+      "n_portfolios": 6,
+      "sort": "Size x OP",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_6_Portfolios_ME_OP_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_6_Portfolios_ME_OP_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 European Portfolios Formed on Size and Operating Profitability (2 x 3)",
+      "files": [
+        "Europe_6_Portfolios_ME_OP_TXT.zip",
+        "Europe_6_Portfolios_ME_OP_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_profitability_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Europe",
+      "frequency": "monthly",
+      "n_portfolios": 6,
+      "sort": "Size x OP",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_6_Portfolios_ME_OP_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_6_Portfolios_ME_OP_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 European Portfolios Formed on Size and Operating Profitability (2 x 3) [Daily]",
+      "files": [
+        "Europe_6_Portfolios_ME_OP_Daily_TXT.zip",
+        "Europe_6_Portfolios_ME_OP_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_profitability_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Europe",
+      "frequency": "daily",
+      "n_portfolios": 6,
+      "sort": "Size x OP",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_6_Portfolios_ME_OP_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_6_Portfolios_ME_OP_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 Japanese Portfolios Formed on Size and Operating Profitability (2 x 3)",
+      "files": [
+        "Japan_6_Portfolios_ME_OP_TXT.zip",
+        "Japan_6_Portfolios_ME_OP_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_profitability_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Japan",
+      "frequency": "monthly",
+      "n_portfolios": 6,
+      "sort": "Size x OP",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_6_Portfolios_ME_OP_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_6_Portfolios_ME_OP_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 Japanese Portfolios Formed on Size and Operating Profitability (2 x 3) [Daily]",
+      "files": [
+        "Japan_6_Portfolios_ME_OP_Daily_TXT.zip",
+        "Japan_6_Portfolios_ME_OP_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_profitability_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Japan",
+      "frequency": "daily",
+      "n_portfolios": 6,
+      "sort": "Size x OP",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_6_Portfolios_ME_OP_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_6_Portfolios_ME_OP_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 Asia Pacific ex Japan Portfolios Formed on Size and Operating Profitability (2 x 3)",
+      "files": [
+        "Asia_Pacific_ex_Japan_6_Portfolios_ME_OP_TXT.zip",
+        "Asia_Pacific_ex_Japan_6_Portfolios_ME_OP_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_profitability_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Asia Pacific ex Japan",
+      "frequency": "monthly",
+      "n_portfolios": 6,
+      "sort": "Size x OP",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_6_Portfolios_ME_OP_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_6_Portfolios_ME_OP_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 Asia Pacific ex Japan Portfolios Formed on Size and Operating Profitability (2 x 3) [Daily]",
+      "files": [
+        "Asia_Pacific_ex_Japan_6_Portfolios_ME_OP_Daily_TXT.zip",
+        "Asia_Pacific_ex_Japan_6_Portfolios_ME_OP_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_profitability_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Asia Pacific ex Japan",
+      "frequency": "daily",
+      "n_portfolios": 6,
+      "sort": "Size x OP",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_6_Portfolios_ME_OP_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_6_Portfolios_ME_OP_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 North American Portfolios Formed on Size and Operating Profitability (2 x 3)",
+      "files": [
+        "North_America_6_Portfolios_ME_OP_TXT.zip",
+        "North_America_6_Portfolios_ME_OP_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_profitability_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "North America",
+      "frequency": "monthly",
+      "n_portfolios": 6,
+      "sort": "Size x OP",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_6_Portfolios_ME_OP_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_6_Portfolios_ME_OP_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 North American Portfolios Formed on Size and Operating Profitability (2 x 3) [Daily]",
+      "files": [
+        "North_America_6_Portfolios_ME_OP_Daily_TXT.zip",
+        "North_America_6_Portfolios_ME_OP_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_profitability_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "North America",
+      "frequency": "daily",
+      "n_portfolios": 6,
+      "sort": "Size x OP",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_6_Portfolios_ME_OP_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_6_Portfolios_ME_OP_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 Developed Portfolios Formed on Size and Operating Profitability (5 x 5)",
+      "files": [
+        "Developed_25_Portfolios_ME_OP_TXT.zip",
+        "Developed_25_Portfolios_ME_OP_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_profitability_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed",
+      "frequency": "monthly",
+      "n_portfolios": 25,
+      "sort": "Size x OP",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_25_Portfolios_ME_OP_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_25_Portfolios_ME_OP_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 Developed Portfolios Formed on Size and Operating Profitability (5 x 5) [Daily]",
+      "files": [
+        "Developed_25_Portfolios_ME_OP_Daily_TXT.zip",
+        "Developed_25_Portfolios_ME_OP_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_profitability_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed",
+      "frequency": "daily",
+      "n_portfolios": 25,
+      "sort": "Size x OP",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_25_Portfolios_ME_OP_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_25_Portfolios_ME_OP_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 Developed ex US Portfolios Formed on Size and Operating Profitability (5 x 5)",
+      "files": [
+        "Developed_ex_US_25_Portfolios_ME_OP_TXT.zip",
+        "Developed_ex_US_25_Portfolios_ME_OP_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_profitability_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed ex US",
+      "frequency": "monthly",
+      "n_portfolios": 25,
+      "sort": "Size x OP",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_25_Portfolios_ME_OP_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_25_Portfolios_ME_OP_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 Developed ex US Portfolios Formed on Size and Operating Profitability (5 x 5) [Daily]",
+      "files": [
+        "Developed_ex_US_25_Portfolios_ME_OP_Daily_TXT.zip",
+        "Developed_ex_US_25_Portfolios_ME_OP_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_profitability_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed ex US",
+      "frequency": "daily",
+      "n_portfolios": 25,
+      "sort": "Size x OP",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_25_Portfolios_ME_OP_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_25_Portfolios_ME_OP_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 European Portfolios Formed on Size and Operating Profitability (5 x 5)",
+      "files": [
+        "Europe_25_Portfolios_ME_OP_TXT.zip",
+        "Europe_25_Portfolios_ME_OP_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_profitability_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Europe",
+      "frequency": "monthly",
+      "n_portfolios": 25,
+      "sort": "Size x OP",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_25_Portfolios_ME_OP_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_25_Portfolios_ME_OP_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 European Portfolios Formed on Size and Operating Profitability (5 x 5) [Daily]",
+      "files": [
+        "Europe_25_Portfolios_ME_OP_Daily_TXT.zip",
+        "Europe_25_Portfolios_ME_OP_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_profitability_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Europe",
+      "frequency": "daily",
+      "n_portfolios": 25,
+      "sort": "Size x OP",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_25_Portfolios_ME_OP_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_25_Portfolios_ME_OP_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 Japanese Portfolios Formed on Size and Operating Profitability (5 x 5)",
+      "files": [
+        "Japan_25_Portfolios_ME_OP_TXT.zip",
+        "Japan_25_Portfolios_ME_OP_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_profitability_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Japan",
+      "frequency": "monthly",
+      "n_portfolios": 25,
+      "sort": "Size x OP",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_25_Portfolios_ME_OP_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_25_Portfolios_ME_OP_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 Japanese Portfolios Formed on Size and Operating Profitability (5 x 5) [Daily]",
+      "files": [
+        "Japan_25_Portfolios_ME_OP_Daily_TXT.zip",
+        "Japan_25_Portfolios_ME_OP_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_profitability_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Japan",
+      "frequency": "daily",
+      "n_portfolios": 25,
+      "sort": "Size x OP",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_25_Portfolios_ME_OP_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_25_Portfolios_ME_OP_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 Asia Pacific ex Japan Portfolios Formed on Size and Operating Profitability (5 x 5)",
+      "files": [
+        "Asia_Pacific_ex_Japan_25_Portfolios_ME_OP_TXT.zip",
+        "Asia_Pacific_ex_Japan_25_Portfolios_ME_OP_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_profitability_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Asia Pacific ex Japan",
+      "frequency": "monthly",
+      "n_portfolios": 25,
+      "sort": "Size x OP",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_25_Portfolios_ME_OP_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_25_Portfolios_ME_OP_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 Asia Pacific ex Japan Portfolios Formed on Size and Operating Profitability (5 x 5) [Daily]",
+      "files": [
+        "Asia_Pacific_ex_Japan_25_Portfolios_ME_OP_Daily_TXT.zip",
+        "Asia_Pacific_ex_Japan_25_Portfolios_ME_OP_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_profitability_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Asia Pacific ex Japan",
+      "frequency": "daily",
+      "n_portfolios": 25,
+      "sort": "Size x OP",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_25_Portfolios_ME_OP_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_25_Portfolios_ME_OP_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 North American Portfolios Formed on Size and Operating Profitability (5 x 5)",
+      "files": [
+        "North_America_25_Portfolios_ME_OP_TXT.zip",
+        "North_America_25_Portfolios_ME_OP_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_profitability_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "North America",
+      "frequency": "monthly",
+      "n_portfolios": 25,
+      "sort": "Size x OP",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_25_Portfolios_ME_OP_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_25_Portfolios_ME_OP_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 North American Portfolios Formed on Size and Operating Profitability (5 x 5) [Daily]",
+      "files": [
+        "North_America_25_Portfolios_ME_OP_Daily_TXT.zip",
+        "North_America_25_Portfolios_ME_OP_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_profitability_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "North America",
+      "frequency": "daily",
+      "n_portfolios": 25,
+      "sort": "Size x OP",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_25_Portfolios_ME_OP_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_25_Portfolios_ME_OP_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 Developed Portfolios Formed on Size and Investment (2 x 3)",
+      "files": [
+        "Developed_6_Portfolios_ME_INV_TXT.zip",
+        "Developed_6_Portfolios_ME_INV_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_investment_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed",
+      "frequency": "monthly",
+      "n_portfolios": 6,
+      "sort": "Size x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_6_Portfolios_ME_INV_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_6_Portfolios_ME_INV_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 Developed Portfolios Formed on Size and Investment (2 x 3) [Daily]",
+      "files": [
+        "Developed_6_Portfolios_ME_INV_Daily_TXT.zip",
+        "Developed_6_Portfolios_ME_INV_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_investment_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed",
+      "frequency": "daily",
+      "n_portfolios": 6,
+      "sort": "Size x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_6_Portfolios_ME_INV_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_6_Portfolios_ME_INV_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 Developed ex US Portfolios Formed on Size and Investment (2 x 3)",
+      "files": [
+        "Developed_ex_US_6_Portfolios_ME_INV_TXT.zip",
+        "Developed_ex_US_6_Portfolios_ME_INV_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_investment_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed ex US",
+      "frequency": "monthly",
+      "n_portfolios": 6,
+      "sort": "Size x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_6_Portfolios_ME_INV_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_6_Portfolios_ME_INV_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 Developed ex US Portfolios Formed on Size and Investment (2 x 3) [Daily]",
+      "files": [
+        "Developed_ex_US_6_Portfolios_ME_INV_Daily_TXT.zip",
+        "Developed_ex_US_6_Portfolios_ME_INV_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_investment_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed ex US",
+      "frequency": "daily",
+      "n_portfolios": 6,
+      "sort": "Size x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_6_Portfolios_ME_INV_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_6_Portfolios_ME_INV_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 European Portfolios Formed on Size and Investment (2 x 3)",
+      "files": [
+        "Europe_6_Portfolios_ME_INV_TXT.zip",
+        "Europe_6_Portfolios_ME_INV_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_investment_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Europe",
+      "frequency": "monthly",
+      "n_portfolios": 6,
+      "sort": "Size x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_6_Portfolios_ME_INV_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_6_Portfolios_ME_INV_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 European Portfolios Formed on Size and Investment (2 x 3) [Daily]",
+      "files": [
+        "Europe_6_Portfolios_ME_INV_Daily_TXT.zip",
+        "Europe_6_Portfolios_ME_INV_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_investment_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Europe",
+      "frequency": "daily",
+      "n_portfolios": 6,
+      "sort": "Size x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_6_Portfolios_ME_INV_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_6_Portfolios_ME_INV_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 Japanese Portfolios Formed on Size and Investment (2 x 3)",
+      "files": [
+        "Japan_6_Portfolios_ME_INV_TXT.zip",
+        "Japan_6_Portfolios_ME_INV_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_investment_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Japan",
+      "frequency": "monthly",
+      "n_portfolios": 6,
+      "sort": "Size x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_6_Portfolios_ME_INV_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_6_Portfolios_ME_INV_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 Japanese Portfolios Formed on Size and Investment (2 x 3) [Daily]",
+      "files": [
+        "Japan_6_Portfolios_ME_INV_Daily_TXT.zip",
+        "Japan_6_Portfolios_ME_INV_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_investment_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Japan",
+      "frequency": "daily",
+      "n_portfolios": 6,
+      "sort": "Size x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_6_Portfolios_ME_INV_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_6_Portfolios_ME_INV_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 Asia Pacific ex Japan Portfolios Formed on Size and Investment (2 x 3)",
+      "files": [
+        "Asia_Pacific_ex_Japan_6_Portfolios_ME_INV_TXT.zip",
+        "Asia_Pacific_ex_Japan_6_Portfolios_ME_INV_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_investment_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Asia Pacific ex Japan",
+      "frequency": "monthly",
+      "n_portfolios": 6,
+      "sort": "Size x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_6_Portfolios_ME_INV_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_6_Portfolios_ME_INV_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 Asia Pacific ex Japan Portfolios Formed on Size and Investment (2 x 3) [Daily]",
+      "files": [
+        "Asia_Pacific_ex_Japan_6_Portfolios_ME_INV_Daily_TXT.zip",
+        "Asia_Pacific_ex_Japan_6_Portfolios_ME_INV_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_investment_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Asia Pacific ex Japan",
+      "frequency": "daily",
+      "n_portfolios": 6,
+      "sort": "Size x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_6_Portfolios_ME_INV_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_6_Portfolios_ME_INV_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 North American Portfolios Formed on Size and Investment (2 x 3)",
+      "files": [
+        "North_America_6_Portfolios_ME_INV_TXT.zip",
+        "North_America_6_Portfolios_ME_INV_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_investment_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "North America",
+      "frequency": "monthly",
+      "n_portfolios": 6,
+      "sort": "Size x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_6_Portfolios_ME_INV_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_6_Portfolios_ME_INV_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 North American Portfolios Formed on Size and Investment (2 x 3) [Daily]",
+      "files": [
+        "North_America_6_Portfolios_ME_INV_Daily_TXT.zip",
+        "North_America_6_Portfolios_ME_INV_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_investment_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "North America",
+      "frequency": "daily",
+      "n_portfolios": 6,
+      "sort": "Size x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_6_Portfolios_ME_INV_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_6_Portfolios_ME_INV_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 Developed Portfolios Formed on Size and Investment (5 x 5)",
+      "files": [
+        "Developed_25_Portfolios_ME_INV_TXT.zip",
+        "Developed_25_Portfolios_ME_INV_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_investment_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed",
+      "frequency": "monthly",
+      "n_portfolios": 25,
+      "sort": "Size x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_25_Portfolios_ME_INV_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_25_Portfolios_ME_INV_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 Developed Portfolios Formed on Size and Investment (5 x 5) [Daily]",
+      "files": [
+        "Developed_25_Portfolios_ME_INV_Daily_TXT.zip",
+        "Developed_25_Portfolios_ME_INV_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_investment_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed",
+      "frequency": "daily",
+      "n_portfolios": 25,
+      "sort": "Size x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_25_Portfolios_ME_INV_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_25_Portfolios_ME_INV_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 Developed ex US Portfolios Formed on Size and Investment (5 x 5)",
+      "files": [
+        "Developed_ex_US_25_Portfolios_ME_INV_TXT.zip",
+        "Developed_ex_US_25_Portfolios_ME_INV_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_investment_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed ex US",
+      "frequency": "monthly",
+      "n_portfolios": 25,
+      "sort": "Size x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_25_Portfolios_ME_INV_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_25_Portfolios_ME_INV_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 Developed ex US Portfolios Formed on Size and Investment (5 x 5) [Daily]",
+      "files": [
+        "Developed_ex_US_25_Portfolios_ME_INV_Daily_TXT.zip",
+        "Developed_ex_US_25_Portfolios_ME_INV_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_investment_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed ex US",
+      "frequency": "daily",
+      "n_portfolios": 25,
+      "sort": "Size x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_25_Portfolios_ME_INV_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_25_Portfolios_ME_INV_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 European Portfolios Formed on Size and Investment (5 x 5)",
+      "files": [
+        "Europe_25_Portfolios_ME_INV_TXT.zip",
+        "Europe_25_Portfolios_ME_INV_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_investment_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Europe",
+      "frequency": "monthly",
+      "n_portfolios": 25,
+      "sort": "Size x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_25_Portfolios_ME_INV_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_25_Portfolios_ME_INV_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 European Portfolios Formed on Size and Investment (5 x 5) [Daily]",
+      "files": [
+        "Europe_25_Portfolios_ME_INV_Daily_TXT.zip",
+        "Europe_25_Portfolios_ME_INV_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_investment_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Europe",
+      "frequency": "daily",
+      "n_portfolios": 25,
+      "sort": "Size x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_25_Portfolios_ME_INV_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_25_Portfolios_ME_INV_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 Japanese Portfolios Formed on Size and Investment (5 x 5)",
+      "files": [
+        "Japan_25_Portfolios_ME_INV_TXT.zip",
+        "Japan_25_Portfolios_ME_INV_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_investment_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Japan",
+      "frequency": "monthly",
+      "n_portfolios": 25,
+      "sort": "Size x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_25_Portfolios_ME_INV_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_25_Portfolios_ME_INV_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 Japanese Portfolios Formed on Size and Investment (5 x 5) [Daily]",
+      "files": [
+        "Japan_25_Portfolios_ME_INV_Daily_TXT.zip",
+        "Japan_25_Portfolios_ME_INV_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_investment_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Japan",
+      "frequency": "daily",
+      "n_portfolios": 25,
+      "sort": "Size x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_25_Portfolios_ME_INV_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_25_Portfolios_ME_INV_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 Asia Pacific ex Japan Portfolios Formed on Size and Investment (5 x 5)",
+      "files": [
+        "Asia_Pacific_ex_Japan_25_Portfolios_ME_INV_TXT.zip",
+        "Asia_Pacific_ex_Japan_25_Portfolios_ME_INV_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_investment_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Asia Pacific ex Japan",
+      "frequency": "monthly",
+      "n_portfolios": 25,
+      "sort": "Size x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_25_Portfolios_ME_INV_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_25_Portfolios_ME_INV_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 Asia Pacific ex Japan Portfolios Formed on Size and Investment (5 x 5) [Daily]",
+      "files": [
+        "Asia_Pacific_ex_Japan_25_Portfolios_ME_INV_Daily_TXT.zip",
+        "Asia_Pacific_ex_Japan_25_Portfolios_ME_INV_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_investment_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Asia Pacific ex Japan",
+      "frequency": "daily",
+      "n_portfolios": 25,
+      "sort": "Size x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_25_Portfolios_ME_INV_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_25_Portfolios_ME_INV_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 North American Portfolios Formed on Size and Investment (5 x 5)",
+      "files": [
+        "North_America_25_Portfolios_ME_INV_TXT.zip",
+        "North_America_25_Portfolios_ME_INV_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_investment_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "North America",
+      "frequency": "monthly",
+      "n_portfolios": 25,
+      "sort": "Size x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_25_Portfolios_ME_INV_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_25_Portfolios_ME_INV_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 North American Portfolios Formed on Size and Investment (5 x 5) [Daily]",
+      "files": [
+        "North_America_25_Portfolios_ME_INV_Daily_TXT.zip",
+        "North_America_25_Portfolios_ME_INV_Daily_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_investment_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "North America",
+      "frequency": "daily",
+      "n_portfolios": 25,
+      "sort": "Size x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_25_Portfolios_ME_INV_Daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_25_Portfolios_ME_INV_Daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 Developed Portfolios Formed on Size and Momentum (2 x 3)",
+      "files": [
+        "Developed_6_Portfolios_ME_Prior_12_2_TXT.zip",
+        "Developed_6_Portfolios_ME_Prior_12_2_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_momentum_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed",
+      "frequency": "monthly",
+      "n_portfolios": 6,
+      "sort": "Size x Mom",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_6_Portfolios_ME_Prior_12_2_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_6_Portfolios_ME_Prior_12_2_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 Developed Portfolios Formed on Size and Momentum (2 x 3) [Daily]",
+      "files": [
+        "Developed_6_Portfolios_ME_Prior_250_20_daily_TXT.zip",
+        "Developed_6_Portfolios_ME_Prior_250_20_daily_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_daily_momentum_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed",
+      "frequency": "daily",
+      "n_portfolios": 6,
+      "sort": "Size x Mom",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_6_Portfolios_ME_Prior_250_20_daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_6_Portfolios_ME_Prior_250_20_daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 Developed ex US Portfolios Formed on Size and Momentum (2 x 3)",
+      "files": [
+        "Developed_ex_US_6_Portfolios_ME_Prior_12_2_TXT.zip",
+        "Developed_ex_US_6_Portfolios_ME_Prior_12_2_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_momentum_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed ex US",
+      "frequency": "monthly",
+      "n_portfolios": 6,
+      "sort": "Size x Mom",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_6_Portfolios_ME_Prior_12_2_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_6_Portfolios_ME_Prior_12_2_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 Developed ex US Portfolios Formed on Size and Momentum (2 x 3) [Daily]",
+      "files": [
+        "Developed_ex_US_6_Portfolios_ME_Prior_250_20_daily_TXT.zip",
+        "Developed_ex_US_6_Portfolios_ME_Prior_250_20_daily_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_daily_momentum_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed ex US",
+      "frequency": "daily",
+      "n_portfolios": 6,
+      "sort": "Size x Mom",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_6_Portfolios_ME_Prior_250_20_daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_6_Portfolios_ME_Prior_250_20_daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 European Portfolios Formed on Size and Momentum (2 x 3)",
+      "files": [
+        "Europe_6_Portfolios_ME_Prior_12_2_TXT.zip",
+        "Europe_6_Portfolios_ME_Prior_12_2_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_momentum_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Europe",
+      "frequency": "monthly",
+      "n_portfolios": 6,
+      "sort": "Size x Mom",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_6_Portfolios_ME_Prior_12_2_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_6_Portfolios_ME_Prior_12_2_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 European Portfolios Formed on Size and Momentum (2 x 3) [Daily]",
+      "files": [
+        "Europe_6_Portfolios_ME_Prior_250_20_daily_TXT.zip",
+        "Europe_6_Portfolios_ME_Prior_250_20_daily_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_daily_momentum_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Europe",
+      "frequency": "daily",
+      "n_portfolios": 6,
+      "sort": "Size x Mom",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_6_Portfolios_ME_Prior_250_20_daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_6_Portfolios_ME_Prior_250_20_daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 Japanese Portfolios Formed on Size and Momentum (2 x 3)",
+      "files": [
+        "Japan_6_Portfolios_ME_Prior_12_2_TXT.zip",
+        "Japan_6_Portfolios_ME_Prior_12_2_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_momentum_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Japan",
+      "frequency": "monthly",
+      "n_portfolios": 6,
+      "sort": "Size x Mom",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_6_Portfolios_ME_Prior_12_2_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_6_Portfolios_ME_Prior_12_2_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 Japanese Portfolios Formed on Size and Momentum (2 x 3) [Daily]",
+      "files": [
+        "Japan_6_Portfolios_ME_Prior_250_20_daily_TXT.zip",
+        "Japan_6_Portfolios_ME_Prior_250_20_daily_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_daily_momentum_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Japan",
+      "frequency": "daily",
+      "n_portfolios": 6,
+      "sort": "Size x Mom",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_6_Portfolios_ME_Prior_250_20_daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_6_Portfolios_ME_Prior_250_20_daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 Asia Pacific ex Japan Portfolios Formed on Size and Momentum (2 x 3)",
+      "files": [
+        "Asia_Pacific_ex_Japan_6_Portfolios_ME_Prior_12_2_TXT.zip",
+        "Asia_Pacific_ex_Japan_6_Portfolios_ME_Prior_12_2_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_momentum_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Asia Pacific ex Japan",
+      "frequency": "monthly",
+      "n_portfolios": 6,
+      "sort": "Size x Mom",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_6_Portfolios_ME_Prior_12_2_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_6_Portfolios_ME_Prior_12_2_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 Asia Pacific ex Japan Portfolios Formed on Size and Momentum (2 x 3) [Daily]",
+      "files": [
+        "Asia_Pacific_ex_Japan_6_Portfolios_ME_Prior_250_20_daily_TXT.zip",
+        "Asia_Pacific_ex_Japan_6_Portfolios_ME_Prior_250_20_daily_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_daily_momentum_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Asia Pacific ex Japan",
+      "frequency": "daily",
+      "n_portfolios": 6,
+      "sort": "Size x Mom",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_6_Portfolios_ME_Prior_250_20_daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_6_Portfolios_ME_Prior_250_20_daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 North American Portfolios Formed on Size and Momentum (2 x 3)",
+      "files": [
+        "North_America_6_Portfolios_ME_Prior_12_2_TXT.zip",
+        "North_America_6_Portfolios_ME_Prior_12_2_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_momentum_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "North America",
+      "frequency": "monthly",
+      "n_portfolios": 6,
+      "sort": "Size x Mom",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_6_Portfolios_ME_Prior_12_2_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_6_Portfolios_ME_Prior_12_2_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 North American Portfolios Formed on Size and Momentum (2 x 3) [Daily]",
+      "files": [
+        "North_America_6_Portfolios_ME_Prior_250_20_daily_TXT.zip",
+        "North_America_6_Portfolios_ME_Prior_250_20_daily_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_daily_momentum_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "North America",
+      "frequency": "daily",
+      "n_portfolios": 6,
+      "sort": "Size x Mom",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_6_Portfolios_ME_Prior_250_20_daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_6_Portfolios_ME_Prior_250_20_daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 Developed Portfolios Formed on Size and Momentum (5 x 5)",
+      "files": [
+        "Developed_25_Portfolios_ME_Prior_12_2_TXT.zip",
+        "Developed_25_Portfolios_ME_Prior_12_2_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_momentum_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed",
+      "frequency": "monthly",
+      "n_portfolios": 25,
+      "sort": "Size x Mom",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_25_Portfolios_ME_Prior_12_2_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_25_Portfolios_ME_Prior_12_2_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 Developed Portfolios Formed on Size and Momentum (5 x 5) [Daily]",
+      "files": [
+        "Developed_25_Portfolios_ME_Prior_250_20_daily_TXT.zip",
+        "Developed_25_Portfolios_ME_Prior_250_20_daily_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_daily_momentum_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed",
+      "frequency": "daily",
+      "n_portfolios": 25,
+      "sort": "Size x Mom",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_25_Portfolios_ME_Prior_250_20_daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_25_Portfolios_ME_Prior_250_20_daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 Developed ex US Portfolios Formed on Size and Momentum (5 x 5)",
+      "files": [
+        "Developed_ex_US_25_Portfolios_ME_Prior_12_2_TXT.zip",
+        "Developed_ex_US_25_Portfolios_ME_Prior_12_2_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_momentum_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed ex US",
+      "frequency": "monthly",
+      "n_portfolios": 25,
+      "sort": "Size x Mom",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_25_Portfolios_ME_Prior_12_2_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_25_Portfolios_ME_Prior_12_2_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 Developed ex US Portfolios Formed on Size and Momentum (5 x 5) [Daily]",
+      "files": [
+        "Developed_ex_US_25_Portfolios_ME_Prior_250_20_daily_TXT.zip",
+        "Developed_ex_US_25_Portfolios_ME_Prior_250_20_daily_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_daily_momentum_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed ex US",
+      "frequency": "daily",
+      "n_portfolios": 25,
+      "sort": "Size x Mom",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_25_Portfolios_ME_Prior_250_20_daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_25_Portfolios_ME_Prior_250_20_daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 European Portfolios Formed on Size and Momentum (5 x 5)",
+      "files": [
+        "Europe_25_Portfolios_ME_Prior_12_2_TXT.zip",
+        "Europe_25_Portfolios_ME_Prior_12_2_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_momentum_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Europe",
+      "frequency": "monthly",
+      "n_portfolios": 25,
+      "sort": "Size x Mom",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_25_Portfolios_ME_Prior_12_2_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_25_Portfolios_ME_Prior_12_2_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 European Portfolios Formed on Size and Momentum (5 x 5) [Daily]",
+      "files": [
+        "Europe_25_Portfolios_ME_Prior_250_20_daily_TXT.zip",
+        "Europe_25_Portfolios_ME_Prior_250_20_daily_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_daily_momentum_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Europe",
+      "frequency": "daily",
+      "n_portfolios": 25,
+      "sort": "Size x Mom",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_25_Portfolios_ME_Prior_250_20_daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_25_Portfolios_ME_Prior_250_20_daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 Japanese Portfolios Formed on Size and Momentum (5 x 5)",
+      "files": [
+        "Japan_25_Portfolios_ME_Prior_12_2_TXT.zip",
+        "Japan_25_Portfolios_ME_Prior_12_2_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_momentum_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Japan",
+      "frequency": "monthly",
+      "n_portfolios": 25,
+      "sort": "Size x Mom",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_25_Portfolios_ME_Prior_12_2_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_25_Portfolios_ME_Prior_12_2_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 Japanese Portfolios Formed on Size and Momentum (5 x 5) [Daily]",
+      "files": [
+        "Japan_25_Portfolios_ME_Prior_250_20_daily_TXT.zip",
+        "Japan_25_Portfolios_ME_Prior_250_20_daily_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_daily_momentum_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Japan",
+      "frequency": "daily",
+      "n_portfolios": 25,
+      "sort": "Size x Mom",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_25_Portfolios_ME_Prior_250_20_daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_25_Portfolios_ME_Prior_250_20_daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 Asia Pacific ex Japan Portfolios Formed on Size and Momentum (5 x 5)",
+      "files": [
+        "Asia_Pacific_ex_Japan_25_Portfolios_ME_Prior_12_2_TXT.zip",
+        "Asia_Pacific_ex_Japan_25_Portfolios_ME_Prior_12_2_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_momentum_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Asia Pacific ex Japan",
+      "frequency": "monthly",
+      "n_portfolios": 25,
+      "sort": "Size x Mom",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_25_Portfolios_ME_Prior_12_2_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_25_Portfolios_ME_Prior_12_2_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 Asia Pacific ex Japan Portfolios Formed on Size and Momentum (5 x 5) [Daily]",
+      "files": [
+        "Asia_Pacific_ex_Japan_25_Portfolios_ME_Prior_250_20_daily_TXT.zip",
+        "Asia_Pacific_ex_Japan_25_Portfolios_ME_Prior_250_20_daily_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_daily_momentum_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Asia Pacific ex Japan",
+      "frequency": "daily",
+      "n_portfolios": 25,
+      "sort": "Size x Mom",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_25_Portfolios_ME_Prior_250_20_daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_25_Portfolios_ME_Prior_250_20_daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 North American Portfolios Formed on Size and Momentum (5 x 5)",
+      "files": [
+        "North_America_25_Portfolios_ME_Prior_12_2_TXT.zip",
+        "North_America_25_Portfolios_ME_Prior_12_2_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_momentum_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "North America",
+      "frequency": "monthly",
+      "n_portfolios": 25,
+      "sort": "Size x Mom",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_25_Portfolios_ME_Prior_12_2_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_25_Portfolios_ME_Prior_12_2_CSV.zip"
+      ]
+    },
+    {
+      "title": "25 North American Portfolios Formed on Size and Momentum (5 x 5) [Daily]",
+      "files": [
+        "North_America_25_Portfolios_ME_Prior_250_20_daily_TXT.zip",
+        "North_America_25_Portfolios_ME_Prior_250_20_daily_CSV.zip"
+      ],
+      "details": "Data_Library/tw_5_ports_daily_momentum_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "North America",
+      "frequency": "daily",
+      "n_portfolios": 25,
+      "sort": "Size x Mom",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_25_Portfolios_ME_Prior_250_20_daily_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_25_Portfolios_ME_Prior_250_20_daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "32 Developed Portfolios Formed on Size, Book-to-Market, and Operating Profitability (2 x 4 x 4)",
+      "files": [
+        "Developed_32_Portfolios_ME_BE-ME_OP_2x4x4_TXT.zip",
+        "Developed_32_Portfolios_ME_BE-ME_OP_2x4x4_CSV.zip"
+      ],
+      "details": "Data_Library/th_2_portfolios_size_btm_profitability_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed",
+      "frequency": "monthly",
+      "n_portfolios": 32,
+      "sort": "Size x B/M x OP",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_32_Portfolios_ME_BE-ME_OP_2x4x4_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_32_Portfolios_ME_BE-ME_OP_2x4x4_CSV.zip"
+      ]
+    },
+    {
+      "title": "32 Developed ex US Portfolios Formed on Size, Book-to-Market, and Operating Profitability (2 x 4 x 4)",
+      "files": [
+        "Developed_ex_US_32_Portfolios_ME_BE-ME_OP_2x4x4_TXT.zip",
+        "Developed_ex_US_32_Portfolios_ME_BE-ME_OP_2x4x4_CSV.zip"
+      ],
+      "details": "Data_Library/th_2_portfolios_size_btm_profitability_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed ex US",
+      "frequency": "monthly",
+      "n_portfolios": 32,
+      "sort": "Size x B/M x OP",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_32_Portfolios_ME_BE-ME_OP_2x4x4_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_32_Portfolios_ME_BE-ME_OP_2x4x4_CSV.zip"
+      ]
+    },
+    {
+      "title": "32 European Portfolios Formed on Size, Book-to-Market, and Operating Profitability (2 x 4 x 4)",
+      "files": [
+        "Europe_32_Portfolios_ME_BE-ME_OP_2x4x4_TXT.zip",
+        "Europe_32_Portfolios_ME_BE-ME_OP_2x4x4_CSV.zip"
+      ],
+      "details": "Data_Library/th_2_portfolios_size_btm_profitability_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Europe",
+      "frequency": "monthly",
+      "n_portfolios": 32,
+      "sort": "Size x B/M x OP",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_32_Portfolios_ME_BE-ME_OP_2x4x4_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_32_Portfolios_ME_BE-ME_OP_2x4x4_CSV.zip"
+      ]
+    },
+    {
+      "title": "32 Japanese Portfolios Formed on Size, Book-to-Market, and Operating Profitability (2 x 4 x 4)",
+      "files": [
+        "Japan_32_Portfolios_ME_BE-ME_OP_2x4x4_TXT.zip",
+        "Japan_32_Portfolios_ME_BE-ME_OP_2x4x4_CSV.zip"
+      ],
+      "details": "Data_Library/th_2_portfolios_size_btm_profitability_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Japan",
+      "frequency": "monthly",
+      "n_portfolios": 32,
+      "sort": "Size x B/M x OP",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_32_Portfolios_ME_BE-ME_OP_2x4x4_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_32_Portfolios_ME_BE-ME_OP_2x4x4_CSV.zip"
+      ]
+    },
+    {
+      "title": "32 Asia Pacific ex Japan Portfolios Formed on Size, Book-to-Market, and Operating Profitability (2 x 4 x 4)",
+      "files": [
+        "Asia_Pacific_ex_Japan_32_Portfolios_ME_BE-ME_OP_2x4x4_TXT.zip",
+        "Asia_Pacific_ex_Japan_32_Portfolios_ME_BE-ME_OP_2x4x4_CSV.zip"
+      ],
+      "details": "Data_Library/th_2_portfolios_size_btm_profitability_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Asia Pacific ex Japan",
+      "frequency": "monthly",
+      "n_portfolios": 32,
+      "sort": "Size x B/M x OP",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_32_Portfolios_ME_BE-ME_OP_2x4x4_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_32_Portfolios_ME_BE-ME_OP_2x4x4_CSV.zip"
+      ]
+    },
+    {
+      "title": "32 North American Portfolios Formed on Size, Book-to-Market, and Operating Profitability (2 x 4 x 4)",
+      "files": [
+        "North_America_32_Portfolios_ME_BE-ME_OP_2x4x4_TXT.zip",
+        "North_America_32_Portfolios_ME_BE-ME_OP_2x4x4_CSV.zip"
+      ],
+      "details": "Data_Library/th_2_portfolios_size_btm_profitability_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "North America",
+      "frequency": "monthly",
+      "n_portfolios": 32,
+      "sort": "Size x B/M x OP",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_32_Portfolios_ME_BE-ME_OP_2x4x4_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_32_Portfolios_ME_BE-ME_OP_2x4x4_CSV.zip"
+      ]
+    },
+    {
+      "title": "32 Developed Portfolios Formed on Size, Book-to-Market, and Investment (2 x 4 x 4)",
+      "files": [
+        "Developed_32_Portfolios_ME_BE-ME_INV(TA)_2x4x4_TXT.zip",
+        "Developed_32_Portfolios_ME_BE-ME_INV(TA)_2x4x4_CSV.zip"
+      ],
+      "details": "Data_Library/th_2_portfolios_size_btm_investment_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed",
+      "frequency": "monthly",
+      "n_portfolios": 32,
+      "sort": "Size x B/M x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_32_Portfolios_ME_BE-ME_INV(TA)_2x4x4_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_32_Portfolios_ME_BE-ME_INV(TA)_2x4x4_CSV.zip"
+      ]
+    },
+    {
+      "title": "32 Developed ex US Portfolios Formed on Size, Book-to-Market, and Investment (2 x 4 x 4)",
+      "files": [
+        "Developed_ex_US_32_Portfolios_ME_BE-ME_INV(TA)_2x4x4_TXT.zip",
+        "Developed_ex_US_32_Portfolios_ME_BE-ME_INV(TA)_2x4x4_CSV.zip"
+      ],
+      "details": "Data_Library/th_2_portfolios_size_btm_investment_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed ex US",
+      "frequency": "monthly",
+      "n_portfolios": 32,
+      "sort": "Size x B/M x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_32_Portfolios_ME_BE-ME_INV(TA)_2x4x4_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_32_Portfolios_ME_BE-ME_INV(TA)_2x4x4_CSV.zip"
+      ]
+    },
+    {
+      "title": "32 European Portfolios Formed on Size, Book-to-Market, and Investment (2 x 4 x 4)",
+      "files": [
+        "Europe_32_Portfolios_ME_BE-ME_INV(TA)_2x4x4_TXT.zip",
+        "Europe_32_Portfolios_ME_BE-ME_INV(TA)_2x4x4_CSV.zip"
+      ],
+      "details": "Data_Library/th_2_portfolios_size_btm_investment_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Europe",
+      "frequency": "monthly",
+      "n_portfolios": 32,
+      "sort": "Size x B/M x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_32_Portfolios_ME_BE-ME_INV(TA)_2x4x4_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_32_Portfolios_ME_BE-ME_INV(TA)_2x4x4_CSV.zip"
+      ]
+    },
+    {
+      "title": "32 Japanese Portfolios Formed on Size, Book-to-Market, and Investment (2 x 4 x 4)",
+      "files": [
+        "Japan_32_Portfolios_ME_BE-ME_INV(TA)_2x4x4_TXT.zip",
+        "Japan_32_Portfolios_ME_BE-ME_INV(TA)_2x4x4_CSV.zip"
+      ],
+      "details": "Data_Library/th_2_portfolios_size_btm_investment_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Japan",
+      "frequency": "monthly",
+      "n_portfolios": 32,
+      "sort": "Size x B/M x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_32_Portfolios_ME_BE-ME_INV(TA)_2x4x4_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_32_Portfolios_ME_BE-ME_INV(TA)_2x4x4_CSV.zip"
+      ]
+    },
+    {
+      "title": "32 Asia Pacific ex Japan Portfolios Formed on Size, Book-to-Market, and Investment (2 x 4 x 4)",
+      "files": [
+        "Asia_Pacific_ex_Japan_32_Portfolios_ME_BE-ME_INV(TA)_2x4x4_TXT.zip",
+        "Asia_Pacific_ex_Japan_32_Portfolios_ME_BE-ME_INV(TA)_2x4x4_CSV.zip"
+      ],
+      "details": "Data_Library/th_2_portfolios_size_btm_investment_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Asia Pacific ex Japan",
+      "frequency": "monthly",
+      "n_portfolios": 32,
+      "sort": "Size x B/M x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_32_Portfolios_ME_BE-ME_INV(TA)_2x4x4_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_32_Portfolios_ME_BE-ME_INV(TA)_2x4x4_CSV.zip"
+      ]
+    },
+    {
+      "title": "32 North American Portfolios Formed on Size, Book-to-Market, and Investment (2 x 4 x 4)",
+      "files": [
+        "North_America_32_Portfolios_ME_BE-ME_INV(TA)_2x4x4_TXT.zip",
+        "North_America_32_Portfolios_ME_BE-ME_INV(TA)_2x4x4_CSV.zip"
+      ],
+      "details": "Data_Library/th_2_portfolios_size_btm_investment_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "North America",
+      "frequency": "monthly",
+      "n_portfolios": 32,
+      "sort": "Size x B/M x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_32_Portfolios_ME_BE-ME_INV(TA)_2x4x4_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_32_Portfolios_ME_BE-ME_INV(TA)_2x4x4_CSV.zip"
+      ]
+    },
+    {
+      "title": "32 Developed Portfolios Formed on Size, Operating Profitability, and Investment (2 x 4 x 4)",
+      "files": [
+        "Developed_32_Portfolios_ME_INV(TA)_OP_2x4x4_TXT.zip",
+        "Developed_32_Portfolios_ME_INV(TA)_OP_2x4x4_CSV.zip"
+      ],
+      "details": "Data_Library/th_2_portfolios_size_profitability_investment_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed",
+      "frequency": "monthly",
+      "n_portfolios": 32,
+      "sort": "Size x OP x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_32_Portfolios_ME_INV(TA)_OP_2x4x4_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_32_Portfolios_ME_INV(TA)_OP_2x4x4_CSV.zip"
+      ]
+    },
+    {
+      "title": "32 Developed ex US Portfolios Formed on Size, Operating Profitability, and Investment (2 x 4 x 4)",
+      "files": [
+        "Developed_ex_US_32_Portfolios_ME_INV(TA)_OP_2x4x4_TXT.zip",
+        "Developed_ex_US_32_Portfolios_ME_INV(TA)_OP_2x4x4_CSV.zip"
+      ],
+      "details": "Data_Library/th_2_portfolios_size_profitability_investment_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Developed ex US",
+      "frequency": "monthly",
+      "n_portfolios": 32,
+      "sort": "Size x OP x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_32_Portfolios_ME_INV(TA)_OP_2x4x4_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Developed_ex_US_32_Portfolios_ME_INV(TA)_OP_2x4x4_CSV.zip"
+      ]
+    },
+    {
+      "title": "32 European Portfolios Formed on Size, Operating Profitability, and Investment (2 x 4 x 4)",
+      "files": [
+        "Europe_32_Portfolios_ME_INV(TA)_OP_2x4x4_TXT.zip",
+        "Europe_32_Portfolios_ME_INV(TA)_OP_2x4x4_CSV.zip"
+      ],
+      "details": "Data_Library/th_2_portfolios_size_profitability_investment_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Europe",
+      "frequency": "monthly",
+      "n_portfolios": 32,
+      "sort": "Size x OP x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_32_Portfolios_ME_INV(TA)_OP_2x4x4_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Europe_32_Portfolios_ME_INV(TA)_OP_2x4x4_CSV.zip"
+      ]
+    },
+    {
+      "title": "32 Japanese Portfolios Formed on Size, Operating Profitability, and Investment (2 x 4 x 4)",
+      "files": [
+        "Japan_32_Portfolios_ME_INV(TA)_OP_2x4x4_TXT.zip",
+        "Japan_32_Portfolios_ME_INV(TA)_OP_2x4x4_CSV.zip"
+      ],
+      "details": "Data_Library/th_2_portfolios_size_profitability_investment_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Japan",
+      "frequency": "monthly",
+      "n_portfolios": 32,
+      "sort": "Size x OP x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_32_Portfolios_ME_INV(TA)_OP_2x4x4_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Japan_32_Portfolios_ME_INV(TA)_OP_2x4x4_CSV.zip"
+      ]
+    },
+    {
+      "title": "32 Asia Pacific ex Japan Portfolios Formed on Size, Operating Profitability, and Investment (2 x 4 x 4)",
+      "files": [
+        "Asia_Pacific_ex_Japan_32_Portfolios_ME_INV(TA)_OP_2x4x4_TXT.zip",
+        "Asia_Pacific_ex_Japan_32_Portfolios_ME_INV(TA)_OP_2x4x4_CSV.zip"
+      ],
+      "details": "Data_Library/th_2_portfolios_size_profitability_investment_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Asia Pacific ex Japan",
+      "frequency": "monthly",
+      "n_portfolios": 32,
+      "sort": "Size x OP x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_32_Portfolios_ME_INV(TA)_OP_2x4x4_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Asia_Pacific_ex_Japan_32_Portfolios_ME_INV(TA)_OP_2x4x4_CSV.zip"
+      ]
+    },
+    {
+      "title": "32 North American Portfolios Formed on Size, Operating Profitability, and Investment (2 x 4 x 4)",
+      "files": [
+        "North_America_32_Portfolios_ME_INV(TA)_OP_2x4x4_TXT.zip",
+        "North_America_32_Portfolios_ME_INV(TA)_OP_2x4x4_CSV.zip"
+      ],
+      "details": "Data_Library/th_2_portfolios_size_profitability_investment_developed.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "North America",
+      "frequency": "monthly",
+      "n_portfolios": 32,
+      "sort": "Size x OP x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_32_Portfolios_ME_INV(TA)_OP_2x4x4_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/North_America_32_Portfolios_ME_INV(TA)_OP_2x4x4_CSV.zip"
+      ]
+    },
+    {
+      "title": "Fama/French Emerging 5 Factors",
+      "files": [
+        "Emerging_5_Factors_TXT.zip",
+        "Emerging_5_Factors_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_5emerging.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Emerging",
+      "frequency": "monthly",
+      "n_portfolios": null,
+      "sort": "Factors",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Emerging_5_Factors_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Emerging_5_Factors_CSV.zip"
+      ]
+    },
+    {
+      "title": "Emerging Momentum Factor (Mom)",
+      "files": [
+        "Emerging_MOM_Factor_TXT.zip",
+        "Emerging_MOM_Factor_CSV.zip"
+      ],
+      "details": "Data_Library/f-f_emerging_mom.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Emerging",
+      "frequency": "monthly",
+      "n_portfolios": null,
+      "sort": "Factors (Mom)",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Emerging_MOM_Factor_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Emerging_MOM_Factor_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 Emerging Market Portfolios Formed on Size and Book-to-Market (2 x 3)",
+      "files": [
+        "Emerging_Markets_6_Portfolios_ME_BE-ME_TXT.zip",
+        "Emerging_Markets_6_Portfolios_ME_BE-ME_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_emerging.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Emerging",
+      "frequency": "monthly",
+      "n_portfolios": 6,
+      "sort": "Size x B/M",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Emerging_Markets_6_Portfolios_ME_BE-ME_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Emerging_Markets_6_Portfolios_ME_BE-ME_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 Emerging Market Portfolios Formed on Size and Operating Profitability (2 x 3)",
+      "files": [
+        "Emerging_Markets_6_Portfolios_ME_OP_TXT.zip",
+        "Emerging_Markets_6_Portfolios_ME_OP_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_profitability_emerging.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Emerging",
+      "frequency": "monthly",
+      "n_portfolios": 6,
+      "sort": "Size x OP",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Emerging_Markets_6_Portfolios_ME_OP_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Emerging_Markets_6_Portfolios_ME_OP_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 Emerging Market Portfolios Formed on Size and Investment (2 x 3)",
+      "files": [
+        "Emerging_Markets_6_Portfolios_ME_INV_TXT.zip",
+        "Emerging_Markets_6_Portfolios_ME_INV_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_investment_emerging.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Emerging",
+      "frequency": "monthly",
+      "n_portfolios": 6,
+      "sort": "Size x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Emerging_Markets_6_Portfolios_ME_INV_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Emerging_Markets_6_Portfolios_ME_INV_CSV.zip"
+      ]
+    },
+    {
+      "title": "6 Emerging Market Portfolios Formed on Size and Momentum (2 x 3)",
+      "files": [
+        "Emerging_Markets_6_Portfolios_ME_Prior_12_2_TXT.zip",
+        "Emerging_Markets_6_Portfolios_ME_Prior_12_2_CSV.zip"
+      ],
+      "details": "Data_Library/six_portfolios_momentum_emerging.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Emerging",
+      "frequency": "monthly",
+      "n_portfolios": 6,
+      "sort": "Size x Mom",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Emerging_Markets_6_Portfolios_ME_Prior_12_2_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Emerging_Markets_6_Portfolios_ME_Prior_12_2_CSV.zip"
+      ]
+    },
+    {
+      "title": "4 Emerging Market Portfolios Formed on Book-to-Market and Operating Profitability (2 x 2)",
+      "files": [
+        "Emerging_Markets_4_Portfolios_BE-ME_OP_TXT.zip",
+        "Emerging_Markets_4_Portfolios_BE-ME_OP_CSV.zip"
+      ],
+      "details": "Data_Library/four_portfolios_btm_prof_emerging.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Emerging",
+      "frequency": "monthly",
+      "n_portfolios": 4,
+      "sort": "B/M x OP",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Emerging_Markets_4_Portfolios_BE-ME_OP_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Emerging_Markets_4_Portfolios_BE-ME_OP_CSV.zip"
+      ]
+    },
+    {
+      "title": "4 Emerging Market Portfolios Formed on Operating Profitability and Investment (2 x 2)",
+      "files": [
+        "Emerging_Markets_4_Portfolios_OP_INV_TXT.zip",
+        "Emerging_Markets_4_Portfolios_OP_INV_CSV.zip"
+      ],
+      "details": "Data_Library/four_portfolios_prof_inv_emerging.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Emerging",
+      "frequency": "monthly",
+      "n_portfolios": 4,
+      "sort": "OP x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Emerging_Markets_4_Portfolios_OP_INV_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Emerging_Markets_4_Portfolios_OP_INV_CSV.zip"
+      ]
+    },
+    {
+      "title": "4 Emerging Market Portfolios Formed on Book-to-Market and Investment (2 x 2)",
+      "files": [
+        "Emerging_Markets_4_Portfolios_BE-ME_INV_TXT.zip",
+        "Emerging_Markets_4_Portfolios_BE-ME_INV_CSV.zip"
+      ],
+      "details": "Data_Library/four_portfolios_btm_investment_emerging.html",
+      "section_anchor": "Developed",
+      "international": true,
+      "region": "Emerging",
+      "frequency": "monthly",
+      "n_portfolios": 4,
+      "sort": "B/M x Inv",
+      "industry": false,
+      "ex_dividends": false,
+      "urls": [
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Emerging_Markets_4_Portfolios_BE-ME_INV_TXT.zip",
+        "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/Emerging_Markets_4_Portfolios_BE-ME_INV_CSV.zip"
+      ]
+    }
+  ],
+  "us_industry_entries": [
+    {
+      "title": "5 Industry Portfolios",
+      "files": [
+        "5_Industry_Portfolios_TXT.zip",
+        "5_Industry_Portfolios_CSV.zip"
+      ]
+    },
+    {
+      "title": "5 Industry Portfolios [ex. Dividends]",
+      "files": [
+        "5_Industry_Portfolios_Wout_Div_TXT.zip",
+        "5_Industry_Portfolios_Wout_Div_CSV.zip"
+      ]
+    },
+    {
+      "title": "5 Industry Portfolios [Daily]",
+      "files": [
+        "5_Industry_Portfolios_daily_TXT.zip",
+        "5_Industry_Portfolios_daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "5 Industry Portfolios [Old Specification]",
+      "files": [
+        "5_Industry_Portfolios_old.zip"
+      ]
+    },
+    {
+      "title": "10 Industry Portfolios",
+      "files": [
+        "10_Industry_Portfolios_TXT.zip",
+        "10_Industry_Portfolios_CSV.zip"
+      ]
+    },
+    {
+      "title": "10 Industry Portfolios [ex. Dividends]",
+      "files": [
+        "10_Industry_Portfolios_Wout_Div_TXT.zip",
+        "10_Industry_Portfolios_Wout_Div_CSV.zip"
+      ]
+    },
+    {
+      "title": "10 Industry Portfolios [Daily]",
+      "files": [
+        "10_Industry_Portfolios_daily_TXT.zip",
+        "10_Industry_Portfolios_daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "10 Industry Portfolios [Old Specification]",
+      "files": [
+        "10_Industry_Portfolios_old.zip"
+      ]
+    },
+    {
+      "title": "12 Industry Portfolios",
+      "files": [
+        "12_Industry_Portfolios_TXT.zip",
+        "12_Industry_Portfolios_CSV.zip"
+      ]
+    },
+    {
+      "title": "12 Industry Portfolios [ex. Dividends]",
+      "files": [
+        "12_Industry_Portfolios_Wout_Div_TXT.zip",
+        "12_Industry_Portfolios_Wout_Div_CSV.zip"
+      ]
+    },
+    {
+      "title": "12 Industry Portfolios [Daily]",
+      "files": [
+        "12_Industry_Portfolios_daily_TXT.zip",
+        "12_Industry_Portfolios_daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "12 Industry Portfolios [Old Specification]",
+      "files": [
+        "12_Industry_Portfolios_old.zip"
+      ]
+    },
+    {
+      "title": "17 Industry Portfolios",
+      "files": [
+        "17_Industry_Portfolios_TXT.zip",
+        "17_Industry_Portfolios_CSV.zip"
+      ]
+    },
+    {
+      "title": "17 Industry Portfolios [ex. Dividends]",
+      "files": [
+        "17_Industry_Portfolios_Wout_Div_TXT.zip",
+        "17_Industry_Portfolios_Wout_Div_CSV.zip"
+      ]
+    },
+    {
+      "title": "17 Industry Portfolios [Daily]",
+      "files": [
+        "17_Industry_Portfolios_daily_TXT.zip",
+        "17_Industry_Portfolios_daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "17 Industry Portfolios [Old Specification]",
+      "files": [
+        "17_Industry_Portfolios_old.zip"
+      ]
+    },
+    {
+      "title": "30 Industry Portfolios",
+      "files": [
+        "30_Industry_Portfolios_TXT.zip",
+        "30_Industry_Portfolios_CSV.zip"
+      ]
+    },
+    {
+      "title": "30 Industry Portfolios [ex. Dividends]",
+      "files": [
+        "30_Industry_Portfolios_Wout_Div_TXT.zip",
+        "30_Industry_Portfolios_Wout_Div_CSV.zip"
+      ]
+    },
+    {
+      "title": "30 Industry Portfolios [Daily]",
+      "files": [
+        "30_Industry_Portfolios_daily_TXT.zip",
+        "30_Industry_Portfolios_daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "30 Industry Portfolios [Old Specification]",
+      "files": [
+        "30_Industry_Portfolios_old.zip"
+      ]
+    },
+    {
+      "title": "38 Industry Portfolios",
+      "files": [
+        "38_Industry_Portfolios_TXT.zip",
+        "38_Industry_Portfolios_CSV.zip"
+      ]
+    },
+    {
+      "title": "38 Industry Portfolios [ex. Dividends]",
+      "files": [
+        "38_Industry_Portfolios_Wout_Div_TXT.zip",
+        "38_Industry_Portfolios_Wout_Div_CSV.zip"
+      ]
+    },
+    {
+      "title": "38 Industry Portfolios [Daily]",
+      "files": [
+        "38_Industry_Portfolios_daily_TXT.zip",
+        "38_Industry_Portfolios_daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "38 Industry Portfolios [Old Specification]",
+      "files": [
+        "38_Industry_Portfolios_old.zip"
+      ]
+    },
+    {
+      "title": "48 Industry Portfolios",
+      "files": [
+        "48_Industry_Portfolios_TXT.zip",
+        "48_Industry_Portfolios_CSV.zip"
+      ]
+    },
+    {
+      "title": "48 Industry Portfolios [ex. Dividends]",
+      "files": [
+        "48_Industry_Portfolios_Wout_Div_TXT.zip",
+        "48_Industry_Portfolios_Wout_Div_CSV.zip"
+      ]
+    },
+    {
+      "title": "48 Industry Portfolios [Daily]",
+      "files": [
+        "48_Industry_Portfolios_daily_TXT.zip",
+        "48_Industry_Portfolios_daily_CSV.zip"
+      ]
+    },
+    {
+      "title": "48 Industry Portfolios [Old Specification]",
+      "files": [
+        "48_Industry_Portfolios_old.zip"
+      ]
+    },
+    {
+      "title": "49 Industry Portfolios",
+      "files": [
+        "49_Industry_Portfolios_TXT.zip",
+        "49_Industry_Portfolios_CSV.zip"
+      ]
+    },
+    {
+      "title": "49 Industry Portfolios [ex. Dividends]",
+      "files": [
+        "49_Industry_Portfolios_Wout_Div_TXT.zip",
+        "49_Industry_Portfolios_Wout_Div_CSV.zip"
+      ]
+    },
+    {
+      "title": "49 Industry Portfolios [Daily]",
+      "files": [
+        "49_Industry_Portfolios_daily_TXT.zip",
+        "49_Industry_Portfolios_daily_CSV.zip"
+      ]
+    }
+  ],
+  "details_pages": {
+    "Data_Library/f-f_3developed.html": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/f-f_3developed.html",
+      "sha256": "ccea806e62e9fdf1fc03679e2cfc9ade55593c479bc8acb1aef7941367d12df4",
+      "title": "Kenneth R. French - Description of Fama/French Factors",
+      "stated_ranges": {
+        "daily": "July 1, 1990 \u2013 September 30, 2026",
+        "monthly": "July 1990 \u2013 September, 2026",
+        "annual": "1991\u20132025"
+      },
+      "stated_sources": []
+    },
+    "Data_Library/f-f_5developed.html": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/f-f_5developed.html",
+      "sha256": "bfffe5ed8f6ea7836ec151fad5929fb4b398e0b317c9d865fadfa9f1bd92298d",
+      "title": "Kenneth R. French - Description of Fama/French Factors",
+      "stated_ranges": {
+        "daily": "July 1, 1990 \u2013 September 30, 2026",
+        "monthly": "July 1990 \u2013 September, 2026",
+        "annual": "1991\u20132025"
+      },
+      "stated_sources": []
+    },
+    "Data_Library/f-f_5emerging.html": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/f-f_5emerging.html",
+      "sha256": "e0853765908de5653b75858a4fd9c0dd334dcf72fc53d0e1268fc3dd2f146d4b",
+      "title": "Kenneth R. French - Description of Fama/French Factors",
+      "stated_ranges": {
+        "monthly": "July 1989 \u2013 September, 2026",
+        "annual": "1990\u20132025"
+      },
+      "stated_sources": [
+        "Data: The raw data incorporate data from both International Finance Corporation and Bloomberg for 1989 to 1994 and from Bloomberg for 1995 to present."
+      ]
+    },
+    "Data_Library/f-f_developed_daily_mom.html": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/f-f_developed_daily_mom.html",
+      "sha256": "cfc4153b21f80366ec75c3d78402d78e45918dad002243770e4c7eaa6571920b",
+      "title": "Kenneth R. French - Description of Fama/French Factors",
+      "stated_ranges": {
+        "daily": "December 1, 1990\u2013 September 30, 2026"
+      },
+      "stated_sources": []
+    },
+    "Data_Library/f-f_developed_mom.html": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/f-f_developed_mom.html",
+      "sha256": "ee9603fb5da1e4768b0fe3c4c5bcaf5bbfab8e7eb6cb5daf147b1423686324b4",
+      "title": "Kenneth R. French - Description of Fama/French Factors",
+      "stated_ranges": {
+        "monthly": "December 1990 \u2013 September, 2026",
+        "annual": "1991\u20132025"
+      },
+      "stated_sources": []
+    },
+    "Data_Library/f-f_emerging_mom.html": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/f-f_emerging_mom.html",
+      "sha256": "c895eca547366094109490e15963f22600ca634dc5046bd2ee34bd29b90a844b",
+      "title": "Kenneth R. French - Description of Fama/French Factors",
+      "stated_ranges": {
+        "monthly": "January 1990 \u2013 September, 2026",
+        "annual": "1991\u20132025"
+      },
+      "stated_sources": [
+        "Data: The raw data incorporate data from both International Finance Corporation and Bloomberg for 1989 to 1994 and from Bloomberg for 1995 to present."
+      ]
+    },
+    "Data_Library/four_portfolios_btm_investment_emerging.html": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/four_portfolios_btm_investment_emerging.html",
+      "sha256": "23c545a11f2e2e747c1725b510f327357b2c27f21cdec2b75df7d129ba3b5a9d",
+      "title": "Kenneth R. French - Description of Fama/French Factors",
+      "stated_ranges": {
+        "monthly": "July 1992 \u2013 September, 2026",
+        "annual": "1993\u20132025"
+      },
+      "stated_sources": []
+    },
+    "Data_Library/four_portfolios_btm_prof_emerging.html": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/four_portfolios_btm_prof_emerging.html",
+      "sha256": "700df0ad1a86bf29ee3f387dddfc7b3df197f91f4574f9b7dd8f0a8b5bcf50be",
+      "title": "Kenneth R. French - Description of Fama/French Factors",
+      "stated_ranges": {
+        "monthly": "July 1991 \u2013 September, 2026",
+        "annual": "1992\u20132025"
+      },
+      "stated_sources": [
+        "Data: The raw data incorporate data from both International Finance Corporation and Bloomberg for 1989 to 1994 and from Bloomberg for 1995 to present."
+      ]
+    },
+    "Data_Library/four_portfolios_prof_inv_emerging.html": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/four_portfolios_prof_inv_emerging.html",
+      "sha256": "d4939271b5d04feee62eb42e871230ed83fd9846e6f45392f5aab4051cba3661",
+      "title": "Kenneth R. French - Description of Fama/French Factors",
+      "stated_ranges": {
+        "monthly": "July 1992 \u2013 September, 2026",
+        "annual": "1993\u20132025"
+      },
+      "stated_sources": [
+        "Data: The raw data incorporate data from both International Finance Corporation and Bloomberg for 1989 to 1994 and from Bloomberg for 1995 to present."
+      ]
+    },
+    "Data_Library/int_country_port_formed.html": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/int_country_port_formed.html",
+      "sha256": "a95aafc44373a092ce1f09fc91b809afdef2e5f4575a1f6764db725ff011210d",
+      "title": "Kenneth R. French - Detail for Portfolios Formed on Dividend Yield",
+      "stated_ranges": {
+        "monthly": "January 1975 (or later)-December 2025",
+        "annual": "1975 (or later)-2025"
+      },
+      "stated_sources": []
+    },
+    "Data_Library/int_index_port_formed.html": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/int_index_port_formed.html",
+      "sha256": "5aa18fa95fd4cbc3c6ff9a72e13ee723f55c9f51df835bd302c1fee1cc3826f3",
+      "title": "Kenneth R. French - Detail for International Index Portfolios Formed on B/M,",
+      "stated_ranges": {
+        "monthly": "January 1975-December 2025",
+        "annual": "1975-2025"
+      },
+      "stated_sources": []
+    },
+    "Data_Library/six_portfolios_daily_momentum_developed.html": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/six_portfolios_daily_momentum_developed.html",
+      "sha256": "4aef489049f341fa0e7a121896afc8d6a18141e96a53ec3b74d118f1ce1ba84c",
+      "title": "Kenneth R. French - Description of Fama/French Factors",
+      "stated_ranges": {
+        "daily": "December 1, 1990\u2013 September 30, 2026"
+      },
+      "stated_sources": []
+    },
+    "Data_Library/six_portfolios_developed.html": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/six_portfolios_developed.html",
+      "sha256": "1ffe3cf0b4f4e89a74c9ee515bcc17c521a2434f0ad870216330f6256ca2ec8c",
+      "title": "Kenneth R. French - Description of Fama/French Factors",
+      "stated_ranges": {
+        "daily": "July 1, 1990 \u2013 September 30, 2026",
+        "monthly": "July 1990 \u2013 September, 2026",
+        "annual": "1991\u20132025"
+      },
+      "stated_sources": []
+    },
+    "Data_Library/six_portfolios_emerging.html": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/six_portfolios_emerging.html",
+      "sha256": "b80deafba09507e59043103a4438c46ad387ca9feb7ec9aa0d52e80d81fd34bb",
+      "title": "Kenneth R. French - Description of Fama/French Factors",
+      "stated_ranges": {
+        "monthly": "July 1989 \u2013 September, 2026",
+        "annual": "1990\u20132025"
+      },
+      "stated_sources": [
+        "Data: The raw data incorporate data from both International Finance Corporation and Bloomberg for 1989 to 1994 and from Bloomberg for 1995 to present."
+      ]
+    },
+    "Data_Library/six_portfolios_investment_developed.html": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/six_portfolios_investment_developed.html",
+      "sha256": "994ee56f8a5518e056392b1ddfdd83c950a1ecc962cfc9caa2ff1a0421316cf6",
+      "title": "Kenneth R. French - Description of Fama/French Factors",
+      "stated_ranges": {
+        "daily": "July 1, 1990 \u2013 September 30, 2026",
+        "monthly": "July 1990 \u2013 September, 2026",
+        "annual": "1991\u20132025"
+      },
+      "stated_sources": []
+    },
+    "Data_Library/six_portfolios_investment_emerging.html": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/six_portfolios_investment_emerging.html",
+      "sha256": "344f4bab967242749a14dbb1f0cdc9c732eb7144e9468744cde2352a0f852f87",
+      "title": "Kenneth R. French - Description of Fama/French Factors",
+      "stated_ranges": {
+        "monthly": "July 1992 \u2013 September, 2026",
+        "annual": "1993\u20132025"
+      },
+      "stated_sources": [
+        "Data: The raw data incorporate data from both International Finance Corporation and Bloomberg for 1989 to 1994 and from Bloomberg for 1995 to present."
+      ]
+    },
+    "Data_Library/six_portfolios_momentum_developed.html": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/six_portfolios_momentum_developed.html",
+      "sha256": "c90a6a953f2aeb059c1330d89fd5ebd6855916fb7eeedf480028a8d9bfad743a",
+      "title": "Kenneth R. French - Description of Fama/French Factors",
+      "stated_ranges": {
+        "monthly": "December 1990 \u2013 September, 2026",
+        "annual": "1991\u20132025"
+      },
+      "stated_sources": []
+    },
+    "Data_Library/six_portfolios_momentum_emerging.html": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/six_portfolios_momentum_emerging.html",
+      "sha256": "865d5ad8537289cb851ae34fd2408e7efcbb9c1508c41d44e432fc0e5566beec",
+      "title": "Kenneth R. French - Description of Fama/French Factors",
+      "stated_ranges": {
+        "monthly": "January 1990 \u2013 September, 2026",
+        "annual": "1990\u20132025"
+      },
+      "stated_sources": [
+        "Data: The raw data incorporate data from both International Finance Corporation and Bloomberg for 1989 to 1994 and from Bloomberg for 1995 to present."
+      ]
+    },
+    "Data_Library/six_portfolios_profitability_developed.html": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/six_portfolios_profitability_developed.html",
+      "sha256": "7aee171925d54ba0270a9fe760e5805075b0a6bf9cd6065739105156e9367f1a",
+      "title": "Kenneth R. French - Description of Fama/French Factors",
+      "stated_ranges": {
+        "daily": "July 1, 1990 \u2013 September 30, 2026",
+        "monthly": "July 1990 \u2013 September, 2026",
+        "annual": "1991\u20132025"
+      },
+      "stated_sources": []
+    },
+    "Data_Library/six_portfolios_profitability_emerging.html": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/six_portfolios_profitability_emerging.html",
+      "sha256": "41da3cc51843cc30740dff712b53f9b30e9789f7e4be7b7ac1a00856d70a02d0",
+      "title": "Kenneth R. French - Description of Fama/French Factors",
+      "stated_ranges": {
+        "monthly": "July 1991 \u2013 September, 2026",
+        "annual": "1992\u20132025"
+      },
+      "stated_sources": [
+        "Data: The raw data incorporate data from both International Finance Corporation and Bloomberg for 1989 to 1994 and from Bloomberg for 1995 to present."
+      ]
+    },
+    "Data_Library/th_2_portfolios_size_btm_investment_developed.html": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/th_2_portfolios_size_btm_investment_developed.html",
+      "sha256": "a1e5aef5398ed0329321b2a6b758cc0dfa6e50e974e2594d95a6cec1f6e0f33d",
+      "title": "Kenneth R. French - Description of Fama/French Factors",
+      "stated_ranges": {
+        "monthly": "July 1990\u2013 September, 2026",
+        "annual": "1991\u20132025"
+      },
+      "stated_sources": []
+    },
+    "Data_Library/th_2_portfolios_size_btm_profitability_developed.html": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/th_2_portfolios_size_btm_profitability_developed.html",
+      "sha256": "488347bcea7d80e863fe2c8ad1e332e6aa0cd27048988ead31e96d2f6acdf87e",
+      "title": "Kenneth R. French - Description of Fama/French Factors",
+      "stated_ranges": {
+        "monthly": "July 1990\u2013 September, 2026",
+        "annual": "1991\u20132025"
+      },
+      "stated_sources": []
+    },
+    "Data_Library/th_2_portfolios_size_profitability_investment_developed.html": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/th_2_portfolios_size_profitability_investment_developed.html",
+      "sha256": "1dcb4afd920616073412f36d19af9f6c36f3023da7d7dad71f54ef9b64de776b",
+      "title": "Kenneth R. French - Description of Fama/French Factors",
+      "stated_ranges": {
+        "monthly": "July 1990 \u2013 September, 2026",
+        "annual": "1991\u20132025"
+      },
+      "stated_sources": []
+    },
+    "Data_Library/tw_5_ports_daily_momentum_developed.html": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/tw_5_ports_daily_momentum_developed.html",
+      "sha256": "55718f680e9ca513c364e0b42d1cc0d2c2fe3b85c20a1da93584908c8e5b4e1c",
+      "title": "Kenneth R. French - Description of Fama/French Factors",
+      "stated_ranges": {
+        "daily": "December 1, 1990\u2013 September 30, 2026"
+      },
+      "stated_sources": []
+    },
+    "Data_Library/tw_5_ports_developed.html": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/tw_5_ports_developed.html",
+      "sha256": "f8da0a20e825d08f6650e104ef61ca88ab74b0699203967decb09743aea5a7e1",
+      "title": "Kenneth R. French - Description of Fama/French Factors",
+      "stated_ranges": {
+        "daily": "July 1, 1990 - September 30, 2026",
+        "monthly": "July 1990 - September, 2026",
+        "annual": "1991\u20132025"
+      },
+      "stated_sources": []
+    },
+    "Data_Library/tw_5_ports_investment_developed.html": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/tw_5_ports_investment_developed.html",
+      "sha256": "7d3079d76400fdfcdafdf207b559aade853c68e6ba312281f2819ccfd690b53b",
+      "title": "Kenneth R. French - Description of Fama/French Factors",
+      "stated_ranges": {
+        "daily": "July 1, 1990 \u2013 September 30, 2026",
+        "monthly": "July 1990 \u2013 September, 2026",
+        "annual": "1991\u20132025"
+      },
+      "stated_sources": []
+    },
+    "Data_Library/tw_5_ports_momentum_developed.html": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/tw_5_ports_momentum_developed.html",
+      "sha256": "25250e8b11c6a22d0b7ad155b968a8c32c52ea1e27fb42dc3cc74652165ca145",
+      "title": "Kenneth R. French - Description of Fama/French Factors",
+      "stated_ranges": {
+        "monthly": "December 1990\u2013 September, 2026",
+        "annual": "1991\u20132025"
+      },
+      "stated_sources": []
+    },
+    "Data_Library/tw_5_ports_profitability_developed.html": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/Data_Library/tw_5_ports_profitability_developed.html",
+      "sha256": "75ecfadc034abd2e1fc6bfe2aabde2a416b6345a9f579ab231bd1a742efd2523",
+      "title": "Kenneth R. French - Description of Fama/French Factors",
+      "stated_ranges": {
+        "daily": "July 1, 1990 \u2013 September 30, 2026",
+        "monthly": "July 1990 \u2013 September, 2026",
+        "annual": "1991\u20132025"
+      },
+      "stated_sources": []
+    }
+  },
+  "listing_sha256": "ae2016252aedb5ba2b36f46df454b73753ef05a46e4d693a3c5f03ff79a41619"
+}
