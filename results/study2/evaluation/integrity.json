@@ -52,8 +52,8 @@
       "section": "forecaster-evaluation"
     }
   ],
-  "generated_at_utc": "2026-11-23T15:49:24.931701+00:00",
-  "git_head": "27dd4b00d925e288674da9b8626b2fe380f7b511",
+  "generated_at_utc": "2026-11-23T16:12:37.529002+00:00",
+  "git_head": "be920bbf38d6f0ecafba6a66fb1389d2514037bc",
   "run_summary": {
     "A1a": {
       "git_sha": "27872fe1369a8bfd7578379b7b15da530c778ada",
@@ -12606,6 +12606,7 @@
       "record": {
         "branch": "study2",
         "commits_since_freeze": [
+          "be920bb feat(study2-eval): registered evaluation of A1a and K from saved paths (D-075)",
           "27dd4b0 feat(study2-k): record D-072 eligibility and prepare explicit EWC launch",
           "b5f3375 feat(study2-a1a): publish human D-067 release without evaluation",
           "3513b19 docs(study2-a1a): diagnose hard stop 4 with D-067 evidence",
@@ -12613,7 +12614,7 @@
           "27b7189 docs(audit-claude-full): independent audit of Study 1 and pre-launch Study 2",
           "c4db684 docs(study2-launch): publish measured runtime and guarded human run commands"
         ],
-        "head": "27dd4b00d925e288674da9b8626b2fe380f7b511",
+        "head": "be920bbf38d6f0ecafba6a66fb1389d2514037bc",
         "post_freeze_changes_in_tests_study2": [
           "A\ttests/study2/test_K_eligibility_binding.py",
           "A\ttests/study2/test_a1a_block_diagnostics.py",
@@ -12638,16 +12639,26 @@
           "v1.1"
         ],
         "working_tree_status": [
-          "M .gitignore",
+          "M HANDOVER.md",
+          " M docs/study2/DECISIONS.md",
+          " M docs/study2/RESULTS.md",
+          " M results/study2/evaluation/K.json",
+          " M results/study2/evaluation/diagnostics.json",
+          " M results/study2/evaluation/forecaster.json",
+          " M results/study2/evaluation/primary.json",
+          " M results/study2/evaluation/secondary.json",
+          " M results/study2/evaluation/tables/contrasts.csv",
+          " M scripts/study2_eval/evaluate.py",
+          " M scripts/study2_eval/integrity.py",
+          "?? docs/governance/",
           "?? docs/plans/study2-posthoc.md",
-          "?? results/study2/evaluation/",
-          "?? scripts/study2_eval/",
-          "?? tests/study2_eval/"
+          "?? docs/review/",
+          "?? results/study2/evaluation/README.md"
         ]
       }
     }
   },
   "scope": "read-only; sha256 recomputed; sealed data hashed as opaque bytes only",
   "script": "scripts/study2_eval/integrity.py",
-  "script_sha256": "0358fc0ebf30de2bead84a975b1e8e40f2562507033aa2ec2e82ab19fc2579d8"
+  "script_sha256": "b8f49d249ccf8e1a99bc140129fba333def244a4c2d8b22db644f70c7348ef26"
 }

@@ -15,8 +15,9 @@ market actually run. Every A1a number carries the D-067 release label; every K n
 the D-072 EWC substitution. An independent numpy-only recomputation reproduces the registered
 artifacts (max difference 2.4e-17). Integrity audit disclosures: forecaster manifest dirty flag
 and post-freeze changes under tests/study2 (D-070/D-071/D-073/D-074 tests; test_seal.py per D-074).
-Results: docs/study2/RESULTS.md; artifacts results/study2/evaluation/. Tag study2-results
-marks the commit that records them; no frozen file or tag is altered.
+Results: docs/study2/RESULTS.md; artifacts results/study2/evaluation/. Tag study2-results is
+created on the commit that includes the Codex Phase 1 review fixes (docs/review/codex-phase1.md;
+a tag is never moved); no frozen file or tag is altered.
 
 **D-074 · 2026-11-23 · [auto] Eligibility receipts and explicit confirmation I/O binding.**
 Under D-072 [human], candidate decoding follows a durable per-market eligibility-only receipt

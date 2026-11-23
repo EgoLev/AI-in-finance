@@ -1,14 +1,12 @@
 {
   "git": {
-    "head": "27dd4b00d925e288674da9b8626b2fe380f7b511",
+    "head": "be920bbf38d6f0ecafba6a66fb1389d2514037bc",
     "dirty": true,
     "dirty_paths": [
-      " M .gitignore",
+      " M scripts/study2_eval/evaluate.py",
+      " M scripts/study2_eval/integrity.py",
       "?? docs/governance/",
-      "?? docs/plans/study2-posthoc.md",
-      "?? results/study2/evaluation/",
-      "?? scripts/study2_eval/",
-      "?? tests/study2_eval/"
+      "?? docs/plans/study2-posthoc.md"
     ]
   },
   "design_disclosure": "A1 was designed after seeing Study 1's 2013-2026 test results. Its evidence on 2013-2026 is weaker; sealed K confirmation is the decisive test. K is cross-market transfer in historical regimes, not independent future-time evidence. Changing only sleeve C is a narrower test than replacing the whole equity universe. (PROTOCOL section 1, verbatim apart from punctuation)",
@@ -44,7 +42,7 @@
     },
     "blocks": {
       "8": {
-        "role": "registered",
+        "block_role": "registered_block",
         "ci95_sharpe": [
           -0.3734477377404284,
           0.12148338313475547
@@ -57,7 +55,7 @@
         "p_centred_ceq": 0.29674065186962606
       },
       "4": {
-        "role": "sensitivity",
+        "block_role": "sensitivity_block",
         "ci95_sharpe": [
           -0.36329824810624467,
           0.11380041426431052
@@ -70,7 +68,7 @@
         "p_centred_ceq": 0.3017396520695861
       },
       "13": {
-        "role": "sensitivity",
+        "block_role": "sensitivity_block",
         "ci95_sharpe": [
           -0.3737157343401592,
           0.12646191020840605
@@ -112,7 +110,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.4307114715799893,
             0.05055373403124127
@@ -125,7 +123,7 @@
           "p_centred_ceq": 0.4231153769246151
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.42111053027087636,
             0.04490097684565695
@@ -138,7 +136,7 @@
           "p_centred_ceq": 0.43071385722855426
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.43767215397465054,
             0.05705997352734987
@@ -165,7 +163,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.6217303512233665,
             -0.10069916745349224
@@ -178,7 +176,7 @@
           "p_centred_ceq": 0.2553489302139572
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.6209527519035934,
             -0.09292767556993384
@@ -191,7 +189,7 @@
           "p_centred_ceq": 0.28634273145370925
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.6125023646014656,
             -0.10829283866324683
@@ -218,7 +216,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.6217303512233665,
             -0.10069916745349224
@@ -231,7 +229,7 @@
           "p_centred_ceq": 0.2553489302139572
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.6209527519035933,
             -0.09292767556993384
@@ -244,7 +242,7 @@
           "p_centred_ceq": 0.28634273145370925
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.6125023646014656,
             -0.10829283866324661
@@ -271,7 +269,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.6217303512233665,
             -0.10069916745349224
@@ -284,7 +282,7 @@
           "p_centred_ceq": 0.2553489302139572
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.6209527519035933,
             -0.09292767556993384
@@ -297,7 +295,7 @@
           "p_centred_ceq": 0.28634273145370925
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.6125023646014656,
             -0.10829283866324661
@@ -324,7 +322,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.6217303512233665,
             -0.10069916745349224
@@ -337,7 +335,7 @@
           "p_centred_ceq": 0.2553489302139572
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.6209527519035933,
             -0.09292767556993384
@@ -350,7 +348,7 @@
           "p_centred_ceq": 0.28634273145370925
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.6125023646014656,
             -0.10829283866324661
@@ -377,7 +375,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.6217303512233665,
             -0.10069916745349224
@@ -390,7 +388,7 @@
           "p_centred_ceq": 0.2553489302139572
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.6209527519035933,
             -0.09292767556993384
@@ -403,7 +401,7 @@
           "p_centred_ceq": 0.28634273145370925
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.6125023646014656,
             -0.10829283866324661
@@ -430,7 +428,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.6217303512233665,
             -0.10069916745349224
@@ -443,7 +441,7 @@
           "p_centred_ceq": 0.2553489302139572
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.6209527519035933,
             -0.09292767556993384
@@ -456,7 +454,7 @@
           "p_centred_ceq": 0.28634273145370925
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.6125023646014656,
             -0.10829283866324661
@@ -483,7 +481,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.4368580799347199,
             0.07188158548288803
@@ -496,7 +494,7 @@
           "p_centred_ceq": 0.8444311137772446
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.42574079647707896,
             0.05422839130001766
@@ -509,7 +507,7 @@
           "p_centred_ceq": 0.8602279544091181
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.43091862163063027,
             0.07184942947960396
@@ -536,7 +534,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.4368580799347199,
             0.07188158548288803
@@ -549,7 +547,7 @@
           "p_centred_ceq": 0.8444311137772446
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.42574079647707896,
             0.05422839130001766
@@ -562,7 +560,7 @@
           "p_centred_ceq": 0.8602279544091181
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.43091862163063027,
             0.07184942947960396
@@ -589,7 +587,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.4368580799347199,
             0.07188158548288803
@@ -602,7 +600,7 @@
           "p_centred_ceq": 0.8444311137772446
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.42574079647707896,
             0.05422839130001766
@@ -615,7 +613,7 @@
           "p_centred_ceq": 0.8602279544091181
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.43091862163063027,
             0.07184942947960396
@@ -642,7 +640,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.4368580799347199,
             0.07188158548288803
@@ -655,7 +653,7 @@
           "p_centred_ceq": 0.8444311137772446
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.42574079647707896,
             0.05422839130001766
@@ -668,7 +666,7 @@
           "p_centred_ceq": 0.8602279544091181
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.43091862163063027,
             0.07184942947960396
@@ -695,7 +693,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.4368580799347199,
             0.07188158548288803
@@ -708,7 +706,7 @@
           "p_centred_ceq": 0.8444311137772446
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.42574079647707896,
             0.05422839130001766
@@ -721,7 +719,7 @@
           "p_centred_ceq": 0.8602279544091181
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.43091862163063027,
             0.07184942947960396
@@ -748,7 +746,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.4368580799347199,
             0.07188158548288803
@@ -761,7 +759,7 @@
           "p_centred_ceq": 0.8444311137772446
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.42574079647707896,
             0.05422839130001766
@@ -774,7 +772,7 @@
           "p_centred_ceq": 0.8602279544091181
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.43091862163063027,
             0.07184942947960396
@@ -801,7 +799,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.3402940161729517,
             0.04600631537488875
@@ -814,7 +812,7 @@
           "p_centred_ceq": 0.3109378124375125
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.3323358410874886,
             0.037222110046172395
@@ -827,7 +825,7 @@
           "p_centred_ceq": 0.34613077384523094
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.33465704777128963,
             0.043082512601206865
@@ -854,7 +852,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.376815123114496,
             -0.008100437630540231
@@ -867,7 +865,7 @@
           "p_centred_ceq": 0.5930813837232554
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.3755984364024129,
             -0.008846776927103556
@@ -880,7 +878,7 @@
           "p_centred_ceq": 0.621875624875025
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.3738009694789186,
             -0.008794769565628245
@@ -907,7 +905,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.3462612182899215,
             0.0655589726972911
@@ -920,7 +918,7 @@
           "p_centred_ceq": 0.2633473305338932
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.3415161552183645,
             0.054255046860244696
@@ -933,7 +931,7 @@
           "p_centred_ceq": 0.29314137172565485
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.35005818201248856,
             0.0644683087944983
@@ -960,7 +958,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.3332887801719661,
             0.03655441346083579
@@ -973,7 +971,7 @@
           "p_centred_ceq": 0.3047390521895621
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.33110707891210656,
             0.03376874463043905
@@ -986,7 +984,7 @@
           "p_centred_ceq": 0.33813237352529496
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.3282520843106798,
             0.03903960913263043
@@ -1013,7 +1011,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.3789116863815161,
             0.0591672359529789
@@ -1026,7 +1024,7 @@
           "p_centred_ceq": 0.44571085782843434
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.36410388353144,
             0.04580590010746951
@@ -1039,7 +1037,7 @@
           "p_centred_ceq": 0.4673065386922616
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.37182706513303826,
             0.06487034032701874
@@ -1066,7 +1064,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.29823627496559113,
             0.07316834107734743
@@ -1079,7 +1077,7 @@
           "p_centred_ceq": 0.15296940611877624
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.2885784168201397,
             0.06298037376516578
@@ -1092,7 +1090,7 @@
           "p_centred_ceq": 0.17516496700659867
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.3003241037639576,
             0.07916936120430558
@@ -1119,7 +1117,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.5066280679745229,
             0.05906541072081467
@@ -1132,7 +1130,7 @@
           "p_centred_ceq": 0.6816636672665467
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.5147370539803221,
             0.06495477616729545
@@ -1145,7 +1143,7 @@
           "p_centred_ceq": 0.6964607078584283
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.5020234329213139,
             0.062227549843150744
@@ -1172,7 +1170,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.4770019241511135,
             0.10064707983631302
@@ -1185,7 +1183,7 @@
           "p_centred_ceq": 0.4783043391321736
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.45768850167249764,
             0.07155998510656954
@@ -1198,7 +1196,7 @@
           "p_centred_ceq": 0.45650869826034796
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.48413545067217983,
             0.1279827106784854
@@ -1225,7 +1223,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.5315920606120218,
             -0.006576843891334973
@@ -1238,7 +1236,7 @@
           "p_centred_ceq": 0.8884223155368927
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.5351232720031895,
             -0.013330280826155451
@@ -1251,7 +1249,7 @@
           "p_centred_ceq": 0.8844231153769246
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.5281396156173991,
             -0.01469924961627915
@@ -1278,7 +1276,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.30916862856646526,
             0.20919807444284294
@@ -1291,7 +1289,7 @@
           "p_centred_ceq": 0.0633873225354929
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.30774280932098436,
             0.21936149116682013
@@ -1304,7 +1302,7 @@
           "p_centred_ceq": 0.09418116376724656
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.30044278267315305,
             0.20115488649075258
@@ -1331,7 +1329,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.4580541927952754,
             0.20124392810831124
@@ -1344,7 +1342,7 @@
           "p_centred_ceq": 0.3795240951809638
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.4313769686392681,
             0.1874173635673303
@@ -1357,7 +1355,7 @@
           "p_centred_ceq": 0.36272745450909816
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.4631123674540691,
             0.2067731017832209
@@ -1512,7 +1510,7 @@
     "configs/protocol.yaml": "f185880f943fedd5fd583e6ded6407b745af73a7ac963a1000f7b790615133f9",
     "configs/study2/protocol.lock": "6eb4e93f474b2ec4bac9bf52360055b48a7df5fb6c7fe71a8c309d0010a0febb",
     "configs/study2/protocol.yaml": "1835e20790116a92967208a4a3d3c247ad72fd5572c77aeba0c12424e7699d98",
-    "docs/study2/DECISIONS.md": "17d97f5bd405709f7ea2947b61b7daf9a0baf0e10da070da1fac7664c44347a6",
+    "docs/study2/DECISIONS.md": "5dcb6fd892f13774f294b77734ce19e49e4d61f2b80fbdf378649990348bcfea",
     "docs/study2/PROTOCOL.md": "16c7ea3be89376dddc3caea4d9856133dc153c936eaf0220f95fc8bf882cb83b",
     "docs/study2/audit-claude.md": "dac06360327528cbf5933a21df9439e00947d15d3649fca96bef71f69de3878c",
     "results/study2/releases/A1a-D067/hashes.json": "bbb212e5e6272939db3a650ecbd0d861e7821ebdd2d12a2b0525a771338e07a9",

@@ -1,14 +1,12 @@
 {
   "git": {
-    "head": "27dd4b00d925e288674da9b8626b2fe380f7b511",
+    "head": "be920bbf38d6f0ecafba6a66fb1389d2514037bc",
     "dirty": true,
     "dirty_paths": [
-      " M .gitignore",
+      " M scripts/study2_eval/evaluate.py",
+      " M scripts/study2_eval/integrity.py",
       "?? docs/governance/",
-      "?? docs/plans/study2-posthoc.md",
-      "?? results/study2/evaluation/",
-      "?? scripts/study2_eval/",
-      "?? tests/study2_eval/"
+      "?? docs/plans/study2-posthoc.md"
     ]
   },
   "design_disclosure": "A1 was designed after seeing Study 1's 2013-2026 test results. Its evidence on 2013-2026 is weaker; sealed K confirmation is the decisive test. K is cross-market transfer in historical regimes, not independent future-time evidence. Changing only sleeve C is a narrower test than replacing the whole equity universe. (PROTOCOL section 1, verbatim apart from punctuation)",
@@ -74,7 +72,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.40231431749834257,
             0.2742001492608539
@@ -87,7 +85,7 @@
           "p_centred_ceq": 0.3153369326134773
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.40325230475558366,
             0.2877810195198016
@@ -100,7 +98,7 @@
           "p_centred_ceq": 0.33213357328534293
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.4044941978826518,
             0.27738721966916946
@@ -127,7 +125,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.3872714824126564,
             0.17092645440638163
@@ -140,7 +138,7 @@
           "p_centred_ceq": 0.9448110377924415
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.40221038338185655,
             0.1865497831347819
@@ -153,7 +151,7 @@
           "p_centred_ceq": 0.9498100379924015
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.3868939412722447,
             0.1593352372011694
@@ -180,7 +178,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.38727148241265685,
             0.1709264544063814
@@ -193,7 +191,7 @@
           "p_centred_ceq": 0.9448110377924415
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.40221038338185683,
             0.1865497831347818
@@ -206,7 +204,7 @@
           "p_centred_ceq": 0.9498100379924015
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.3868939412722449,
             0.1593352372011694
@@ -233,7 +231,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.38727148241265685,
             0.1709264544063814
@@ -246,7 +244,7 @@
           "p_centred_ceq": 0.9448110377924415
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.40221038338185683,
             0.1865497831347818
@@ -259,7 +257,7 @@
           "p_centred_ceq": 0.9498100379924015
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.3868939412722449,
             0.1593352372011694
@@ -286,7 +284,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.38727148241265685,
             0.1709264544063814
@@ -299,7 +297,7 @@
           "p_centred_ceq": 0.9448110377924415
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.40221038338185683,
             0.1865497831347818
@@ -312,7 +310,7 @@
           "p_centred_ceq": 0.9498100379924015
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.3868939412722449,
             0.1593352372011694
@@ -339,7 +337,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.38727148241265685,
             0.1709264544063814
@@ -352,7 +350,7 @@
           "p_centred_ceq": 0.9448110377924415
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.40221038338185683,
             0.1865497831347818
@@ -365,7 +363,7 @@
           "p_centred_ceq": 0.9498100379924015
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.3868939412722449,
             0.1593352372011694
@@ -392,7 +390,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.38727148241265685,
             0.1709264544063814
@@ -405,7 +403,7 @@
           "p_centred_ceq": 0.9448110377924415
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.40221038338185683,
             0.1865497831347818
@@ -418,7 +416,7 @@
           "p_centred_ceq": 0.9498100379924015
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.3868939412722449,
             0.1593352372011694
@@ -445,7 +443,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.5323009711809538,
             0.021739226659004258
@@ -458,7 +456,7 @@
           "p_centred_ceq": 0.33453309338132375
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.5389490356096728,
             0.021305964488837113
@@ -471,7 +469,7 @@
           "p_centred_ceq": 0.33293341331733656
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.5337031756780679,
             0.026805391607941008
@@ -498,7 +496,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.6247529470075792,
             0.03468143182592792
@@ -511,7 +509,7 @@
           "p_centred_ceq": 0.3883223355328934
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.6165658185089505,
             0.027719026742482177
@@ -524,7 +522,7 @@
           "p_centred_ceq": 0.3783243351329734
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.613064933130956,
             0.04728828890973459
@@ -551,7 +549,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.6786687710074102,
             0.0021215593559082728
@@ -564,7 +562,7 @@
           "p_centred_ceq": 0.2513497300539892
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.6712030558162231,
             -0.006038301151780938
@@ -577,7 +575,7 @@
           "p_centred_ceq": 0.23735252949410118
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.6722590845054746,
             -0.00912254321343342
@@ -604,7 +602,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.6265357952853408,
             0.008428643256828629
@@ -617,7 +615,7 @@
           "p_centred_ceq": 0.28734253149370126
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.6446992044933141,
             0.012862475065815839
@@ -630,7 +628,7 @@
           "p_centred_ceq": 0.3249350129974005
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.6195474409324595,
             0.0003736517878449361
@@ -657,7 +655,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.4961397355286905,
             0.10266152948812185
@@ -670,7 +668,7 @@
           "p_centred_ceq": 0.749250149970006
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.5107753648422992,
             0.11029689898303388
@@ -683,7 +681,7 @@
           "p_centred_ceq": 0.7550489902019596
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.4804951261109945,
             0.0940669667756715
@@ -710,7 +708,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.6544339778009602,
             0.010833391672825791
@@ -723,7 +721,7 @@
           "p_centred_ceq": 0.23955208958208357
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.6694836732595079,
             0.003295948983573975
@@ -736,7 +734,7 @@
           "p_centred_ceq": 0.242751449710058
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.665892181554826,
             0.02169337010762198

@@ -3,7 +3,9 @@
 All Study 2 runs are complete (A1a released under D-067; K = EWC under D-072, 165/165, no gate;
 forecaster 14/14). The registered evaluation is in [`docs/study2/RESULTS.md`](docs/study2/RESULTS.md)
 with artifacts in `results/study2/evaluation/` (integrity audit, evaluation, independent numpy-only
-recomputation; D-075). Neutral summary: A1a Transformer minus 1/N anchor dSharpe -0.131
+recomputation; D-075). Labels: A1a = "hard stop 4 triggered; pre-registered leak checks passed;
+released under D-067"; K = sleeve C EWC under D-072 (EWJ and EWU failed the split check; EWC
+passed; selection by data eligibility only). Neutral summary: A1a Transformer minus 1/N anchor dSharpe -0.131
 (CI -0.373..+0.121), dCEQ +0.019 (CI -0.018..+0.052); Holm-26 slot 2 (vs Study 1 A) null; K verdict
 mixed/no support (Transformer dSharpe -0.282, Holm-2 p 0.096); forecaster: HAR-RV fallback stands.
 Disclosed integrity items: forecaster manifest `dirty:true`; post-freeze tests under `tests/study2`

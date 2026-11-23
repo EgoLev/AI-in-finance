@@ -278,7 +278,7 @@ def contrast(
         ci, draws = bootstrap_pair(model, bench, rf, config, block)
         p = centred_p(draws, hat)
         blocks[str(block)] = dict(
-            role="registered" if block == settings.mean_block else "sensitivity",
+            block_role="registered_block" if block == settings.mean_block else "sensitivity_block",
             ci95_sharpe=[ci[0, 0], ci[1, 0]],
             ci95_ceq=[ci[0, 1], ci[1, 1]],
             p_centred_sharpe=p[0],
@@ -611,7 +611,7 @@ def contrast_rows(group: str, items: dict[str, dict[str, Any]]) -> list[dict[str
                     contrast=key,
                     label=c["label"],
                     block=int(block),
-                    role=b["role"],
+                    block_role=b["block_role"],
                     delta_sharpe=c["delta_sharpe"],
                     sharpe_ci_low=b["ci95_sharpe"][0],
                     sharpe_ci_high=b["ci95_sharpe"][1],

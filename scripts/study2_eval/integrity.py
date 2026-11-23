@@ -872,8 +872,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path.cwd())
     parser.add_argument("--output", type=Path, default=None)
+    parser.add_argument("--force", action="store_true", help="replace an existing output file")
     args = parser.parse_args()
-    result = run(args.root, args.output or args.root / OUTPUT)
+    target = args.output or args.root / OUTPUT
+    if target.exists() and not args.force:
+        raise SystemExit(f"{target} exists; rerun with --force or choose another --output")
+    result = run(args.root, target)
     print(json.dumps({k: result[k] for k in ("all_passed", "checks_total", "checks_failed")}))
     for finding in result["findings"]:
         print(finding["section"], finding["kind"], finding["message"])

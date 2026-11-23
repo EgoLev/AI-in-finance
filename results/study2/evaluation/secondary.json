@@ -1,14 +1,12 @@
 {
   "git": {
-    "head": "27dd4b00d925e288674da9b8626b2fe380f7b511",
+    "head": "be920bbf38d6f0ecafba6a66fb1389d2514037bc",
     "dirty": true,
     "dirty_paths": [
-      " M .gitignore",
+      " M scripts/study2_eval/evaluate.py",
+      " M scripts/study2_eval/integrity.py",
       "?? docs/governance/",
-      "?? docs/plans/study2-posthoc.md",
-      "?? results/study2/evaluation/",
-      "?? scripts/study2_eval/",
-      "?? tests/study2_eval/"
+      "?? docs/plans/study2-posthoc.md"
     ]
   },
   "design_disclosure": "A1 was designed after seeing Study 1's 2013-2026 test results. Its evidence on 2013-2026 is weaker; sealed K confirmation is the decisive test. K is cross-market transfer in historical regimes, not independent future-time evidence. Changing only sleeve C is a narrower test than replacing the whole equity universe. (PROTOCOL section 1, verbatim apart from punctuation)",
@@ -285,7 +283,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.1456971426408577,
             0.17772514210942036
@@ -298,7 +296,7 @@
           "p_centred_ceq": 0.7540491901619676
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.12846352579926507,
             0.14953872455521128
@@ -311,7 +309,7 @@
           "p_centred_ceq": 0.7224555088982204
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.15300942441706789,
             0.20475697867329165
@@ -390,7 +388,7 @@
       },
       "blocks": {
         "8": {
-          "role": "registered",
+          "block_role": "registered_block",
           "ci95_sharpe": [
             -0.12033123889429409,
             0.19186790831241343
@@ -403,7 +401,7 @@
           "p_centred_ceq": 0.9698060387922416
         },
         "4": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.1028205916881837,
             0.16590528242270983
@@ -416,7 +414,7 @@
           "p_centred_ceq": 0.9692061587682463
         },
         "13": {
-          "role": "sensitivity",
+          "block_role": "sensitivity_block",
           "ci95_sharpe": [
             -0.12832683539319792,
             0.2183742932873281
@@ -444,7 +442,7 @@
         },
         "blocks": {
           "8": {
-            "role": "registered",
+            "block_role": "registered_block",
             "ci95_sharpe": [
               -0.4307114715799893,
               0.05055373403124127
@@ -457,7 +455,7 @@
             "p_centred_ceq": 0.4231153769246151
           },
           "4": {
-            "role": "sensitivity",
+            "block_role": "sensitivity_block",
             "ci95_sharpe": [
               -0.42111053027087636,
               0.04490097684565695
@@ -470,7 +468,7 @@
             "p_centred_ceq": 0.43071385722855426
           },
           "13": {
-            "role": "sensitivity",
+            "block_role": "sensitivity_block",
             "ci95_sharpe": [
               -0.43767215397465054,
               0.05705997352734987
@@ -497,7 +495,7 @@
         },
         "blocks": {
           "8": {
-            "role": "registered",
+            "block_role": "registered_block",
             "ci95_sharpe": [
               -0.4223640828839416,
               0.06833301848377792
@@ -510,7 +508,7 @@
             "p_centred_ceq": 0.07418516296740651
           },
           "4": {
-            "role": "sensitivity",
+            "block_role": "sensitivity_block",
             "ci95_sharpe": [
               -0.4466852443595466,
               0.10550678576516707
@@ -523,7 +521,7 @@
             "p_centred_ceq": 0.10737852429514097
           },
           "13": {
-            "role": "sensitivity",
+            "block_role": "sensitivity_block",
             "ci95_sharpe": [
               -0.40062991752788746,
               0.05078475517550054
@@ -550,7 +548,7 @@
         },
         "blocks": {
           "8": {
-            "role": "registered",
+            "block_role": "registered_block",
             "ci95_sharpe": [
               0.042146863319922775,
               0.3856477223705725
@@ -563,7 +561,7 @@
             "p_centred_ceq": 0.007798440311937612
           },
           "4": {
-            "role": "sensitivity",
+            "block_role": "sensitivity_block",
             "ci95_sharpe": [
               0.015219666541475971,
               0.4042236160378715
@@ -576,7 +574,7 @@
             "p_centred_ceq": 0.01999600079984003
           },
           "13": {
-            "role": "sensitivity",
+            "block_role": "sensitivity_block",
             "ci95_sharpe": [
               0.059687830587972716,
               0.370460807572367
@@ -603,7 +601,7 @@
         },
         "blocks": {
           "8": {
-            "role": "registered",
+            "block_role": "registered_block",
             "ci95_sharpe": [
               -0.10455955179430913,
               0.13408120058719938
@@ -616,7 +614,7 @@
             "p_centred_ceq": 0.4917016596680664
           },
           "4": {
-            "role": "sensitivity",
+            "block_role": "sensitivity_block",
             "ci95_sharpe": [
               -0.0958131413411473,
               0.13337601239273866
@@ -629,7 +627,7 @@
             "p_centred_ceq": 0.4605078984203159
           },
           "13": {
-            "role": "sensitivity",
+            "block_role": "sensitivity_block",
             "ci95_sharpe": [
               -0.1114279074695787,
               0.13710825568983123
@@ -656,7 +654,7 @@
         },
         "blocks": {
           "8": {
-            "role": "registered",
+            "block_role": "registered_block",
             "ci95_sharpe": [
               -0.05218339802817736,
               0.4185934922773006
@@ -669,7 +667,7 @@
             "p_centred_ceq": 0.16616676664667065
           },
           "4": {
-            "role": "sensitivity",
+            "block_role": "sensitivity_block",
             "ci95_sharpe": [
               -0.06529770553788679,
               0.42268690917639457
@@ -682,7 +680,7 @@
             "p_centred_ceq": 0.1871625674865027
           },
           "13": {
-            "role": "sensitivity",
+            "block_role": "sensitivity_block",
             "ci95_sharpe": [
               -0.042631858569085634,
               0.4045677015504505
@@ -711,7 +709,7 @@
         },
         "blocks": {
           "8": {
-            "role": "registered",
+            "block_role": "registered_block",
             "ci95_sharpe": [
               -0.2729574975095321,
               -0.005969195856392312
@@ -724,7 +722,7 @@
             "p_centred_ceq": 0.0021995600879824036
           },
           "4": {
-            "role": "sensitivity",
+            "block_role": "sensitivity_block",
             "ci95_sharpe": [
               -0.27307233652810575,
               0.0005633264749000056
@@ -737,7 +735,7 @@
             "p_centred_ceq": 0.0021995600879824036
           },
           "13": {
-            "role": "sensitivity",
+            "block_role": "sensitivity_block",
             "ci95_sharpe": [
               -0.26611715603126707,
               -0.017704514061239005
@@ -764,7 +762,7 @@
         },
         "blocks": {
           "8": {
-            "role": "registered",
+            "block_role": "registered_block",
             "ci95_sharpe": [
               -0.21966100591674068,
               0.23989815688810098
@@ -777,7 +775,7 @@
             "p_centred_ceq": 0.005598880223955209
           },
           "4": {
-            "role": "sensitivity",
+            "block_role": "sensitivity_block",
             "ci95_sharpe": [
               -0.22370450620185503,
               0.24226075883698578
@@ -790,7 +788,7 @@
             "p_centred_ceq": 0.017996400719856028
           },
           "13": {
-            "role": "sensitivity",
+            "block_role": "sensitivity_block",
             "ci95_sharpe": [
               -0.20992256404899579,
               0.24235879020087797
@@ -817,7 +815,7 @@
         },
         "blocks": {
           "8": {
-            "role": "registered",
+            "block_role": "registered_block",
             "ci95_sharpe": [
               -0.3223574885641461,
               0.09102297432192241
@@ -830,7 +828,7 @@
             "p_centred_ceq": 0.4783043391321736
           },
           "4": {
-            "role": "sensitivity",
+            "block_role": "sensitivity_block",
             "ci95_sharpe": [
               -0.31460720731376834,
               0.08242157658639207
@@ -843,7 +841,7 @@
             "p_centred_ceq": 0.47330533893221355
           },
           "13": {
-            "role": "sensitivity",
+            "block_role": "sensitivity_block",
             "ci95_sharpe": [
               -0.3334700363815912,
               0.09325789152287033
@@ -870,7 +868,7 @@
         },
         "blocks": {
           "8": {
-            "role": "registered",
+            "block_role": "registered_block",
             "ci95_sharpe": [
               -0.1741342195373422,
               0.1625169814383323
@@ -883,7 +881,7 @@
             "p_centred_ceq": 0.3143371325734853
           },
           "4": {
-            "role": "sensitivity",
+            "block_role": "sensitivity_block",
             "ci95_sharpe": [
               -0.1842754039747802,
               0.16511072259833137
@@ -896,7 +894,7 @@
             "p_centred_ceq": 0.33353329334133175
           },
           "13": {
-            "role": "sensitivity",
+            "block_role": "sensitivity_block",
             "ci95_sharpe": [
               -0.15948703385331023,
               0.16144113797567425
@@ -923,7 +921,7 @@
         },
         "blocks": {
           "8": {
-            "role": "registered",
+            "block_role": "registered_block",
             "ci95_sharpe": [
               -0.5090667075343468,
               0.4796133493484007
@@ -936,7 +934,7 @@
             "p_centred_ceq": 0.15196960607878424
           },
           "4": {
-            "role": "sensitivity",
+            "block_role": "sensitivity_block",
             "ci95_sharpe": [
               -0.4916089694185066,
               0.454288763303052
@@ -949,7 +947,7 @@
             "p_centred_ceq": 0.15716856628674264
           },
           "13": {
-            "role": "sensitivity",
+            "block_role": "sensitivity_block",
             "ci95_sharpe": [
               -0.523094079124673,
               0.4830094981803904
@@ -976,7 +974,7 @@
         },
         "blocks": {
           "8": {
-            "role": "registered",
+            "block_role": "registered_block",
             "ci95_sharpe": [
               -0.4269962803574444,
               0.2162375017266956
@@ -989,7 +987,7 @@
             "p_centred_ceq": 0.06958608278344332
           },
           "4": {
-            "role": "sensitivity",
+            "block_role": "sensitivity_block",
             "ci95_sharpe": [
               -0.40742732829187533,
               0.21848656796740806
@@ -1002,7 +1000,7 @@
             "p_centred_ceq": 0.07418516296740651
           },
           "13": {
-            "role": "sensitivity",
+            "block_role": "sensitivity_block",
             "ci95_sharpe": [
               -0.43178991449494525,
               0.21673102470938288
@@ -1808,7 +1806,7 @@
     "configs/protocol.yaml": "f185880f943fedd5fd583e6ded6407b745af73a7ac963a1000f7b790615133f9",
     "configs/study2/protocol.lock": "6eb4e93f474b2ec4bac9bf52360055b48a7df5fb6c7fe71a8c309d0010a0febb",
     "configs/study2/protocol.yaml": "1835e20790116a92967208a4a3d3c247ad72fd5572c77aeba0c12424e7699d98",
-    "docs/study2/DECISIONS.md": "17d97f5bd405709f7ea2947b61b7daf9a0baf0e10da070da1fac7664c44347a6",
+    "docs/study2/DECISIONS.md": "5dcb6fd892f13774f294b77734ce19e49e4d61f2b80fbdf378649990348bcfea",
     "docs/study2/PROTOCOL.md": "16c7ea3be89376dddc3caea4d9856133dc153c936eaf0220f95fc8bf882cb83b",
     "docs/study2/audit-claude.md": "dac06360327528cbf5933a21df9439e00947d15d3649fca96bef71f69de3878c",
     "results/final/allocations.csv": "4713f8437d1344972e23f2e5fe169879dd6c58dd5cddd5e28ebfe82e4a39877c",

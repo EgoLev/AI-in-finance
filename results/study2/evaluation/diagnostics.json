@@ -1,14 +1,12 @@
 {
   "git": {
-    "head": "27dd4b00d925e288674da9b8626b2fe380f7b511",
+    "head": "be920bbf38d6f0ecafba6a66fb1389d2514037bc",
     "dirty": true,
     "dirty_paths": [
-      " M .gitignore",
+      " M scripts/study2_eval/evaluate.py",
+      " M scripts/study2_eval/integrity.py",
       "?? docs/governance/",
-      "?? docs/plans/study2-posthoc.md",
-      "?? results/study2/evaluation/",
-      "?? scripts/study2_eval/",
-      "?? tests/study2_eval/"
+      "?? docs/plans/study2-posthoc.md"
     ]
   },
   "design_disclosure": "A1 was designed after seeing Study 1's 2013-2026 test results. Its evidence on 2013-2026 is weaker; sealed K confirmation is the decisive test. K is cross-market transfer in historical regimes, not independent future-time evidence. Changing only sleeve C is a narrower test than replacing the whole equity universe. (PROTOCOL section 1, verbatim apart from punctuation)",

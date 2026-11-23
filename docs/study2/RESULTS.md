@@ -3,7 +3,16 @@
 Evaluation computed on 2026-11-23 from the saved, hash-verified paths. No model was trained or
 refit; no sealed data other than K's already-recorded, human-unsealed EWC paths was used. Code:
 `scripts/study2_eval/` (outside frozen `src/`, D-073/D-075). Artifacts: `results/study2/evaluation/`.
-Everything in this file is **pre-registered** unless a section is headed "Post-hoc".
+
+**What is registered here.** Pre-registered and evaluated as frozen: the primary contrast (section
+3), the Holm-26 slot 2 contrast (section 5), the K Holm-2 contrast and verdict rule (section 6),
+the forecaster tests with Holm-12 (section 7), and the placebo / suspicious-result guard (section
+4). Everything else is **descriptive**: the model ladder, passive comparisons, the 10-seed Study 1
+reference, individual-seed and non-primary-model contrasts, and the section 8 diagnostics (whose
+HAC lag-8 convention comes from the post-freeze D-071, not the frozen protocol). Descriptive
+contrasts reuse the registered bootstrap settings (block 8) for convenience; that is a computation
+convention, not registered inference status. No post-hoc analysis is in this file; post-hoc work
+is kept in `docs/study2/POSTHOC.md`.
 
 ## 0. Labels that apply to every number below
 
@@ -17,8 +26,10 @@ Everything in this file is **pre-registered** unless a section is headed "Post-h
   (`docs/study2/K-D072-eligibility.md`). K is the A1a design with C = EWC, Linear/Transformer,
   seeds 0-4. The frozen protocol named EWJ; the substitution is a post-freeze human amendment.
 - **Design disclosure (PROTOCOL section 1, mandatory):** A1 was designed after seeing Study 1's
-  2013-2026 test results. Its evidence on 2013-2026 is weaker; K is cross-market transfer in
-  historical regimes, not independent future-time evidence, and changes only sleeve C.
+  2013-2026 test results. Its evidence on 2013-2026 is weaker; the protocol designates sealed K
+  confirmation as the decisive test, but K is cross-market transfer in historical regimes, not
+  independent future-time evidence, and changes only sleeve C (and here, after the D-072
+  substitution, to EWC).
 - Evaluation sample: 722 weekly decisions from 2013-01-04 to 2026-10-30 (first execution
   2013-01-07, last exit 2026-11-09), 5 bp costs, lambda 0.5, annualization 52, ensembles = mean
   of the seed 0-4 allocations.
@@ -44,12 +55,15 @@ and earlier; present unchanged at the freeze tag):
 
 **The 26 slots.** `docs/study2/PROTOCOL.md` section 6 ("Calibration, estimands and multiplicity"):
 > Secondary Holm26 = thirteen contrasts times two endpoints at .05:
-> 1 A1b Transformer-A; 2 A1a Transformer-A; 3 A1b-A1a Transformer; 4-7 A1b adjacent EW
-> sleeves->fresh static->Linear->MLP->Transformer; 8 A1b Linear-flat-Linear; 9-11 A1b
-> Transformer-SPY/60:40 SPY:IEF/equal-four-assets; 12 A1c-A1b Transformer; 13 A1c Transformer-its
-> own equal-sleeve anchor. Keep absent/excluded/unexecuted endpoints p=1 [...]
+> 1 A1b Transformer–A; 2 A1a Transformer–A; 3 A1b–A1a Transformer;
+> 4–7 A1b adjacent EW sleeves→fresh static→Linear→MLP→Transformer;
+> 8 A1b Linear-flat–Linear; 9–11 A1b Transformer–SPY/60:40 SPY:IEF/equal-four-assets;
+> 12 A1c–A1b Transformer; 13 A1c Transformer–its own equal-sleeve anchor.
+> Keep absent/excluded/unexecuted endpoints p=1; [...]
 > Centered two-sided p=(1+count(|delta_boot-delta_hat|>=|delta_hat|))/(5000+1); Holm cumulative
 > max of (m-rank+1)*sorted_p capped1. CIs remain pointwise.
+
+(`[...]` marks omitted sentences; line breaks follow the frozen file.)
 
 Consequence applied here: of the 26 endpoint slots only slot 2 (A1a Transformer minus Study 1 A,
 two endpoints) is executed; the other 24 carry p = 1. The model ladder, the passive comparisons
@@ -70,23 +84,27 @@ does not depend on that reading, because both Transformer point estimates are ne
 
 ## 2. Integrity of the runs (sub-agent 1A, re-checked; `results/study2/evaluation/integrity.json`)
 
+Overall **93 of 96 checks passed** (A1a 39/39, K 31/31, forecaster 14/15, frozen-state 9/11).
+
 | Run | Units | Result | Wall time (single session, 0 resumes) |
 |---|---:|---|---:|
-| A1a (released D-067) | 294 verified, 26 paths, 722 weeks, 14 folds | 38/38 checks pass; first fold 21 units compared; BLOCKED.json (hard stop 4) hash matches the release summary | 3590.8 s |
-| K (EWC) | 165 (154 production + 11 reference) | 30/30 pass; DONE `passed:true`, `suspicious:{}`; first fold 11 units; no gate or BLOCKED file in K's final files; every unit records ticker EWC, legacy slot EWJ, asset order SPY, IEF, GLD, SHY, EWC | 3971.1 s |
-| Forecaster evaluation | 14/14 | units and DONE hashes pass; `policy_input:false` | 231.3 s |
+| A1a (released D-067) | 294 verified, 26 paths, 722 weeks, 14 folds | 39/39 checks pass; first fold 21 units compared; BLOCKED.json (hard stop 4) hash matches the release summary | 3590.8 s |
+| K (EWC) | 165 (154 production + 11 reference) | 31/31 pass; DONE `passed:true`, `suspicious:{}`; first fold 11 units; no gate or BLOCKED file in K's final files; every unit records ticker EWC, legacy slot EWJ, asset order SPY, IEF, GLD, SHY, EWC | 3971.1 s |
+| Forecaster evaluation | 14/14 unit hashes match their unit receipts | `DONE.json` content checked (`passed:true`, `policy_input:false`); no digest of `DONE.json` was recorded at run time, so its sha256 is first recorded by this evaluation (`independent_check.json`, `input_sha256`) | 231.3 s |
 
-Three integrity checks did **not** pass and are disclosed, none affecting a hash, count or number:
-1. Forecaster-evaluation manifest records `dirty: true` at git sha b5f3375. Its recorded source
-   hashes equal the frozen sources, so the uncommitted material was outside the hashed sources
-   (probably D-072/K preparation); the exact paths were not recorded. The forecaster results are
-   secondary and never feed a policy.
-2. `tests/study2` differs from the freeze tag by four added post-freeze test files (D-070, D-071,
-   D-073, D-074) and
-3. one modified pre-freeze test (`tests/study2/test_seal.py`), changed so that the live seal test
-   follows the human-created EWJ unseal receipt (D-074). Frozen Study 1 tests and `src/`,
-   `configs/`, `tests/unit` are byte-identical to the tag; Study 1 results/data are unchanged
-   from v1.1.
+Three audit checks did **not** pass and are disclosed; none affects a hash, count or number
+reported here (two of the three overlap, so they describe two facts):
+1. Forecaster-evaluation manifest records `dirty: true` at git sha b5f3375. Its 20 recorded
+   source hashes equal the frozen sources, so the uncommitted material was outside the hashed
+   sources (probably D-072/K preparation); the exact paths were not recorded. The forecaster
+   results are secondary and never feed a policy.
+2. `tests/study2` differs from the freeze tag: four test files were added after the freeze
+   (D-070, D-071, D-073, D-074) and one pre-freeze test, `tests/study2/test_seal.py`, was modified
+   so that the live seal test follows the human-created EWJ unseal receipt (D-074). The audit
+   counts this twice: once as "tests/study2 unchanged" (which lists all five paths) and once as
+   "no pre-freeze test modified" (which lists only the modified file). Frozen Study 1 tests and
+   `src/`, `configs/`, `tests/unit` are byte-identical to the tag; Study 1 results/data are
+   unchanged from v1.1.
 
 ## 3. Primary result: A1a Transformer ensemble minus the 1/N anchor (pre-registered)
 
@@ -131,7 +149,7 @@ Study 1's committed path bit for bit first).**
 
 The other 24 slots are withdrawn/unexecuted (p = 1). Descriptive, not in the family: vs Study 1
 10-seed Transformer Sharpe +0.0219 [-0.1203, 0.1919], CEQ -0.0004 [-0.0221, 0.0222].
-Study 1 levels (matched 5 seeds): Linear 0.642/0.095, MLP 0.656/0.101, Transformer 0.666/0.104.
+Study 1 levels (matched 5 seeds): Linear 0.642/0.095, MLP 0.656/0.101, Transformer 0.665/0.104.
 
 **Descriptive model ladder (A1a, unadjusted).** Fresh static minus anchor: Sharpe -0.185
 [-0.431, 0.051]. Linear minus static: -0.169 [-0.422, 0.068]. MLP minus Linear: **+0.208**
@@ -187,7 +205,7 @@ better than HAR on all three (all Holm p < 1e-6). The loss ranking depends on th
 | anchor | 0 | .333 / .333 / .333 | 0.526 | 0.058 | - | - | - |
 | Linear | 0 | .189 / .327 / .484 | 0.620 | 0.053 | -0.279 | -0.075 | -3.6% (SE 1.6) / 0.18 (0.05) |
 | MLP | 0 | .216 / .162 / .622 | 0.736 | 0.035 | -0.089 | -0.057 | -2.2% (0.8) / 0.30 (0.02) |
-| Transformer | 0.218 | .264 / .016 / .720 | 0.814 | 0.045 | -0.064 | -0.067 | -2.0% (1.2) / 0.35 (0.03) |
+| Transformer | 0.217 | .264 / .016 / .720 | 0.814 | 0.045 | -0.064 | -0.067 | -2.0% (1.2) / 0.35 (0.03) |
 
 K (EWC): Transformer vertex share 0.075, mean sleeve weights .367 / .147 / .485, timing dSharpe
 -0.154, tilt dSharpe -0.129, HAC alpha -4.0% (SE 2.3) / beta 0.19 (0.06); Linear timing +0.036,
@@ -220,9 +238,13 @@ agreement, not an independent data source.
   paths (see `tables/levels_A1a.csv`), so those ensembles carry no seed variation.
 - A1a was designed after seeing Study 1; the hard-stop-4 release and the D-072 market
   substitution are post-freeze human decisions, documented and disclosed above.
-- The A1a Transformer is statistically indistinguishable from the 1/N anchor and from the Study 1
-  Transformer on both endpoints; K gives no support. No Study 2 result supports a claim that the
-  learned controllers add value over the equal-weight anchor.
+- For the A1a Transformer, the primary contrast against the 1/N anchor and the Holm-26 contrast
+  against the Study 1 Transformer did not reach significance on either endpoint, and their
+  intervals include zero; these tests do not establish equivalence. K gives mixed/no support (both
+  estimates negative). No registered Study 2 contrast shows the learned controllers improving on
+  the equal-weight anchor.
 - Forecaster results were produced on a manifest recorded as dirty (section 2).
 - Reproduce: `uv run --frozen python scripts/study2_eval/integrity.py`,
-  `evaluate.py` and `independent_check.py` (each refuses to overwrite without `--force`).
+  `evaluate.py` and `independent_check.py` (each refuses to overwrite existing outputs without
+  `--force`; `integrity.py` gained that guard after the Codex Phase 1 review, see
+  `docs/review/codex-phase1.md`).
