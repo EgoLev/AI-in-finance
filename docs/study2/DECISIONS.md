@@ -2,6 +2,24 @@
 
 This separate log preserves the Study 1 v1.1 documentation and export hashes.
 
+**D-076 · 2026-11-23 · [auto] Post-hoc exploratory (not pre-registered): fixed design BEFORE compute.**
+Under the human final-phase instruction, two course-motivated post-hoc analyses, no training, are
+fixed here before any such number exists; full specification in docs/plans/study2-posthoc.md.
+2A: volatility-managed SPY from the saved daily real-data EWMA/HAR-RV/LSTM five-session variance
+forecasts, one rule only (annualized vol sqrt(F*252/5); equity weight min(1, 0.10/vol), rest SHY),
+Friday decisions at the existing decision dates, next-open execution, 5 bp, shared simulator;
+metrics vs SPY and 60/40, HAC lag-8 regression on SPY excess returns, and (human addition) the mean
+equity weight and the share of weeks at the 100% cap, descriptive. 2B: expanding-fold training-only
+robust anchors over sleeves A/B/C: Ledoit-Wolf min-variance, Michaud resampled (500 stationary-
+bootstrap resamples, block 8, seed 12345 per fold, frozen fit_static at lambda 0.5; the count is
+fixed and never reduced; if the timed projection exceeds about 1 hour the Michaud sub-task stops and
+reports the estimate), inverse-volatility and 1/N, versus Study 1's fitted static mix. All
+inference is descriptive, unadjusted, labelled post-hoc, kept in separate files
+(results/study2/posthoc/, docs/study2/POSTHOC.md); no variant may be added after seeing results.
+Also: docs/governance/agentic-research.md is a documentation draft from repository evidence only.
+The push guard (cc-setup push.py) requires both *.key and *.pem ignore patterns; the human
+authorized only *.key, so *.pem is not added by the agent and the push waits for the human.
+
 **D-075 · 2026-11-23 · [auto] Registered Study 2 evaluation, executed from saved paths only.**
 Executed under the human final-phase instruction (hard-stop and labeling rules unchanged). New
 decision numbers continue after D-074. Evaluation code lives in scripts/study2_eval/ (outside
