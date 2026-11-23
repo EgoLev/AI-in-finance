@@ -2,6 +2,57 @@
 
 This separate log preserves the Study 1 v1.1 documentation and export hashes.
 
+**D-067 · 2026-11-23 · Accepted · [human] Full audit acceptance before research launch.**
+Human declaration: recorded before any Study 2 run and before any Study 2 test-period statistic
+exists. The earlier D-066-authorized 2013 scratch is preserved in the record: it fitted models
+and saved reference arrays/timing, with `performance_computed:false`; no full research
+walk-forward or test-period performance statistic was produced. This decision precedes those
+research launches and outcomes. Merge audit-claude-full (27b7189), adding only
+docs/audit-claude-full.md and scripts/audit_claude_full/. Preserve the independent audit bytes;
+do not execute its scripts as part of this documentation task.
+
+M1 accepted: the placebo is centred on the 1/N anchor, so an economically explainable tilt may
+trip hard stop 4. This is an explanation to investigate, not a presumption of validity or a
+change to the frozen gate. For any A1a or K trip, retain withheld outputs and the original
+BLOCKED evidence. Before release:
+(a) perform real-data future poisoning for every tripping fold: alter all data after that
+fold's training end; training arrays, normalizers and trained parameters must be bit-identical;
+(b) check causal timing of every input at the tripping decisions, including quote availability,
+decision close and next-open execution;
+(c) report a HAC regression of that policy's weekly return difference versus the 1/N anchor on
+SPY weekly excess returns, plus its average sleeve weights and comparison with SPY and 60/40.
+Retain full implicated-policy/fold coverage; no selective checking or retuning.
+If (a) and (b) pass, the human releases the withheld results, with (c) shown and the exact label
+"hard stop 4 triggered; pre-registered leak checks passed; released under D-067".
+If either fails, results stay withheld and the failure is reported. K may proceed only after
+release of a blocked A1a result. A K trip follows the same checks and human release procedure.
+This decision provides no automatic release, receipt fabrication, BLOCKED deletion, or software
+bypass; it does not implement a release path or alter a frozen threshold.
+
+M2 accepted: data/snapshot/manifest.json has a frozen working-tree hash dependent on CRLF;
+fresh clones or re-checkouts with LF fail closed. All Study 2 runs remain on this host,
+LAPTOP-N7STKSEP, in this verified checkout. Do not normalize or re-checkout that manifest.
+Reproduction-path repair is deferred until after the runs and must be documented as an erratum,
+preserving original freeze provenance. This human restriction supersedes D-069's portability
+guidance; no data, hash, source or freeze is changed now.
+
+M3 accepted: scripts/study2_launch_K.py was added after freeze under D-070 and is pinned by
+commit c4db684. Launch/resume K only through that script, never run_study2.ps1 -Step K.
+The script is outside the freeze; its inherited-data preflight and latched failure must not be
+bypassed. Source/gate wiring fixes are deferred; no new tag or freeze record is created.
+
+All 17 minor findings m1-m17 are accepted as the post-run cleanup/disclosure list in HANDOVER,
+including their qualifications. No frozen research choice is reopened. In particular, m6 is
+already specified by frozen PROTOCOL section 0: the saved Study 1 seeds 0-4 ensemble is the
+matched A comparison, with its ten-seed reference retained; final evaluation must label both.
+No such comparison is computed here. Existing artifacts-D066.json remains the historical
+c4db684 inventory, not a current hash assertion for subsequently updated mutable documents.
+Commit/push study2 after documentation checks; do not launch or unseal anything, then stop.
+
+Numbering note: the earlier D-067 [auto] dated 2026-11-22 below remains intact. This human
+entry deliberately uses the requested duplicate number; refer to D-067 [human, 2026-11-23]
+for audit handling/release. Its explicit human instructions supersede conflicting auto guidance.
+
 **D-070 · 2026-11-23 · [auto] Post-freeze confirmation integrity preflight.**
 Final review found that the frozen K path checked calendar/endpoints but did not invoke the
 inherited whole-snapshot schema/corporate-action/TR acceptance after opening a new asset.

@@ -1,6 +1,16 @@
 ## HUMAN ACTION: Study 2 runs
 
-**Ready for human launch.** Branch `study2`, tag `study2-freeze` (89cf82c); frozen numerical
+**D-067 [human, 2026-11-23] accepted before research launch.** Full independent audit:
+[`docs/audit-claude-full.md`](docs/audit-claude-full.md), merged unchanged from 27b7189.
+Outside the requested unchanged audit import, this session changes documentation only:
+no research launch, unseal, audit-script execution, test-period performance statistic,
+or production-source/config/protocol/lock/tag change.
+The prior authorized scratch fitted the 2013 fold and saved reference arrays/timing only;
+`performance_computed:false` remains disclosed. The existing D-067 [auto] is preserved;
+the new human entry is distinguished by date and provenance in the Study 2 decision log.
+
+**Ready for human launch on this host only.** Branch `study2`, tag `study2-freeze` (89cf82c);
+frozen numerical
 source/config commit 253abc4, verified in `docs/study2/freeze.json`. D-066 [human] is recorded.
 A1a uses equal A/B/C, all four models, seeds 0–4, lambda 0.5. K uses A1a with C=EWJ,
 Linear/Transformer, seeds 0–4. A1b/A1c are withdrawn: registered, not executed; EWU/EWC stay sealed.
@@ -19,7 +29,10 @@ powershell -NoProfile -File scripts/run_study2.ps1 -Step A1a -Stop
 ```
 
 Only after A1a finishes all jobs, hashes, first-fold comparison, stitching and suspicious-result
-gates does it write the primary completion receipt. Then explicitly unseal EWJ and start K:
+gates does it normally write the primary completion receipt. If hard stop 4 trips, follow
+the D-067 review below and keep EWJ sealed until the human releases A1a. No automatic bypass
+or release path is added by this documentation task. After valid completion/release and the
+required completion proof, explicitly unseal EWJ and start K:
 
 ```powershell
 uv run python -m aatc.study2.data unseal --confirm K-EWJ-after-primary
@@ -33,19 +46,24 @@ uv sync --project environments/study2-forecaster --frozen
 powershell -NoProfile -File scripts/run_study2.ps1 -Step forecaster-evaluation -HumanLaunch
 ```
 
+**K must use `scripts/study2_launch_K.py` only, pinned by c4db684 (post-freeze D-070). Never
+launch K through `run_study2.ps1 -Step K`.**
 K status/stop: `uv run python scripts/study2_launch_K.py --status` / `--stop`. Its guarded
 entry inherits the original schema, calendar, corporate-action and TR checks after explicit
 unseal and refuses training if they fail. Optional forecast status/stop uses its corresponding
 `-Step forecaster-evaluation` with `-Status`/`-Stop`. Resume with the original start command.
-Each run stays on one machine; no transfer of partial
-runs. The Windows supervisor provides full-tree stop, exclusive locking, atomic publication,
+All Study 2 runs stay on LAPTOP-N7STKSEP in this checkout; no host/clone transfer. M2: the frozen
+data/snapshot/manifest.json hash depends on its current CRLF bytes; other clones fail closed.
+Do not normalize or re-checkout it. Fix the reproduction path after runs, with an erratum and
+preserved original provenance. The Windows supervisor provides full-tree stop, exclusive locking,
+atomic publication,
 session timing/lower bounds, and idle-sleep inhibition only while active. Real starts require
 an explicit human-launch flag. A recorded BLOCKED/data gate cannot be bypassed with resume.
 
 | Projection on this laptop | A1a | K |
 |---|---:|---:|
 | 10 GiB free RAM | 1.38 h | 1.37 h |
-| 5.17 GiB free at measurement | 1.98 h | 2.03 h |
+| 5.17 GiB free at estimate time | 1.98 h | 2.03 h |
 
 Mandatory total at 10GiB is **2.75h < 40h**. Optional forecasts:
 **0.353h (21.2min) < 2h**, eligible but not executed.
@@ -57,9 +75,9 @@ scenarios in `docs/study2/runtime-D066.json`. These are estimates, not performan
 
 Freeing memory-heavy applications can increase parallelism. Workers use measured peaks,
 25% headroom, 1GiB reserve, ceiling 11, one CPU thread; later folds are measured again.
-Do not run duplicate instances. Another A1a host needs its own scratch/runtime receipt;
-K creates its own independent first-fold reference automatically. Full setup, host-transfer
-metadata instructions and all commands: `docs/study2/LAUNCH.md`.
+Do not run duplicate instances. The scratch session recorded 4.94 GiB free; 5.17 GiB is the
+later estimate-time RAM sample (m12). K creates its own independent first-fold reference
+automatically on this host. Full setup and commands: `docs/study2/LAUNCH.md`.
 
 Completed: corrected inherited controls 28/28 once; dev grid 72/72 (31.15min); selected controls 28/28
 once; canonical source/data/gate freeze; five supervisor stop/resume/worker-identity cases;
@@ -74,6 +92,58 @@ A1 remains designed after Study1 test results; 2013–2026 evidence is weaker an
 C-only EWJ confirmation is decisive under that narrower design. All Study1/main/v1.1/default
 CPU files, frozen tests, final artifacts and the original independent audit bytes stay untouched.
 Final quality/publication details are in the latest session log; no automatic next training action.
+
+### D-067 major findings: pre-committed handling
+
+M1: a learned tilt away from the 1/N-centred placebo can trigger hard stop 4 for economic reasons.
+The frozen per-policy/per-seed Sharpe and CEQ gates remain unchanged. A plausible explanation
+does not establish absence of leakage. For any A1a or K trip, keep results withheld and preserve
+the original BLOCKED evidence. Before any human release:
+
+1. For **every tripping fold**, poison all real data after its training end; its training arrays,
+   normalizers and trained parameters must remain bit-identical. Keep complete evidence for all
+   implicated policies/folds; do not select a favourable subset.
+2. Check causal timing of **all inputs at the tripping decisions**, including quote availability
+   at decision close and next-open execution.
+3. Show exposure attribution: HAC regression of the tripping policy's weekly return difference
+   versus its 1/N anchor on SPY weekly excess returns, plus average sleeve weights and comparison
+   with SPY and 60/40. This is explanatory reporting, not a replacement gate.
+
+If 1 and 2 pass, **the human** releases the withheld results, with item 3 shown, using exactly:
+**"hard stop 4 triggered; pre-registered leak checks passed; released under D-067"**.
+If either fails, results remain withheld and the failure is reported. K may proceed only after
+release of a blocked A1a result; a K trip requires the same checks and human release. This task
+adds documentation only: no automated release, forged receipt or deletion of BLOCKED evidence.
+
+M2: all runs remain on this host; the CRLF-specific manifest hash fails closed elsewhere.
+Reproduction repair is post-run work, documented as an erratum, without rewriting freeze history.
+M3: guarded K launch only via the c4db684 script; its outside-freeze status is disclosed and its
+latched data checks must not be bypassed. No source/config/protocol/lock/tag fix is made now.
+
+### Full-audit minor findings: post-run cleanup and disclosure
+
+All 17 findings from audit section 5 are retained below. Cleanup does not authorize retuning,
+editing frozen evidence, or changing the current execution path before the runs.
+
+| ID | Finding and deferred handling |
+|---|---|
+| m1 | Corrected-control evidence was generated at d469a7c with a dirty tree; audit reruns on frozen code were bit-identical. Preserve both provenance and independent reproduction evidence. |
+| m2 | Study 2 records but does not reject a dirty tree; freeze hashes cover frozen files only. Review enforcement after runs; keep run provenance explicit. |
+| m3 | Completion/unseal receipts are software checks, not cryptographic access control; tracked sealed files can be decoded by a bypassing reader. Disclose the software seal and review enforcement after runs; no manual receipt forgery. |
+| m4 | Real K inherited data checks cannot be verified while EWJ is sealed. Run them only after authorized unseal through the guarded launcher; a failure stops K before fitting, without repair or substitution. |
+| m5 | Final A1a-versus-A comparison, secondary Holm-26, K Holm family and report code are absent. Implement/report after runs under the frozen families; primary output alone is not the full report. |
+| m6 | Study 1 five- and ten-seed ensembles differ. Frozen protocol section 0 already requires the matched seeds 0-4 A comparison and retention of the ten-seed reference; label both and derive the former from committed allocations only at final comparison. Do not choose after outcomes. |
+| m7 | Linear and Linear-flat are deterministic across seeds; each five-seed ensemble is one distinct model and calibration seed losses repeat. Disclose this in reporting. |
+| m8 | Dev Transformer selection is noisy and hits grid boundaries (maximum learning rate, minimum epochs). Preserve the dev evidence and disclose selection uncertainty; no retuning. |
+| m9 | Transformer-above-MLP sequence gate is weak evidence of absolute sequence skill. Disclose the limitation; keep the frozen gate. |
+| m10 | Authorized scratch already fitted 2013 and contains OOS allocation arrays, but no performance statistic was computed. Preserve that distinction and the timing/hash-only evidence. |
+| m11 | Stop without owner.json raises FileNotFoundError; combining status and stop makes status win. Use separate documented commands now; defer software cleanup. |
+| m12 | 5.17 GiB is estimate-time RAM, while scratch recorded 4.94 GiB. Freeze tag predates launch_K.py/LAUNCH/runtime artifacts. Clarify measurement labels and post-freeze provenance; preserve the tag. |
+| m13 | Optional forecasts lack end-to-end/poison coverage for fit_year; summary always sets passed=true; HAR flooring lacks counts; year ordering relies on directory names. No leakage found on review; DM/Holm correct; no policy dependency. Review and disclose these limitations after runs, without changing the registered budget or endpoints. |
+| m14 | align_vix understates age for off-calendar quotes; unused by A1a/K. Defer the fix and regression coverage. |
+| m15 | Study 1 evaluation used a dirty tree; non-frozen test_report.py changed from v1.0 to v1.1. Preserve provenance and the audit's reproduced results; no Study 1 edits. |
+| m16 | Lambda 0.5 inherits Study 1's grid-edge selection and unreachable dev static-volatility target. Disclose; keep lambda fixed. |
+| m17 | A1b/A1c withdrawal followed the failed Linear risk control; A1a/K design follows public Study 1 test results. Preserve prominent design-leakage disclosure and registered/unexecuted status. |
 
 ## Study 1 human to-do (preserved)
 
@@ -450,6 +520,34 @@ change; no research setting was changed to gain admission.
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-23 — D-067 human full-audit acceptance · Codex / GPT-6
+
+- Read docs/audit-claude-full.md first; verified all 22 additions were restricted to that report
+  and scripts/audit_claude_full/, then fast-forwarded study2 from c4db684 to 27b7189. Independent
+  audit files remain byte-for-byte unchanged. Did not execute audit scripts or repeat controls.
+- Recorded D-067 [human] before research launch/outcomes, preserving the older D-067 [auto].
+  Kept the prior authorized scratch's model fitting/reference arrays distinct from absent
+  test-period performance statistics. Documented M1's all-fold poisoning, input-timing checks,
+  HAC attribution and human-only release; frozen suspicious-result gate remains unchanged.
+- M2 restricts every Study 2 run to this host/checkout until post-run reproduction erratum.
+  M3 restricts K to scripts/study2_launch_K.py pinned by c4db684. Listed every m1-m17 finding
+  above for post-run cleanup/disclosure. No real launch, unseal, new research analysis or
+  production-source/config/protocol/lock/tag change; historical D-066 inventory is retained
+  at its commit.
+- Verified all 17 minor IDs, the exact release label in all three guidance documents, and the
+  guarded K script's byte identity with c4db684. Freeze proof passes for 72 source files,
+  eight manifests and three gates. Independent audit bytes, Study 1/frozen tests, numerical
+  files, configs/locks/data and existing tags remain unchanged. Self-review: no new research
+  choice, no outcomes inspected, no result mutation, no test/protocol weakening.
+- Fast suite: 286 passed, 54 slow deselected, 30 existing pandas warnings, 93.80s. Assertions
+  pass; elapsed time exceeds the 60s target. Strict mypy passes for 57 files. Unqualified
+  repository-wide Ruff is not clean: the eight newly imported, unchanged audit scripts need
+  formatting and contain 76 lint findings. With only scripts/audit_claude_full excluded by
+  command-line flags, format (209 files) and lint pass. No exclusion config, audit source,
+  production code or tests were modified to hide or repair these findings. Full unqualified
+  style gates remain outstanding under this documentation-only scope; defer audit-style
+  cleanup until authorized. Commit/push study2, then stop without launching anything.
 
 ### 2026-11-23 — D-066 human launch preparation complete · Codex / GPT-6
 

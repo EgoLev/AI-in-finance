@@ -1,10 +1,17 @@
-# Study 2 D-066 human launch guide
+# Study 2 human launch guide (D-066; D-067 audit handling)
 
 Ready on branch `study2`, tag `study2-freeze` (89cf82c), frozen source 253abc4.
 A1a is equal-three A/B/C, all four models, seeds 0–4, lambda 0.5. K is the same design
 with C=EWJ, Linear and Transformer, seeds 0–4. A1b/A1c are withdrawn: registered,
 not executed. EWU/EWC remain sealed and unused. No real walk-forward or unseal was
 started by the agent. The independent scratch saves reference outputs, not a performance result.
+
+D-067 [human, 2026-11-23] accepts the full independent audit in
+[`../audit-claude-full.md`](../audit-claude-full.md). All Study 2 runs stay on
+LAPTOP-N7STKSEP in this verified checkout. The frozen snapshot-manifest hash depends on
+its current CRLF bytes; another clone or re-checkout with LF fails closed. Do not normalize
+or re-checkout data/snapshot/manifest.json. Reproduction repair is deferred until after the
+runs and documented as an erratum. This restriction supersedes earlier portability guidance.
 
 ## This Windows machine
 
@@ -41,7 +48,9 @@ to bypass a failed control, first-fold mismatch, runtime limit or suspicious res
 A1a completion requires all jobs, hashes, contiguous stitching, first-fold identity and
 the unchanged suspicious-result gates (delta Sharpe versus fresh static; placebo ranks
 for both Sharpe and CEQ). Its primary bootstrap and completion receipt are written
-automatically. If any gate blocks, EWJ stays sealed.
+automatically. If any gate blocks, EWJ stays sealed. For hard stop 4 specifically, the
+pre-committed D-067 human review below applies; release is not automatic and this documentation
+does not add a software release path. A valid completion proof is still required for unseal.
 
 ```powershell
 uv run python -m aatc.study2.data unseal --confirm K-EWJ-after-primary
@@ -53,11 +62,34 @@ opens EWJ only; EWU/EWC stay unavailable even with that receipt. The guarded K e
 applies unchanged inherited calendar, schema, corporate-action, extreme-return and vendor-TR
 checks to the newly opened data. A failure is recorded and stops before any fit; no repair,
 universe substitution or bypass. This execution-only preflight was added after the numerical
-freeze; no frozen code, threshold, result or tag was changed. K performs 11 independent
-first-fold reference fits on its own host, then 140 policy fits plus 14 diagnostic-static
+freeze under D-070, pinned by commit c4db684; no frozen code, threshold, result or tag was
+changed. **Launch/resume K only through scripts/study2_launch_K.py, never through
+run_study2.ps1 -Step K.** The bare backend bypasses the supplemental inherited-data gate.
+K performs 11 independent first-fold reference fits on this host, then 140 policy fits plus 14 diagnostic-static
 fits; the first-fold byte barrier precedes later years. Use
 `uv run python scripts/study2_launch_K.py --status` or `--stop` for read-only status or
 a planned stop, and the same guarded start command to resume.
+
+## Hard stop 4: D-067 human review, with results withheld
+
+The 1/N-centred placebo may flag an economically explainable persistent tilt; this possibility
+does not establish validity and does not change the frozen gate. For a trip in A1a or K,
+preserve BLOCKED evidence and keep results withheld until the following review:
+
+1. Real-data future poisoning for every tripping fold: altering all data after its training
+   end must leave training arrays, normalizers and trained parameters bit-identical.
+2. Causal timing checks of every input at the tripping decisions, including data available
+   at decision close and next-open execution.
+3. Exposure attribution: HAC regression of the tripping policy's weekly return difference
+   versus the 1/N anchor on SPY weekly excess returns, plus its average sleeve weights and
+   comparison with SPY and 60/40. Show this attribution with released results.
+
+If 1 and 2 pass, the human releases the withheld results with the exact label
+"hard stop 4 triggered; pre-registered leak checks passed; released under D-067".
+If either fails, keep results withheld and report the failure. K may proceed only after
+release of blocked A1a results; a K trip requires the same checks and human release.
+Do not delete BLOCKED evidence, forge receipts, tune settings, or bypass the guarded entry.
+No release command is implemented or authorized to run during this documentation task.
 
 ## Optional standalone forecast evaluation, after K
 
@@ -78,8 +110,8 @@ powershell -NoProfile -File scripts/run_study2.ps1 -Step forecaster-evaluation -
 The isolated CUDA12.4 environment leaves the default CPU resolution unchanged. On this
 RTX3050 setup, same-GPU reproducibility was checked; no claim of bit identity across
 different GPU types. Status/stop use `-Step forecaster-evaluation -Status` or `-Stop`.
-Use this measured machine for the optional evaluation; its GPU cost bound is not a
-measurement of another host. A different forecaster host requires its own cost evidence.
+Use this measured machine for the optional evaluation; D-067 prohibits moving it to another
+host. Its GPU cost bound is specific to this setup.
 
 ## Runtime and RAM
 
@@ -96,8 +128,9 @@ with peak 616.2MiB per worker. No OOS performance statistic.
 | 10 GiB | 1.38 | 1.37 |
 | 12 GiB | 1.38 | 1.37 |
 
-Mandatory total at 10GiB: 2.747h < 40h. At the measurement's
-5.17GiB free, estimates are 1.98h/2.03h.
+Mandatory total at 10GiB: 2.747h < 40h. At estimate time,
+5.17GiB was free, giving estimates of 1.98h/2.03h. The earlier scratch session recorded
+4.94GiB free; these are distinct RAM samples (audit m12).
 These are projections, not promises: per-model measured times/peaks, 53 additional training
 weeks/year, full peak scaled by rows, 25% time margin, K 5/4 asset factor, 8s per pool,
 and independent K reference fits. The estimate sums conservative per-model batches;
@@ -108,24 +141,14 @@ new shapes, uses 25% worker headroom plus 1GiB reserve, samples free RAM for eac
 and caps at 11. Do not start a second instance of the same run or transfer a partial run
 to another host. Resume checks the original host and package/Python/config versions.
 
-## Another Windows machine
+## Other clones and post-run reproduction erratum
 
-Use a normal clone with full Git history, the same frozen branch/tag and locked environments.
-Each run stays entirely on its own machine. For A1a on a different machine, create its own
-reference and host-bound runtime receipt first:
-
-```powershell
-powershell -NoProfile -File scripts/run_study2.ps1 -Step scratch-A1a
-uv run python scripts/study2_runtime_estimate.py
-powershell -NoProfile -File scripts/run_study2.ps1 -Step A1a -HumanLaunch
-```
-
-A1a refuses a foreign scratch/runtime receipt. K creates its own reference automatically.
-For K on another machine, transfer the completed primary receipt
-`results/study2/primary_complete.json` and its bound
-`results/study2/runs/A1a/summary.json`, then run the explicit unseal command there.
-No A1a fitted weights/normalizers/allocations are used by K. Keep EWU/EWC sealed.
-The canonical committed control/calibration gate exports suffice; do not repeat those fits.
+M2 fails closed on other clones because the frozen manifest hash reflects the current
+working-tree CRLF bytes, while the Git blob/checkout rules use LF. Do not transfer runs or
+receipts, create a new scratch on another host, normalize the manifest, or change freeze hashes
+to work around it. All runs remain in this checkout. After the runs, document and repair the
+reproduction path as an erratum while preserving the original freeze and run provenance.
+The former other-machine instructions are superseded by D-067 [human].
 
 ## Interpretation and remaining work
 
@@ -139,5 +162,10 @@ The audit qualifies that some near-anchor oracle rules can pass. No control was 
 or retried to reinstate A1b; no lambda change.
 
 Future full reporting/comparison uses committed Study 1 final tables only at that final step,
-including its saved five-seed ensemble and ten-seed reference. No such comparison, primary
+using its saved seed allocations to derive the matched seeds 0-4 ensemble and retaining the
+ten-seed reference, as already specified by frozen protocol section 0. Label both; the
+five-seed ensemble itself is not a pre-existing committed table. No such comparison, primary
 performance result, K result or optional forecast result was produced during this preparation.
+The full m1-m17 cleanup/disclosure list is in HANDOVER; fixes are deferred until after runs.
+artifacts-D066.json describes its historical c4db684 snapshot, including documents subsequently
+updated by D-067, and is retained unchanged rather than treated as a current-document inventory.
