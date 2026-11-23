@@ -1,3 +1,12 @@
+## Final-phase progress (2026-11-23): Phases 1-2 done, Codex-reviewed
+
+Phase 1: registered evaluation (RESULTS.md), tag `study2-results`, Codex review `docs/review/codex-phase1.md`
+(verdict FAIL on two critical findings, all fixed). Phase 2 (post-hoc, no training): 2A volatility-managed
+SPY, 2B robust static anchors (Michaud NOT executed: projected 5.5-6.1 h > 1 h rule), 2C governance note;
+see `docs/study2/POSTHOC.md`, D-076/D-077, `docs/governance/agentic-research.md`.
+**Push status:** `push.py` refuses: its guard requires both `*.key` (added, authorized) and `*.pem`
+ignore patterns; `*.pem` was not authorized, so nothing was pushed. Commits are local on branch study2.
+
 ## Study 2 evaluation computed (final-phase Phase 1, 2026-11-23)
 
 All Study 2 runs are complete (A1a released under D-067; K = EWC under D-072, 165/165, no gate;

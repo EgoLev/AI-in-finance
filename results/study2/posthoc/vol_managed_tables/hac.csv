@@ -1,0 +1,4 @@
+label,portfolio,annualized_intercept,intercept_hac_se,slope,slope_hac_se
+"Post-hoc exploratory (not pre-registered); descriptive, unadjusted; no multiplicity family",EWMA-managed,-0.005326930332170308,0.009866945898794922,0.5776291938563894,0.04780713330989568
+"Post-hoc exploratory (not pre-registered); descriptive, unadjusted; no multiplicity family",HAR-RV-managed,-0.004319067460268251,0.008526596519350558,0.5264706948987806,0.04260928797248349
+"Post-hoc exploratory (not pre-registered); descriptive, unadjusted; no multiplicity family",LSTM-managed,-0.00721876388091553,0.010422060882771875,0.644360820064094,0.05145637990422628

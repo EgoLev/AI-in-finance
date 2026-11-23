@@ -1,0 +1,531 @@
+{
+  "label": "Post-hoc exploratory (not pre-registered)",
+  "inference": "descriptive, unadjusted; no multiplicity family",
+  "forecaster_note": "The variance forecaster is secondary in Study 2 and never fed a policy there; 2A only re-uses its saved real-data forecasts after the fact (D-076).",
+  "design": "docs/plans/study2-posthoc.md section 2A; docs/study2/DECISIONS.md D-076",
+  "rule": {
+    "sigma_hat": "sqrt(F * 252 / 5), F = stored five-session SPY variance forecast at d",
+    "spy_weight": "min(1, 0.10 / sigma_hat)",
+    "remainder": "SHY",
+    "other_assets": 0,
+    "target_vol": 0.1,
+    "cap": 1.0,
+    "kappa": 0.0005
+  },
+  "sample": {
+    "weeks": 722,
+    "first_decision": "2013-01-04",
+    "last_decision": "2026-10-30",
+    "first_execution": "2013-01-07",
+    "last_exit": "2026-11-09",
+    "calendar_days": 5054.0,
+    "assets": [
+      "SPY",
+      "IEF",
+      "GLD",
+      "SHY"
+    ]
+  },
+  "feasibility": {
+    "decision_dates_without_forecast": [],
+    "nonpositive_forecasts": 0,
+    "sigma_hat_annualized": {
+      "EWMA": {
+        "min": 0.048927118284160964,
+        "median": 0.12352738471702746,
+        "mean": 0.14575094946228612,
+        "max": 0.7826231305228741
+      },
+      "HAR-RV": {
+        "min": 0.0918758174928837,
+        "median": 0.1402151640716955,
+        "mean": 0.1589882999138631,
+        "max": 0.8481045261518093
+      },
+      "LSTM": {
+        "min": 0.06306081050376762,
+        "median": 0.1072865278711009,
+        "mean": 0.12491575788516544,
+        "max": 0.7654090474609904
+      }
+    },
+    "note": "Every decision date has a stored forecast in its year's unit; all forecasts are positive. LSTM forecasts were produced earlier by the forecaster evaluation (recorded device/dtype in units/<year>/complete.json); this script only reads them."
+  },
+  "levels": {
+    "EWMA-managed": {
+      "sharpe": 0.6857635376309716,
+      "ceq": 0.08182320775208052,
+      "cagr": 0.08545494537340437,
+      "volatility": 0.10128455416819811,
+      "max_drawdown": 0.1576755288353433,
+      "sortino": 0.9303908911736379,
+      "mean_turnover": 0.09457864294937503,
+      "total_costs": 0.03414289010472439,
+      "final_wealth": 3.1100257507831204,
+      "calendar_days": 5054.0,
+      "mean_spy_weight": 0.7646573159884115,
+      "cap_share": 0.24930747922437674
+    },
+    "HAR-RV-managed": {
+      "sharpe": 0.7007003645844628,
+      "ceq": 0.07718536292413525,
+      "cagr": 0.08044058880072225,
+      "volatility": 0.09113218514628894,
+      "max_drawdown": 0.14982255205290307,
+      "sortino": 0.9540044963105241,
+      "mean_turnover": 0.15979659948362138,
+      "total_costs": 0.05768657241358732,
+      "final_wealth": 2.9170160347187126,
+      "calendar_days": 5054.0,
+      "mean_spy_weight": 0.6948014545087767,
+      "cap_share": 0.027700831024930747
+    },
+    "LSTM-managed": {
+      "sharpe": 0.6825630622997833,
+      "ceq": 0.08746547146588808,
+      "cagr": 0.0915933807610021,
+      "volatility": 0.11165634668107241,
+      "max_drawdown": 0.17529521601738207,
+      "sortino": 0.9204415054377565,
+      "mean_turnover": 0.11663014634456746,
+      "total_costs": 0.04210348283038885,
+      "final_wealth": 3.3624226996852977,
+      "calendar_days": 5054.0,
+      "mean_spy_weight": 0.8397827182681915,
+      "cap_share": 0.3988919667590028
+    },
+    "SPY": {
+      "sharpe": 0.8113579634146323,
+      "ceq": 0.13422786523629363,
+      "cagr": 0.1439138374597133,
+      "volatility": 0.15954505838597244,
+      "max_drawdown": 0.31771419637318665,
+      "sortino": 1.1663992842139514,
+      "mean_turnover": 0.0,
+      "total_costs": 0.0,
+      "final_wealth": 6.426788301036278,
+      "calendar_days": 5054.0,
+      "mean_spy_weight": 1.0,
+      "cap_share": 1.0
+    },
+    "60/40 SPY:IEF": {
+      "sharpe": 0.7941243002049142,
+      "ceq": 0.08885503377546546,
+      "cagr": 0.09316511931952243,
+      "volatility": 0.09560823836767174,
+      "max_drawdown": 0.19689731580019065,
+      "sortino": 1.148088093270513,
+      "mean_turnover": 0.008247388701254925,
+      "total_costs": 0.0029773073211530284,
+      "final_wealth": 3.4300363906563236,
+      "calendar_days": 5054.0,
+      "mean_spy_weight": 0.5999999999999999,
+      "cap_share": 0.0
+    },
+    "1/N sleeve anchor (A1a)": {
+      "sharpe": 0.8003747767160706,
+      "ceq": 0.08121799784733488,
+      "cagr": 0.08482854241572024,
+      "volatility": 0.08408085058485232,
+      "max_drawdown": 0.1665216468525582,
+      "sortino": 1.1399417800717564,
+      "mean_turnover": 0.06413718024722992,
+      "total_costs": 0.02315352206925,
+      "final_wealth": 3.0852832823897964,
+      "calendar_days": 5054.0,
+      "mean_spy_weight": 0.5262683625381549,
+      "cap_share": 0.0
+    }
+  },
+  "contrasts": {
+    "EWMA-managed - SPY": {
+      "label": "Post-hoc exploratory (not pre-registered); descriptive, unadjusted; no multiplicity family",
+      "delta_sharpe": -0.12559442578366065,
+      "delta_ceq": -0.05240465748421311,
+      "bootstrap": {
+        "method": "paired stationary, percentile 95%",
+        "draws": 5000,
+        "seed": 12345,
+        "lambda_": 0.5
+      },
+      "blocks": {
+        "8": {
+          "block_role": "registered_block",
+          "ci95_sharpe": [
+            -0.31111107259835474,
+            0.0496089783557084
+          ],
+          "ci95_ceq": [
+            -0.08603943358043604,
+            -0.020497513907260893
+          ],
+          "p_centred_sharpe": 0.17556488702259548,
+          "p_centred_ceq": 0.0021995600879824036
+        },
+        "4": {
+          "block_role": "sensitivity_block",
+          "ci95_sharpe": [
+            -0.32838565282321025,
+            0.07350087179771363
+          ],
+          "ci95_ceq": [
+            -0.0898292458012676,
+            -0.015241520594561736
+          ],
+          "p_centred_sharpe": 0.21155768846230755,
+          "p_centred_ceq": 0.007398520295940812
+        },
+        "13": {
+          "block_role": "sensitivity_block",
+          "ci95_sharpe": [
+            -0.2955639281985746,
+            0.03747176638321083
+          ],
+          "ci95_ceq": [
+            -0.08365136200707572,
+            -0.02222560752615716
+          ],
+          "p_centred_sharpe": 0.15096980603879223,
+          "p_centred_ceq": 0.001799640071985603
+        }
+      },
+      "source": "managed: units/<year>/arrays.npz SPY::<method> via shared simulator; references: passive_weights / anchor allocations via shared simulator; rf from A1a stitched.npz"
+    },
+    "EWMA-managed - 60/40 SPY:IEF": {
+      "label": "Post-hoc exploratory (not pre-registered); descriptive, unadjusted; no multiplicity family",
+      "delta_sharpe": -0.10836076257394256,
+      "delta_ceq": -0.007031826023384938,
+      "bootstrap": {
+        "method": "paired stationary, percentile 95%",
+        "draws": 5000,
+        "seed": 12345,
+        "lambda_": 0.5
+      },
+      "blocks": {
+        "8": {
+          "block_role": "registered_block",
+          "ci95_sharpe": [
+            -0.3542971918860964,
+            0.12862154871446596
+          ],
+          "ci95_ceq": [
+            -0.033108252394552375,
+            0.016454426276532406
+          ],
+          "p_centred_sharpe": 0.3847230553889222,
+          "p_centred_ceq": 0.5696860627874425
+        },
+        "4": {
+          "block_role": "sensitivity_block",
+          "ci95_sharpe": [
+            -0.3640784591201244,
+            0.14292430084560473
+          ],
+          "ci95_ceq": [
+            -0.03195319216822076,
+            0.016546036496437093
+          ],
+          "p_centred_sharpe": 0.3905218956208758,
+          "p_centred_ceq": 0.562887422515497
+        },
+        "13": {
+          "block_role": "sensitivity_block",
+          "ci95_sharpe": [
+            -0.35167775963008985,
+            0.13586087438892122
+          ],
+          "ci95_ceq": [
+            -0.03320623585412735,
+            0.017006790961942606
+          ],
+          "p_centred_sharpe": 0.3867226554689062,
+          "p_centred_ceq": 0.5872825434913017
+        }
+      },
+      "source": "managed: units/<year>/arrays.npz SPY::<method> via shared simulator; references: passive_weights / anchor allocations via shared simulator; rf from A1a stitched.npz"
+    },
+    "HAR-RV-managed - SPY": {
+      "label": "Post-hoc exploratory (not pre-registered); descriptive, unadjusted; no multiplicity family",
+      "delta_sharpe": -0.11065759883016946,
+      "delta_ceq": -0.05704250231215838,
+      "bootstrap": {
+        "method": "paired stationary, percentile 95%",
+        "draws": 5000,
+        "seed": 12345,
+        "lambda_": 0.5
+      },
+      "blocks": {
+        "8": {
+          "block_role": "registered_block",
+          "ci95_sharpe": [
+            -0.2796348182159968,
+            0.05719368862160599
+          ],
+          "ci95_ceq": [
+            -0.08980274710272769,
+            -0.024173333470964214
+          ],
+          "p_centred_sharpe": 0.19536092781443712,
+          "p_centred_ceq": 0.0005998800239952009
+        },
+        "4": {
+          "block_role": "sensitivity_block",
+          "ci95_sharpe": [
+            -0.2983905511057129,
+            0.0748661340337783
+          ],
+          "ci95_ceq": [
+            -0.09542582612943902,
+            -0.01834266165487576
+          ],
+          "p_centred_sharpe": 0.23795240951809637,
+          "p_centred_ceq": 0.005198960207958408
+        },
+        "13": {
+          "block_role": "sensitivity_block",
+          "ci95_sharpe": [
+            -0.2640190373256829,
+            0.04477573831793373
+          ],
+          "ci95_ceq": [
+            -0.08712418916726394,
+            -0.025543380188264374
+          ],
+          "p_centred_sharpe": 0.17096580683863227,
+          "p_centred_ceq": 0.0003999200159968006
+        }
+      },
+      "source": "managed: units/<year>/arrays.npz SPY::<method> via shared simulator; references: passive_weights / anchor allocations via shared simulator; rf from A1a stitched.npz"
+    },
+    "HAR-RV-managed - 60/40 SPY:IEF": {
+      "label": "Post-hoc exploratory (not pre-registered); descriptive, unadjusted; no multiplicity family",
+      "delta_sharpe": -0.09342393562045137,
+      "delta_ceq": -0.011669670851330208,
+      "bootstrap": {
+        "method": "paired stationary, percentile 95%",
+        "draws": 5000,
+        "seed": 12345,
+        "lambda_": 0.5
+      },
+      "blocks": {
+        "8": {
+          "block_role": "registered_block",
+          "ci95_sharpe": [
+            -0.31960389889708657,
+            0.11983474754023829
+          ],
+          "ci95_ceq": [
+            -0.032709818117240705,
+            0.007734251144916554
+          ],
+          "p_centred_sharpe": 0.39812037592481503,
+          "p_centred_ceq": 0.25574885022995403
+        },
+        "4": {
+          "block_role": "sensitivity_block",
+          "ci95_sharpe": [
+            -0.32487955663692625,
+            0.13821654382091433
+          ],
+          "ci95_ceq": [
+            -0.03339394060836583,
+            0.009155446710938236
+          ],
+          "p_centred_sharpe": 0.4273145370925815,
+          "p_centred_ceq": 0.26094781043791243
+        },
+        "13": {
+          "block_role": "sensitivity_block",
+          "ci95_sharpe": [
+            -0.3132547812404619,
+            0.12283918759718494
+          ],
+          "ci95_ceq": [
+            -0.03223089010007287,
+            0.00863993472808241
+          ],
+          "p_centred_sharpe": 0.4097180563887223,
+          "p_centred_ceq": 0.2591481703659268
+        }
+      },
+      "source": "managed: units/<year>/arrays.npz SPY::<method> via shared simulator; references: passive_weights / anchor allocations via shared simulator; rf from A1a stitched.npz"
+    },
+    "LSTM-managed - SPY": {
+      "label": "Post-hoc exploratory (not pre-registered); descriptive, unadjusted; no multiplicity family",
+      "delta_sharpe": -0.12879490111484904,
+      "delta_ceq": -0.046762393770405544,
+      "bootstrap": {
+        "method": "paired stationary, percentile 95%",
+        "draws": 5000,
+        "seed": 12345,
+        "lambda_": 0.5
+      },
+      "blocks": {
+        "8": {
+          "block_role": "registered_block",
+          "ci95_sharpe": [
+            -0.2993169875257808,
+            0.037858923604862676
+          ],
+          "ci95_ceq": [
+            -0.07651664945280531,
+            -0.019279650807893303
+          ],
+          "p_centred_sharpe": 0.12837432513497302,
+          "p_centred_ceq": 0.0013997200559888023
+        },
+        "4": {
+          "block_role": "sensitivity_block",
+          "ci95_sharpe": [
+            -0.3106500990684079,
+            0.057502690922539006
+          ],
+          "ci95_ceq": [
+            -0.07885955291186128,
+            -0.01481591133166429
+          ],
+          "p_centred_sharpe": 0.16296740651869626,
+          "p_centred_ceq": 0.007198560287942412
+        },
+        "13": {
+          "block_role": "sensitivity_block",
+          "ci95_sharpe": [
+            -0.2864593892986337,
+            0.02767038066143264
+          ],
+          "ci95_ceq": [
+            -0.0739831769207465,
+            -0.020750194258495946
+          ],
+          "p_centred_sharpe": 0.10397920415916817,
+          "p_centred_ceq": 0.0015996800639872025
+        }
+      },
+      "source": "managed: units/<year>/arrays.npz SPY::<method> via shared simulator; references: passive_weights / anchor allocations via shared simulator; rf from A1a stitched.npz"
+    },
+    "LSTM-managed - 60/40 SPY:IEF": {
+      "label": "Post-hoc exploratory (not pre-registered); descriptive, unadjusted; no multiplicity family",
+      "delta_sharpe": -0.11156123790513095,
+      "delta_ceq": -0.0013895623095773746,
+      "bootstrap": {
+        "method": "paired stationary, percentile 95%",
+        "draws": 5000,
+        "seed": 12345,
+        "lambda_": 0.5
+      },
+      "blocks": {
+        "8": {
+          "block_role": "registered_block",
+          "ci95_sharpe": [
+            -0.3446220985031474,
+            0.11837016017308342
+          ],
+          "ci95_ceq": [
+            -0.02916237569924269,
+            0.024478907163984688
+          ],
+          "p_centred_sharpe": 0.35172965406918616,
+          "p_centred_ceq": 0.9186162767446511
+        },
+        "4": {
+          "block_role": "sensitivity_block",
+          "ci95_sharpe": [
+            -0.35649420731772613,
+            0.13465726801652267
+          ],
+          "ci95_ceq": [
+            -0.02829327611543905,
+            0.024254946337195594
+          ],
+          "p_centred_sharpe": 0.35532893421315737,
+          "p_centred_ceq": 0.9138172365526894
+        },
+        "13": {
+          "block_role": "sensitivity_block",
+          "ci95_sharpe": [
+            -0.3446829576079824,
+            0.11942976289326115
+          ],
+          "ci95_ceq": [
+            -0.028262243789702265,
+            0.024451506325658227
+          ],
+          "p_centred_sharpe": 0.35532893421315737,
+          "p_centred_ceq": 0.9224155168966207
+        }
+      },
+      "source": "managed: units/<year>/arrays.npz SPY::<method> via shared simulator; references: passive_weights / anchor allocations via shared simulator; rf from A1a stitched.npz"
+    }
+  },
+  "hac_regression": {
+    "description": "y = managed net - rf on x = SPY net - rf (SPY from the same simulator), Newey-West/Bartlett lag 8, annualization 52; descriptive only",
+    "results": {
+      "EWMA-managed": {
+        "annualized_intercept": -0.005326930332170308,
+        "intercept_hac_se": 0.009866945898794922,
+        "slope": 0.5776291938563894,
+        "slope_hac_se": 0.04780713330989568
+      },
+      "HAR-RV-managed": {
+        "annualized_intercept": -0.004319067460268251,
+        "intercept_hac_se": 0.008526596519350558,
+        "slope": 0.5264706948987806,
+        "slope_hac_se": 0.04260928797248349
+      },
+      "LSTM-managed": {
+        "annualized_intercept": -0.00721876388091553,
+        "intercept_hac_se": 0.010422060882771875,
+        "slope": 0.644360820064094,
+        "slope_hac_se": 0.05145637990422628
+      }
+    }
+  },
+  "checks": {
+    "anchor_net_max_abs_diff_vs_saved": 0.0,
+    "SPY vs levels_A1a.csv passive_spy: max_abs_diff": 0.0,
+    "60/40 SPY:IEF vs levels_A1a.csv passive_60_40: max_abs_diff": 0.0,
+    "1/N sleeve anchor (A1a) vs levels_A1a.csv anchor: max_abs_diff": 0.0
+  },
+  "git": {
+    "head": "82e12202b07c3e567911ffa4ee3aeb7481b00c61",
+    "dirty": true,
+    "dirty_paths": [
+      "?? results/study2/posthoc/"
+    ]
+  },
+  "inputs_sha256": {
+    "configs/protocol.yaml": "f185880f943fedd5fd583e6ded6407b745af73a7ac963a1000f7b790615133f9",
+    "results/study2/evaluation/tables/levels_A1a.csv": "bc4d2d7a959ba82b1becfa45a9bbf782f7d097d40669d35fd892a1c62ba28783",
+    "results/study2/releases/A1a-D067/hashes.json": "bbb212e5e6272939db3a650ecbd0d861e7821ebdd2d12a2b0525a771338e07a9",
+    "results/study2/releases/A1a-D067/stitched.npz": "3285c9250fffe15b04008f96ff3e15a6f9f990811d8be4412069f19a45f34893",
+    "results/study2/runs/forecaster-evaluation/units/2013/arrays.npz": "f2c999bca33fa300717a2905a0edee459c885cb0bf5df7497eae056635e5637d",
+    "results/study2/runs/forecaster-evaluation/units/2013/complete.json": "865ca6414e1e845cf3e1af4b7797927d00f0b687d260c07e89bba1ab8a3fd0b8",
+    "results/study2/runs/forecaster-evaluation/units/2014/arrays.npz": "cdfab09f9bee3c8b9acb9765a891dc6e50dfdec25c6673b15d56c2661e66cbda",
+    "results/study2/runs/forecaster-evaluation/units/2014/complete.json": "bc0c04a7d3aec1a50b4e4eb0f5820cb4a78343c35f665677a2cfcdd95c655df9",
+    "results/study2/runs/forecaster-evaluation/units/2015/arrays.npz": "58f42156f7c88994698e191f1d3db4da59fe133c14762a3f487fd22207f6d004",
+    "results/study2/runs/forecaster-evaluation/units/2015/complete.json": "62de0bdc12720994104b8ec9d6c4bca24b390f80fd0e689eb24b954ec96f6b88",
+    "results/study2/runs/forecaster-evaluation/units/2016/arrays.npz": "dbe4e3a155e45d2894c6ed6bcf3f84520df18c9089785bcfe5cecb53dbde29ef",
+    "results/study2/runs/forecaster-evaluation/units/2016/complete.json": "0b01f76688516e1f7f22f0085e6a21895f85dcb2994c1c9e2a0684ea30f6cafa",
+    "results/study2/runs/forecaster-evaluation/units/2017/arrays.npz": "3b7d85c28658f1010c1b33e9ec7b64c9b25762269dfd6506800b26d3708dba9b",
+    "results/study2/runs/forecaster-evaluation/units/2017/complete.json": "91ae432b2dc23d7abf97364d09b30954ab3f5023a48186f2c9d078045bbb60e2",
+    "results/study2/runs/forecaster-evaluation/units/2018/arrays.npz": "e09896714ca2b9adc8a0eb42170397fc14693ede96d753566609964f4e89c841",
+    "results/study2/runs/forecaster-evaluation/units/2018/complete.json": "383d0253b4c932a24e9ff6b4be58ec09534ff4df1eb24eb304fa55e566327f83",
+    "results/study2/runs/forecaster-evaluation/units/2019/arrays.npz": "b2d442c6ea00170c08abf0ee3c358b091b15255867752297bba784f64a5d39ed",
+    "results/study2/runs/forecaster-evaluation/units/2019/complete.json": "e3629b3cb736683cb55a3af0d5e4aa8577b44635b76819a38d4b4e5f0e12061d",
+    "results/study2/runs/forecaster-evaluation/units/2020/arrays.npz": "74b8c7a6375b4d217c4f3bd04923c72e4e9e41c40ae5d6129868f374bd76e4be",
+    "results/study2/runs/forecaster-evaluation/units/2020/complete.json": "e33c048fcf19a81a125057671edbb5787c7b2d4371c76aad1545784776ac37a0",
+    "results/study2/runs/forecaster-evaluation/units/2021/arrays.npz": "35dbb957f85eb34a1cf8e04176e0b641c0b981eb3be09d4fc5b4d9b1cef1a94b",
+    "results/study2/runs/forecaster-evaluation/units/2021/complete.json": "9987892acc3bc116a17fb27fe1841204c66094540c2a5caa1d70254deaca6b6c",
+    "results/study2/runs/forecaster-evaluation/units/2022/arrays.npz": "fe600e01326f64afbad8bc4c082c8a39822983614a31bc08237cfb2ecb5694a6",
+    "results/study2/runs/forecaster-evaluation/units/2022/complete.json": "b6b3c28148f303e26d47224dd66ef8c1a68b5814918c7b8d6170c2cca20ee7e6",
+    "results/study2/runs/forecaster-evaluation/units/2023/arrays.npz": "1506e31a7109c282c623e779a7c40ecc26b671c14538ac4558208db6499a32b2",
+    "results/study2/runs/forecaster-evaluation/units/2023/complete.json": "b0b34cb55aa287f836a5423b7815db674261676ee92f882ec666de07d54f7b1f",
+    "results/study2/runs/forecaster-evaluation/units/2024/arrays.npz": "6731f2849cf5facb896167d96bd60d15efcc1d4b8ccee6432e2812b70e9d41f5",
+    "results/study2/runs/forecaster-evaluation/units/2024/complete.json": "9cda12e6c5bf619cbafda76645ae1f5494677bb60522c20590edcd07329d3a2b",
+    "results/study2/runs/forecaster-evaluation/units/2025/arrays.npz": "da611a2662beed7b08ae36c431d4fba3ff2d123079ef446886b78cef00c18630",
+    "results/study2/runs/forecaster-evaluation/units/2025/complete.json": "ef0e0dd2a5e0247e42a752f4b254d5ec2221b81ca60a9169e5d5452c2cf1b4c1",
+    "results/study2/runs/forecaster-evaluation/units/2026/arrays.npz": "5ea497c97133ee3f33d597295e914c02fa862d0fc6a9ed9ba986e36c71a07762",
+    "results/study2/runs/forecaster-evaluation/units/2026/complete.json": "e743c3aa24b4e01d7653582d1fe44107ba26f3fb972bdb78c9f2d2eb55587311",
+    "scripts/study2_eval/evaluate.py": "72a195fc0bb604e28ba34e9e23f97f9a85fe65b27ad3f3240bf8cf95978077fd"
+  }
+}

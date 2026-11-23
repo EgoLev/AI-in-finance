@@ -2,6 +2,17 @@
 
 This separate log preserves the Study 1 v1.1 documentation and export hashes.
 
+**D-077 · 2026-11-23 · [auto] Post-hoc results recorded; Michaud not executed; test relocation.**
+2A and 2B were run exactly as fixed in D-076 and are reported in docs/study2/POSTHOC.md under the
+heading "Post-hoc exploratory (not pre-registered)". The Michaud sub-task stopped by the D-076 time
+rule: the timed projection (about 22 s per fit_static on the largest fold, 7,000 fits, 8 workers)
+is about 5.5-6.1 h, far above the one-hour limit, so no resample was fitted, the count 500 was not
+reduced, and no Michaud number exists; running it would require a separate human decision. The
+evaluation and post-hoc tests were first placed under new tests/study2_eval and tests/study2_posthoc;
+the existing Study 1 preservation test (tests/study2/test_feasibility_and_preservation.py) requires
+tests/ outside tests/study2 to equal v1.1, so they were moved to tests/study2/test_s2*.py (the
+preservation test is unchanged). The D-075 integrity snapshot predates this move.
+
 **D-076 · 2026-11-23 · [auto] Post-hoc exploratory (not pre-registered): fixed design BEFORE compute.**
 Under the human final-phase instruction, two course-motivated post-hoc analyses, no training, are
 fixed here before any such number exists; full specification in docs/plans/study2-posthoc.md.

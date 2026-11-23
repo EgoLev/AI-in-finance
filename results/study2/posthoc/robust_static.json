@@ -1,0 +1,1125 @@
+{
+  "label": "Post-hoc exploratory (not pre-registered)",
+  "inference": "descriptive, unadjusted; no multiplicity family; no claim of confirmed significance (D-076)",
+  "estimation": "fold training rows only (decisions whose exit precedes the test year)",
+  "design": "docs/plans/study2-posthoc.md section 2B; docs/study2/DECISIONS.md D-076",
+  "git": {
+    "head": "82e12202b07c3e567911ffa4ee3aeb7481b00c61",
+    "dirty": true,
+    "dirty_paths": [
+      "?? results/study2/posthoc/"
+    ]
+  },
+  "inputs_sha256": {
+    "configs/protocol.yaml": "f185880f943fedd5fd583e6ded6407b745af73a7ac963a1000f7b790615133f9",
+    "configs/study2/protocol.lock": "6eb4e93f474b2ec4bac9bf52360055b48a7df5fb6c7fe71a8c309d0010a0febb",
+    "configs/study2/protocol.yaml": "1835e20790116a92967208a4a3d3c247ad72fd5572c77aeba0c12424e7699d98",
+    "data/snapshot/GLD.parquet": "33f3e7b2b6c1337100f17d907055cc55a3a8f9066f26e08a36fc32e887a9dbcb",
+    "data/snapshot/IEF.parquet": "dae28c324636fe9c4e871ffe762ac0886deac40de36f936d9fc4e6ed0c9efb47",
+    "data/snapshot/IRX.parquet": "5fe485b5c69b6f0a5d1681b7325e844148126ec5ce163161a16ba8a57e5e789f",
+    "data/snapshot/SHY.parquet": "2b51e0cbb18858e3fa9c1ef913b424c92cf196556ee1a8a09b8fc664ba144579",
+    "data/snapshot/SPY.parquet": "ebab1e3882a6e019c02aa622f8fb0075dbc2cd3fef9665a98a5b52d0ef36504d",
+    "data/snapshot/manifest.json": "8dbb8a67aa5a720f266b6457368d6204d77eb0c2ce4fad5242602bdbfbb2ea74",
+    "data/study2/risk/VIX.parquet": "70105b38c42561c0cc79ac180589c5f425aaa118dbece1a6733a76868147b1d3",
+    "data/study2/risk/manifest.json": "de9829b5c9ef5e7dbdef8b0c40c5d77bdeb4eb4272378c93527b0f80c4e91bfe",
+    "docs/plans/study2-posthoc.md": "b232ee14039677c0becd507496777cfb2b209764486137354c89f1b78ba687cc",
+    "docs/study2/DECISIONS.md": "3ece90eafcc264f3a8d399881b462381050813e736072f0a90e417f23ae33785",
+    "results/final/allocations.csv": "4713f8437d1344972e23f2e5fe169879dd6c58dd5cddd5e28ebfe82e4a39877c",
+    "results/final/artifacts.json": "19cf84d4204ced02efe07f285d6bbc60ad0a0d70c1cd9052de3d09b87ade47b3",
+    "results/final/weekly_returns.csv": "1b43330be4b1f2e1a313fe254d5a118dc0071ab56ca6dd6d3094bbf9f7eea76f",
+    "results/study2/releases/A1a-D067/hashes.json": "bbb212e5e6272939db3a650ecbd0d861e7821ebdd2d12a2b0525a771338e07a9",
+    "results/study2/releases/A1a-D067/stitched.npz": "3285c9250fffe15b04008f96ff3e15a6f9f990811d8be4412069f19a45f34893",
+    "scripts/study2_eval/evaluate.py": "72a195fc0bb604e28ba34e9e23f97f9a85fe65b27ad3f3240bf8cf95978077fd",
+    "scripts/study2_posthoc/robust_static.py": "ec3587873c19c6f82c2f0ec58d4873b0859fc7aaec333983e4032f549b5b2609"
+  },
+  "conventions": {
+    "sleeve_return": "s[t,k] = Q[t,k,:] . R[t,:] (gross, pre-cost), training rows only",
+    "ledoit_wolf": "LW 2004 toward m*I, m = tr(S)/p; demeaned, divisor n; closed-form intensity min(b2_bar, d2)/d2",
+    "min_variance": "exact support enumeration over the 3-sleeve simplex",
+    "inverse_volatility": "1/std (ddof=1) normalized to sum 1",
+    "simulation": "aatc.study2.walk.replay_stitched with fold blocks (drift and costs continue across years), kappa 5 bp, A1a dates and rf",
+    "metrics": "aatc.evaluation.metrics.path_metrics via scripts/study2_eval/evaluate.levels",
+    "contrasts": "scripts/study2_eval/evaluate.contrast: bootstrap_pair, 5000 draws, seed 12345, block 8 registered + 4/13 sensitivity, percentile 95% CI, centred p = (1+#{|d*-d^|>=|d^|})/(5000+1)",
+    "lambda_": 0.5,
+    "calendar_days": 5054.0
+  },
+  "folds": [
+    {
+      "year": 2013,
+      "train_rows": 351,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2012-12-31T00:00:00",
+      "test_rows": 52
+    },
+    {
+      "year": 2014,
+      "train_rows": 403,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2013-12-30T00:00:00",
+      "test_rows": 52
+    },
+    {
+      "year": 2015,
+      "train_rows": 455,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2014-12-29T00:00:00",
+      "test_rows": 52
+    },
+    {
+      "year": 2016,
+      "train_rows": 507,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2015-12-28T00:00:00",
+      "test_rows": 52
+    },
+    {
+      "year": 2017,
+      "train_rows": 559,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2016-12-27T00:00:00",
+      "test_rows": 52
+    },
+    {
+      "year": 2018,
+      "train_rows": 611,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2017-12-26T00:00:00",
+      "test_rows": 53
+    },
+    {
+      "year": 2019,
+      "train_rows": 664,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2018-12-31T00:00:00",
+      "test_rows": 52
+    },
+    {
+      "year": 2020,
+      "train_rows": 716,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2019-12-30T00:00:00",
+      "test_rows": 52
+    },
+    {
+      "year": 2021,
+      "train_rows": 768,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2020-12-28T00:00:00",
+      "test_rows": 52
+    },
+    {
+      "year": 2022,
+      "train_rows": 820,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2021-12-27T00:00:00",
+      "test_rows": 52
+    },
+    {
+      "year": 2023,
+      "train_rows": 872,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2022-12-27T00:00:00",
+      "test_rows": 52
+    },
+    {
+      "year": 2024,
+      "train_rows": 924,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2023-12-26T00:00:00",
+      "test_rows": 53
+    },
+    {
+      "year": 2025,
+      "train_rows": 977,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2024-12-30T00:00:00",
+      "test_rows": 52
+    },
+    {
+      "year": 2026,
+      "train_rows": 1029,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2025-12-29T00:00:00",
+      "test_rows": 44
+    }
+  ],
+  "michaud": {
+    "resamples_per_fold": 500,
+    "mean_block": 8,
+    "seed_per_fold": 12345,
+    "fit": "aatc.models.static.fit_static(Q[idx], R[idx], config, lambda 0.5); anchor = mean of the 500 softmax allocations",
+    "timing": {
+      "seconds_single_fit_static": 22.490967700025067,
+      "timed_fold": 2026,
+      "timed_fold_train_rows": 1029,
+      "total_fits": 7000,
+      "workers": 8,
+      "worker_plan": {
+        "rule": "aatc.execution.choose_workers (25% headroom, 1 GiB reserve, cap n_jobs 11) with peak = measured RSS of this process after the timed fit (conservative)",
+        "measured_peak_rss_bytes": 393453568,
+        "available_bytes": 5040062464,
+        "total_bytes": 16780496896,
+        "per_worker_budget_bytes": 491816960,
+        "cpu_count": 16
+      },
+      "projected_seconds_largest_fold_rate": 19679.596737521933,
+      "projected_seconds_row_scaled": 13190.766770617229,
+      "projection_note": "perfect parallel scaling assumed (optimistic); the decision uses the largest-fold rate times 14 x 500 fits divided by workers",
+      "budget_seconds": 3600.0
+    },
+    "executed": false,
+    "status": "STOPPED before any resample fit: projected runtime exceeds about one hour (D-076 rule); count 500 not reduced; no Michaud numbers exist"
+  },
+  "anchors_reported": [
+    "fitted_static",
+    "lw_min_variance",
+    "inverse_volatility",
+    "equal_weight_1N"
+  ],
+  "reference": {
+    "name": "fitted_static",
+    "note": "fitted static = frozen fit_static on the A1a fold training rows (lambda 0.5); it reproduces Study 1 static_optimal within 1e-12"
+  },
+  "checks": {
+    "rf_max_abs_diff_saved_vs_finish_walk_recompute": 0.0,
+    "decision_dates_equal_A1a_stitched": true,
+    "execution_dates_equal_A1a_stitched": true,
+    "exit_dates_equal_A1a_stitched": true,
+    "test_Q_bitwise_equal_A1a_stitched": true,
+    "test_R_bitwise_equal_A1a_stitched": true,
+    "weeks": 722,
+    "weekly_csv_dates_equal_A1a": true
+  },
+  "reproduction": {
+    "equal_weight_net_vs_A1a_anchor_net_max_abs": 0.0,
+    "equal_weight_net_bitwise_equal_A1a_anchor": true,
+    "equal_weight_net_vs_study1_ew_max_abs": 0.0,
+    "fitted_static_alloc_vs_A1a_diagnostic_static_max_abs": 0.0,
+    "fitted_static_net_vs_A1a_diagnostic_static_net_max_abs": 0.0,
+    "fitted_static_net_bitwise_equal_A1a_diagnostic_static": true,
+    "fitted_static_net_vs_study1_static_optimal_max_abs": 0.0,
+    "fitted_static_alloc_vs_study1_static_optimal_alloc_max_abs": 0.0,
+    "rf_vs_study1_risk_free_max_abs": 0.0
+  },
+  "levels": {
+    "fitted_static": {
+      "sharpe": 0.615211721098289,
+      "ceq": 0.0970329758581741,
+      "cagr": 0.10212312837835946,
+      "volatility": 0.14687827416569518,
+      "max_drawdown": 0.3176792892028668,
+      "sortino": 0.8778274327630441,
+      "mean_turnover": 0.04075322044230072,
+      "total_costs": 0.014711912579670559,
+      "final_wealth": 3.8400975104907844,
+      "mean_weekly_return": 0.0020734536455600124,
+      "annualized_mean_return": 0.10781958956912065,
+      "exposure_SPY": 0.7971313890892525,
+      "exposure_IEF": 0.13733030103060398,
+      "exposure_GLD": 0.033284661708122484,
+      "exposure_SHY": 0.03225364817202096,
+      "mean_weight_A": 0.20140997575756148,
+      "mean_weight_B": 0.08804794906698667,
+      "mean_weight_C": 0.7105420751754519,
+      "vertex_share": 0.0
+    },
+    "lw_min_variance": {
+      "sharpe": 0.6161023781297622,
+      "ceq": 0.054211505436003414,
+      "cagr": 0.05586934465749516,
+      "volatility": 0.06293874641886023,
+      "max_drawdown": 0.1541570969829581,
+      "sortino": 0.8716704485373475,
+      "mean_turnover": 0.05253404914539561,
+      "total_costs": 0.018964791741487817,
+      "final_wealth": 2.1217606287724973,
+      "mean_weekly_return": 0.0010806182372383117,
+      "annualized_mean_return": 0.0561921483363922,
+      "exposure_SPY": 0.2643884240998819,
+      "exposure_IEF": 0.4791945099822002,
+      "exposure_GLD": 0.22058782548911274,
+      "exposure_SHY": 0.03582924042880515,
+      "mean_weight_A": 0.21099849406414667,
+      "mean_weight_B": 0.7875278648401981,
+      "mean_weight_C": 0.0014736410956552178,
+      "vertex_share": 0.0
+    },
+    "inverse_volatility": {
+      "sharpe": 0.7321817265394571,
+      "ceq": 0.06664978667616213,
+      "cagr": 0.06911163765717743,
+      "volatility": 0.07062307428695704,
+      "max_drawdown": 0.15410507600480883,
+      "sortino": 1.0351464734091418,
+      "mean_turnover": 0.07242489398812121,
+      "total_costs": 0.026145386729711763,
+      "final_wealth": 2.5211279126425077,
+      "mean_weekly_return": 0.0013296845382121665,
+      "annualized_mean_return": 0.06914359598703265,
+      "exposure_SPY": 0.4005128226779982,
+      "exposure_IEF": 0.35467482413992224,
+      "exposure_GLD": 0.18062650322877727,
+      "exposure_SHY": 0.06418584995330232,
+      "mean_weight_A": 0.3691999164859854,
+      "mean_weight_B": 0.46818038403404455,
+      "mean_weight_C": 0.16261969947997018,
+      "vertex_share": 0.0
+    },
+    "equal_weight_1N": {
+      "sharpe": 0.8003747767160706,
+      "ceq": 0.08121799784733488,
+      "cagr": 0.08482854241572024,
+      "volatility": 0.08408085058485232,
+      "max_drawdown": 0.1665216468525582,
+      "sortino": 1.1399417800717564,
+      "mean_turnover": 0.06413718024722992,
+      "total_costs": 0.02315352206925,
+      "final_wealth": 3.0852832823897964,
+      "mean_weekly_return": 0.0016298613954782886,
+      "annualized_mean_return": 0.084752792564871,
+      "exposure_SPY": 0.5262683625381549,
+      "exposure_IEF": 0.2729568897736001,
+      "exposure_GLD": 0.1427467361768255,
+      "exposure_SHY": 0.05802801151141944,
+      "mean_weight_A": 0.33333333333333337,
+      "mean_weight_B": 0.33333333333333337,
+      "mean_weight_C": 0.33333333333333337,
+      "vertex_share": 0.0
+    }
+  },
+  "contrasts_vs_fitted_static": {
+    "lw_min_variance - fitted_static": {
+      "label": "Post-hoc exploratory (not pre-registered); descriptive, unadjusted: lw_min_variance minus fitted static mix",
+      "delta_sharpe": 0.0008906570314731743,
+      "delta_ceq": -0.04282147042217068,
+      "bootstrap": {
+        "method": "paired stationary, percentile 95%",
+        "draws": 5000,
+        "seed": 12345,
+        "lambda_": 0.5
+      },
+      "blocks": {
+        "8": {
+          "block_role": "registered_block",
+          "ci95_sharpe": [
+            -0.48046800609799556,
+            0.44841098917847955
+          ],
+          "ci95_ceq": [
+            -0.09739123151880769,
+            0.014486791358852573
+          ],
+          "p_centred_sharpe": 0.9974005198960207,
+          "p_centred_ceq": 0.13357328534293142
+        },
+        "4": {
+          "block_role": "sensitivity_block",
+          "ci95_sharpe": [
+            -0.4710995854196324,
+            0.4635528832555836
+          ],
+          "ci95_ceq": [
+            -0.10031699487509523,
+            0.019652555176809153
+          ],
+          "p_centred_sharpe": 0.9974005198960207,
+          "p_centred_ceq": 0.15496900619876025
+        },
+        "13": {
+          "block_role": "sensitivity_block",
+          "ci95_sharpe": [
+            -0.45848869031925077,
+            0.44368162006583645
+          ],
+          "ci95_ceq": [
+            -0.09419248590548177,
+            0.009662652338355286
+          ],
+          "p_centred_sharpe": 0.9972005598880224,
+          "p_centred_ceq": 0.11097780443911218
+        }
+      },
+      "source": "scripts/study2_posthoc/robust_static.py stitched replay (A1a dates, rf, 5 bp)"
+    },
+    "inverse_volatility - fitted_static": {
+      "label": "Post-hoc exploratory (not pre-registered); descriptive, unadjusted: inverse_volatility minus fitted static mix",
+      "delta_sharpe": 0.11697000544116809,
+      "delta_ceq": -0.030383189182011966,
+      "bootstrap": {
+        "method": "paired stationary, percentile 95%",
+        "draws": 5000,
+        "seed": 12345,
+        "lambda_": 0.5
+      },
+      "blocks": {
+        "8": {
+          "block_role": "registered_block",
+          "ci95_sharpe": [
+            -0.2162399583127331,
+            0.45338327890810554
+          ],
+          "ci95_ceq": [
+            -0.07616190016725143,
+            0.01668923736078301
+          ],
+          "p_centred_sharpe": 0.494501099780044,
+          "p_centred_ceq": 0.20515896820635873
+        },
+        "4": {
+          "block_role": "sensitivity_block",
+          "ci95_sharpe": [
+            -0.21607305957739228,
+            0.4477511591208273
+          ],
+          "ci95_ceq": [
+            -0.078797890520968,
+            0.02194290389093057
+          ],
+          "p_centred_sharpe": 0.4913017396520696,
+          "p_centred_ceq": 0.23075384923015396
+        },
+        "13": {
+          "block_role": "sensitivity_block",
+          "ci95_sharpe": [
+            -0.2153933696878879,
+            0.44556878229394364
+          ],
+          "ci95_ceq": [
+            -0.0744633681302108,
+            0.014194680209896761
+          ],
+          "p_centred_sharpe": 0.5012997400519896,
+          "p_centred_ceq": 0.18316336732653468
+        }
+      },
+      "source": "scripts/study2_posthoc/robust_static.py stitched replay (A1a dates, rf, 5 bp)"
+    },
+    "equal_weight_1N - fitted_static": {
+      "label": "Post-hoc exploratory (not pre-registered); descriptive, unadjusted: equal_weight_1N minus fitted static mix",
+      "delta_sharpe": 0.18516305561778157,
+      "delta_ceq": -0.015814978010839212,
+      "bootstrap": {
+        "method": "paired stationary, percentile 95%",
+        "draws": 5000,
+        "seed": 12345,
+        "lambda_": 0.5
+      },
+      "blocks": {
+        "8": {
+          "block_role": "registered_block",
+          "ci95_sharpe": [
+            -0.05055373403124133,
+            0.4307114715799893
+          ],
+          "ci95_ceq": [
+            -0.05338220190045801,
+            0.02345942659108312
+          ],
+          "p_centred_sharpe": 0.13557288542291543,
+          "p_centred_ceq": 0.4231153769246151
+        },
+        "4": {
+          "block_role": "sensitivity_block",
+          "ci95_sharpe": [
+            -0.04490097684565713,
+            0.4211105302708762
+          ],
+          "ci95_ceq": [
+            -0.054315842705439016,
+            0.02614270560410804
+          ],
+          "p_centred_sharpe": 0.12377524495100979,
+          "p_centred_ceq": 0.43071385722855426
+        },
+        "13": {
+          "block_role": "sensitivity_block",
+          "ci95_sharpe": [
+            -0.05705997352734991,
+            0.4376721539746503
+          ],
+          "ci95_ceq": [
+            -0.053265978355732366,
+            0.021299553071280234
+          ],
+          "p_centred_sharpe": 0.13957208558288342,
+          "p_centred_ceq": 0.40771845630873826
+        }
+      },
+      "source": "scripts/study2_posthoc/robust_static.py stitched replay (A1a dates, rf, 5 bp)"
+    }
+  },
+  "per_fold_weights": [
+    {
+      "year": 2013,
+      "anchor": "fitted_static",
+      "w_A": 0.0005504633203324772,
+      "w_B": 0.9994171291519695,
+      "w_C": 3.240752769811191e-05,
+      "train_rows": 351,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2012-12-31T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2013,
+      "anchor": "lw_min_variance",
+      "w_A": 0.17084251421582175,
+      "w_B": 0.8291574857841782,
+      "w_C": 0.0,
+      "train_rows": 351,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2012-12-31T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": 0.03812086866650027
+    },
+    {
+      "year": 2013,
+      "anchor": "inverse_volatility",
+      "w_A": 0.3585203879986262,
+      "w_B": 0.4844609807692328,
+      "w_C": 0.15701863123214105,
+      "train_rows": 351,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2012-12-31T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2013,
+      "anchor": "equal_weight_1N",
+      "w_A": 0.3333333333333333,
+      "w_B": 0.3333333333333333,
+      "w_C": 0.3333333333333333,
+      "train_rows": 351,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2012-12-31T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2014,
+      "anchor": "fitted_static",
+      "w_A": 0.9998747247206561,
+      "w_B": 3.083789147148265e-05,
+      "w_C": 9.443738787238259e-05,
+      "train_rows": 403,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2013-12-30T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2014,
+      "anchor": "lw_min_variance",
+      "w_A": 0.20562160697444798,
+      "w_B": 0.7943783930255521,
+      "w_C": 0.0,
+      "train_rows": 403,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2013-12-30T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": 0.03624130232906038
+    },
+    {
+      "year": 2014,
+      "anchor": "inverse_volatility",
+      "w_A": 0.36428050711585613,
+      "w_B": 0.47432963117037324,
+      "w_C": 0.16138986171377065,
+      "train_rows": 403,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2013-12-30T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2014,
+      "anchor": "equal_weight_1N",
+      "w_A": 0.3333333333333333,
+      "w_B": 0.3333333333333333,
+      "w_C": 0.3333333333333333,
+      "train_rows": 403,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2013-12-30T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2015,
+      "anchor": "fitted_static",
+      "w_A": 0.8262646960675964,
+      "w_B": 5.026341476814913e-05,
+      "w_C": 0.17368504051763545,
+      "train_rows": 455,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2014-12-29T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2015,
+      "anchor": "lw_min_variance",
+      "w_A": 0.2103769403230108,
+      "w_B": 0.7873332026012763,
+      "w_C": 0.0022898570757128762,
+      "train_rows": 455,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2014-12-29T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": 0.034208919972156665
+    },
+    {
+      "year": 2015,
+      "anchor": "inverse_volatility",
+      "w_A": 0.36596760158381364,
+      "w_B": 0.4730944978773533,
+      "w_C": 0.16093790053883303,
+      "train_rows": 455,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2014-12-29T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2015,
+      "anchor": "equal_weight_1N",
+      "w_A": 0.3333333333333333,
+      "w_B": 0.3333333333333333,
+      "w_C": 0.3333333333333333,
+      "train_rows": 455,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2014-12-29T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2016,
+      "anchor": "fitted_static",
+      "w_A": 0.4676974948160919,
+      "w_B": 0.06340915875437175,
+      "w_C": 0.46889334642953634,
+      "train_rows": 507,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2015-12-28T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2016,
+      "anchor": "lw_min_variance",
+      "w_A": 0.20043238557782878,
+      "w_B": 0.7995676144221713,
+      "w_C": 0.0,
+      "train_rows": 507,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2015-12-28T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": 0.03219142217328961
+    },
+    {
+      "year": 2016,
+      "anchor": "inverse_volatility",
+      "w_A": 0.36398242140444004,
+      "w_B": 0.47453171225521074,
+      "w_C": 0.1614858663403492,
+      "train_rows": 507,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2015-12-28T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2016,
+      "anchor": "equal_weight_1N",
+      "w_A": 0.3333333333333333,
+      "w_B": 0.3333333333333333,
+      "w_C": 0.3333333333333333,
+      "train_rows": 507,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2015-12-28T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2017,
+      "anchor": "fitted_static",
+      "w_A": 0.4115735433541476,
+      "w_B": 7.383265004309031e-05,
+      "w_C": 0.5883526239958092,
+      "train_rows": 559,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2016-12-27T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2017,
+      "anchor": "lw_min_variance",
+      "w_A": 0.19941647684476718,
+      "w_B": 0.7940031607528274,
+      "w_C": 0.006580362402405404,
+      "train_rows": 559,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2016-12-27T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": 0.030469142973507283
+    },
+    {
+      "year": 2017,
+      "anchor": "inverse_volatility",
+      "w_A": 0.3652761928768775,
+      "w_B": 0.4720885757299694,
+      "w_C": 0.16263523139315317,
+      "train_rows": 559,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2016-12-27T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2017,
+      "anchor": "equal_weight_1N",
+      "w_A": 0.3333333333333333,
+      "w_B": 0.3333333333333333,
+      "w_C": 0.3333333333333333,
+      "train_rows": 559,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2016-12-27T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2018,
+      "anchor": "fitted_static",
+      "w_A": 0.08552369751986015,
+      "w_B": 0.00021219669932134695,
+      "w_C": 0.9142641057808185,
+      "train_rows": 611,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2017-12-26T00:00:00",
+      "test_rows": 53,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2018,
+      "anchor": "lw_min_variance",
+      "w_A": 0.2103208248016168,
+      "w_B": 0.7806613739808275,
+      "w_C": 0.009017801217555825,
+      "train_rows": 611,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2017-12-26T00:00:00",
+      "test_rows": 53,
+      "lw_shrinkage_intensity": 0.030253519291935718
+    },
+    {
+      "year": 2018,
+      "anchor": "inverse_volatility",
+      "w_A": 0.3665847870194966,
+      "w_B": 0.46941774890207,
+      "w_C": 0.1639974640784334,
+      "train_rows": 611,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2017-12-26T00:00:00",
+      "test_rows": 53,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2018,
+      "anchor": "equal_weight_1N",
+      "w_A": 0.3333333333333333,
+      "w_B": 0.3333333333333333,
+      "w_C": 0.3333333333333333,
+      "train_rows": 611,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2017-12-26T00:00:00",
+      "test_rows": 53,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2019,
+      "anchor": "fitted_static",
+      "w_A": 0.0029888315548208377,
+      "w_B": 0.15895269772005585,
+      "w_C": 0.8380584707251234,
+      "train_rows": 664,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2018-12-31T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2019,
+      "anchor": "lw_min_variance",
+      "w_A": 0.18200835041979543,
+      "w_B": 0.8179916495802045,
+      "w_C": 0.0,
+      "train_rows": 664,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2018-12-31T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": 0.02597250029894936
+    },
+    {
+      "year": 2019,
+      "anchor": "inverse_volatility",
+      "w_A": 0.3624427155094387,
+      "w_B": 0.47522513985453735,
+      "w_C": 0.1623321446360239,
+      "train_rows": 664,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2018-12-31T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2019,
+      "anchor": "equal_weight_1N",
+      "w_A": 0.3333333333333333,
+      "w_B": 0.3333333333333333,
+      "w_C": 0.3333333333333333,
+      "train_rows": 664,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2018-12-31T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2020,
+      "anchor": "fitted_static",
+      "w_A": 7.339887359619448e-05,
+      "w_B": 7.560131972143112e-05,
+      "w_C": 0.9998509998066824,
+      "train_rows": 716,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2019-12-30T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2020,
+      "anchor": "lw_min_variance",
+      "w_A": 0.1797088566243087,
+      "w_B": 0.8178916434974132,
+      "w_C": 0.0023994998782780334,
+      "train_rows": 716,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2019-12-30T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": 0.024623854840865825
+    },
+    {
+      "year": 2020,
+      "anchor": "inverse_volatility",
+      "w_A": 0.36402196221862726,
+      "w_B": 0.4735260834461977,
+      "w_C": 0.1624519543351749,
+      "train_rows": 716,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2019-12-30T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2020,
+      "anchor": "equal_weight_1N",
+      "w_A": 0.3333333333333333,
+      "w_B": 0.3333333333333333,
+      "w_C": 0.3333333333333333,
+      "train_rows": 716,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2019-12-30T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2021,
+      "anchor": "fitted_static",
+      "w_A": 6.966835683724271e-05,
+      "w_B": 7.534594227722068e-05,
+      "w_C": 0.9998549857008856,
+      "train_rows": 768,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2020-12-28T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2021,
+      "anchor": "lw_min_variance",
+      "w_A": 0.21315981326389716,
+      "w_B": 0.7868401867361029,
+      "w_C": 0.0,
+      "train_rows": 768,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2020-12-28T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": 0.024246763928673983
+    },
+    {
+      "year": 2021,
+      "anchor": "inverse_volatility",
+      "w_A": 0.373246954580581,
+      "w_B": 0.46569023639665913,
+      "w_C": 0.16106280902275996,
+      "train_rows": 768,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2020-12-28T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2021,
+      "anchor": "equal_weight_1N",
+      "w_A": 0.3333333333333333,
+      "w_B": 0.3333333333333333,
+      "w_C": 0.3333333333333333,
+      "train_rows": 768,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2020-12-28T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2022,
+      "anchor": "fitted_static",
+      "w_A": 4.874613859521306e-05,
+      "w_B": 4.429679800591823e-05,
+      "w_C": 0.9999069570633989,
+      "train_rows": 820,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2021-12-27T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2022,
+      "anchor": "lw_min_variance",
+      "w_A": 0.20113356519526138,
+      "w_B": 0.7988664348047386,
+      "w_C": 0.0,
+      "train_rows": 820,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2021-12-27T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": 0.022929224602265378
+    },
+    {
+      "year": 2022,
+      "anchor": "inverse_volatility",
+      "w_A": 0.3712389065953637,
+      "w_B": 0.46644918685370806,
+      "w_C": 0.16231190655092823,
+      "train_rows": 820,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2021-12-27T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2022,
+      "anchor": "equal_weight_1N",
+      "w_A": 0.3333333333333333,
+      "w_B": 0.3333333333333333,
+      "w_C": 0.3333333333333333,
+      "train_rows": 820,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2021-12-27T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2023,
+      "anchor": "fitted_static",
+      "w_A": 5.551276756853313e-05,
+      "w_B": 5.042611839094891e-05,
+      "w_C": 0.9998940611140406,
+      "train_rows": 872,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2022-12-27T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2023,
+      "anchor": "lw_min_variance",
+      "w_A": 0.2563533955800039,
+      "w_B": 0.7436466044199961,
+      "w_C": 0.0,
+      "train_rows": 872,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2022-12-27T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": 0.01975371067229812
+    },
+    {
+      "year": 2023,
+      "anchor": "inverse_volatility",
+      "w_A": 0.37952855783860145,
+      "w_B": 0.45736290518590406,
+      "w_C": 0.1631085369754946,
+      "train_rows": 872,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2022-12-27T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2023,
+      "anchor": "equal_weight_1N",
+      "w_A": 0.3333333333333333,
+      "w_B": 0.3333333333333333,
+      "w_C": 0.3333333333333333,
+      "train_rows": 872,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2022-12-27T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2024,
+      "anchor": "fitted_static",
+      "w_A": 4.842650835053625e-05,
+      "w_B": 4.189904361503946e-05,
+      "w_C": 0.9999096744480344,
+      "train_rows": 924,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2023-12-26T00:00:00",
+      "test_rows": 53,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2024,
+      "anchor": "lw_min_variance",
+      "w_A": 0.2594582698511781,
+      "w_B": 0.7405417301488219,
+      "w_C": 0.0,
+      "train_rows": 924,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2023-12-26T00:00:00",
+      "test_rows": 53,
+      "lw_shrinkage_intensity": 0.018697758790526278
+    },
+    {
+      "year": 2024,
+      "anchor": "inverse_volatility",
+      "w_A": 0.3800786621789043,
+      "w_B": 0.45430061844745256,
+      "w_C": 0.16562071937364328,
+      "train_rows": 924,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2023-12-26T00:00:00",
+      "test_rows": 53,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2024,
+      "anchor": "equal_weight_1N",
+      "w_A": 0.3333333333333333,
+      "w_B": 0.3333333333333333,
+      "w_C": 0.3333333333333333,
+      "train_rows": 924,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2023-12-26T00:00:00",
+      "test_rows": 53,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2025,
+      "anchor": "fitted_static",
+      "w_A": 4.524414574657693e-05,
+      "w_B": 3.861243553754607e-05,
+      "w_C": 0.9999161434187158,
+      "train_rows": 977,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2024-12-30T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2025,
+      "anchor": "lw_min_variance",
+      "w_A": 0.24506783295578036,
+      "w_B": 0.7549321670442196,
+      "w_C": 0.0,
+      "train_rows": 977,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2024-12-30T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": 0.017602619240731743
+    },
+    {
+      "year": 2025,
+      "anchor": "inverse_volatility",
+      "w_A": 0.3784740386621878,
+      "w_B": 0.45452285586492003,
+      "w_C": 0.16700310547289207,
+      "train_rows": 977,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2024-12-30T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2025,
+      "anchor": "equal_weight_1N",
+      "w_A": 0.3333333333333333,
+      "w_B": 0.3333333333333333,
+      "w_C": 0.3333333333333333,
+      "train_rows": 977,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2024-12-30T00:00:00",
+      "test_rows": 52,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2026,
+      "anchor": "fitted_static",
+      "w_A": 4.725157801799242e-05,
+      "w_B": 4.103722192893963e-05,
+      "w_C": 0.9999117112000532,
+      "train_rows": 1029,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2025-12-29T00:00:00",
+      "test_rows": 44,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2026,
+      "anchor": "lw_min_variance",
+      "w_A": 0.2206429618868128,
+      "w_B": 0.7793570381131872,
+      "w_C": 0.0,
+      "train_rows": 1029,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2025-12-29T00:00:00",
+      "test_rows": 44,
+      "lw_shrinkage_intensity": 0.016790739315557527
+    },
+    {
+      "year": 2026,
+      "anchor": "inverse_volatility",
+      "w_A": 0.3760500928040152,
+      "w_B": 0.4582388618646369,
+      "w_C": 0.16571104533134787,
+      "train_rows": 1029,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2025-12-29T00:00:00",
+      "test_rows": 44,
+      "lw_shrinkage_intensity": null
+    },
+    {
+      "year": 2026,
+      "anchor": "equal_weight_1N",
+      "w_A": 0.3333333333333333,
+      "w_B": 0.3333333333333333,
+      "w_C": 0.3333333333333333,
+      "train_rows": 1029,
+      "train_first_exit": "2006-04-17T00:00:00",
+      "train_last_exit": "2025-12-29T00:00:00",
+      "test_rows": 44,
+      "lw_shrinkage_intensity": null
+    }
+  ]
+}
