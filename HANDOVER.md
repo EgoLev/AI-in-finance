@@ -1,3 +1,17 @@
+## Study 3 stage 1: human review needed
+
+Branch `study3` (from `study2` at d7945ed) holds only a DRAFT: [`docs/study3/PROTOCOL.md`](docs/study3/PROTOCOL.md),
+[`docs/study3/PLAN.md`](docs/study3/PLAN.md), [`docs/study3/DECISIONS.md`](docs/study3/DECISIONS.md) (D-078).
+Hypothesis: pretraining the A1a controllers on synthetic scenarios (G-B block bootstrap; G-V VAE only if it
+beats G-B on a 2011-2012 quality gate; both fitted on 2006-2010 only) reduces their overfitting cost and
+improves results versus A1a; new sealed markets (EWL, EWA, EWG, first eligible) decide. Nothing was
+implemented, trained, downloaded, frozen or launched. Decisions needed (PROTOCOL section 11, O1-O7):
+authorize implementation; confirmation-market mapping; quality-gate threshold; synthetic budget P and
+pretrain-once vs per-fold; sealed data acquisition; Holm family; the [auto] numeric proposals.
+Runtime: pretrain-once configurations fit one overnight (about 1.1-2.0 h main run); per-fold P=10 would
+exceed 10 h (14.8 h). Earliest feasible freeze about 2026-11-27 if authorized 2026-11-24; deadline 2026-12-06.
+Recommendation: conditional go (see PLAN.md section 7). **Stop here; do not implement before the human decides.**
+
 ## Final-phase progress (2026-11-23): Phases 1-2 done, Codex-reviewed
 
 Phase 1: registered evaluation (RESULTS.md), tag `study2-results`, Codex review `docs/review/codex-phase1.md`
