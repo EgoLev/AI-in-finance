@@ -1,4 +1,21 @@
-## HUMAN ACTION: Study 2 runs
+## BLOCKED: A1a gate
+
+A1a completed 294/294 units but its immutable BLOCKED.json records **hard stop 4**:
+ten MLP/Transformer individual-seed or ensemble CEQ placebo ranks exceeded the strict 99%
+threshold. No delta-Sharpe trigger is recorded. The runner's line-302 "aggregate control failed"
+is generic final-summary wording; canonical synthetic controls pass. The later start's exact
+traceback is not persisted; with BLOCKED present the runner refuses earlier, before a session.
+D-067 checks (a) and (b) passed: all 14 folds, 140 trained states byte-identical after future
+poisoning, all 722 input windows/sleeve/quote timing checks passed. Diagnostic (c), HAC lag 8,
+finds ensemble incremental SPY slopes 0.3045 (MLP) / 0.3465 (Transformer), with annual intercepts
+-2.202 / -2.013 percentage points; mean SPY weights 73.63% / 81.44% versus anchor 52.63%.
+Full seed tables, SEs, evidence hashes and the restart distinction are in
+[`docs/study2/a1a-block-diagnosis.md`](docs/study2/a1a-block-diagnosis.md).
+Original evidence is unchanged; **results remain withheld and the human decides release**.
+**Do not relaunch, repair, retry, release, unseal or start K.** The old commands below are
+historical preparation, suspended. Stop here for the human decision.
+
+## HUMAN ACTION: Study 2 runs (prior preparation; suspended)
 
 **D-067 [human, 2026-11-23] accepted before research launch.** Full independent audit:
 [`docs/audit-claude-full.md`](docs/audit-claude-full.md), merged unchanged from 27b7189.
@@ -520,6 +537,38 @@ change; no research setting was changed to gain admission.
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-23 — A1a hard-stop diagnosis and D-067 checks · Codex / GPT-6
+
+- Generated the diagnostic report, new standalone check scripts, hand-case tests and evidence
+  JSON; recorded conservative all-fold coverage in D-071 and the human-requested execution-only
+  worker handoff in D-072. Read the saved BLOCKED, session/progress/completion evidence and
+  frozen runner/finalizer. The actual gate is hard stop 4: ten CEQ placebo percentiles >99;
+  no delta-Sharpe flag. Line 302's aggregate-control text is generic; selected-setting synthetic
+  controls and all frozen gate proofs pass. Later owner attempt has no persisted traceback,
+  second runner session or new units; distinguish the existing-block pre-start latch.
+- Verified all 294 complete-unit hashes and the 21-unit first-fold comparison record. Original
+  production session is 08:19:31-09:19:22 UTC, 3590.797s, three workers, not a lower bound.
+  D-067 future-poisoning checks passed for every 2013-2026 MLP/Transformer fold, all five seeds:
+  140 trained states, training tensors, normalizers and dates byte-identical. All 722 complete
+  60x35 prefix-input windows and next-open/date checks passed; independent raw-prefix sleeve
+  and last-known IRX quote checks also passed for all 722 decisions. No registered control rerun.
+- Generated only the requested HAC attribution and mean exposure diagnostics for all ten
+  tripping policies. No primary Sharpe/CEQ estimates, CIs, completion/release receipt, unseal
+  or K launch. One diagnostic worker initially; after the human requested more workers and
+  RAM permitted, preserved ten completed fold checkpoints and ran the final four with four
+  workers. Numerical function/constant digests match across the handoff. Diagnostic summed
+  execution wall time >=4763.393s; span with handoff >=4851.077s, separate from production.
+- Original production/sealed bytes and all frozen source/data/gates verified unchanged before
+  and after. New evidence: docs/study2/evidence/a1a-D067-diagnostics.json. Study 1, configs,
+  protocol/locks, existing results, frozen tests, audit import and tags untouched. All A1a
+  completion/primary receipts, actual unseal receipt and K run directory remain absent.
+- Validation: 296 fast tests passed, 54 deselected, 30 existing warnings, 51.62s; strict mypy
+  passes 57 files; scoped Ruff format/lint passes (214 files). Unqualified Ruff still fails
+  on the eight unchanged full-audit scripts (formatting, 76 lint findings), as already recorded
+  under D-067; no audit repair or exclusion-config change. Self-review: no tuning, production
+  rerun, control retry, frozen change, result release, sealed read or next-stage execution.
+  Commit/push study2, then stop for the human decision.
 
 ### 2026-11-23 — D-067 human full-audit acceptance · Codex / GPT-6
 

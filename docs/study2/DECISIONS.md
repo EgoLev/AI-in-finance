@@ -2,6 +2,33 @@
 
 This separate log preserves the Study 1 v1.1 documentation and export hashes.
 
+**D-072 · 2026-11-23 · [auto] Execution-only diagnostic worker handoff.**
+The human requested more workers if RAM permits. Available RAM now permits a larger pool
+under the unchanged 25% headroom/1 GiB reserve/11-worker cap. The original private diagnostic
+pool had a fixed size of one. Stop only that coordinator and its verified descendants after
+the completed 2022 fold checkpoint; preserve all ten completed folds and never recompute a
+completed check. Continue only the remaining four diagnostic folds with a fresh RAM sample.
+No production relaunch/resume, control retry, release, unseal or K action. Any unpublished
+boundary work is discarded, never treated as complete. Original production evidence stays
+hash-identical. Record both diagnostic execution phases and the handoff separately from the
+production session. Hash comparison verifies every numerical diagnostic function and the
+poison seed/HAC lag are unchanged; only checkpoint/orchestration code is extended. Tests
+retain failed completed checkpoints rather than retrying them and reject partial checkpoints.
+
+**D-071 · 2026-11-23 · [auto] D-067 diagnostic coverage and fixed attribution convention.**
+The saved A1a BLOCKED record identifies hard stop 4 on full stitched-policy CEQ placebo ranks,
+not individual fold scores. Conservatively check every 2013-2026 fold for MLP and Transformer,
+all seeds 0-4, including non-individually-tripping ensemble constituents (140 trained states).
+Reconstruct clean training inputs from frozen source/data, poison every available numeric
+observation after each fold's training end, and compare poisoned refits against saved production
+state, without a clean policy rerun or any production finalization/release. Verify all 35 inputs
+at every OOS decision by prefix truncation plus the causal sleeve and execution checks.
+For requested diagnostic HAC attribution, reuse the existing tested Study 1 descriptive function:
+Bartlett lag 8, annualization 52, unchanged next-open simulator/costs, and the registered IRX
+alignment. This choice comes from the existing written conventions, never from result selection.
+Include all ten recorded tripping policies, without selection. Do not change the frozen gate,
+source, controls or protocol; do not launch/resume A1a, release results, unseal or start K.
+
 **D-067 · 2026-11-23 · Accepted · [human] Full audit acceptance before research launch.**
 Human declaration: recorded before any Study 2 run and before any Study 2 test-period statistic
 exists. The earlier D-066-authorized 2013 scratch is preserved in the record: it fitted models
