@@ -1,5 +1,7 @@
 # Agentic AI in quantitative research: a model-risk governance case
 
+*Phase 2 governance write-up (final research phase, 2026-11-23); drafted by a Claude Code sub-agent from repository evidence, updated and fact-checked by the lead agent, and reviewed read-only by Codex (`docs/review/codex-phase2.md`). Not yet reviewed by the human team.*
+
 Scope. This note describes the repository as a case of agentic AI (LLM coding agents) doing
 quantitative research under model-risk controls. It is written for a university course on AI
 in finance and for a model-risk reader. It uses repository evidence only. Sections 1-5 and 8
@@ -270,7 +272,7 @@ The minors group into: provenance (m1 and m15 dirty-tree evidence, m2, m12); the
 seeds, m8 noisy calibration at grid edges, m9 weak sequence gate, m16 lambda at grid edge);
 scratch-fold disclosure (m10); tooling (m11, m13, m14); and design history (m17) (AUF section 5).
 The audit lists what it could not verify, including real K eligibility (AUF section 6).
-*Handling:* D2 D-067 [human] accepted all findings before any Study 2 run:
+*Handling:* D2 D-067 [human] accepted all findings before the production research launches (the D-066-authorised 2013 scratch had already fitted models and saved reference arrays and timing, with `performance_computed:false`, as D-067 records):
 - M1: keep outputs withheld; before any human release, run checks (a) poisoning of every
   tripping fold and (b) causal timing, and report (c) attribution; release only by the human,
   with the exact label.
@@ -330,13 +332,18 @@ auditors diagnose and recommend; the release and launch steps carry a human deci
 | Codex / GPT-6 | Nearly all code, tests, plans, evidence exports and docs, T00-T13 and Study 2 | Hand-computed tests, frozen judges, poisoning, hash/byte checks, quality gates (per session) | HO session log; LLM |
 | Claude (Sonnet 5.5) | AU2 audit and scripts | Independent recomputation (marked [F]/[I]) | AU2 |
 | Claude (independent session) + 3 helper agents | AUF audit and scripts | Auditor re-verified weight-bearing agent findings | AUF |
+| Claude Code lead + Opus/Sonnet sub-agents | Final phase: `scripts/study2_eval/`, `scripts/study2_posthoc/`, RESULTS.md, POSTHOC.md, this note's first draft | Lead re-verified key numbers; numpy-only recomputation; Codex phase reviews | HO; `docs/review/` |
+| Codex (gpt-6.2-sol, read-only) | Phase reviews | Recomputed numbers independently; findings fixed or answered | `docs/review/codex-phase*.md` |
 
 Disclosure gaps: the Claude section of LLM is a "human-provided attribution". The repository
 has no export of the claude.ai conversation (LLM). The "Team verification" section is still an
 unfilled placeholder (LLM; HO "Study 1 human to-do"). LLM was compiled at Study 1 T13/v1.1;
-Study 2 LLM use appears only in the HO session entries, all attributed to Codex / GPT-6, and in
-the audit headers. This note was drafted by an AI coding agent (Claude Code) from repository
-files and has not been checked by the human team.
+Study 2 LLM use appears in the HO session entries (attributed to Codex / GPT-6 up to the human
+runs) and in the audit headers. For the final research phase, HO records that Claude Code
+(Opus/Sonnet sub-agents under a lead agent) wrote `scripts/study2_eval/`, `scripts/study2_posthoc/`
+and the first governance draft, that the lead re-verified key numbers against saved artifacts,
+and that Codex reviewed each phase read-only (`docs/review/`). This note was drafted by an AI
+coding agent (Claude Code) from repository files and has not been checked by the human team.
 
 ## 6. Mapping to FINMA Guidance 08/2024 themes
 
@@ -402,7 +409,7 @@ recipe" whose step 6 is a small hyperparameter search (`docs/COURSE_CONCEPTS.md`
 8. **Study 2 inference is limited.** The registered evaluation exists (RESULTS.md) but rests on
    an A1a result released after hard stop 4 and on a K market substituted after the freeze; both
    are disclosed wherever the numbers appear. Reviewer independence is partial: the producing
-   agents and the audit/review models belong to related model families (Claude, Codex/GPT).
+   agents, the auditors and the reviewer are all LLMs; human decisions gate launches and releases, and the human team has not yet verified the results.
 9. **Tooling.** Repository-wide Ruff still reports findings in the unchanged imported audit
    scripts. The fast-suite time target was missed in several sessions (HO session logs; D2
    D-059).
