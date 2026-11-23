@@ -5,12 +5,15 @@ Branch `study3` (from `study2` at d7945ed) holds only a DRAFT: [`docs/study3/PRO
 Hypothesis: pretraining the A1a controllers on synthetic scenarios (G-B block bootstrap; G-V VAE only if it
 beats G-B on a 2011-2012 quality gate; both fitted on 2006-2010 only) reduces their overfitting cost and
 improves results versus A1a; new sealed markets (EWL, EWA, EWG, first eligible) decide. Nothing was
-implemented, trained, downloaded, frozen or launched. Decisions needed (PROTOCOL section 11, O1-O7):
+implemented, trained, downloaded, frozen or launched. Decisions needed (PROTOCOL section 12, O1-O10):
 authorize implementation; confirmation-market mapping; quality-gate threshold; synthetic budget P and
 pretrain-once vs per-fold; sealed data acquisition; Holm family; the [auto] numeric proposals.
-Runtime: pretrain-once configurations fit one overnight (about 1.1-2.0 h main run); per-fold P=10 would
-exceed 10 h (14.8 h). Earliest feasible freeze about 2026-11-27 if authorized 2026-11-24; deadline 2026-12-06.
-Recommendation: conditional go (see PLAN.md section 7). **Stop here; do not implement before the human decides.**
+Runtime (scenario estimates, formulas in PLAN.md section 4): pretrain-once configurations fit one overnight
+(main run about 1.1-2.0 h; one confirmation market about 2.8 h); per-fold pretraining at P=10 would be about
+15.7 h (main) and 17.1 h (K-like), over the 10 h target. Earliest feasible freeze, planning estimate: Fri
+2026-11-27 if authorized Tue 2026-11-24; deadline Sun 2026-12-06. Recommendation (PLAN.md section 7): the draft is
+not ready to implement (two Codex rounds returned FAIL; round-2 fixes unreviewed); conditional go after
+O1-O10 are resolved, pretrain-once, P about 5; a simpler G-B-only design is proposed (PLAN.md section 8). **Stop here; do not implement before the human decides.**
 
 ## Final-phase progress (2026-11-23): Phases 1-2 done, Codex-reviewed
 
