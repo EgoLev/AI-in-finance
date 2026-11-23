@@ -1,0 +1,169 @@
+{
+ "fold2013_poison_after_train_end": {
+  "train_end": "2012-12-31",
+  "train_x_equal": true,
+  "train_Q_equal": true,
+  "train_R_equal": true,
+  "normalizer_equal": true,
+  "poison_actually_changed_test_R": true,
+  "train_rows": 351,
+  "train_last_exit": "2012-12-31",
+  "train_end_le_Dec31": true
+ },
+ "fold2020_poison_after_train_end": {
+  "train_end": "2019-12-31",
+  "train_x_equal": true,
+  "train_Q_equal": true,
+  "train_R_equal": true,
+  "normalizer_equal": true,
+  "poison_actually_changed_test_R": true,
+  "train_rows": 716,
+  "train_last_exit": "2019-12-30",
+  "train_end_le_Dec31": true
+ },
+ "anchor_refit_2013_max_abs_diff": 0.0,
+ "anchor_refit_2018_max_abs_diff": 0.0,
+ "anchor_refit_2026_max_abs_diff": 0.0,
+ "folds": [
+  {
+   "year": 2013,
+   "train_end": "2012-12-31",
+   "train_last_exit": "2012-12-31",
+   "purge_ok": true,
+   "test_exec_all_in_year": true,
+   "train_rows": 351,
+   "test_rows": 52,
+   "workers": 8
+  },
+  {
+   "year": 2014,
+   "train_end": "2013-12-31",
+   "train_last_exit": "2013-12-30",
+   "purge_ok": true,
+   "test_exec_all_in_year": true,
+   "train_rows": 403,
+   "test_rows": 52,
+   "workers": 7
+  },
+  {
+   "year": 2015,
+   "train_end": "2014-12-31",
+   "train_last_exit": "2014-12-29",
+   "purge_ok": true,
+   "test_exec_all_in_year": true,
+   "train_rows": 455,
+   "test_rows": 52,
+   "workers": 6
+  },
+  {
+   "year": 2016,
+   "train_end": "2015-12-31",
+   "train_last_exit": "2015-12-28",
+   "purge_ok": true,
+   "test_exec_all_in_year": true,
+   "train_rows": 507,
+   "test_rows": 52,
+   "workers": 6
+  },
+  {
+   "year": 2017,
+   "train_end": "2016-12-30",
+   "train_last_exit": "2016-12-27",
+   "purge_ok": true,
+   "test_exec_all_in_year": true,
+   "train_rows": 559,
+   "test_rows": 52,
+   "workers": 6
+  },
+  {
+   "year": 2018,
+   "train_end": "2017-12-29",
+   "train_last_exit": "2017-12-26",
+   "purge_ok": true,
+   "test_exec_all_in_year": true,
+   "train_rows": 611,
+   "test_rows": 53,
+   "workers": 5
+  },
+  {
+   "year": 2019,
+   "train_end": "2018-12-31",
+   "train_last_exit": "2018-12-31",
+   "purge_ok": true,
+   "test_exec_all_in_year": true,
+   "train_rows": 664,
+   "test_rows": 52,
+   "workers": 5
+  },
+  {
+   "year": 2020,
+   "train_end": "2019-12-31",
+   "train_last_exit": "2019-12-30",
+   "purge_ok": true,
+   "test_exec_all_in_year": true,
+   "train_rows": 716,
+   "test_rows": 52,
+   "workers": 5
+  },
+  {
+   "year": 2021,
+   "train_end": "2020-12-31",
+   "train_last_exit": "2020-12-28",
+   "purge_ok": true,
+   "test_exec_all_in_year": true,
+   "train_rows": 768,
+   "test_rows": 52,
+   "workers": 5
+  },
+  {
+   "year": 2022,
+   "train_end": "2021-12-31",
+   "train_last_exit": "2021-12-27",
+   "purge_ok": true,
+   "test_exec_all_in_year": true,
+   "train_rows": 820,
+   "test_rows": 52,
+   "workers": 4
+  },
+  {
+   "year": 2023,
+   "train_end": "2022-12-30",
+   "train_last_exit": "2022-12-27",
+   "purge_ok": true,
+   "test_exec_all_in_year": true,
+   "train_rows": 872,
+   "test_rows": 52,
+   "workers": 4
+  },
+  {
+   "year": 2024,
+   "train_end": "2023-12-29",
+   "train_last_exit": "2023-12-26",
+   "purge_ok": true,
+   "test_exec_all_in_year": true,
+   "train_rows": 924,
+   "test_rows": 53,
+   "workers": 4
+  },
+  {
+   "year": 2025,
+   "train_end": "2024-12-31",
+   "train_last_exit": "2024-12-30",
+   "purge_ok": true,
+   "test_exec_all_in_year": true,
+   "train_rows": 977,
+   "test_rows": 52,
+   "workers": 4
+  },
+  {
+   "year": 2026,
+   "train_end": "2025-12-31",
+   "train_last_exit": "2025-12-29",
+   "purge_ok": true,
+   "test_exec_all_in_year": true,
+   "train_rows": 1029,
+   "test_rows": 44,
+   "workers": 2
+  }
+ ]
+}
