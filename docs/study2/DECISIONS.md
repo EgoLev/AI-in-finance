@@ -2,6 +2,22 @@
 
 This separate log preserves the Study 1 v1.1 documentation and export hashes.
 
+**D-075 · 2026-11-23 · [auto] Registered Study 2 evaluation, executed from saved paths only.**
+Executed under the human final-phase instruction (hard-stop and labeling rules unchanged). New
+decision numbers continue after D-074. Evaluation code lives in scripts/study2_eval/ (outside
+frozen src/, the D-073 pattern), imports only unchanged frozen metric/bootstrap/placebo/Holm/DM
+functions and reads only hash-verified saved outputs; no training, no new sealed data. Holm-26 is
+applied exactly as D-066/D-068 state: only slot 2 (A1a Transformer minus the matched Study 1
+seeds 0-4 ensemble, recomputed from saved allocations) is inferential, the other 24 endpoint
+slots are p=1, the ladder, passive and 10-seed comparisons are descriptive. K uses its separate
+two-endpoint Holm family; the section 9 "all three markets" support wording is read as the one
+market actually run. Every A1a number carries the D-067 release label; every K number states
+the D-072 EWC substitution. An independent numpy-only recomputation reproduces the registered
+artifacts (max difference 2.4e-17). Integrity audit disclosures: forecaster manifest dirty flag
+and post-freeze changes under tests/study2 (D-070/D-071/D-073/D-074 tests; test_seal.py per D-074).
+Results: docs/study2/RESULTS.md; artifacts results/study2/evaluation/. Tag study2-results
+marks the commit that records them; no frozen file or tag is altered.
+
 **D-074 · 2026-11-23 · [auto] Eligibility receipts and explicit confirmation I/O binding.**
 Under D-072 [human], candidate decoding follows a durable per-market eligibility-only receipt
 after freeze/released A1a and the recorded human decision. Check EWU once, then EWC only after

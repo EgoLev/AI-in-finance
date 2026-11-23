@@ -1,0 +1,2062 @@
+{
+  "git": {
+    "head": "27dd4b00d925e288674da9b8626b2fe380f7b511",
+    "dirty": true,
+    "dirty_paths": [
+      " M .gitignore",
+      "?? docs/governance/",
+      "?? docs/plans/study2-posthoc.md",
+      "?? results/study2/evaluation/",
+      "?? scripts/study2_eval/",
+      "?? tests/study2_eval/"
+    ]
+  },
+  "design_disclosure": "A1 was designed after seeing Study 1's 2013-2026 test results. Its evidence on 2013-2026 is weaker; sealed K confirmation is the decisive test. K is cross-market transfer in historical regimes, not independent future-time evidence. Changing only sleeve C is a narrower test than replacing the whole equity universe. (PROTOCOL section 1, verbatim apart from punctuation)",
+  "A1a": {
+    "placebo": {
+      "percentiles": {
+        "linear::Sharpe": 0.0,
+        "linear::CEQ": 0.0,
+        "linear-0::Sharpe": 0.0,
+        "linear-0::CEQ": 0.0,
+        "linear-1::Sharpe": 0.0,
+        "linear-1::CEQ": 0.0,
+        "linear-2::Sharpe": 0.0,
+        "linear-2::CEQ": 0.0,
+        "linear-3::Sharpe": 0.0,
+        "linear-3::CEQ": 0.0,
+        "linear-4::Sharpe": 0.0,
+        "linear-4::CEQ": 0.0,
+        "linear_flat::Sharpe": 0.1,
+        "linear_flat::CEQ": 84.7,
+        "linear_flat-0::Sharpe": 0.1,
+        "linear_flat-0::CEQ": 84.7,
+        "linear_flat-1::Sharpe": 0.1,
+        "linear_flat-1::CEQ": 84.7,
+        "linear_flat-2::Sharpe": 0.1,
+        "linear_flat-2::CEQ": 84.7,
+        "linear_flat-3::Sharpe": 0.1,
+        "linear_flat-3::CEQ": 84.7,
+        "linear_flat-4::Sharpe": 0.1,
+        "linear_flat-4::CEQ": 84.7,
+        "mlp::Sharpe": 2.5,
+        "mlp::CEQ": 99.8,
+        "mlp-0::Sharpe": 0.1,
+        "mlp-0::CEQ": 97.5,
+        "mlp-1::Sharpe": 2.6,
+        "mlp-1::CEQ": 100.0,
+        "mlp-2::Sharpe": 2.5,
+        "mlp-2::CEQ": 99.8,
+        "mlp-3::Sharpe": 1.0999999999999999,
+        "mlp-3::CEQ": 99.5,
+        "mlp-4::Sharpe": 10.9,
+        "mlp-4::CEQ": 100.0,
+        "transformer::Sharpe": 4.3999999999999995,
+        "transformer::CEQ": 100.0,
+        "transformer-0::Sharpe": 0.0,
+        "transformer-0::CEQ": 99.2,
+        "transformer-1::Sharpe": 0.1,
+        "transformer-1::CEQ": 100.0,
+        "transformer-2::Sharpe": 0.0,
+        "transformer-2::CEQ": 86.9,
+        "transformer-3::Sharpe": 41.199999999999996,
+        "transformer-3::CEQ": 100.0,
+        "transformer-4::Sharpe": 5.1,
+        "transformer-4::CEQ": 100.0
+      },
+      "suspicious": {
+        "mlp::CEQ-placebo-percentile": 99.8,
+        "mlp-1::CEQ-placebo-percentile": 100.0,
+        "mlp-2::CEQ-placebo-percentile": 99.8,
+        "mlp-3::CEQ-placebo-percentile": 99.5,
+        "mlp-4::CEQ-placebo-percentile": 100.0,
+        "transformer::CEQ-placebo-percentile": 100.0,
+        "transformer-0::CEQ-placebo-percentile": 99.2,
+        "transformer-1::CEQ-placebo-percentile": 100.0,
+        "transformer-3::CEQ-placebo-percentile": 100.0,
+        "transformer-4::CEQ-placebo-percentile": 100.0
+      },
+      "max_abs_diff_percentiles_vs_BLOCKED": 0.0,
+      "percentile_keys_equal_BLOCKED": true,
+      "suspicious_equal_BLOCKED": true,
+      "null_mean": [
+        0.7632289215117939,
+        0.0794472740201673
+      ],
+      "source": "bind(placebo_null) exactly as production.finish_walk; suspicious_metrics()"
+    },
+    "label": "hard stop 4 triggered; pre-registered leak checks passed; released under D-067",
+    "status": "registered diagnostics (PROTOCOL section 6); descriptive, not inferential",
+    "conventions": {
+      "vertex": "exact simplex vertex (simplex_vertex_mask), no tolerance",
+      "timing_tilt": "aatc.evaluation.posthoc.decomposition: timing = policy - fold-mean path, tilt = fold-mean path - 1/N anchor; algebraic telescoping, not causal",
+      "fold_mean": "aatc.evaluation.posthoc.fold_means by execution-year fold; not tradable",
+      "intensity": "aatc.evaluation.posthoc.intensity: mean L1 sleeve distance to 1/3 anchor",
+      "intensity_null": "aatc.evaluation.posthoc.placebo_intensities, registered AR(1) placebo seed",
+      "hac": "aatc.evaluation.posthoc.hac_attribution, Bartlett lag 8, ann 52 (D-071)",
+      "case2022": "aatc.evaluation.posthoc.case_moves on execution-year 2022 weeks"
+    },
+    "placebo_intensity_null_mean": 0.3111928208297682,
+    "policies": {
+      "anchor": {
+        "vertex_share": 0.0,
+        "mean_sleeve_weights": {
+          "A": 0.33333333333333337,
+          "B": 0.33333333333333337,
+          "C": 0.33333333333333337
+        },
+        "sleeve_weight_std": {
+          "A": 5.554963383638668e-17,
+          "B": 5.554963383638668e-17,
+          "C": 5.554963383638668e-17
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.5262683625381549,
+          "IEF": 0.2729568897736001,
+          "GLD": 0.1427467361768255,
+          "SHY": 0.05802801151141944
+        },
+        "SHY_cash_exposure": 0.05802801151141944,
+        "l1_intensity_vs_anchor": 0.0,
+        "l1_intensity_placebo_percentile": 0.0,
+        "case2022": {
+          "c_to_a_moves": 0,
+          "mean_A": 0.33333333333333326,
+          "mean_C": 0.33333333333333326,
+          "compounded_return": -0.1367053085696437,
+          "compounded_return_minus_anchor": 0.0,
+          "mean_weekly_difference_vs_anchor": 0.0
+        }
+      },
+      "diagnostic_static-0": {
+        "vertex_share": 0.0,
+        "mean_sleeve_weights": {
+          "A": 0.20140997575756148,
+          "B": 0.08804794906698667,
+          "C": 0.7105420751754519
+        },
+        "sleeve_weight_std": {
+          "A": 0.3305325490374752,
+          "B": 0.2576568044333853,
+          "C": 0.3802173781203678
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.7971313890892525,
+          "IEF": 0.13733030103060398,
+          "GLD": 0.033284661708122484,
+          "SHY": 0.03225364817202096
+        },
+        "SHY_cash_exposure": 0.03225364817202096,
+        "l1_intensity_vs_anchor": 1.1670106966275906,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 0,
+          "mean_A": 4.874613859521307e-05,
+          "mean_C": 0.999906957063399,
+          "compounded_return": -0.1799032998365767,
+          "compounded_return_minus_anchor": -0.04319799126693302,
+          "mean_weekly_difference_vs_anchor": -0.0006489842831307111
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": 2.220446049250313e-16,
+          "timing_delta_ceq": 1.3877787807814457e-17,
+          "tilt_delta_sharpe": -0.1851630556177818,
+          "tilt_delta_ceq": 0.015814978010839198
+        },
+        "fold_mean_path": {
+          "sharpe": 0.6152117210982888,
+          "ceq": 0.09703297585817408,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": -0.028534183850267493,
+          "intercept_hac_se": 0.012572301991487615,
+          "slope": 0.3986181092202626,
+          "slope_hac_se": 0.03684208719958761
+        }
+      },
+      "linear": {
+        "vertex_share": 0.0,
+        "mean_sleeve_weights": {
+          "A": 0.18904345840046197,
+          "B": 0.3274175196779907,
+          "C": 0.48353902192154724
+        },
+        "sleeve_weight_std": {
+          "A": 0.29700185998583073,
+          "B": 0.36603650617943173,
+          "C": 0.3765207783698915
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.6195849629988883,
+          "IEF": 0.21449360513933471,
+          "GLD": 0.11307127214374031,
+          "SHY": 0.0528501597180366
+        },
+        "SHY_cash_exposure": 0.0528501597180366,
+        "l1_intensity_vs_anchor": 0.983664350943241,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 19,
+          "mean_A": 0.5714716090474165,
+          "mean_C": 0.1990109045341727,
+          "compounded_return": -0.18900327667172512,
+          "compounded_return_minus_anchor": -0.05229796810208143,
+          "mean_weekly_difference_vs_anchor": -0.0012468410472940134
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": -0.27926013738370253,
+          "timing_delta_ceq": -0.022705962633722057,
+          "tilt_delta_sharpe": -0.07497641535868249,
+          "tilt_delta_ceq": 0.006261017491846238
+        },
+        "fold_mean_path": {
+          "sharpe": 0.7253983613573881,
+          "ceq": 0.08747901533918112,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": -0.03593685124061825,
+          "intercept_hac_se": 0.01577196122358514,
+          "slope": 0.181661829701551,
+          "slope_hac_se": 0.05123475000948751
+        }
+      },
+      "linear-0": {
+        "vertex_share": 0.0,
+        "mean_sleeve_weights": {
+          "A": 0.18904345840046197,
+          "B": 0.3274175196779907,
+          "C": 0.48353902192154724
+        },
+        "sleeve_weight_std": {
+          "A": 0.29700185998583073,
+          "B": 0.36603650617943173,
+          "C": 0.3765207783698915
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.6195849629988882,
+          "IEF": 0.21449360513933471,
+          "GLD": 0.11307127214374031,
+          "SHY": 0.0528501597180366
+        },
+        "SHY_cash_exposure": 0.0528501597180366,
+        "l1_intensity_vs_anchor": 0.983664350943241,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 19,
+          "mean_A": 0.5714716090474165,
+          "mean_C": 0.1990109045341727,
+          "compounded_return": -0.18900327667172512,
+          "compounded_return_minus_anchor": -0.05229796810208143,
+          "mean_weekly_difference_vs_anchor": -0.0012468410472940134
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": -0.2792601373837026,
+          "timing_delta_ceq": -0.022705962633722016,
+          "tilt_delta_sharpe": -0.07497641535868238,
+          "tilt_delta_ceq": 0.006261017491846224
+        },
+        "fold_mean_path": {
+          "sharpe": 0.7253983613573882,
+          "ceq": 0.08747901533918111,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": -0.035936851240618246,
+          "intercept_hac_se": 0.01577196122358514,
+          "slope": 0.18166182970155106,
+          "slope_hac_se": 0.05123475000948751
+        }
+      },
+      "linear-1": {
+        "vertex_share": 0.0,
+        "mean_sleeve_weights": {
+          "A": 0.18904345840046197,
+          "B": 0.3274175196779907,
+          "C": 0.48353902192154724
+        },
+        "sleeve_weight_std": {
+          "A": 0.29700185998583073,
+          "B": 0.36603650617943173,
+          "C": 0.3765207783698915
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.6195849629988882,
+          "IEF": 0.21449360513933471,
+          "GLD": 0.11307127214374031,
+          "SHY": 0.0528501597180366
+        },
+        "SHY_cash_exposure": 0.0528501597180366,
+        "l1_intensity_vs_anchor": 0.983664350943241,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 19,
+          "mean_A": 0.5714716090474165,
+          "mean_C": 0.1990109045341727,
+          "compounded_return": -0.18900327667172512,
+          "compounded_return_minus_anchor": -0.05229796810208143,
+          "mean_weekly_difference_vs_anchor": -0.0012468410472940134
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": -0.2792601373837026,
+          "timing_delta_ceq": -0.022705962633722016,
+          "tilt_delta_sharpe": -0.07497641535868238,
+          "tilt_delta_ceq": 0.006261017491846224
+        },
+        "fold_mean_path": {
+          "sharpe": 0.7253983613573882,
+          "ceq": 0.08747901533918111,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": -0.035936851240618246,
+          "intercept_hac_se": 0.01577196122358514,
+          "slope": 0.18166182970155106,
+          "slope_hac_se": 0.05123475000948751
+        }
+      },
+      "linear-2": {
+        "vertex_share": 0.0,
+        "mean_sleeve_weights": {
+          "A": 0.18904345840046197,
+          "B": 0.3274175196779907,
+          "C": 0.48353902192154724
+        },
+        "sleeve_weight_std": {
+          "A": 0.29700185998583073,
+          "B": 0.36603650617943173,
+          "C": 0.3765207783698915
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.6195849629988882,
+          "IEF": 0.21449360513933471,
+          "GLD": 0.11307127214374031,
+          "SHY": 0.0528501597180366
+        },
+        "SHY_cash_exposure": 0.0528501597180366,
+        "l1_intensity_vs_anchor": 0.983664350943241,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 19,
+          "mean_A": 0.5714716090474165,
+          "mean_C": 0.1990109045341727,
+          "compounded_return": -0.18900327667172512,
+          "compounded_return_minus_anchor": -0.05229796810208143,
+          "mean_weekly_difference_vs_anchor": -0.0012468410472940134
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": -0.2792601373837026,
+          "timing_delta_ceq": -0.022705962633722016,
+          "tilt_delta_sharpe": -0.07497641535868238,
+          "tilt_delta_ceq": 0.006261017491846224
+        },
+        "fold_mean_path": {
+          "sharpe": 0.7253983613573882,
+          "ceq": 0.08747901533918111,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": -0.035936851240618246,
+          "intercept_hac_se": 0.01577196122358514,
+          "slope": 0.18166182970155106,
+          "slope_hac_se": 0.05123475000948751
+        }
+      },
+      "linear-3": {
+        "vertex_share": 0.0,
+        "mean_sleeve_weights": {
+          "A": 0.18904345840046197,
+          "B": 0.3274175196779907,
+          "C": 0.48353902192154724
+        },
+        "sleeve_weight_std": {
+          "A": 0.29700185998583073,
+          "B": 0.36603650617943173,
+          "C": 0.3765207783698915
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.6195849629988882,
+          "IEF": 0.21449360513933471,
+          "GLD": 0.11307127214374031,
+          "SHY": 0.0528501597180366
+        },
+        "SHY_cash_exposure": 0.0528501597180366,
+        "l1_intensity_vs_anchor": 0.983664350943241,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 19,
+          "mean_A": 0.5714716090474165,
+          "mean_C": 0.1990109045341727,
+          "compounded_return": -0.18900327667172512,
+          "compounded_return_minus_anchor": -0.05229796810208143,
+          "mean_weekly_difference_vs_anchor": -0.0012468410472940134
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": -0.2792601373837026,
+          "timing_delta_ceq": -0.022705962633722016,
+          "tilt_delta_sharpe": -0.07497641535868238,
+          "tilt_delta_ceq": 0.006261017491846224
+        },
+        "fold_mean_path": {
+          "sharpe": 0.7253983613573882,
+          "ceq": 0.08747901533918111,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": -0.035936851240618246,
+          "intercept_hac_se": 0.01577196122358514,
+          "slope": 0.18166182970155106,
+          "slope_hac_se": 0.05123475000948751
+        }
+      },
+      "linear-4": {
+        "vertex_share": 0.0,
+        "mean_sleeve_weights": {
+          "A": 0.18904345840046197,
+          "B": 0.3274175196779907,
+          "C": 0.48353902192154724
+        },
+        "sleeve_weight_std": {
+          "A": 0.29700185998583073,
+          "B": 0.36603650617943173,
+          "C": 0.3765207783698915
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.6195849629988882,
+          "IEF": 0.21449360513933471,
+          "GLD": 0.11307127214374031,
+          "SHY": 0.0528501597180366
+        },
+        "SHY_cash_exposure": 0.0528501597180366,
+        "l1_intensity_vs_anchor": 0.983664350943241,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 19,
+          "mean_A": 0.5714716090474165,
+          "mean_C": 0.1990109045341727,
+          "compounded_return": -0.18900327667172512,
+          "compounded_return_minus_anchor": -0.05229796810208143,
+          "mean_weekly_difference_vs_anchor": -0.0012468410472940134
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": -0.2792601373837026,
+          "timing_delta_ceq": -0.022705962633722016,
+          "tilt_delta_sharpe": -0.07497641535868238,
+          "tilt_delta_ceq": 0.006261017491846224
+        },
+        "fold_mean_path": {
+          "sharpe": 0.7253983613573882,
+          "ceq": 0.08747901533918111,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": -0.035936851240618246,
+          "intercept_hac_se": 0.01577196122358514,
+          "slope": 0.18166182970155106,
+          "slope_hac_se": 0.05123475000948751
+        }
+      },
+      "linear_flat": {
+        "vertex_share": 0.0,
+        "mean_sleeve_weights": {
+          "A": 0.1902391782449677,
+          "B": 0.3476810988091624,
+          "C": 0.4620797229458699
+        },
+        "sleeve_weight_std": {
+          "A": 0.2023229692106822,
+          "B": 0.2848270130206139,
+          "C": 0.32191476635108635
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.612146342645785,
+          "IEF": 0.2433549923550359,
+          "GLD": 0.12763694973470466,
+          "SHY": 0.016861715264474445
+        },
+        "SHY_cash_exposure": 0.016861715264474445,
+        "l1_intensity_vs_anchor": 0.7612418690230095,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 12,
+          "mean_A": 0.050537857710044716,
+          "mean_C": 0.40279905430134405,
+          "compounded_return": -0.06706155029269811,
+          "compounded_return_minus_anchor": 0.06964375827694558,
+          "mean_weekly_difference_vs_anchor": 0.0015759572517201742
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": -0.03310518812621921,
+          "timing_delta_ceq": 0.003631101551136842,
+          "tilt_delta_sharpe": -0.15426129842214387,
+          "tilt_delta_ceq": -0.0008979819547656614
+        },
+        "fold_mean_path": {
+          "sharpe": 0.6461134782939267,
+          "ceq": 0.08032001589256922,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": -0.020771489792010066,
+          "intercept_hac_se": 0.01363083586026577,
+          "slope": 0.2101012928371774,
+          "slope_hac_se": 0.04249810311226773
+        }
+      },
+      "linear_flat-0": {
+        "vertex_share": 0.0,
+        "mean_sleeve_weights": {
+          "A": 0.1902391782449677,
+          "B": 0.3476810988091624,
+          "C": 0.4620797229458699
+        },
+        "sleeve_weight_std": {
+          "A": 0.2023229692106822,
+          "B": 0.2848270130206139,
+          "C": 0.32191476635108635
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.612146342645785,
+          "IEF": 0.2433549923550359,
+          "GLD": 0.12763694973470466,
+          "SHY": 0.016861715264474445
+        },
+        "SHY_cash_exposure": 0.016861715264474445,
+        "l1_intensity_vs_anchor": 0.7612418690230095,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 12,
+          "mean_A": 0.050537857710044716,
+          "mean_C": 0.40279905430134405,
+          "compounded_return": -0.06706155029269811,
+          "compounded_return_minus_anchor": 0.06964375827694558,
+          "mean_weekly_difference_vs_anchor": 0.0015759572517201742
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": -0.03310518812621921,
+          "timing_delta_ceq": 0.003631101551136842,
+          "tilt_delta_sharpe": -0.15426129842214387,
+          "tilt_delta_ceq": -0.0008979819547656614
+        },
+        "fold_mean_path": {
+          "sharpe": 0.6461134782939267,
+          "ceq": 0.08032001589256922,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": -0.020771489792010066,
+          "intercept_hac_se": 0.01363083586026577,
+          "slope": 0.2101012928371774,
+          "slope_hac_se": 0.04249810311226773
+        }
+      },
+      "linear_flat-1": {
+        "vertex_share": 0.0,
+        "mean_sleeve_weights": {
+          "A": 0.1902391782449677,
+          "B": 0.3476810988091624,
+          "C": 0.4620797229458699
+        },
+        "sleeve_weight_std": {
+          "A": 0.2023229692106822,
+          "B": 0.2848270130206139,
+          "C": 0.32191476635108635
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.612146342645785,
+          "IEF": 0.2433549923550359,
+          "GLD": 0.12763694973470466,
+          "SHY": 0.016861715264474445
+        },
+        "SHY_cash_exposure": 0.016861715264474445,
+        "l1_intensity_vs_anchor": 0.7612418690230095,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 12,
+          "mean_A": 0.050537857710044716,
+          "mean_C": 0.40279905430134405,
+          "compounded_return": -0.06706155029269811,
+          "compounded_return_minus_anchor": 0.06964375827694558,
+          "mean_weekly_difference_vs_anchor": 0.0015759572517201742
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": -0.03310518812621921,
+          "timing_delta_ceq": 0.003631101551136842,
+          "tilt_delta_sharpe": -0.15426129842214387,
+          "tilt_delta_ceq": -0.0008979819547656614
+        },
+        "fold_mean_path": {
+          "sharpe": 0.6461134782939267,
+          "ceq": 0.08032001589256922,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": -0.020771489792010066,
+          "intercept_hac_se": 0.01363083586026577,
+          "slope": 0.2101012928371774,
+          "slope_hac_se": 0.04249810311226773
+        }
+      },
+      "linear_flat-2": {
+        "vertex_share": 0.0,
+        "mean_sleeve_weights": {
+          "A": 0.1902391782449677,
+          "B": 0.3476810988091624,
+          "C": 0.4620797229458699
+        },
+        "sleeve_weight_std": {
+          "A": 0.2023229692106822,
+          "B": 0.2848270130206139,
+          "C": 0.32191476635108635
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.612146342645785,
+          "IEF": 0.2433549923550359,
+          "GLD": 0.12763694973470466,
+          "SHY": 0.016861715264474445
+        },
+        "SHY_cash_exposure": 0.016861715264474445,
+        "l1_intensity_vs_anchor": 0.7612418690230095,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 12,
+          "mean_A": 0.050537857710044716,
+          "mean_C": 0.40279905430134405,
+          "compounded_return": -0.06706155029269811,
+          "compounded_return_minus_anchor": 0.06964375827694558,
+          "mean_weekly_difference_vs_anchor": 0.0015759572517201742
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": -0.03310518812621921,
+          "timing_delta_ceq": 0.003631101551136842,
+          "tilt_delta_sharpe": -0.15426129842214387,
+          "tilt_delta_ceq": -0.0008979819547656614
+        },
+        "fold_mean_path": {
+          "sharpe": 0.6461134782939267,
+          "ceq": 0.08032001589256922,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": -0.020771489792010066,
+          "intercept_hac_se": 0.01363083586026577,
+          "slope": 0.2101012928371774,
+          "slope_hac_se": 0.04249810311226773
+        }
+      },
+      "linear_flat-3": {
+        "vertex_share": 0.0,
+        "mean_sleeve_weights": {
+          "A": 0.1902391782449677,
+          "B": 0.3476810988091624,
+          "C": 0.4620797229458699
+        },
+        "sleeve_weight_std": {
+          "A": 0.2023229692106822,
+          "B": 0.2848270130206139,
+          "C": 0.32191476635108635
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.612146342645785,
+          "IEF": 0.2433549923550359,
+          "GLD": 0.12763694973470466,
+          "SHY": 0.016861715264474445
+        },
+        "SHY_cash_exposure": 0.016861715264474445,
+        "l1_intensity_vs_anchor": 0.7612418690230095,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 12,
+          "mean_A": 0.050537857710044716,
+          "mean_C": 0.40279905430134405,
+          "compounded_return": -0.06706155029269811,
+          "compounded_return_minus_anchor": 0.06964375827694558,
+          "mean_weekly_difference_vs_anchor": 0.0015759572517201742
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": -0.03310518812621921,
+          "timing_delta_ceq": 0.003631101551136842,
+          "tilt_delta_sharpe": -0.15426129842214387,
+          "tilt_delta_ceq": -0.0008979819547656614
+        },
+        "fold_mean_path": {
+          "sharpe": 0.6461134782939267,
+          "ceq": 0.08032001589256922,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": -0.020771489792010066,
+          "intercept_hac_se": 0.01363083586026577,
+          "slope": 0.2101012928371774,
+          "slope_hac_se": 0.04249810311226773
+        }
+      },
+      "linear_flat-4": {
+        "vertex_share": 0.0,
+        "mean_sleeve_weights": {
+          "A": 0.1902391782449677,
+          "B": 0.3476810988091624,
+          "C": 0.4620797229458699
+        },
+        "sleeve_weight_std": {
+          "A": 0.2023229692106822,
+          "B": 0.2848270130206139,
+          "C": 0.32191476635108635
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.612146342645785,
+          "IEF": 0.2433549923550359,
+          "GLD": 0.12763694973470466,
+          "SHY": 0.016861715264474445
+        },
+        "SHY_cash_exposure": 0.016861715264474445,
+        "l1_intensity_vs_anchor": 0.7612418690230095,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 12,
+          "mean_A": 0.050537857710044716,
+          "mean_C": 0.40279905430134405,
+          "compounded_return": -0.06706155029269811,
+          "compounded_return_minus_anchor": 0.06964375827694558,
+          "mean_weekly_difference_vs_anchor": 0.0015759572517201742
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": -0.03310518812621921,
+          "timing_delta_ceq": 0.003631101551136842,
+          "tilt_delta_sharpe": -0.15426129842214387,
+          "tilt_delta_ceq": -0.0008979819547656614
+        },
+        "fold_mean_path": {
+          "sharpe": 0.6461134782939267,
+          "ceq": 0.08032001589256922,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": -0.020771489792010066,
+          "intercept_hac_se": 0.01363083586026577,
+          "slope": 0.2101012928371774,
+          "slope_hac_se": 0.04249810311226773
+        }
+      },
+      "mlp": {
+        "vertex_share": 0.0,
+        "mean_sleeve_weights": {
+          "A": 0.21613591128434861,
+          "B": 0.16228664982515725,
+          "C": 0.6215774388904942
+        },
+        "sleeve_weight_std": {
+          "A": 0.12673868833771773,
+          "B": 0.07759616100309663,
+          "C": 0.19204468133406294
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.7363097974080236,
+          "IEF": 0.14780750463677192,
+          "GLD": 0.08109258017000458,
+          "SHY": 0.03479011778519999
+        },
+        "SHY_cash_exposure": 0.03479011778519999,
+        "l1_intensity_vs_anchor": 0.6317558763381834,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 23,
+          "mean_A": 0.1421991183657868,
+          "mean_C": 0.7918303060967363,
+          "compounded_return": -0.15331515100048332,
+          "compounded_return_minus_anchor": -0.016609842430839628,
+          "mean_weekly_difference_vs_anchor": -0.00016218626989184825
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": -0.08888020716051781,
+          "timing_delta_ceq": -0.005416918681987265,
+          "tilt_delta_sharpe": -0.057151137187204104,
+          "tilt_delta_ceq": 0.017976450418196274
+        },
+        "fold_mean_path": {
+          "sharpe": 0.7432236395288665,
+          "ceq": 0.09919444826553116,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": -0.02202412639129167,
+          "intercept_hac_se": 0.007984320705399112,
+          "slope": 0.30449166272508016,
+          "slope_hac_se": 0.021761050753572635
+        }
+      },
+      "mlp-0": {
+        "vertex_share": 0.0,
+        "mean_sleeve_weights": {
+          "A": 0.22452482943232904,
+          "B": 0.16092302458634541,
+          "C": 0.6145521459813256
+        },
+        "sleeve_weight_std": {
+          "A": 0.1349785639749654,
+          "B": 0.0868464279116772,
+          "C": 0.20214713677862972
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.7344941512013221,
+          "IEF": 0.14449086444391657,
+          "GLD": 0.08124615655745741,
+          "SHY": 0.03976882779730378
+        },
+        "SHY_cash_exposure": 0.03976882779730378,
+        "l1_intensity_vs_anchor": 0.6442728280797115,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 25,
+          "mean_A": 0.13980317154772426,
+          "mean_C": 0.7977638346755439,
+          "compounded_return": -0.16948477030493603,
+          "compounded_return_minus_anchor": -0.03277946173529234,
+          "mean_weekly_difference_vs_anchor": -0.0005289932226030631
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": -0.1205781368883132,
+          "timing_delta_ceq": -0.009496064280722971,
+          "tilt_delta_sharpe": -0.07062239227847367,
+          "tilt_delta_ceq": 0.01608557100758072
+        },
+        "fold_mean_path": {
+          "sharpe": 0.7297523844375969,
+          "ceq": 0.0973035688549156,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": -0.027422009835414495,
+          "intercept_hac_se": 0.007859533482165013,
+          "slope": 0.29981459591216103,
+          "slope_hac_se": 0.023880708412359182
+        }
+      },
+      "mlp-1": {
+        "vertex_share": 0.0,
+        "mean_sleeve_weights": {
+          "A": 0.18948162960673523,
+          "B": 0.15256934873760322,
+          "C": 0.6579490216556615
+        },
+        "sleeve_weight_std": {
+          "A": 0.13646726053052272,
+          "B": 0.09091606231062517,
+          "C": 0.21204186538486916
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.7603304627559154,
+          "IEF": 0.1368816409554145,
+          "GLD": 0.07347589799323158,
+          "SHY": 0.029311998295438478
+        },
+        "SHY_cash_exposure": 0.029311998295438478,
+        "l1_intensity_vs_anchor": 0.706672796775242,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 23,
+          "mean_A": 0.08372820911057571,
+          "mean_C": 0.8611086558496862,
+          "compounded_return": -0.15290272825858597,
+          "compounded_return_minus_anchor": -0.016197419688942283,
+          "mean_weekly_difference_vs_anchor": -0.00011507535148909718
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": -0.08611726162590128,
+          "timing_delta_ceq": -0.005409445131061744,
+          "tilt_delta_sharpe": -0.0553597227922199,
+          "tilt_delta_ceq": 0.02058490872436687
+        },
+        "fold_mean_path": {
+          "sharpe": 0.7450150539238507,
+          "ceq": 0.10180290657170175,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": -0.021837943195462756,
+          "intercept_hac_se": 0.008885996518286246,
+          "slope": 0.32715527638301756,
+          "slope_hac_se": 0.02177475843498371
+        }
+      },
+      "mlp-2": {
+        "vertex_share": 0.0,
+        "mean_sleeve_weights": {
+          "A": 0.22552748326106295,
+          "B": 0.16739391387231428,
+          "C": 0.6070786028666227
+        },
+        "sleeve_weight_std": {
+          "A": 0.1421405537524675,
+          "B": 0.08211996037637037,
+          "C": 0.21233256867293518
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.7271479684287078,
+          "IEF": 0.1543267174316897,
+          "GLD": 0.0843580222603927,
+          "SHY": 0.0341672918792099
+        },
+        "SHY_cash_exposure": 0.0341672918792099,
+        "l1_intensity_vs_anchor": 0.6264269222776547,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 25,
+          "mean_A": 0.1297746938563413,
+          "mean_C": 0.8064041809975382,
+          "compounded_return": -0.16721843939687098,
+          "compounded_return_minus_anchor": -0.030513130827227286,
+          "mean_weekly_difference_vs_anchor": -0.00046219440471148354
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": -0.082876967984718,
+          "timing_delta_ceq": -0.0035543330334052853,
+          "tilt_delta_sharpe": -0.062423782556360274,
+          "tilt_delta_ceq": 0.015933847855808383
+        },
+        "fold_mean_path": {
+          "sharpe": 0.7379509941597103,
+          "ceq": 0.09715184570314327,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": -0.020921302948633404,
+          "intercept_hac_se": 0.007912554395523977,
+          "slope": 0.2940573295956434,
+          "slope_hac_se": 0.02532354451397605
+        }
+      },
+      "mlp-3": {
+        "vertex_share": 0.0,
+        "mean_sleeve_weights": {
+          "A": 0.22726774317185963,
+          "B": 0.160307892259733,
+          "C": 0.6124243645684074
+        },
+        "sleeve_weight_std": {
+          "A": 0.1352747313423997,
+          "B": 0.0791251101810322,
+          "C": 0.20071742395858072
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.7313988177801406,
+          "IEF": 0.14619961708699802,
+          "GLD": 0.0811852391483994,
+          "SHY": 0.041216325984461996
+        },
+        "SHY_cash_exposure": 0.041216325984461996,
+        "l1_intensity_vs_anchor": 0.6261895785839844,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 25,
+          "mean_A": 0.2153405868186143,
+          "mean_C": 0.7153276509802213,
+          "compounded_return": -0.13671214033771184,
+          "compounded_return_minus_anchor": -6.831768068149557e-06,
+          "mean_weekly_difference_vs_anchor": 0.00015688397078931514
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": -0.10834429158440462,
+          "timing_delta_ceq": -0.007452643356985478,
+          "tilt_delta_sharpe": -0.05488362183114859,
+          "tilt_delta_ceq": 0.017889198452592833
+        },
+        "fold_mean_path": {
+          "sharpe": 0.745491154884922,
+          "ceq": 0.09910719629992772,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": -0.024424173589228545,
+          "intercept_hac_se": 0.010371578060568123,
+          "slope": 0.30684397005707653,
+          "slope_hac_se": 0.026103215219302825
+        }
+      },
+      "mlp-4": {
+        "vertex_share": 0.0,
+        "mean_sleeve_weights": {
+          "A": 0.21387787094975616,
+          "B": 0.17023906966979044,
+          "C": 0.6158830593804534
+        },
+        "sleeve_weight_std": {
+          "A": 0.1276307588651341,
+          "B": 0.07847908054146505,
+          "C": 0.19461571442676598
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.7281775868740317,
+          "IEF": 0.15713868326584085,
+          "GLD": 0.08519758489054177,
+          "SHY": 0.029486144969585786
+        },
+        "SHY_cash_exposure": 0.029486144969585786,
+        "l1_intensity_vs_anchor": 0.6167802639391976,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 24,
+          "mean_A": 0.1423489304956785,
+          "mean_C": 0.7785472079806917,
+          "compounded_return": -0.14113963565018783,
+          "compounded_return_minus_anchor": -0.004434327080544143,
+          "mean_weekly_difference_vs_anchor": 0.0001216672161667709
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": -0.060943217474779265,
+          "timing_delta_ceq": -0.0023945058477267273,
+          "tilt_delta_sharpe": -0.04659079721625159,
+          "tilt_delta_ceq": 0.019296313959030795
+        },
+        "fold_mean_path": {
+          "sharpe": 0.753783979499819,
+          "ceq": 0.10051431180636568,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": -0.016560480211053944,
+          "intercept_hac_se": 0.007767130522592787,
+          "slope": 0.294691061970446,
+          "slope_hac_se": 0.0204341866823011
+        }
+      },
+      "transformer": {
+        "vertex_share": 0.21745152354570638,
+        "mean_sleeve_weights": {
+          "A": 0.26375314744548073,
+          "B": 0.015945155026130847,
+          "C": 0.7203016975283886
+        },
+        "sleeve_weight_std": {
+          "A": 0.25217579907058896,
+          "B": 0.05164802386973424,
+          "C": 0.2542717619072064
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.8144139797038672,
+          "IEF": 0.0770848872603666,
+          "GLD": 0.06376397538470219,
+          "SHY": 0.04473715765106415
+        },
+        "SHY_cash_exposure": 0.04473715765106415,
+        "l1_intensity_vs_anchor": 0.9579413194730579,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 24,
+          "mean_A": 0.2530302737254365,
+          "mean_C": 0.7467841325187388,
+          "compounded_return": -0.16592778992549373,
+          "compounded_return_minus_anchor": -0.02922248135585004,
+          "mean_weekly_difference_vs_anchor": -0.0004733194366101154
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": -0.06389254291046098,
+          "timing_delta_ceq": -0.005784561214134773,
+          "tilt_delta_sharpe": -0.0674222071650854,
+          "tilt_delta_ceq": 0.024591981380004374
+        },
+        "fold_mean_path": {
+          "sharpe": 0.7329525695509852,
+          "ceq": 0.10580997922733926,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": -0.020128039671114935,
+          "intercept_hac_se": 0.012447889184032175,
+          "slope": 0.34647894755365094,
+          "slope_hac_se": 0.03057849580100476
+        }
+      },
+      "transformer-0": {
+        "vertex_share": 0.7437673130193906,
+        "mean_sleeve_weights": {
+          "A": 0.3361170933932218,
+          "B": 0.04153020650184427,
+          "C": 0.6223527001049339
+        },
+        "sleeve_weight_std": {
+          "A": 0.4720017069377762,
+          "B": 0.19878258353983397,
+          "C": 0.48439084942526284
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.7583315044541741,
+          "IEF": 0.09103671159247113,
+          "GLD": 0.08841918464299173,
+          "SHY": 0.062212599310362986
+        },
+        "SHY_cash_exposure": 0.062212599310362986,
+        "l1_intensity_vs_anchor": 1.3311204072296998,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 21,
+          "mean_A": 0.4993782811626583,
+          "mean_C": 0.5000564452289198,
+          "compounded_return": -0.12664491340001216,
+          "compounded_return_minus_anchor": 0.01006039516963153,
+          "mean_weekly_difference_vs_anchor": 0.00036320876070486396
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": -0.05245710953399163,
+          "timing_delta_ceq": -0.00224511948052164,
+          "tilt_delta_sharpe": -0.17230148983499816,
+          "tilt_delta_ceq": 0.010579803273813262
+        },
+        "fold_mean_path": {
+          "sharpe": 0.6280732868810724,
+          "ceq": 0.09179780112114815,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": -0.026836576035101055,
+          "intercept_hac_se": 0.01739756675365556,
+          "slope": 0.32326000525674775,
+          "slope_hac_se": 0.05050712219636184
+        }
+      },
+      "transformer-1": {
+        "vertex_share": 0.8476454293628809,
+        "mean_sleeve_weights": {
+          "A": 0.23985885312899963,
+          "B": 0.014000980683222464,
+          "C": 0.7461401661877779
+        },
+        "sleeve_weight_std": {
+          "A": 0.4249581514581037,
+          "B": 0.10517118269363582,
+          "C": 0.4346282217973719
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.8146952055979135,
+          "IEF": 0.10394437254773646,
+          "GLD": 0.05502075518455079,
+          "SHY": 0.026339666669799228
+        },
+        "SHY_cash_exposure": 0.026339666669799228,
+        "l1_intensity_vs_anchor": 1.3259585459843837,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 0,
+          "mean_A": 0.0,
+          "mean_C": 1.0,
+          "compounded_return": -0.1799098998709816,
+          "compounded_return_minus_anchor": -0.043204591301337913,
+          "mean_weekly_difference_vs_anchor": -0.0006490717254191126
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": -0.12651480923670488,
+          "timing_delta_ceq": -0.012605432239686007,
+          "tilt_delta_sharpe": -0.06254067448698841,
+          "tilt_delta_ceq": 0.028345800663869727
+        },
+        "fold_mean_path": {
+          "sharpe": 0.7378341022290822,
+          "ceq": 0.10956379851120461,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": -0.023376740326322608,
+          "intercept_hac_se": 0.015667371950736638,
+          "slope": 0.3592895308363833,
+          "slope_hac_se": 0.03734257752499806
+        }
+      },
+      "transformer-2": {
+        "vertex_share": 0.7368421052631579,
+        "mean_sleeve_weights": {
+          "A": 0.28321853832834504,
+          "B": 0.01703000964081255,
+          "C": 0.6997514520308424
+        },
+        "sleeve_weight_std": {
+          "A": 0.44547862725693,
+          "B": 0.10651564511937149,
+          "C": 0.45666131512401636
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.8112045553080024,
+          "IEF": 0.07865121779480697,
+          "GLD": 0.0580080386912375,
+          "SHY": 0.05213618820595298
+        },
+        "SHY_cash_exposure": 0.05213618820595298,
+        "l1_intensity_vs_anchor": 1.317962431238116,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 0,
+          "mean_A": 0.0,
+          "mean_C": 1.0,
+          "compounded_return": -0.1799098998709816,
+          "compounded_return_minus_anchor": -0.043204591301337913,
+          "mean_weekly_difference_vs_anchor": -0.0006490717254191126
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": -0.10999818665561711,
+          "timing_delta_ceq": -0.010753665518876701,
+          "tilt_delta_sharpe": -0.1624784495301631,
+          "tilt_delta_ceq": 0.013878786767215573
+        },
+        "fold_mean_path": {
+          "sharpe": 0.6378963271859075,
+          "ceq": 0.09509678461455046,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": -0.03835852911346814,
+          "intercept_hac_se": 0.014943929586180661,
+          "slope": 0.37685255821911307,
+          "slope_hac_se": 0.04582880757620266
+        }
+      },
+      "transformer-3": {
+        "vertex_share": 0.832409972299169,
+        "mean_sleeve_weights": {
+          "A": 0.22986401968310025,
+          "B": 0.00642440775219095,
+          "C": 0.7637115725647088
+        },
+        "sleeve_weight_std": {
+          "A": 0.42010340287422754,
+          "B": 0.07530661467199838,
+          "C": 0.4242041917002713
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.8451718646318345,
+          "IEF": 0.06348480673079882,
+          "GLD": 0.055892935847780476,
+          "SHY": 0.0354503927895862
+        },
+        "SHY_cash_exposure": 0.0354503927895862,
+        "l1_intensity_vs_anchor": 1.330372616567193,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 10,
+          "mean_A": 0.2694107464531489,
+          "mean_C": 0.7305654029160616,
+          "compounded_return": -0.16958482491016724,
+          "compounded_return_minus_anchor": -0.03287951634052355,
+          "mean_weekly_difference_vs_anchor": -0.00045163047703544734
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": -0.051681213985163454,
+          "timing_delta_ceq": 0.0011566981721087555,
+          "tilt_delta_sharpe": 0.0008754313031469341,
+          "tilt_delta_ceq": 0.033841933542042846
+        },
+        "fold_mean_path": {
+          "sharpe": 0.8012502080192175,
+          "ceq": 0.11505993138937773,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": -0.002431177059860006,
+          "intercept_hac_se": 0.015415912811767796,
+          "slope": 0.34404540173239134,
+          "slope_hac_se": 0.05025495469704631
+        }
+      },
+      "transformer-4": {
+        "vertex_share": 0.8490304709141274,
+        "mean_sleeve_weights": {
+          "A": 0.2297072326937369,
+          "B": 0.000740170552583991,
+          "C": 0.769552596753679
+        },
+        "sleeve_weight_std": {
+          "A": 0.4197406609471464,
+          "B": 0.018324442729845358,
+          "C": 0.42039806363961274
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.8426667685274106,
+          "IEF": 0.04830732763601953,
+          "GLD": 0.061478962556950505,
+          "SHY": 0.047546941279619365
+        },
+        "SHY_cash_exposure": 0.047546941279619365,
+        "l1_intensity_vs_anchor": 1.3301222002005784,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 17,
+          "mean_A": 0.49636234101137516,
+          "mean_C": 0.503298814448712,
+          "compounded_return": -0.19118271420265576,
+          "compounded_return_minus_anchor": -0.054477405633012066,
+          "mean_weekly_difference_vs_anchor": -0.001112847565611293
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": -0.11702169713906452,
+          "timing_delta_ceq": -0.011774079606398882,
+          "tilt_delta_sharpe": -0.011756548315478565,
+          "tilt_delta_ceq": 0.03426643374478351
+        },
+        "fold_mean_path": {
+          "sharpe": 0.788618228400592,
+          "ceq": 0.1154844315921184,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": -0.013344987818285152,
+          "intercept_hac_se": 0.01962154909051902,
+          "slope": 0.3294060178635096,
+          "slope_hac_se": 0.049263634975327805
+        }
+      }
+    }
+  },
+  "K": {
+    "placebo": {
+      "percentiles": {
+        "linear::Sharpe": 14.6,
+        "linear::CEQ": 60.199999999999996,
+        "linear-0::Sharpe": 14.6,
+        "linear-0::CEQ": 60.199999999999996,
+        "linear-1::Sharpe": 14.6,
+        "linear-1::CEQ": 60.199999999999996,
+        "linear-2::Sharpe": 14.6,
+        "linear-2::CEQ": 60.199999999999996,
+        "linear-3::Sharpe": 14.6,
+        "linear-3::CEQ": 60.199999999999996,
+        "linear-4::Sharpe": 14.6,
+        "linear-4::CEQ": 60.199999999999996,
+        "transformer::Sharpe": 0.0,
+        "transformer::CEQ": 0.1,
+        "transformer-0::Sharpe": 0.0,
+        "transformer-0::CEQ": 0.0,
+        "transformer-1::Sharpe": 0.0,
+        "transformer-1::CEQ": 0.0,
+        "transformer-2::Sharpe": 0.0,
+        "transformer-2::CEQ": 0.0,
+        "transformer-3::Sharpe": 0.2,
+        "transformer-3::CEQ": 14.7,
+        "transformer-4::Sharpe": 0.0,
+        "transformer-4::CEQ": 0.0
+      },
+      "suspicious": {},
+      "max_abs_diff_percentiles_vs_DONE": 0.0,
+      "percentile_keys_equal_DONE": true,
+      "suspicious_equal_DONE": true,
+      "null_max_abs_diff_vs_stitched_placebo_estimands": 0.0,
+      "null_mean": [
+        0.5040019997529749,
+        0.0592572650602936
+      ],
+      "source": "bind(placebo_null) exactly as production.finish_walk; suspicious_metrics()"
+    },
+    "label": "sleeve C = EWC under D-072 (EWJ and EWU failed the split check; EWC passed; selection by data eligibility only)",
+    "status": "registered diagnostics (PROTOCOL section 6); descriptive, not inferential",
+    "conventions": {
+      "vertex": "exact simplex vertex (simplex_vertex_mask), no tolerance",
+      "timing_tilt": "aatc.evaluation.posthoc.decomposition: timing = policy - fold-mean path, tilt = fold-mean path - 1/N anchor; algebraic telescoping, not causal",
+      "fold_mean": "aatc.evaluation.posthoc.fold_means by execution-year fold; not tradable",
+      "intensity": "aatc.evaluation.posthoc.intensity: mean L1 sleeve distance to 1/3 anchor",
+      "intensity_null": "aatc.evaluation.posthoc.placebo_intensities, registered AR(1) placebo seed",
+      "hac": "aatc.evaluation.posthoc.hac_attribution, Bartlett lag 8, ann 52 (D-071)",
+      "case2022": "aatc.evaluation.posthoc.case_moves on execution-year 2022 weeks"
+    },
+    "placebo_intensity_null_mean": 0.3111928208297682,
+    "policies": {
+      "anchor": {
+        "vertex_share": 0.0,
+        "mean_sleeve_weights": {
+          "A": 0.33333333333333337,
+          "B": 0.33333333333333337,
+          "C": 0.33333333333333337
+        },
+        "sleeve_weight_std": {
+          "A": 5.554963383638668e-17,
+          "B": 5.554963383638668e-17,
+          "C": 5.554963383638668e-17
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.19293502920482156,
+          "IEF": 0.2729568897736001,
+          "GLD": 0.1427467361768255,
+          "SHY": 0.05802801151141944,
+          "EWC": 0.33333333333333337
+        },
+        "SHY_cash_exposure": 0.05802801151141944,
+        "l1_intensity_vs_anchor": 0.0,
+        "l1_intensity_placebo_percentile": 0.0,
+        "case2022": {
+          "c_to_a_moves": 0,
+          "mean_A": 0.33333333333333326,
+          "mean_C": 0.33333333333333326,
+          "compounded_return": -0.12065211359097072,
+          "compounded_return_minus_anchor": 0.0,
+          "mean_weekly_difference_vs_anchor": 0.0
+        }
+      },
+      "diagnostic_static-0": {
+        "vertex_share": 0.0,
+        "mean_sleeve_weights": {
+          "A": 0.29507484982116017,
+          "B": 0.6839021483751077,
+          "C": 0.02102300180373207
+        },
+        "sleeve_weight_std": {
+          "A": 0.41899210167727985,
+          "B": 0.40759103033455574,
+          "C": 0.05444747916137306
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.2642041965356629,
+          "IEF": 0.47358524161018195,
+          "GLD": 0.19060532807991343,
+          "SHY": 0.050582231970509685,
+          "EWC": 0.02102300180373207
+        },
+        "SHY_cash_exposure": 0.050582231970509685,
+        "l1_intensity_vs_anchor": 1.1986333848825095,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 0,
+          "mean_A": 0.00012297419048096556,
+          "mean_C": 0.001183257688138427,
+          "compounded_return": -0.1028724459105197,
+          "compounded_return_minus_anchor": 0.017779667680451028,
+          "mean_weekly_difference_vs_anchor": 0.0003576179047520364
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": 1.4988010832439613e-15,
+          "timing_delta_ceq": 1.0408340855860843e-16,
+          "tilt_delta_sharpe": -0.05191601671340995,
+          "tilt_delta_ceq": -0.013496923448828753
+        },
+        "fold_mean_path": {
+          "sharpe": 0.48794686457780956,
+          "ceq": 0.048112571247018295,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": 0.010209284233956162,
+          "intercept_hac_se": 0.012190564584378899,
+          "slope": -0.1961754240009982,
+          "slope_hac_se": 0.01840873444686599
+        }
+      },
+      "linear": {
+        "vertex_share": 0.0,
+        "mean_sleeve_weights": {
+          "A": 0.18474437530210466,
+          "B": 0.6238637329807526,
+          "C": 0.19139189171714283
+        },
+        "sleeve_weight_std": {
+          "A": 0.32615865672241134,
+          "B": 0.4081161354231813,
+          "C": 0.31916868430137085
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.21580485713205794,
+          "IEF": 0.3615986094440714,
+          "GLD": 0.1717286527884589,
+          "SHY": 0.059475988918268885,
+          "EWC": 0.19139189171714283
+        },
+        "SHY_cash_exposure": 0.059475988918268885,
+        "l1_intensity_vs_anchor": 1.1187013279418994,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 22,
+          "mean_A": 0.7430987777515112,
+          "mean_C": 0.08936147052683158,
+          "compounded_return": -0.1468801437224987,
+          "compounded_return_minus_anchor": -0.02622803013152797,
+          "mean_weekly_difference_vs_anchor": -0.0006446790408440958
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": 0.036057978053542716,
+          "timing_delta_ceq": 0.012909576793055912,
+          "tilt_delta_sharpe": -0.13666441543352498,
+          "tilt_delta_ceq": -0.013860513060040415
+        },
+        "fold_mean_path": {
+          "sharpe": 0.40319846585769453,
+          "ceq": 0.04774898163580663,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": -0.0019179810125274281,
+          "intercept_hac_se": 0.0145620267114852,
+          "slope": 0.025935498954233853,
+          "slope_hac_se": 0.051557449220422595
+        }
+      },
+      "linear-0": {
+        "vertex_share": 0.0,
+        "mean_sleeve_weights": {
+          "A": 0.18474437530210466,
+          "B": 0.6238637329807526,
+          "C": 0.19139189171714283
+        },
+        "sleeve_weight_std": {
+          "A": 0.32615865672241134,
+          "B": 0.4081161354231813,
+          "C": 0.31916868430137085
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.21580485713205794,
+          "IEF": 0.3615986094440714,
+          "GLD": 0.1717286527884589,
+          "SHY": 0.059475988918268885,
+          "EWC": 0.19139189171714283
+        },
+        "SHY_cash_exposure": 0.059475988918268885,
+        "l1_intensity_vs_anchor": 1.1187013279418994,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 22,
+          "mean_A": 0.7430987777515111,
+          "mean_C": 0.08936147052683159,
+          "compounded_return": -0.1468801437224987,
+          "compounded_return_minus_anchor": -0.02622803013152797,
+          "mean_weekly_difference_vs_anchor": -0.0006446790408440979
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": 0.036057978053542494,
+          "timing_delta_ceq": 0.01290957679305589,
+          "tilt_delta_sharpe": -0.13666441543352498,
+          "tilt_delta_ceq": -0.013860513060040415
+        },
+        "fold_mean_path": {
+          "sharpe": 0.40319846585769453,
+          "ceq": 0.04774898163580663,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": -0.0019179810125274535,
+          "intercept_hac_se": 0.0145620267114852,
+          "slope": 0.025935498954233867,
+          "slope_hac_se": 0.051557449220422595
+        }
+      },
+      "linear-1": {
+        "vertex_share": 0.0,
+        "mean_sleeve_weights": {
+          "A": 0.18474437530210466,
+          "B": 0.6238637329807526,
+          "C": 0.19139189171714283
+        },
+        "sleeve_weight_std": {
+          "A": 0.32615865672241134,
+          "B": 0.4081161354231813,
+          "C": 0.31916868430137085
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.21580485713205794,
+          "IEF": 0.3615986094440714,
+          "GLD": 0.1717286527884589,
+          "SHY": 0.059475988918268885,
+          "EWC": 0.19139189171714283
+        },
+        "SHY_cash_exposure": 0.059475988918268885,
+        "l1_intensity_vs_anchor": 1.1187013279418994,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 22,
+          "mean_A": 0.7430987777515111,
+          "mean_C": 0.08936147052683159,
+          "compounded_return": -0.1468801437224987,
+          "compounded_return_minus_anchor": -0.02622803013152797,
+          "mean_weekly_difference_vs_anchor": -0.0006446790408440979
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": 0.036057978053542494,
+          "timing_delta_ceq": 0.01290957679305589,
+          "tilt_delta_sharpe": -0.13666441543352498,
+          "tilt_delta_ceq": -0.013860513060040415
+        },
+        "fold_mean_path": {
+          "sharpe": 0.40319846585769453,
+          "ceq": 0.04774898163580663,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": -0.0019179810125274535,
+          "intercept_hac_se": 0.0145620267114852,
+          "slope": 0.025935498954233867,
+          "slope_hac_se": 0.051557449220422595
+        }
+      },
+      "linear-2": {
+        "vertex_share": 0.0,
+        "mean_sleeve_weights": {
+          "A": 0.18474437530210466,
+          "B": 0.6238637329807526,
+          "C": 0.19139189171714283
+        },
+        "sleeve_weight_std": {
+          "A": 0.32615865672241134,
+          "B": 0.4081161354231813,
+          "C": 0.31916868430137085
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.21580485713205794,
+          "IEF": 0.3615986094440714,
+          "GLD": 0.1717286527884589,
+          "SHY": 0.059475988918268885,
+          "EWC": 0.19139189171714283
+        },
+        "SHY_cash_exposure": 0.059475988918268885,
+        "l1_intensity_vs_anchor": 1.1187013279418994,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 22,
+          "mean_A": 0.7430987777515111,
+          "mean_C": 0.08936147052683159,
+          "compounded_return": -0.1468801437224987,
+          "compounded_return_minus_anchor": -0.02622803013152797,
+          "mean_weekly_difference_vs_anchor": -0.0006446790408440979
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": 0.036057978053542494,
+          "timing_delta_ceq": 0.01290957679305589,
+          "tilt_delta_sharpe": -0.13666441543352498,
+          "tilt_delta_ceq": -0.013860513060040415
+        },
+        "fold_mean_path": {
+          "sharpe": 0.40319846585769453,
+          "ceq": 0.04774898163580663,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": -0.0019179810125274535,
+          "intercept_hac_se": 0.0145620267114852,
+          "slope": 0.025935498954233867,
+          "slope_hac_se": 0.051557449220422595
+        }
+      },
+      "linear-3": {
+        "vertex_share": 0.0,
+        "mean_sleeve_weights": {
+          "A": 0.18474437530210466,
+          "B": 0.6238637329807526,
+          "C": 0.19139189171714283
+        },
+        "sleeve_weight_std": {
+          "A": 0.32615865672241134,
+          "B": 0.4081161354231813,
+          "C": 0.31916868430137085
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.21580485713205794,
+          "IEF": 0.3615986094440714,
+          "GLD": 0.1717286527884589,
+          "SHY": 0.059475988918268885,
+          "EWC": 0.19139189171714283
+        },
+        "SHY_cash_exposure": 0.059475988918268885,
+        "l1_intensity_vs_anchor": 1.1187013279418994,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 22,
+          "mean_A": 0.7430987777515111,
+          "mean_C": 0.08936147052683159,
+          "compounded_return": -0.1468801437224987,
+          "compounded_return_minus_anchor": -0.02622803013152797,
+          "mean_weekly_difference_vs_anchor": -0.0006446790408440979
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": 0.036057978053542494,
+          "timing_delta_ceq": 0.01290957679305589,
+          "tilt_delta_sharpe": -0.13666441543352498,
+          "tilt_delta_ceq": -0.013860513060040415
+        },
+        "fold_mean_path": {
+          "sharpe": 0.40319846585769453,
+          "ceq": 0.04774898163580663,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": -0.0019179810125274535,
+          "intercept_hac_se": 0.0145620267114852,
+          "slope": 0.025935498954233867,
+          "slope_hac_se": 0.051557449220422595
+        }
+      },
+      "linear-4": {
+        "vertex_share": 0.0,
+        "mean_sleeve_weights": {
+          "A": 0.18474437530210466,
+          "B": 0.6238637329807526,
+          "C": 0.19139189171714283
+        },
+        "sleeve_weight_std": {
+          "A": 0.32615865672241134,
+          "B": 0.4081161354231813,
+          "C": 0.31916868430137085
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.21580485713205794,
+          "IEF": 0.3615986094440714,
+          "GLD": 0.1717286527884589,
+          "SHY": 0.059475988918268885,
+          "EWC": 0.19139189171714283
+        },
+        "SHY_cash_exposure": 0.059475988918268885,
+        "l1_intensity_vs_anchor": 1.1187013279418994,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 22,
+          "mean_A": 0.7430987777515111,
+          "mean_C": 0.08936147052683159,
+          "compounded_return": -0.1468801437224987,
+          "compounded_return_minus_anchor": -0.02622803013152797,
+          "mean_weekly_difference_vs_anchor": -0.0006446790408440979
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": 0.036057978053542494,
+          "timing_delta_ceq": 0.01290957679305589,
+          "tilt_delta_sharpe": -0.13666441543352498,
+          "tilt_delta_ceq": -0.013860513060040415
+        },
+        "fold_mean_path": {
+          "sharpe": 0.40319846585769453,
+          "ceq": 0.04774898163580663,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": -0.0019179810125274535,
+          "intercept_hac_se": 0.0145620267114852,
+          "slope": 0.025935498954233867,
+          "slope_hac_se": 0.051557449220422595
+        }
+      },
+      "transformer": {
+        "vertex_share": 0.07479224376731301,
+        "mean_sleeve_weights": {
+          "A": 0.36737994267016244,
+          "B": 0.14718446230740986,
+          "C": 0.48543559502242756
+        },
+        "sleeve_weight_std": {
+          "A": 0.3096674573719783,
+          "B": 0.1875631336783379,
+          "C": 0.34051656373171735
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.1664726976872921,
+          "IEF": 0.16715201589201373,
+          "GLD": 0.09730782075201923,
+          "SHY": 0.08363187064624733,
+          "EWC": 0.48543559502242756
+        },
+        "SHY_cash_exposure": 0.08363187064624733,
+        "l1_intensity_vs_anchor": 0.8197035488582484,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 16,
+          "mean_A": 0.5943278971819683,
+          "mean_C": 0.11394922210878525,
+          "compounded_return": -0.14549146410298885,
+          "compounded_return_minus_anchor": -0.024839350512018132,
+          "mean_weekly_difference_vs_anchor": -0.00061286195396728
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": -0.15373818393080463,
+          "timing_delta_ceq": -0.016535524156129508,
+          "tilt_delta_sharpe": -0.12859736411406414,
+          "tilt_delta_ceq": -0.0028007050251000476
+        },
+        "fold_mean_path": {
+          "sharpe": 0.41126551717715537,
+          "ceq": 0.058808789670747,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": -0.03982884112280945,
+          "intercept_hac_se": 0.022661364988102648,
+          "slope": 0.1910963529389867,
+          "slope_hac_se": 0.06360109807870765
+        }
+      },
+      "transformer-0": {
+        "vertex_share": 0.7451523545706371,
+        "mean_sleeve_weights": {
+          "A": 0.27895194193208006,
+          "B": 0.15991461849320518,
+          "C": 0.5611334395747147
+        },
+        "sleeve_weight_std": {
+          "A": 0.44740950188686607,
+          "B": 0.3648656579953089,
+          "C": 0.49631493855031095
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.13357792701536217,
+          "IEF": 0.13231348313286245,
+          "GLD": 0.10085185916414012,
+          "SHY": 0.07212329111292051,
+          "EWC": 0.5611334395747147
+        },
+        "SHY_cash_exposure": 0.07212329111292051,
+        "l1_intensity_vs_anchor": 1.3300023963593672,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 5,
+          "mean_A": 0.9034126695719977,
+          "mean_C": 0.09655433591611745,
+          "compounded_return": -0.16024838566554012,
+          "compounded_return_minus_anchor": -0.039596272074569394,
+          "mean_weekly_difference_vs_anchor": -0.0009293452464872582
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": -0.07386554374233886,
+          "timing_delta_ceq": -0.008967736345918492,
+          "tilt_delta_sharpe": -0.23847002840308756,
+          "tilt_delta_ceq": -0.012971900169729142
+        },
+        "fold_mean_path": {
+          "sharpe": 0.30139285288813195,
+          "ceq": 0.048637594526117905,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": -0.04126348710990301,
+          "intercept_hac_se": 0.02856594028971279,
+          "slope": 0.19599434926353487,
+          "slope_hac_se": 0.07568318846681742
+        }
+      },
+      "transformer-1": {
+        "vertex_share": 0.5609418282548476,
+        "mean_sleeve_weights": {
+          "A": 0.4445835477907778,
+          "B": 0.06823914597171353,
+          "C": 0.48717730623750866
+        },
+        "sleeve_weight_std": {
+          "A": 0.4932687133757661,
+          "B": 0.24570845185116488,
+          "C": 0.49720480637225717
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.1759873985927768,
+          "IEF": 0.13712125089969252,
+          "GLD": 0.09313870066589917,
+          "SHY": 0.10657534360412278,
+          "EWC": 0.48717730623750866
+        },
+        "SHY_cash_exposure": 0.10657534360412278,
+        "l1_intensity_vs_anchor": 1.3203917401299172,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 12,
+          "mean_A": 0.8654126677600356,
+          "mean_C": 0.13456274056983222,
+          "compounded_return": -0.15461884534936887,
+          "compounded_return_minus_anchor": -0.03396673175839815,
+          "mean_weekly_difference_vs_anchor": -0.0008077763916081684
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": -0.26848650995449685,
+          "timing_delta_ceq": -0.029490733743835817,
+          "tilt_delta_sharpe": -0.09851047905056054,
+          "tilt_delta_ceq": -0.00031140346702676625
+        },
+        "fold_mean_path": {
+          "sharpe": 0.44135240224065897,
+          "ceq": 0.06129809122882028,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": -0.0478560072221865,
+          "intercept_hac_se": 0.029203061829799568,
+          "slope": 0.181989447807894,
+          "slope_hac_se": 0.06820621129756278
+        }
+      },
+      "transformer-2": {
+        "vertex_share": 0.4362880886426593,
+        "mean_sleeve_weights": {
+          "A": 0.298425987845441,
+          "B": 0.19179728125914278,
+          "C": 0.5097767308954162
+        },
+        "sleeve_weight_std": {
+          "A": 0.45114234655348096,
+          "B": 0.3870084404036883,
+          "C": 0.4975612484684015
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.14310215224540312,
+          "IEF": 0.18745611780388294,
+          "GLD": 0.08498747834758029,
+          "SHY": 0.07467752070771744,
+          "EWC": 0.5097767308954162
+        },
+        "SHY_cash_exposure": 0.07467752070771744,
+        "l1_intensity_vs_anchor": 1.3153587292533206,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 5,
+          "mean_A": 0.49213513220327215,
+          "mean_C": 0.003893501110027672,
+          "compounded_return": -0.1392701840544711,
+          "compounded_return_minus_anchor": -0.01861807046350039,
+          "mean_weekly_difference_vs_anchor": -0.0004810461024321866
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": -0.23092147990800957,
+          "timing_delta_ceq": -0.02365948425103999,
+          "tilt_delta_sharpe": -0.08951568029340273,
+          "tilt_delta_ceq": 0.0004039335269225078
+        },
+        "fold_mean_path": {
+          "sharpe": 0.4503472009978168,
+          "ceq": 0.062013428222769555,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": -0.04317383531806323,
+          "intercept_hac_se": 0.02439978045349249,
+          "slope": 0.19819841936771077,
+          "slope_hac_se": 0.0674721059688575
+        }
+      },
+      "transformer-3": {
+        "vertex_share": 0.6689750692520776,
+        "mean_sleeve_weights": {
+          "A": 0.4352853161811834,
+          "B": 0.07607618392174369,
+          "C": 0.488638499897073
+        },
+        "sleeve_weight_std": {
+          "A": 0.49366168127039206,
+          "B": 0.25922940469250483,
+          "C": 0.4993461281154723
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.1907408517870254,
+          "IEF": 0.13980814400304467,
+          "GLD": 0.09170832996724589,
+          "SHY": 0.0891041743456111,
+          "EWC": 0.488638499897073
+        },
+        "SHY_cash_exposure": 0.0891041743456111,
+        "l1_intensity_vs_anchor": 1.32500587467128,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 12,
+          "mean_A": 0.5527509828335768,
+          "mean_C": 0.33473553294794905,
+          "compounded_return": -0.1556213351989879,
+          "compounded_return_minus_anchor": -0.03496922160801719,
+          "mean_weekly_difference_vs_anchor": -0.0007393944690224278
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": -0.07701648100559405,
+          "timing_delta_ceq": -0.00776845754833487,
+          "tilt_delta_sharpe": -0.1353662408000078,
+          "tilt_delta_ceq": 0.0004050593791117621
+        },
+        "fold_mean_path": {
+          "sharpe": 0.4044966404912117,
+          "ceq": 0.06201455407495881,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": -0.033519734269586814,
+          "intercept_hac_se": 0.023092232105073066,
+          "slope": 0.2513083165174401,
+          "slope_hac_se": 0.06365668037193598
+        }
+      },
+      "transformer-4": {
+        "vertex_share": 0.6939058171745153,
+        "mean_sleeve_weights": {
+          "A": 0.37965291960133035,
+          "B": 0.23989508189124414,
+          "C": 0.3804519985074254
+        },
+        "sleeve_weight_std": {
+          "A": 0.4833253824190496,
+          "B": 0.42525092198716485,
+          "C": 0.48520556550132377
+        },
+        "mean_asset_exposure": {
+          "SPY": 0.18895515879589295,
+          "IEF": 0.23906108362058603,
+          "GLD": 0.11585273561523071,
+          "SHY": 0.07567902346086486,
+          "EWC": 0.3804519985074254
+        },
+        "SHY_cash_exposure": 0.07567902346086486,
+        "l1_intensity_vs_anchor": 1.3278518070213345,
+        "l1_intensity_placebo_percentile": 100.0,
+        "case2022": {
+          "c_to_a_moves": 0,
+          "mean_A": 0.1579280335409597,
+          "mean_C": 1.0675221390626506e-18,
+          "compounded_return": -0.1299248326406165,
+          "compounded_return_minus_anchor": -0.009272719049645772,
+          "mean_weekly_difference_vs_anchor": -0.0002472983468161041
+        },
+        "timing_tilt_full_path": {
+          "timing_delta_sharpe": -0.22119459049579618,
+          "timing_delta_ceq": -0.02296837046006811,
+          "tilt_delta_sharpe": -0.12497494738175091,
+          "tilt_delta_ceq": -0.004227144706817135
+        },
+        "fold_mean_path": {
+          "sharpe": 0.4148879339094686,
+          "ceq": 0.05738234998902991,
+          "warning": "each fold's OOS mean weights: descriptive, not tradable"
+        },
+        "hac_attribution_vs_anchor_on_SPY_excess": {
+          "annualized_intercept": -0.038912267608877074,
+          "intercept_hac_se": 0.025981133702193883,
+          "slope": 0.12847154566164976,
+          "slope_hac_se": 0.07492836338376374
+        }
+      }
+    }
+  },
+  "inputs_sha256": {
+    "configs/protocol.yaml": "f185880f943fedd5fd583e6ded6407b745af73a7ac963a1000f7b790615133f9",
+    "configs/study2/protocol.lock": "6eb4e93f474b2ec4bac9bf52360055b48a7df5fb6c7fe71a8c309d0010a0febb",
+    "configs/study2/protocol.yaml": "1835e20790116a92967208a4a3d3c247ad72fd5572c77aeba0c12424e7699d98",
+    "results/study2/eligibility/D072/EWC-verdict.json": "7e08a8b613a1c62325fb8f83ed04089a293c4bbff17b41353c98ef38efea18f0",
+    "results/study2/eligibility/D072/EWU-verdict.json": "9f7899c63547bdf7b484f81e2873526c174dd410bd2ae9a2f35d7e5fabb6f379",
+    "results/study2/eligibility/D072/archive/EWJ-failed-check.json": "f3d265f26e3cf90284cdc7cde92c4fb48db1f2edd7d4e26a8a2e40886a1c2959",
+    "results/study2/releases/A1a-D067/hashes.json": "bbb212e5e6272939db3a650ecbd0d861e7821ebdd2d12a2b0525a771338e07a9",
+    "results/study2/releases/A1a-D067/stitched.npz": "3285c9250fffe15b04008f96ff3e15a6f9f990811d8be4412069f19a45f34893",
+    "results/study2/releases/A1a-D067/summary.json": "1e19e54d7a987a27156b98e7a6d170ff780735e6098b56948e0a3967373d9c69",
+    "results/study2/runs/A1a/BLOCKED.json": "5a3344262f6429fa13f0495d4fdd77784866c5422f4f336d2bb00f3d2eecf76a",
+    "results/study2/runs/K/DONE.json": "cff6c6906b0de28cc800e6c3751b597d23895df0e7afee14a7841d7079477c33",
+    "results/study2/runs/K/stitched.npz": "53928fd5f70c75032ffd5a5738b52ead6e1df95893051e9927e85519285aac94",
+    "results/study2/runs/K/summary.json": "cff6c6906b0de28cc800e6c3751b597d23895df0e7afee14a7841d7079477c33",
+    "results/study2/runs/K/units/2013-diagnostic-static/complete.json": "ac06dffee0155329083d70ca4ec707fd648f0946d41fd22c0f5d2e4d77de459e",
+    "results/study2/runs/forecaster-evaluation/DONE.json": "f0084b24ce4cc13bd8d796cb6390dd74e872849fb66fa18429e4f6cf5a55a8f3",
+    "results/study2/runs/forecaster-evaluation/units/2013/arrays.npz": "f2c999bca33fa300717a2905a0edee459c885cb0bf5df7497eae056635e5637d",
+    "results/study2/runs/forecaster-evaluation/units/2013/complete.json": "865ca6414e1e845cf3e1af4b7797927d00f0b687d260c07e89bba1ab8a3fd0b8",
+    "results/study2/runs/forecaster-evaluation/units/2014/arrays.npz": "cdfab09f9bee3c8b9acb9765a891dc6e50dfdec25c6673b15d56c2661e66cbda",
+    "results/study2/runs/forecaster-evaluation/units/2014/complete.json": "bc0c04a7d3aec1a50b4e4eb0f5820cb4a78343c35f665677a2cfcdd95c655df9",
+    "results/study2/runs/forecaster-evaluation/units/2015/arrays.npz": "58f42156f7c88994698e191f1d3db4da59fe133c14762a3f487fd22207f6d004",
+    "results/study2/runs/forecaster-evaluation/units/2015/complete.json": "62de0bdc12720994104b8ec9d6c4bca24b390f80fd0e689eb24b954ec96f6b88",
+    "results/study2/runs/forecaster-evaluation/units/2016/arrays.npz": "dbe4e3a155e45d2894c6ed6bcf3f84520df18c9089785bcfe5cecb53dbde29ef",
+    "results/study2/runs/forecaster-evaluation/units/2016/complete.json": "0b01f76688516e1f7f22f0085e6a21895f85dcb2994c1c9e2a0684ea30f6cafa",
+    "results/study2/runs/forecaster-evaluation/units/2017/arrays.npz": "3b7d85c28658f1010c1b33e9ec7b64c9b25762269dfd6506800b26d3708dba9b",
+    "results/study2/runs/forecaster-evaluation/units/2017/complete.json": "91ae432b2dc23d7abf97364d09b30954ab3f5023a48186f2c9d078045bbb60e2",
+    "results/study2/runs/forecaster-evaluation/units/2018/arrays.npz": "e09896714ca2b9adc8a0eb42170397fc14693ede96d753566609964f4e89c841",
+    "results/study2/runs/forecaster-evaluation/units/2018/complete.json": "383d0253b4c932a24e9ff6b4be58ec09534ff4df1eb24eb304fa55e566327f83",
+    "results/study2/runs/forecaster-evaluation/units/2019/arrays.npz": "b2d442c6ea00170c08abf0ee3c358b091b15255867752297bba784f64a5d39ed",
+    "results/study2/runs/forecaster-evaluation/units/2019/complete.json": "e3629b3cb736683cb55a3af0d5e4aa8577b44635b76819a38d4b4e5f0e12061d",
+    "results/study2/runs/forecaster-evaluation/units/2020/arrays.npz": "74b8c7a6375b4d217c4f3bd04923c72e4e9e41c40ae5d6129868f374bd76e4be",
+    "results/study2/runs/forecaster-evaluation/units/2020/complete.json": "e33c048fcf19a81a125057671edbb5787c7b2d4371c76aad1545784776ac37a0",
+    "results/study2/runs/forecaster-evaluation/units/2021/arrays.npz": "35dbb957f85eb34a1cf8e04176e0b641c0b981eb3be09d4fc5b4d9b1cef1a94b",
+    "results/study2/runs/forecaster-evaluation/units/2021/complete.json": "9987892acc3bc116a17fb27fe1841204c66094540c2a5caa1d70254deaca6b6c",
+    "results/study2/runs/forecaster-evaluation/units/2022/arrays.npz": "fe600e01326f64afbad8bc4c082c8a39822983614a31bc08237cfb2ecb5694a6",
+    "results/study2/runs/forecaster-evaluation/units/2022/complete.json": "b6b3c28148f303e26d47224dd66ef8c1a68b5814918c7b8d6170c2cca20ee7e6",
+    "results/study2/runs/forecaster-evaluation/units/2023/arrays.npz": "1506e31a7109c282c623e779a7c40ecc26b671c14538ac4558208db6499a32b2",
+    "results/study2/runs/forecaster-evaluation/units/2023/complete.json": "b0b34cb55aa287f836a5423b7815db674261676ee92f882ec666de07d54f7b1f",
+    "results/study2/runs/forecaster-evaluation/units/2024/arrays.npz": "6731f2849cf5facb896167d96bd60d15efcc1d4b8ccee6432e2812b70e9d41f5",
+    "results/study2/runs/forecaster-evaluation/units/2024/complete.json": "9cda12e6c5bf619cbafda76645ae1f5494677bb60522c20590edcd07329d3a2b",
+    "results/study2/runs/forecaster-evaluation/units/2025/arrays.npz": "da611a2662beed7b08ae36c431d4fba3ff2d123079ef446886b78cef00c18630",
+    "results/study2/runs/forecaster-evaluation/units/2025/complete.json": "ef0e0dd2a5e0247e42a752f4b254d5ec2221b81ca60a9169e5d5452c2cf1b4c1",
+    "results/study2/runs/forecaster-evaluation/units/2026/arrays.npz": "5ea497c97133ee3f33d597295e914c02fa862d0fc6a9ed9ba986e36c71a07762",
+    "results/study2/runs/forecaster-evaluation/units/2026/complete.json": "e743c3aa24b4e01d7653582d1fe44107ba26f3fb972bdb78c9f2d2eb55587311"
+  }
+}

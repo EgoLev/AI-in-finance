@@ -1,4 +1,19 @@
-## HUMAN ACTION: K = EWC (D-072); launch prepared, not started
+## Study 2 evaluation computed (final-phase Phase 1, 2026-11-23)
+
+All Study 2 runs are complete (A1a released under D-067; K = EWC under D-072, 165/165, no gate;
+forecaster 14/14). The registered evaluation is in [`docs/study2/RESULTS.md`](docs/study2/RESULTS.md)
+with artifacts in `results/study2/evaluation/` (integrity audit, evaluation, independent numpy-only
+recomputation; D-075). Neutral summary: A1a Transformer minus 1/N anchor dSharpe -0.131
+(CI -0.373..+0.121), dCEQ +0.019 (CI -0.018..+0.052); Holm-26 slot 2 (vs Study 1 A) null; K verdict
+mixed/no support (Transformer dSharpe -0.282, Holm-2 p 0.096); forecaster: HAR-RV fallback stands.
+Disclosed integrity items: forecaster manifest `dirty:true`; post-freeze tests under `tests/study2`
+(incl. modified `test_seal.py`, D-074). No research number was recomputed with a different design.
+Next in the final-phase instruction: Phase 2 post-hoc (plan in `docs/plans/study2-posthoc.md`),
+Phase 3 synthesis, Phase 4 Study 3 stage-1 draft. LLM use this session: Claude Code (Opus/Sonnet
+sub-agents) wrote scripts/study2_eval and the governance draft; Codex reviews only; the lead
+re-verified key numbers against saved artifacts.
+
+## HUMAN ACTION: K = EWC (D-072); launch prepared, not started (HISTORICAL: K has since run)
 
 EWJ has a genuine snapshot split entry: **2016-11-07, ratio 0.25 (1-for-4 reverse)**. Its
 original failed preflight and unseal receipt are preserved; the SPY error label was the correct

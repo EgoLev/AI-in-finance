@@ -1,0 +1,1155 @@
+{
+  "git": {
+    "head": "27dd4b00d925e288674da9b8626b2fe380f7b511",
+    "dirty": true,
+    "dirty_paths": [
+      " M .gitignore",
+      "?? docs/governance/",
+      "?? docs/plans/study2-posthoc.md",
+      "?? results/study2/evaluation/",
+      "?? scripts/study2_eval/",
+      "?? tests/study2_eval/"
+    ]
+  },
+  "design_disclosure": "A1 was designed after seeing Study 1's 2013-2026 test results. Its evidence on 2013-2026 is weaker; sealed K confirmation is the decisive test. K is cross-market transfer in historical regimes, not independent future-time evidence. Changing only sleeve C is a narrower test than replacing the whole equity universe. (PROTOCOL section 1, verbatim apart from punctuation)",
+  "status": "optional registered secondary (D-066); Holm-12 family",
+  "policy_input": false,
+  "policy_note": "No policy used the LSTM: the HAR-RV fallback stands (synthetic forecaster control failed before freeze); A1a/K use no risk input at all",
+  "historical_gap_diagnosis": "The historical synthetic -7.5066 QLIKE gap was diagnosed (docs/study2/audit-claude.md; accepted in D-066) as an optimizer budget mismatch (about 10 versus about 975 optimizer steps, unstandardized target), not LSTM forecasting skill.",
+  "recorded_policy_input": false,
+  "recorded_interpretation": "secondary forecast accuracy only; original HAR fallback unchanged",
+  "scores": [
+    {
+      "MSE-log-variance": 0.9138600661746479,
+      "QLIKE": 0.5852960766862133,
+      "asset": "SPY",
+      "method": "LSTM"
+    },
+    {
+      "MSE-log-variance": 1.126925464792095,
+      "QLIKE": 0.5579091789394423,
+      "asset": "SPY",
+      "method": "EWMA"
+    },
+    {
+      "MSE-log-variance": 1.3233734383647526,
+      "QLIKE": 0.49348119019882214,
+      "asset": "SPY",
+      "method": "HAR-RV"
+    },
+    {
+      "MSE-log-variance": 1.1560949174719553,
+      "QLIKE": 0.3993718163529305,
+      "asset": "IEF",
+      "method": "LSTM"
+    },
+    {
+      "MSE-log-variance": 0.6761781343463951,
+      "QLIKE": 0.3140212060238354,
+      "asset": "IEF",
+      "method": "EWMA"
+    },
+    {
+      "MSE-log-variance": 0.788623127040846,
+      "QLIKE": 0.3183709417674246,
+      "asset": "IEF",
+      "method": "HAR-RV"
+    },
+    {
+      "MSE-log-variance": 0.8639427605087836,
+      "QLIKE": 0.5744977535726598,
+      "asset": "GLD",
+      "method": "LSTM"
+    },
+    {
+      "MSE-log-variance": 0.8654706073946747,
+      "QLIKE": 0.4260624021518693,
+      "asset": "GLD",
+      "method": "EWMA"
+    },
+    {
+      "MSE-log-variance": 1.0489842592933927,
+      "QLIKE": 0.42628443342128064,
+      "asset": "GLD",
+      "method": "HAR-RV"
+    }
+  ],
+  "equal_asset_aggregate": [
+    {
+      "method": "LSTM",
+      "equal_asset_QLIKE": 0.5197218822039346,
+      "equal_asset_MSE_log_variance": 0.9779659147184624
+    },
+    {
+      "method": "EWMA",
+      "equal_asset_QLIKE": 0.4326642623717156,
+      "equal_asset_MSE_log_variance": 0.8895247355110549
+    },
+    {
+      "method": "HAR-RV",
+      "equal_asset_QLIKE": 0.4127121884625091,
+      "equal_asset_MSE_log_variance": 1.0536602748996637
+    }
+  ],
+  "annual_scores": [
+    {
+      "QLIKE": 0.3745144865621498,
+      "asset": "SPY",
+      "log_MSE": 0.9472812665726406,
+      "method": "LSTM",
+      "year": 2013
+    },
+    {
+      "QLIKE": 0.4514117110256992,
+      "asset": "SPY",
+      "log_MSE": 1.1313129343966306,
+      "method": "LSTM",
+      "year": 2014
+    },
+    {
+      "QLIKE": 0.4971076590656663,
+      "asset": "SPY",
+      "log_MSE": 0.8740671876683879,
+      "method": "LSTM",
+      "year": 2015
+    },
+    {
+      "QLIKE": 0.598336117715572,
+      "asset": "SPY",
+      "log_MSE": 1.0445743250242316,
+      "method": "LSTM",
+      "year": 2016
+    },
+    {
+      "QLIKE": 0.46759748340839813,
+      "asset": "SPY",
+      "log_MSE": 1.3372057901853593,
+      "method": "LSTM",
+      "year": 2017
+    },
+    {
+      "QLIKE": 1.049374915195758,
+      "asset": "SPY",
+      "log_MSE": 1.0258871355997234,
+      "method": "LSTM",
+      "year": 2018
+    },
+    {
+      "QLIKE": 0.5076646169318292,
+      "asset": "SPY",
+      "log_MSE": 0.9442528832082304,
+      "method": "LSTM",
+      "year": 2019
+    },
+    {
+      "QLIKE": 1.0941211413904997,
+      "asset": "SPY",
+      "log_MSE": 1.0733638885837973,
+      "method": "LSTM",
+      "year": 2020
+    },
+    {
+      "QLIKE": 0.5842536685381379,
+      "asset": "SPY",
+      "log_MSE": 0.9881272911885082,
+      "method": "LSTM",
+      "year": 2021
+    },
+    {
+      "QLIKE": 0.3087132190524474,
+      "asset": "SPY",
+      "log_MSE": 0.5056833533492019,
+      "method": "LSTM",
+      "year": 2022
+    },
+    {
+      "QLIKE": 0.22913465655512477,
+      "asset": "SPY",
+      "log_MSE": 0.5063971208527682,
+      "method": "LSTM",
+      "year": 2023
+    },
+    {
+      "QLIKE": 0.548618464204922,
+      "asset": "SPY",
+      "log_MSE": 0.7478041785585756,
+      "method": "LSTM",
+      "year": 2024
+    },
+    {
+      "QLIKE": 0.8676302734406736,
+      "asset": "SPY",
+      "log_MSE": 0.9211567870685793,
+      "method": "LSTM",
+      "year": 2025
+    },
+    {
+      "QLIKE": 0.6183180626781842,
+      "asset": "SPY",
+      "log_MSE": 0.7133935836924995,
+      "method": "LSTM",
+      "year": 2026
+    },
+    {
+      "QLIKE": 0.4324724801788344,
+      "asset": "SPY",
+      "log_MSE": 1.0980069336768123,
+      "method": "EWMA",
+      "year": 2013
+    },
+    {
+      "QLIKE": 0.5384821312715419,
+      "asset": "SPY",
+      "log_MSE": 1.272508751044901,
+      "method": "EWMA",
+      "year": 2014
+    },
+    {
+      "QLIKE": 0.5498652398081613,
+      "asset": "SPY",
+      "log_MSE": 1.0117805045189137,
+      "method": "EWMA",
+      "year": 2015
+    },
+    {
+      "QLIKE": 0.713874533710615,
+      "asset": "SPY",
+      "log_MSE": 1.400644280011231,
+      "method": "EWMA",
+      "year": 2016
+    },
+    {
+      "QLIKE": 0.5392526992881514,
+      "asset": "SPY",
+      "log_MSE": 1.3542494122742383,
+      "method": "EWMA",
+      "year": 2017
+    },
+    {
+      "QLIKE": 0.9560499332595847,
+      "asset": "SPY",
+      "log_MSE": 1.1212395415985168,
+      "method": "EWMA",
+      "year": 2018
+    },
+    {
+      "QLIKE": 0.5629577474091213,
+      "asset": "SPY",
+      "log_MSE": 1.4461704245171023,
+      "method": "EWMA",
+      "year": 2019
+    },
+    {
+      "QLIKE": 0.8630463065234679,
+      "asset": "SPY",
+      "log_MSE": 1.486919469300372,
+      "method": "EWMA",
+      "year": 2020
+    },
+    {
+      "QLIKE": 0.533104782485806,
+      "asset": "SPY",
+      "log_MSE": 1.2231761999814232,
+      "method": "EWMA",
+      "year": 2021
+    },
+    {
+      "QLIKE": 0.24107648528864997,
+      "asset": "SPY",
+      "log_MSE": 0.5349528682768052,
+      "method": "EWMA",
+      "year": 2022
+    },
+    {
+      "QLIKE": 0.23085577378832045,
+      "asset": "SPY",
+      "log_MSE": 0.6708534564897672,
+      "method": "EWMA",
+      "year": 2023
+    },
+    {
+      "QLIKE": 0.4096789883530341,
+      "asset": "SPY",
+      "log_MSE": 0.8579339060397859,
+      "method": "EWMA",
+      "year": 2024
+    },
+    {
+      "QLIKE": 0.7439129298003213,
+      "asset": "SPY",
+      "log_MSE": 1.4495753266515585,
+      "method": "EWMA",
+      "year": 2025
+    },
+    {
+      "QLIKE": 0.4826714102325855,
+      "asset": "SPY",
+      "log_MSE": 0.7949248061246327,
+      "method": "EWMA",
+      "year": 2026
+    },
+    {
+      "QLIKE": 0.47825642896453546,
+      "asset": "SPY",
+      "log_MSE": 1.5517675990791273,
+      "method": "HAR-RV",
+      "year": 2013
+    },
+    {
+      "QLIKE": 0.5225835353387702,
+      "asset": "SPY",
+      "log_MSE": 1.7043764828242074,
+      "method": "HAR-RV",
+      "year": 2014
+    },
+    {
+      "QLIKE": 0.4746680110362183,
+      "asset": "SPY",
+      "log_MSE": 1.1111805132603185,
+      "method": "HAR-RV",
+      "year": 2015
+    },
+    {
+      "QLIKE": 0.5963095564258057,
+      "asset": "SPY",
+      "log_MSE": 1.6303379145000048,
+      "method": "HAR-RV",
+      "year": 2016
+    },
+    {
+      "QLIKE": 0.7346669758946921,
+      "asset": "SPY",
+      "log_MSE": 2.7435823413173326,
+      "method": "HAR-RV",
+      "year": 2017
+    },
+    {
+      "QLIKE": 0.609433989989356,
+      "asset": "SPY",
+      "log_MSE": 1.192527326284867,
+      "method": "HAR-RV",
+      "year": 2018
+    },
+    {
+      "QLIKE": 0.4979784901569187,
+      "asset": "SPY",
+      "log_MSE": 1.453070108003408,
+      "method": "HAR-RV",
+      "year": 2019
+    },
+    {
+      "QLIKE": 0.6393581730718645,
+      "asset": "SPY",
+      "log_MSE": 1.0599818214915488,
+      "method": "HAR-RV",
+      "year": 2020
+    },
+    {
+      "QLIKE": 0.4825706916235337,
+      "asset": "SPY",
+      "log_MSE": 1.4539347731957526,
+      "method": "HAR-RV",
+      "year": 2021
+    },
+    {
+      "QLIKE": 0.2635701533580784,
+      "asset": "SPY",
+      "log_MSE": 0.5315512667882277,
+      "method": "HAR-RV",
+      "year": 2022
+    },
+    {
+      "QLIKE": 0.2684390986853598,
+      "asset": "SPY",
+      "log_MSE": 0.8452211364044683,
+      "method": "HAR-RV",
+      "year": 2023
+    },
+    {
+      "QLIKE": 0.3670573869168728,
+      "asset": "SPY",
+      "log_MSE": 1.0435505287040008,
+      "method": "HAR-RV",
+      "year": 2024
+    },
+    {
+      "QLIKE": 0.5730294647576806,
+      "asset": "SPY",
+      "log_MSE": 1.2432433308209607,
+      "method": "HAR-RV",
+      "year": 2025
+    },
+    {
+      "QLIKE": 0.38291300821678453,
+      "asset": "SPY",
+      "log_MSE": 0.8972323895151542,
+      "method": "HAR-RV",
+      "year": 2026
+    },
+    {
+      "QLIKE": 0.3600733979037889,
+      "asset": "IEF",
+      "log_MSE": 1.1224872567118023,
+      "method": "LSTM",
+      "year": 2013
+    },
+    {
+      "QLIKE": 0.4993075634015404,
+      "asset": "IEF",
+      "log_MSE": 1.6452911653630307,
+      "method": "LSTM",
+      "year": 2014
+    },
+    {
+      "QLIKE": 0.29698590592210666,
+      "asset": "IEF",
+      "log_MSE": 0.9305460330298608,
+      "method": "LSTM",
+      "year": 2015
+    },
+    {
+      "QLIKE": 0.42850852834523984,
+      "asset": "IEF",
+      "log_MSE": 1.2739264050401489,
+      "method": "LSTM",
+      "year": 2016
+    },
+    {
+      "QLIKE": 0.5237373911607462,
+      "asset": "IEF",
+      "log_MSE": 1.7067883403703423,
+      "method": "LSTM",
+      "year": 2017
+    },
+    {
+      "QLIKE": 0.5580703735981912,
+      "asset": "IEF",
+      "log_MSE": 1.812192302857623,
+      "method": "LSTM",
+      "year": 2018
+    },
+    {
+      "QLIKE": 0.34082312414878146,
+      "asset": "IEF",
+      "log_MSE": 1.0302033584068406,
+      "method": "LSTM",
+      "year": 2019
+    },
+    {
+      "QLIKE": 0.8532122998253671,
+      "asset": "IEF",
+      "log_MSE": 2.586426966288975,
+      "method": "LSTM",
+      "year": 2020
+    },
+    {
+      "QLIKE": 0.34391976956242043,
+      "asset": "IEF",
+      "log_MSE": 0.9876642711396056,
+      "method": "LSTM",
+      "year": 2021
+    },
+    {
+      "QLIKE": 0.315519773068888,
+      "asset": "IEF",
+      "log_MSE": 0.5047679432145619,
+      "method": "LSTM",
+      "year": 2022
+    },
+    {
+      "QLIKE": 0.24682015109557007,
+      "asset": "IEF",
+      "log_MSE": 0.49001533537794445,
+      "method": "LSTM",
+      "year": 2023
+    },
+    {
+      "QLIKE": 0.28799599356644834,
+      "asset": "IEF",
+      "log_MSE": 0.6411386772394871,
+      "method": "LSTM",
+      "year": 2024
+    },
+    {
+      "QLIKE": 0.25949384496756805,
+      "asset": "IEF",
+      "log_MSE": 0.6659055879927684,
+      "method": "LSTM",
+      "year": 2025
+    },
+    {
+      "QLIKE": 0.25103825247168765,
+      "asset": "IEF",
+      "log_MSE": 0.7077137284807145,
+      "method": "LSTM",
+      "year": 2026
+    },
+    {
+      "QLIKE": 0.28191435882658494,
+      "asset": "IEF",
+      "log_MSE": 0.6873990657506192,
+      "method": "EWMA",
+      "year": 2013
+    },
+    {
+      "QLIKE": 0.23483893621432644,
+      "asset": "IEF",
+      "log_MSE": 0.5330805950621771,
+      "method": "EWMA",
+      "year": 2014
+    },
+    {
+      "QLIKE": 0.24454663364572238,
+      "asset": "IEF",
+      "log_MSE": 0.5845002158637073,
+      "method": "EWMA",
+      "year": 2015
+    },
+    {
+      "QLIKE": 0.42753894039658813,
+      "asset": "IEF",
+      "log_MSE": 0.6559022371119042,
+      "method": "EWMA",
+      "year": 2016
+    },
+    {
+      "QLIKE": 0.20165368974126177,
+      "asset": "IEF",
+      "log_MSE": 0.4817998586041385,
+      "method": "EWMA",
+      "year": 2017
+    },
+    {
+      "QLIKE": 0.3377040874613629,
+      "asset": "IEF",
+      "log_MSE": 0.6478065362487752,
+      "method": "EWMA",
+      "year": 2018
+    },
+    {
+      "QLIKE": 0.2974367392332633,
+      "asset": "IEF",
+      "log_MSE": 0.6554018894595351,
+      "method": "EWMA",
+      "year": 2019
+    },
+    {
+      "QLIKE": 0.7133699138212943,
+      "asset": "IEF",
+      "log_MSE": 1.8557693820971952,
+      "method": "EWMA",
+      "year": 2020
+    },
+    {
+      "QLIKE": 0.3470268738635682,
+      "asset": "IEF",
+      "log_MSE": 0.6123391691258707,
+      "method": "EWMA",
+      "year": 2021
+    },
+    {
+      "QLIKE": 0.28713229550654173,
+      "asset": "IEF",
+      "log_MSE": 0.5234909082721054,
+      "method": "EWMA",
+      "year": 2022
+    },
+    {
+      "QLIKE": 0.23591762621887774,
+      "asset": "IEF",
+      "log_MSE": 0.532915195641388,
+      "method": "EWMA",
+      "year": 2023
+    },
+    {
+      "QLIKE": 0.33816493056418756,
+      "asset": "IEF",
+      "log_MSE": 0.7316090147185931,
+      "method": "EWMA",
+      "year": 2024
+    },
+    {
+      "QLIKE": 0.18952306776691005,
+      "asset": "IEF",
+      "log_MSE": 0.43202551812474954,
+      "method": "EWMA",
+      "year": 2025
+    },
+    {
+      "QLIKE": 0.24555291510401153,
+      "asset": "IEF",
+      "log_MSE": 0.4960460454161199,
+      "method": "EWMA",
+      "year": 2026
+    },
+    {
+      "QLIKE": 0.28440078175253114,
+      "asset": "IEF",
+      "log_MSE": 0.7890425623889719,
+      "method": "HAR-RV",
+      "year": 2013
+    },
+    {
+      "QLIKE": 0.2561079190500315,
+      "asset": "IEF",
+      "log_MSE": 0.7418467832997424,
+      "method": "HAR-RV",
+      "year": 2014
+    },
+    {
+      "QLIKE": 0.22919681473994138,
+      "asset": "IEF",
+      "log_MSE": 0.5977419444158028,
+      "method": "HAR-RV",
+      "year": 2015
+    },
+    {
+      "QLIKE": 0.3377559616738867,
+      "asset": "IEF",
+      "log_MSE": 0.7639875613295277,
+      "method": "HAR-RV",
+      "year": 2016
+    },
+    {
+      "QLIKE": 0.28834902005028423,
+      "asset": "IEF",
+      "log_MSE": 0.8587626450230227,
+      "method": "HAR-RV",
+      "year": 2017
+    },
+    {
+      "QLIKE": 0.35062317703489826,
+      "asset": "IEF",
+      "log_MSE": 0.9830489925199352,
+      "method": "HAR-RV",
+      "year": 2018
+    },
+    {
+      "QLIKE": 0.2745626750324719,
+      "asset": "IEF",
+      "log_MSE": 0.7181536399552099,
+      "method": "HAR-RV",
+      "year": 2019
+    },
+    {
+      "QLIKE": 0.6700613174256622,
+      "asset": "IEF",
+      "log_MSE": 1.900139092069203,
+      "method": "HAR-RV",
+      "year": 2020
+    },
+    {
+      "QLIKE": 0.2890259670920809,
+      "asset": "IEF",
+      "log_MSE": 0.6839289940050648,
+      "method": "HAR-RV",
+      "year": 2021
+    },
+    {
+      "QLIKE": 0.4193705663121323,
+      "asset": "IEF",
+      "log_MSE": 0.5767416035974603,
+      "method": "HAR-RV",
+      "year": 2022
+    },
+    {
+      "QLIKE": 0.2667471299036807,
+      "asset": "IEF",
+      "log_MSE": 0.4834715076931482,
+      "method": "HAR-RV",
+      "year": 2023
+    },
+    {
+      "QLIKE": 0.3202045059459021,
+      "asset": "IEF",
+      "log_MSE": 0.6970642783207147,
+      "method": "HAR-RV",
+      "year": 2024
+    },
+    {
+      "QLIKE": 0.22755515359102657,
+      "asset": "IEF",
+      "log_MSE": 0.5960921057242529,
+      "method": "HAR-RV",
+      "year": 2025
+    },
+    {
+      "QLIKE": 0.22739755958096616,
+      "asset": "IEF",
+      "log_MSE": 0.6166123597196996,
+      "method": "HAR-RV",
+      "year": 2026
+    },
+    {
+      "QLIKE": 0.7827420021691783,
+      "asset": "GLD",
+      "log_MSE": 1.049767761237382,
+      "method": "LSTM",
+      "year": 2013
+    },
+    {
+      "QLIKE": 0.4348578074295082,
+      "asset": "GLD",
+      "log_MSE": 0.920591051929538,
+      "method": "LSTM",
+      "year": 2014
+    },
+    {
+      "QLIKE": 0.3279858441203159,
+      "asset": "GLD",
+      "log_MSE": 0.8855859834463622,
+      "method": "LSTM",
+      "year": 2015
+    },
+    {
+      "QLIKE": 0.4470303597202711,
+      "asset": "GLD",
+      "log_MSE": 0.8005376746694677,
+      "method": "LSTM",
+      "year": 2016
+    },
+    {
+      "QLIKE": 0.19506067722392856,
+      "asset": "GLD",
+      "log_MSE": 0.43439734002485575,
+      "method": "LSTM",
+      "year": 2017
+    },
+    {
+      "QLIKE": 0.4319698540620369,
+      "asset": "GLD",
+      "log_MSE": 0.9213764371299451,
+      "method": "LSTM",
+      "year": 2018
+    },
+    {
+      "QLIKE": 0.42374122929030145,
+      "asset": "GLD",
+      "log_MSE": 0.7945206252741601,
+      "method": "LSTM",
+      "year": 2019
+    },
+    {
+      "QLIKE": 0.9831273547737238,
+      "asset": "GLD",
+      "log_MSE": 1.2051753916876444,
+      "method": "LSTM",
+      "year": 2020
+    },
+    {
+      "QLIKE": 0.48701249863083057,
+      "asset": "GLD",
+      "log_MSE": 0.886747327509892,
+      "method": "LSTM",
+      "year": 2021
+    },
+    {
+      "QLIKE": 0.4602293659830714,
+      "asset": "GLD",
+      "log_MSE": 0.7391877776534603,
+      "method": "LSTM",
+      "year": 2022
+    },
+    {
+      "QLIKE": 0.4747021397654831,
+      "asset": "GLD",
+      "log_MSE": 0.7677899530499449,
+      "method": "LSTM",
+      "year": 2023
+    },
+    {
+      "QLIKE": 0.462305679444974,
+      "asset": "GLD",
+      "log_MSE": 0.6663289928493326,
+      "method": "LSTM",
+      "year": 2024
+    },
+    {
+      "QLIKE": 1.118682978252323,
+      "asset": "GLD",
+      "log_MSE": 1.0826407453665166,
+      "method": "LSTM",
+      "year": 2025
+    },
+    {
+      "QLIKE": 1.090748751997473,
+      "asset": "GLD",
+      "log_MSE": 0.9513839513634277,
+      "method": "LSTM",
+      "year": 2026
+    },
+    {
+      "QLIKE": 0.9090291375734919,
+      "asset": "GLD",
+      "log_MSE": 1.1978379548471685,
+      "method": "EWMA",
+      "year": 2013
+    },
+    {
+      "QLIKE": 0.4411998851550589,
+      "asset": "GLD",
+      "log_MSE": 0.9731501798383927,
+      "method": "EWMA",
+      "year": 2014
+    },
+    {
+      "QLIKE": 0.3368731024460048,
+      "asset": "GLD",
+      "log_MSE": 0.8627357004049688,
+      "method": "EWMA",
+      "year": 2015
+    },
+    {
+      "QLIKE": 0.4085549491295288,
+      "asset": "GLD",
+      "log_MSE": 0.798807604739601,
+      "method": "EWMA",
+      "year": 2016
+    },
+    {
+      "QLIKE": 0.19201809439907278,
+      "asset": "GLD",
+      "log_MSE": 0.43100981968068497,
+      "method": "EWMA",
+      "year": 2017
+    },
+    {
+      "QLIKE": 0.4057393277187654,
+      "asset": "GLD",
+      "log_MSE": 1.0507944790551837,
+      "method": "EWMA",
+      "year": 2018
+    },
+    {
+      "QLIKE": 0.3318738941305625,
+      "asset": "GLD",
+      "log_MSE": 0.7580048760384742,
+      "method": "EWMA",
+      "year": 2019
+    },
+    {
+      "QLIKE": 0.633482625198821,
+      "asset": "GLD",
+      "log_MSE": 1.2602283052422734,
+      "method": "EWMA",
+      "year": 2020
+    },
+    {
+      "QLIKE": 0.4087535296432858,
+      "asset": "GLD",
+      "log_MSE": 0.9862689782141953,
+      "method": "EWMA",
+      "year": 2021
+    },
+    {
+      "QLIKE": 0.3158207663131065,
+      "asset": "GLD",
+      "log_MSE": 0.704182709709363,
+      "method": "EWMA",
+      "year": 2022
+    },
+    {
+      "QLIKE": 0.37243132624324315,
+      "asset": "GLD",
+      "log_MSE": 0.7947920903364145,
+      "method": "EWMA",
+      "year": 2023
+    },
+    {
+      "QLIKE": 0.263660210478575,
+      "asset": "GLD",
+      "log_MSE": 0.5365631846070891,
+      "method": "EWMA",
+      "year": 2024
+    },
+    {
+      "QLIKE": 0.4597751541587194,
+      "asset": "GLD",
+      "log_MSE": 0.8989078753870732,
+      "method": "EWMA",
+      "year": 2025
+    },
+    {
+      "QLIKE": 0.4933854811631467,
+      "asset": "GLD",
+      "log_MSE": 0.8588095689545505,
+      "method": "EWMA",
+      "year": 2026
+    },
+    {
+      "QLIKE": 0.8194049406462593,
+      "asset": "GLD",
+      "log_MSE": 1.2962699028623577,
+      "method": "HAR-RV",
+      "year": 2013
+    },
+    {
+      "QLIKE": 0.4110408201652332,
+      "asset": "GLD",
+      "log_MSE": 1.2718208855827304,
+      "method": "HAR-RV",
+      "year": 2014
+    },
+    {
+      "QLIKE": 0.3358366365663609,
+      "asset": "GLD",
+      "log_MSE": 1.0611299067798752,
+      "method": "HAR-RV",
+      "year": 2015
+    },
+    {
+      "QLIKE": 0.3706049013854191,
+      "asset": "GLD",
+      "log_MSE": 0.898691526666921,
+      "method": "HAR-RV",
+      "year": 2016
+    },
+    {
+      "QLIKE": 0.3336350081466841,
+      "asset": "GLD",
+      "log_MSE": 1.001993354344437,
+      "method": "HAR-RV",
+      "year": 2017
+    },
+    {
+      "QLIKE": 0.4892472482592508,
+      "asset": "GLD",
+      "log_MSE": 1.7096308599292434,
+      "method": "HAR-RV",
+      "year": 2018
+    },
+    {
+      "QLIKE": 0.35999064837335254,
+      "asset": "GLD",
+      "log_MSE": 1.109113175722858,
+      "method": "HAR-RV",
+      "year": 2019
+    },
+    {
+      "QLIKE": 0.5674245722680307,
+      "asset": "GLD",
+      "log_MSE": 1.2407652214474383,
+      "method": "HAR-RV",
+      "year": 2020
+    },
+    {
+      "QLIKE": 0.402474671121701,
+      "asset": "GLD",
+      "log_MSE": 1.1400284253509285,
+      "method": "HAR-RV",
+      "year": 2021
+    },
+    {
+      "QLIKE": 0.29515778487726857,
+      "asset": "GLD",
+      "log_MSE": 0.7510894093222239,
+      "method": "HAR-RV",
+      "year": 2022
+    },
+    {
+      "QLIKE": 0.3752982722510001,
+      "asset": "GLD",
+      "log_MSE": 0.9948250663177225,
+      "method": "HAR-RV",
+      "year": 2023
+    },
+    {
+      "QLIKE": 0.24144621999135238,
+      "asset": "GLD",
+      "log_MSE": 0.5845977436515076,
+      "method": "HAR-RV",
+      "year": 2024
+    },
+    {
+      "QLIKE": 0.4519243634040098,
+      "asset": "GLD",
+      "log_MSE": 0.809444095701942,
+      "method": "HAR-RV",
+      "year": 2025
+    },
+    {
+      "QLIKE": 0.5285118352391336,
+      "asset": "GLD",
+      "log_MSE": 0.7729109978362686,
+      "method": "HAR-RV",
+      "year": 2026
+    }
+  ],
+  "tests": [
+    {
+      "HAC_SE": 0.033592563601298434,
+      "Holm_p": 0.025089592491740417,
+      "asset": "SPY",
+      "loss": "QLIKE",
+      "mean_loss_difference": 0.09181488648739108,
+      "method": "LSTM",
+      "p": 0.006272398122935104,
+      "direction": "HAR-RV lower mean loss than competitor",
+      "holm12_reject_at_0.05": true
+    },
+    {
+      "HAC_SE": 0.03775640246825145,
+      "Holm_p": 2.2868656272870267e-26,
+      "asset": "SPY",
+      "loss": "MSE-log-variance",
+      "mean_loss_difference": -0.40951337219010464,
+      "method": "LSTM",
+      "p": 2.078968752079115e-27,
+      "direction": "competitor lower mean loss than HAR-RV",
+      "holm12_reject_at_0.05": true
+    },
+    {
+      "HAC_SE": 0.025098709123476424,
+      "Holm_p": 0.03077618962179003,
+      "asset": "SPY",
+      "loss": "QLIKE",
+      "mean_loss_difference": 0.06442798874062004,
+      "method": "EWMA",
+      "p": 0.010258729873930011,
+      "direction": "HAR-RV lower mean loss than competitor",
+      "holm12_reject_at_0.05": true
+    },
+    {
+      "HAC_SE": 0.03244889101999703,
+      "Holm_p": 9.885964007322468e-09,
+      "asset": "SPY",
+      "loss": "MSE-log-variance",
+      "mean_loss_difference": -0.19644797357265747,
+      "method": "EWMA",
+      "p": 1.4122805724746383e-09,
+      "direction": "competitor lower mean loss than HAR-RV",
+      "holm12_reject_at_0.05": true
+    },
+    {
+      "HAC_SE": 0.008869438496345555,
+      "Holm_p": 6.68846749908336e-19,
+      "asset": "IEF",
+      "loss": "QLIKE",
+      "mean_loss_difference": 0.08100087458550592,
+      "method": "LSTM",
+      "p": 6.68846749908336e-20,
+      "direction": "HAR-RV lower mean loss than competitor",
+      "holm12_reject_at_0.05": true
+    },
+    {
+      "HAC_SE": 0.02473537750892769,
+      "Holm_p": 7.61948637252457e-49,
+      "asset": "IEF",
+      "loss": "MSE-log-variance",
+      "mean_loss_difference": 0.3674717904311091,
+      "method": "LSTM",
+      "p": 6.349571977103809e-50,
+      "direction": "HAR-RV lower mean loss than competitor",
+      "holm12_reject_at_0.05": true
+    },
+    {
+      "HAC_SE": 0.01157071373776976,
+      "Holm_p": 1.0,
+      "asset": "IEF",
+      "loss": "QLIKE",
+      "mean_loss_difference": -0.004349735743589233,
+      "method": "EWMA",
+      "p": 0.706971678659156,
+      "direction": "competitor lower mean loss than HAR-RV",
+      "holm12_reject_at_0.05": false
+    },
+    {
+      "HAC_SE": 0.01833105073787482,
+      "Holm_p": 6.850248957059049e-09,
+      "asset": "IEF",
+      "loss": "MSE-log-variance",
+      "mean_loss_difference": -0.11244499269445093,
+      "method": "EWMA",
+      "p": 8.562811196323812e-10,
+      "direction": "competitor lower mean loss than HAR-RV",
+      "holm12_reject_at_0.05": true
+    },
+    {
+      "HAC_SE": 0.03547863044749185,
+      "Holm_p": 0.00014734084479811122,
+      "asset": "GLD",
+      "loss": "QLIKE",
+      "mean_loss_difference": 0.14821332015137906,
+      "method": "LSTM",
+      "p": 2.9468168959622243e-05,
+      "direction": "HAR-RV lower mean loss than competitor",
+      "holm12_reject_at_0.05": true
+    },
+    {
+      "HAC_SE": 0.03355329719160841,
+      "Holm_p": 2.094430636080148e-07,
+      "asset": "GLD",
+      "loss": "MSE-log-variance",
+      "mean_loss_difference": -0.1850414987846091,
+      "method": "LSTM",
+      "p": 3.4907177268002465e-08,
+      "direction": "competitor lower mean loss than HAR-RV",
+      "holm12_reject_at_0.05": true
+    },
+    {
+      "HAC_SE": 0.01239743057885288,
+      "Holm_p": 1.0,
+      "asset": "GLD",
+      "loss": "QLIKE",
+      "mean_loss_difference": -0.0002220312694113231,
+      "method": "EWMA",
+      "p": 0.9857110833718647,
+      "direction": "competitor lower mean loss than HAR-RV",
+      "holm12_reject_at_0.05": false
+    },
+    {
+      "HAC_SE": 0.021493808327192946,
+      "Holm_p": 1.2293235817353026e-16,
+      "asset": "GLD",
+      "loss": "MSE-log-variance",
+      "mean_loss_difference": -0.18351365189871816,
+      "method": "EWMA",
+      "p": 1.3659150908170028e-17,
+      "direction": "competitor lower mean loss than HAR-RV",
+      "holm12_reject_at_0.05": true
+    }
+  ],
+  "recheck": {
+    "scores_max_abs_diff": 0.0,
+    "annual_scores_max_abs_diff": 0.0,
+    "tests_max_abs_diff": 0.0,
+    "holm12_max_abs_diff_vs_DONE": 0.0,
+    "explicit_dm_test_max_abs_diff_vs_DONE": 0.0,
+    "explicit_dm_labels_match": true
+  },
+  "source": "results/study2/runs/forecaster-evaluation/DONE.json; units/<year>/arrays.npz",
+  "inputs_sha256": {
+    "docs/study2/DECISIONS.md": "17d97f5bd405709f7ea2947b61b7daf9a0baf0e10da070da1fac7664c44347a6",
+    "docs/study2/PROTOCOL.md": "16c7ea3be89376dddc3caea4d9856133dc153c936eaf0220f95fc8bf882cb83b",
+    "docs/study2/audit-claude.md": "dac06360327528cbf5933a21df9439e00947d15d3649fca96bef71f69de3878c",
+    "results/study2/runs/forecaster-evaluation/DONE.json": "f0084b24ce4cc13bd8d796cb6390dd74e872849fb66fa18429e4f6cf5a55a8f3",
+    "results/study2/runs/forecaster-evaluation/units/2013/arrays.npz": "f2c999bca33fa300717a2905a0edee459c885cb0bf5df7497eae056635e5637d",
+    "results/study2/runs/forecaster-evaluation/units/2013/complete.json": "865ca6414e1e845cf3e1af4b7797927d00f0b687d260c07e89bba1ab8a3fd0b8",
+    "results/study2/runs/forecaster-evaluation/units/2014/arrays.npz": "cdfab09f9bee3c8b9acb9765a891dc6e50dfdec25c6673b15d56c2661e66cbda",
+    "results/study2/runs/forecaster-evaluation/units/2014/complete.json": "bc0c04a7d3aec1a50b4e4eb0f5820cb4a78343c35f665677a2cfcdd95c655df9",
+    "results/study2/runs/forecaster-evaluation/units/2015/arrays.npz": "58f42156f7c88994698e191f1d3db4da59fe133c14762a3f487fd22207f6d004",
+    "results/study2/runs/forecaster-evaluation/units/2015/complete.json": "62de0bdc12720994104b8ec9d6c4bca24b390f80fd0e689eb24b954ec96f6b88",
+    "results/study2/runs/forecaster-evaluation/units/2016/arrays.npz": "dbe4e3a155e45d2894c6ed6bcf3f84520df18c9089785bcfe5cecb53dbde29ef",
+    "results/study2/runs/forecaster-evaluation/units/2016/complete.json": "0b01f76688516e1f7f22f0085e6a21895f85dcb2994c1c9e2a0684ea30f6cafa",
+    "results/study2/runs/forecaster-evaluation/units/2017/arrays.npz": "3b7d85c28658f1010c1b33e9ec7b64c9b25762269dfd6506800b26d3708dba9b",
+    "results/study2/runs/forecaster-evaluation/units/2017/complete.json": "91ae432b2dc23d7abf97364d09b30954ab3f5023a48186f2c9d078045bbb60e2",
+    "results/study2/runs/forecaster-evaluation/units/2018/arrays.npz": "e09896714ca2b9adc8a0eb42170397fc14693ede96d753566609964f4e89c841",
+    "results/study2/runs/forecaster-evaluation/units/2018/complete.json": "383d0253b4c932a24e9ff6b4be58ec09534ff4df1eb24eb304fa55e566327f83",
+    "results/study2/runs/forecaster-evaluation/units/2019/arrays.npz": "b2d442c6ea00170c08abf0ee3c358b091b15255867752297bba784f64a5d39ed",
+    "results/study2/runs/forecaster-evaluation/units/2019/complete.json": "e3629b3cb736683cb55a3af0d5e4aa8577b44635b76819a38d4b4e5f0e12061d",
+    "results/study2/runs/forecaster-evaluation/units/2020/arrays.npz": "74b8c7a6375b4d217c4f3bd04923c72e4e9e41c40ae5d6129868f374bd76e4be",
+    "results/study2/runs/forecaster-evaluation/units/2020/complete.json": "e33c048fcf19a81a125057671edbb5787c7b2d4371c76aad1545784776ac37a0",
+    "results/study2/runs/forecaster-evaluation/units/2021/arrays.npz": "35dbb957f85eb34a1cf8e04176e0b641c0b981eb3be09d4fc5b4d9b1cef1a94b",
+    "results/study2/runs/forecaster-evaluation/units/2021/complete.json": "9987892acc3bc116a17fb27fe1841204c66094540c2a5caa1d70254deaca6b6c",
+    "results/study2/runs/forecaster-evaluation/units/2022/arrays.npz": "fe600e01326f64afbad8bc4c082c8a39822983614a31bc08237cfb2ecb5694a6",
+    "results/study2/runs/forecaster-evaluation/units/2022/complete.json": "b6b3c28148f303e26d47224dd66ef8c1a68b5814918c7b8d6170c2cca20ee7e6",
+    "results/study2/runs/forecaster-evaluation/units/2023/arrays.npz": "1506e31a7109c282c623e779a7c40ecc26b671c14538ac4558208db6499a32b2",
+    "results/study2/runs/forecaster-evaluation/units/2023/complete.json": "b0b34cb55aa287f836a5423b7815db674261676ee92f882ec666de07d54f7b1f",
+    "results/study2/runs/forecaster-evaluation/units/2024/arrays.npz": "6731f2849cf5facb896167d96bd60d15efcc1d4b8ccee6432e2812b70e9d41f5",
+    "results/study2/runs/forecaster-evaluation/units/2024/complete.json": "9cda12e6c5bf619cbafda76645ae1f5494677bb60522c20590edcd07329d3a2b",
+    "results/study2/runs/forecaster-evaluation/units/2025/arrays.npz": "da611a2662beed7b08ae36c431d4fba3ff2d123079ef446886b78cef00c18630",
+    "results/study2/runs/forecaster-evaluation/units/2025/complete.json": "ef0e0dd2a5e0247e42a752f4b254d5ec2221b81ca60a9169e5d5452c2cf1b4c1",
+    "results/study2/runs/forecaster-evaluation/units/2026/arrays.npz": "5ea497c97133ee3f33d597295e914c02fa862d0fc6a9ed9ba986e36c71a07762",
+    "results/study2/runs/forecaster-evaluation/units/2026/complete.json": "e743c3aa24b4e01d7653582d1fe44107ba26f3fb972bdb78c9f2d2eb55587311"
+  }
+}

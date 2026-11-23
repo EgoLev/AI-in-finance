@@ -1,0 +1,3628 @@
+{
+  "script": "scripts/study2_eval/independent_check.py",
+  "imports_from_aatc": false,
+  "git_head": "27dd4b00d925e288674da9b8626b2fe380f7b511",
+  "git_dirty_paths": [
+    "M .gitignore",
+    "?? docs/plans/study2-posthoc.md",
+    "?? results/study2/evaluation/",
+    "?? scripts/study2_eval/"
+  ],
+  "numpy_version": "2.5.5",
+  "input_sha256": {
+    "results/study2/releases/A1a-D067/stitched.npz": "3285c9250fffe15b04008f96ff3e15a6f9f990811d8be4412069f19a45f34893",
+    "results/study2/runs/A1a/BLOCKED.json": "5a3344262f6429fa13f0495d4fdd77784866c5422f4f336d2bb00f3d2eecf76a",
+    "results/study2/releases/A1a-D067/hashes.json": "bbb212e5e6272939db3a650ecbd0d861e7821ebdd2d12a2b0525a771338e07a9",
+    "results/study2/runs/K/stitched.npz": "53928fd5f70c75032ffd5a5738b52ead6e1df95893051e9927e85519285aac94",
+    "results/study2/runs/K/DONE.json": "cff6c6906b0de28cc800e6c3751b597d23895df0e7afee14a7841d7079477c33",
+    "results/study2/runs/forecaster-evaluation/DONE.json": "f0084b24ce4cc13bd8d796cb6390dd74e872849fb66fa18429e4f6cf5a55a8f3",
+    "configs/protocol.yaml": "f185880f943fedd5fd583e6ded6407b745af73a7ac963a1000f7b790615133f9",
+    "configs/study2/protocol.yaml": "1835e20790116a92967208a4a3d3c247ad72fd5572c77aeba0c12424e7699d98",
+    "results/study2/runs/forecaster-evaluation/units/2013/arrays.npz": "f2c999bca33fa300717a2905a0edee459c885cb0bf5df7497eae056635e5637d",
+    "results/study2/runs/forecaster-evaluation/units/2014/arrays.npz": "cdfab09f9bee3c8b9acb9765a891dc6e50dfdec25c6673b15d56c2661e66cbda",
+    "results/study2/runs/forecaster-evaluation/units/2015/arrays.npz": "58f42156f7c88994698e191f1d3db4da59fe133c14762a3f487fd22207f6d004",
+    "results/study2/runs/forecaster-evaluation/units/2016/arrays.npz": "dbe4e3a155e45d2894c6ed6bcf3f84520df18c9089785bcfe5cecb53dbde29ef",
+    "results/study2/runs/forecaster-evaluation/units/2017/arrays.npz": "3b7d85c28658f1010c1b33e9ec7b64c9b25762269dfd6506800b26d3708dba9b",
+    "results/study2/runs/forecaster-evaluation/units/2018/arrays.npz": "e09896714ca2b9adc8a0eb42170397fc14693ede96d753566609964f4e89c841",
+    "results/study2/runs/forecaster-evaluation/units/2019/arrays.npz": "b2d442c6ea00170c08abf0ee3c358b091b15255867752297bba784f64a5d39ed",
+    "results/study2/runs/forecaster-evaluation/units/2020/arrays.npz": "74b8c7a6375b4d217c4f3bd04923c72e4e9e41c40ae5d6129868f374bd76e4be",
+    "results/study2/runs/forecaster-evaluation/units/2021/arrays.npz": "35dbb957f85eb34a1cf8e04176e0b641c0b981eb3be09d4fc5b4d9b1cef1a94b",
+    "results/study2/runs/forecaster-evaluation/units/2022/arrays.npz": "fe600e01326f64afbad8bc4c082c8a39822983614a31bc08237cfb2ecb5694a6",
+    "results/study2/runs/forecaster-evaluation/units/2023/arrays.npz": "1506e31a7109c282c623e779a7c40ecc26b671c14538ac4558208db6499a32b2",
+    "results/study2/runs/forecaster-evaluation/units/2024/arrays.npz": "6731f2849cf5facb896167d96bd60d15efcc1d4b8ccee6432e2812b70e9d41f5",
+    "results/study2/runs/forecaster-evaluation/units/2025/arrays.npz": "da611a2662beed7b08ae36c431d4fba3ff2d123079ef446886b78cef00c18630",
+    "results/study2/runs/forecaster-evaluation/units/2026/arrays.npz": "5ea497c97133ee3f33d597295e914c02fa862d0fc6a9ed9ba986e36c71a07762"
+  },
+  "config": {
+    "blocks": [
+      8,
+      4,
+      13
+    ],
+    "draws": 5000,
+    "seed": 12345,
+    "annualization": 52,
+    "lambda": 0.5,
+    "CI_quantiles": [
+      0.025,
+      0.975
+    ],
+    "variance_floor": 1e-12,
+    "DM_HAC_lag": 4
+  },
+  "artifact_hash_checks": {
+    "A1a_stitched_matches_release_hashes": true,
+    "K_stitched_matches_DONE": true
+  },
+  "A1a": {
+    "n_periods": 722,
+    "levels_vs_runs_A1a_BLOCKED_scores": {
+      "anchor": {
+        "sharpe": {
+          "mine": 0.8003747767160706,
+          "registered": 0.8003747767160706,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.08121799784733488,
+          "registered": 0.08121799784733488,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "diagnostic_static-0": {
+        "sharpe": {
+          "mine": 0.615211721098289,
+          "registered": 0.615211721098289,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.0970329758581741,
+          "registered": 0.0970329758581741,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "linear": {
+        "sharpe": {
+          "mine": 0.4461382239736856,
+          "registered": 0.4461382239736856,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.06477305270545906,
+          "registered": 0.06477305270545906,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "linear-0": {
+        "sharpe": {
+          "mine": 0.44613822397368563,
+          "registered": 0.44613822397368563,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.06477305270545909,
+          "registered": 0.06477305270545909,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "linear-1": {
+        "sharpe": {
+          "mine": 0.44613822397368563,
+          "registered": 0.44613822397368563,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.06477305270545909,
+          "registered": 0.06477305270545909,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "linear-2": {
+        "sharpe": {
+          "mine": 0.44613822397368563,
+          "registered": 0.44613822397368563,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.06477305270545909,
+          "registered": 0.06477305270545909,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "linear-3": {
+        "sharpe": {
+          "mine": 0.44613822397368563,
+          "registered": 0.44613822397368563,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.06477305270545909,
+          "registered": 0.06477305270545909,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "linear-4": {
+        "sharpe": {
+          "mine": 0.44613822397368563,
+          "registered": 0.44613822397368563,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.06477305270545909,
+          "registered": 0.06477305270545909,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "linear_flat": {
+        "sharpe": {
+          "mine": 0.6130082901677075,
+          "registered": 0.6130082901677075,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.08395111744370606,
+          "registered": 0.08395111744370606,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "linear_flat-0": {
+        "sharpe": {
+          "mine": 0.6130082901677075,
+          "registered": 0.6130082901677075,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.08395111744370606,
+          "registered": 0.08395111744370606,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "linear_flat-1": {
+        "sharpe": {
+          "mine": 0.6130082901677075,
+          "registered": 0.6130082901677075,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.08395111744370606,
+          "registered": 0.08395111744370606,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "linear_flat-2": {
+        "sharpe": {
+          "mine": 0.6130082901677075,
+          "registered": 0.6130082901677075,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.08395111744370606,
+          "registered": 0.08395111744370606,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "linear_flat-3": {
+        "sharpe": {
+          "mine": 0.6130082901677075,
+          "registered": 0.6130082901677075,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.08395111744370606,
+          "registered": 0.08395111744370606,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "linear_flat-4": {
+        "sharpe": {
+          "mine": 0.6130082901677075,
+          "registered": 0.6130082901677075,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.08395111744370606,
+          "registered": 0.08395111744370606,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "mlp": {
+        "sharpe": {
+          "mine": 0.6543434323683487,
+          "registered": 0.6543434323683487,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.09377752958354389,
+          "registered": 0.09377752958354389,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "mlp-0": {
+        "sharpe": {
+          "mine": 0.6091742475492837,
+          "registered": 0.6091742475492837,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.08780750457419263,
+          "registered": 0.08780750457419263,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "mlp-1": {
+        "sharpe": {
+          "mine": 0.6588977922979494,
+          "registered": 0.6588977922979494,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.09639346144064001,
+          "registered": 0.09639346144064001,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "mlp-2": {
+        "sharpe": {
+          "mine": 0.6550740261749923,
+          "registered": 0.6550740261749923,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.09359751266973798,
+          "registered": 0.09359751266973798,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "mlp-3": {
+        "sharpe": {
+          "mine": 0.6371468633005174,
+          "registered": 0.6371468633005174,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.09165455294294224,
+          "registered": 0.09165455294294224,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "mlp-4": {
+        "sharpe": {
+          "mine": 0.6928407620250397,
+          "registered": 0.6928407620250397,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.09811980595863895,
+          "registered": 0.09811980595863895,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "transformer": {
+        "sharpe": {
+          "mine": 0.6690600266405242,
+          "registered": 0.6690600266405242,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.10002541801320448,
+          "registered": 0.10002541801320448,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "transformer-0": {
+        "sharpe": {
+          "mine": 0.5756161773470808,
+          "registered": 0.5756161773470808,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.0895526816406265,
+          "registered": 0.0895526816406265,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "transformer-1": {
+        "sharpe": {
+          "mine": 0.6113192929923773,
+          "registered": 0.6113192929923773,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.0969583662715186,
+          "registered": 0.0969583662715186,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "transformer-2": {
+        "sharpe": {
+          "mine": 0.5278981405302904,
+          "registered": 0.5278981405302904,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.08434311909567375,
+          "registered": 0.08434311909567375,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "transformer-3": {
+        "sharpe": {
+          "mine": 0.7495689940340541,
+          "registered": 0.7495689940340541,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.11621662956148648,
+          "registered": 0.11621662956148648,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "transformer-4": {
+        "sharpe": {
+          "mine": 0.6715965312615275,
+          "registered": 0.6715965312615275,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.10371035198571951,
+          "registered": 0.10371035198571951,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      }
+    },
+    "primary_transformer_minus_anchor": {
+      "delta_sharpe": -0.13131475007554638,
+      "delta_ceq": 0.0188074201658696,
+      "bootstrap": {
+        "block_8": {
+          "CI95_sharpe": [
+            -0.3734477377404284,
+            0.12148338313475547
+          ],
+          "CI95_ceq": [
+            -0.01771563067797808,
+            0.052004401818483724
+          ],
+          "p_centered_sharpe": 0.3025394921015797,
+          "p_centered_ceq": 0.29674065186962606,
+          "boot_mean_sharpe": -0.12390552573328123,
+          "boot_mean_ceq": 0.019030618797954344
+        },
+        "block_4": {
+          "CI95_sharpe": [
+            -0.36329824810624467,
+            0.11380041426431052
+          ],
+          "CI95_ceq": [
+            -0.019097786077433808,
+            0.05225665453965173
+          ],
+          "p_centered_sharpe": 0.276744651069786,
+          "p_centered_ceq": 0.3017396520695861,
+          "boot_mean_sharpe": -0.12646793534857553,
+          "boot_mean_ceq": 0.018988857391894553
+        },
+        "block_13": {
+          "CI95_sharpe": [
+            -0.3737157343401592,
+            0.12646191020840605
+          ],
+          "CI95_ceq": [
+            -0.01856207969878367,
+            0.05061211190460943
+          ],
+          "p_centered_sharpe": 0.3193361327734453,
+          "p_centered_ceq": 0.27274545090981805,
+          "boot_mean_sharpe": -0.12502275302582794,
+          "boot_mean_ceq": 0.018751123462154483
+        }
+      }
+    },
+    "registered_primary_CI": null,
+    "note": "A1a release has evaluation pending; no registered CI/p exists to compare."
+  },
+  "K": {
+    "n_periods": 722,
+    "levels_vs_DONE_scores": {
+      "anchor": {
+        "sharpe": {
+          "mine": 0.5398628812912195,
+          "registered": 0.5398628812912195,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.06160949469584705,
+          "registered": 0.06160949469584705,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "diagnostic_static-0": {
+        "sharpe": {
+          "mine": 0.48794686457781106,
+          "registered": 0.48794686457781106,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.0481125712470184,
+          "registered": 0.0481125712470184,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "linear": {
+        "sharpe": {
+          "mine": 0.43925644391123725,
+          "registered": 0.43925644391123725,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.060658558428862544,
+          "registered": 0.060658558428862544,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "linear-0": {
+        "sharpe": {
+          "mine": 0.439256443911237,
+          "registered": 0.439256443911237,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.06065855842886252,
+          "registered": 0.06065855842886252,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "linear-1": {
+        "sharpe": {
+          "mine": 0.439256443911237,
+          "registered": 0.439256443911237,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.06065855842886252,
+          "registered": 0.06065855842886252,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "linear-2": {
+        "sharpe": {
+          "mine": 0.439256443911237,
+          "registered": 0.439256443911237,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.06065855842886252,
+          "registered": 0.06065855842886252,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "linear-3": {
+        "sharpe": {
+          "mine": 0.439256443911237,
+          "registered": 0.439256443911237,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.06065855842886252,
+          "registered": 0.06065855842886252,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "linear-4": {
+        "sharpe": {
+          "mine": 0.439256443911237,
+          "registered": 0.439256443911237,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.06065855842886252,
+          "registered": 0.06065855842886252,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "transformer": {
+        "sharpe": {
+          "mine": 0.25752733324635074,
+          "registered": 0.25752733324635074,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.04227326551461749,
+          "registered": 0.04227326551461749,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "transformer-0": {
+        "sharpe": {
+          "mine": 0.22752730914579308,
+          "registered": 0.22752730914579308,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.03966985818019941,
+          "registered": 0.03966985818019941,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "transformer-1": {
+        "sharpe": {
+          "mine": 0.17286589228616214,
+          "registered": 0.17286589228616214,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.031807357484984464,
+          "registered": 0.031807357484984464,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "transformer-2": {
+        "sharpe": {
+          "mine": 0.2194257210898072,
+          "registered": 0.2194257210898072,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.038353943971729566,
+          "registered": 0.038353943971729566,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "transformer-3": {
+        "sharpe": {
+          "mine": 0.32748015948561765,
+          "registered": 0.32748015948561765,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.05424609652662394,
+          "registered": 0.05424609652662394,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      "transformer-4": {
+        "sharpe": {
+          "mine": 0.19369334341367242,
+          "registered": 0.19369334341367242,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "ceq": {
+          "mine": 0.0344139795289618,
+          "registered": 0.0344139795289618,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      }
+    },
+    "transformer_minus_anchor": {
+      "delta_sharpe": -0.28233554804486877,
+      "delta_ceq": -0.019336229181229556,
+      "bootstrap": {
+        "block_8": {
+          "CI95_sharpe": [
+            -0.5323009711809538,
+            0.021739226659004258
+          ],
+          "CI95_ceq": [
+            -0.06087311155356156,
+            0.01631228514113521
+          ],
+          "p_centered_sharpe": 0.04799040191961608,
+          "p_centered_ceq": 0.33453309338132375,
+          "boot_mean_sharpe": -0.26468048343126915,
+          "boot_mean_ceq": -0.018992056014610997
+        },
+        "block_4": {
+          "CI95_sharpe": [
+            -0.5389490356096728,
+            0.021305964488837113
+          ],
+          "CI95_ceq": [
+            -0.06164978675066346,
+            0.016857392158402564
+          ],
+          "p_centered_sharpe": 0.052589482103579284,
+          "p_centered_ceq": 0.33293341331733656,
+          "boot_mean_sharpe": -0.2662504886758062,
+          "boot_mean_ceq": -0.018997074721751106
+        },
+        "block_13": {
+          "CI95_sharpe": [
+            -0.5337031756780679,
+            0.026805391607941008
+          ],
+          "CI95_ceq": [
+            -0.061647712757054836,
+            0.01658459113547762
+          ],
+          "p_centered_sharpe": 0.05018996200759848,
+          "p_centered_ceq": 0.3297340531893621,
+          "boot_mean_sharpe": -0.26611792717143923,
+          "boot_mean_ceq": -0.01924713784346323
+        }
+      }
+    },
+    "linear_minus_anchor": {
+      "delta_sharpe": -0.10060643737998226,
+      "delta_ceq": -0.0009509362669845034,
+      "bootstrap": {
+        "block_8": {
+          "CI95_sharpe": [
+            -0.3872714824126564,
+            0.17092645440638163
+          ],
+          "CI95_ceq": [
+            -0.028439888458209096,
+            0.02976852207967347
+          ],
+          "p_centered_sharpe": 0.4927014597080584,
+          "p_centered_ceq": 0.9448110377924415,
+          "boot_mean_sharpe": -0.10076560475403112,
+          "boot_mean_ceq": -0.0007826895671252429
+        },
+        "block_4": {
+          "CI95_sharpe": [
+            -0.40221038338185655,
+            0.1865497831347819
+          ],
+          "CI95_ceq": [
+            -0.02957381631603412,
+            0.029004578385829
+          ],
+          "p_centered_sharpe": 0.5048990201959608,
+          "p_centered_ceq": 0.9498100379924015,
+          "boot_mean_sharpe": -0.10322482972936109,
+          "boot_mean_ceq": -0.001042263924645646
+        },
+        "block_13": {
+          "CI95_sharpe": [
+            -0.3868939412722447,
+            0.1593352372011694
+          ],
+          "CI95_ceq": [
+            -0.028758236308006876,
+            0.02873397358427227
+          ],
+          "p_centered_sharpe": 0.4963007398520296,
+          "p_centered_ceq": 0.9532093581283744,
+          "boot_mean_sharpe": -0.10262088424292247,
+          "boot_mean_ceq": -0.0010162491659875402
+        }
+      }
+    },
+    "primary_CI_block8_vs_DONE": {
+      "sharpe_lo": {
+        "mine": -0.5323009711809538,
+        "registered": -0.5323009711809538,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0
+      },
+      "sharpe_hi": {
+        "mine": 0.021739226659004258,
+        "registered": 0.021739226659004258,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0
+      },
+      "ceq_lo": {
+        "mine": -0.06087311155356156,
+        "registered": -0.06087311155356156,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0
+      },
+      "ceq_hi": {
+        "mine": 0.01631228514113521,
+        "registered": 0.01631228514113521,
+        "abs_diff": 0.0,
+        "rel_diff": 0.0
+      }
+    }
+  },
+  "forecast": {
+    "assumption": "stored ::realized is the settled next-5-day sum of squared daily log total returns (exp of the floored log target) and ::LSTM/::EWMA/::HAR-RV are next-5-day variance forecasts (LSTM exp(log-var), EWMA 5*v, HAR sqrt(max(f,0))**2); floors applied to both before scoring; pooled = mean over all concatenated daily rows 2013-2026 in chronological order (not mean of annual means); DM on that chronological series",
+    "years": [
+      2013,
+      2014,
+      2015,
+      2016,
+      2017,
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+    ],
+    "pooled": [
+      {
+        "asset": "SPY",
+        "method": "EWMA",
+        "n": 3484,
+        "QLIKE": {
+          "mine": 0.5579091789394423,
+          "registered": 0.5579091789394423,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "MSE-log-variance": {
+          "mine": 1.126925464792095,
+          "registered": 1.126925464792095,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "asset": "SPY",
+        "method": "HAR-RV",
+        "n": 3484,
+        "QLIKE": {
+          "mine": 0.49348119019882214,
+          "registered": 0.49348119019882214,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "MSE-log-variance": {
+          "mine": 1.3233734383647526,
+          "registered": 1.3233734383647526,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "asset": "SPY",
+        "method": "LSTM",
+        "n": 3484,
+        "QLIKE": {
+          "mine": 0.5852960766862133,
+          "registered": 0.5852960766862133,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "MSE-log-variance": {
+          "mine": 0.9138600661746479,
+          "registered": 0.9138600661746479,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "asset": "IEF",
+        "method": "EWMA",
+        "n": 3484,
+        "QLIKE": {
+          "mine": 0.3140212060238354,
+          "registered": 0.3140212060238354,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "MSE-log-variance": {
+          "mine": 0.6761781343463951,
+          "registered": 0.6761781343463951,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "asset": "IEF",
+        "method": "HAR-RV",
+        "n": 3484,
+        "QLIKE": {
+          "mine": 0.3183709417674246,
+          "registered": 0.3183709417674246,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "MSE-log-variance": {
+          "mine": 0.788623127040846,
+          "registered": 0.788623127040846,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "asset": "IEF",
+        "method": "LSTM",
+        "n": 3484,
+        "QLIKE": {
+          "mine": 0.3993718163529305,
+          "registered": 0.3993718163529305,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "MSE-log-variance": {
+          "mine": 1.1560949174719553,
+          "registered": 1.1560949174719553,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "asset": "GLD",
+        "method": "EWMA",
+        "n": 3484,
+        "QLIKE": {
+          "mine": 0.4260624021518693,
+          "registered": 0.4260624021518693,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "MSE-log-variance": {
+          "mine": 0.8654706073946747,
+          "registered": 0.8654706073946747,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "asset": "GLD",
+        "method": "HAR-RV",
+        "n": 3484,
+        "QLIKE": {
+          "mine": 0.42628443342128064,
+          "registered": 0.42628443342128064,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "MSE-log-variance": {
+          "mine": 1.0489842592933927,
+          "registered": 1.0489842592933927,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "asset": "GLD",
+        "method": "LSTM",
+        "n": 3484,
+        "QLIKE": {
+          "mine": 0.5744977535726598,
+          "registered": 0.5744977535726598,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "MSE-log-variance": {
+          "mine": 0.8639427605087836,
+          "registered": 0.8639427605087836,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      }
+    ],
+    "equal_asset_aggregate": {
+      "EWMA": {
+        "QLIKE": 0.4326642623717156,
+        "MSE-log-variance": 0.8895247355110549
+      },
+      "HAR-RV": {
+        "QLIKE": 0.4127121884625091,
+        "MSE-log-variance": 1.0536602748996637
+      },
+      "LSTM": {
+        "QLIKE": 0.5197218822039346,
+        "MSE-log-variance": 0.9779659147184624
+      }
+    },
+    "annual": [
+      {
+        "year": 2013,
+        "asset": "SPY",
+        "method": "EWMA",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.4324724801788344,
+          "registered": 0.4324724801788344,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.0980069336768123,
+          "registered": 1.0980069336768123,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2014,
+        "asset": "SPY",
+        "method": "EWMA",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.5384821312715419,
+          "registered": 0.5384821312715419,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.272508751044901,
+          "registered": 1.272508751044901,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2015,
+        "asset": "SPY",
+        "method": "EWMA",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.5498652398081613,
+          "registered": 0.5498652398081613,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.0117805045189137,
+          "registered": 1.0117805045189137,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2016,
+        "asset": "SPY",
+        "method": "EWMA",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.713874533710615,
+          "registered": 0.713874533710615,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.400644280011231,
+          "registered": 1.400644280011231,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2017,
+        "asset": "SPY",
+        "method": "EWMA",
+        "n": 251,
+        "QLIKE": {
+          "mine": 0.5392526992881514,
+          "registered": 0.5392526992881514,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.3542494122742383,
+          "registered": 1.3542494122742383,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2018,
+        "asset": "SPY",
+        "method": "EWMA",
+        "n": 251,
+        "QLIKE": {
+          "mine": 0.9560499332595847,
+          "registered": 0.9560499332595847,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.1212395415985168,
+          "registered": 1.1212395415985168,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2019,
+        "asset": "SPY",
+        "method": "EWMA",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.5629577474091213,
+          "registered": 0.5629577474091213,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.4461704245171023,
+          "registered": 1.4461704245171023,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2020,
+        "asset": "SPY",
+        "method": "EWMA",
+        "n": 253,
+        "QLIKE": {
+          "mine": 0.8630463065234679,
+          "registered": 0.8630463065234679,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.486919469300372,
+          "registered": 1.486919469300372,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2021,
+        "asset": "SPY",
+        "method": "EWMA",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.533104782485806,
+          "registered": 0.533104782485806,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.2231761999814232,
+          "registered": 1.2231761999814232,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2022,
+        "asset": "SPY",
+        "method": "EWMA",
+        "n": 251,
+        "QLIKE": {
+          "mine": 0.24107648528864997,
+          "registered": 0.24107648528864997,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.5349528682768052,
+          "registered": 0.5349528682768052,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2023,
+        "asset": "SPY",
+        "method": "EWMA",
+        "n": 250,
+        "QLIKE": {
+          "mine": 0.23085577378832045,
+          "registered": 0.23085577378832045,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.6708534564897672,
+          "registered": 0.6708534564897672,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2024,
+        "asset": "SPY",
+        "method": "EWMA",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.4096789883530341,
+          "registered": 0.4096789883530341,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.8579339060397859,
+          "registered": 0.8579339060397859,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2025,
+        "asset": "SPY",
+        "method": "EWMA",
+        "n": 250,
+        "QLIKE": {
+          "mine": 0.7439129298003213,
+          "registered": 0.7439129298003213,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.4495753266515585,
+          "registered": 1.4495753266515585,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2026,
+        "asset": "SPY",
+        "method": "EWMA",
+        "n": 214,
+        "QLIKE": {
+          "mine": 0.4826714102325855,
+          "registered": 0.4826714102325855,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.7949248061246327,
+          "registered": 0.7949248061246327,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2013,
+        "asset": "SPY",
+        "method": "HAR-RV",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.47825642896453546,
+          "registered": 0.47825642896453546,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.5517675990791273,
+          "registered": 1.5517675990791273,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2014,
+        "asset": "SPY",
+        "method": "HAR-RV",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.5225835353387702,
+          "registered": 0.5225835353387702,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.7043764828242074,
+          "registered": 1.7043764828242074,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2015,
+        "asset": "SPY",
+        "method": "HAR-RV",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.4746680110362183,
+          "registered": 0.4746680110362183,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.1111805132603185,
+          "registered": 1.1111805132603185,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2016,
+        "asset": "SPY",
+        "method": "HAR-RV",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.5963095564258057,
+          "registered": 0.5963095564258057,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.6303379145000048,
+          "registered": 1.6303379145000048,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2017,
+        "asset": "SPY",
+        "method": "HAR-RV",
+        "n": 251,
+        "QLIKE": {
+          "mine": 0.7346669758946921,
+          "registered": 0.7346669758946921,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 2.7435823413173326,
+          "registered": 2.7435823413173326,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2018,
+        "asset": "SPY",
+        "method": "HAR-RV",
+        "n": 251,
+        "QLIKE": {
+          "mine": 0.609433989989356,
+          "registered": 0.609433989989356,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.192527326284867,
+          "registered": 1.192527326284867,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2019,
+        "asset": "SPY",
+        "method": "HAR-RV",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.4979784901569187,
+          "registered": 0.4979784901569187,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.453070108003408,
+          "registered": 1.453070108003408,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2020,
+        "asset": "SPY",
+        "method": "HAR-RV",
+        "n": 253,
+        "QLIKE": {
+          "mine": 0.6393581730718645,
+          "registered": 0.6393581730718645,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.0599818214915488,
+          "registered": 1.0599818214915488,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2021,
+        "asset": "SPY",
+        "method": "HAR-RV",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.4825706916235337,
+          "registered": 0.4825706916235337,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.4539347731957526,
+          "registered": 1.4539347731957526,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2022,
+        "asset": "SPY",
+        "method": "HAR-RV",
+        "n": 251,
+        "QLIKE": {
+          "mine": 0.2635701533580784,
+          "registered": 0.2635701533580784,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.5315512667882277,
+          "registered": 0.5315512667882277,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2023,
+        "asset": "SPY",
+        "method": "HAR-RV",
+        "n": 250,
+        "QLIKE": {
+          "mine": 0.2684390986853598,
+          "registered": 0.2684390986853598,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.8452211364044683,
+          "registered": 0.8452211364044683,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2024,
+        "asset": "SPY",
+        "method": "HAR-RV",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.3670573869168728,
+          "registered": 0.3670573869168728,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.0435505287040008,
+          "registered": 1.0435505287040008,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2025,
+        "asset": "SPY",
+        "method": "HAR-RV",
+        "n": 250,
+        "QLIKE": {
+          "mine": 0.5730294647576806,
+          "registered": 0.5730294647576806,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.2432433308209607,
+          "registered": 1.2432433308209607,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2026,
+        "asset": "SPY",
+        "method": "HAR-RV",
+        "n": 214,
+        "QLIKE": {
+          "mine": 0.38291300821678453,
+          "registered": 0.38291300821678453,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.8972323895151542,
+          "registered": 0.8972323895151542,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2013,
+        "asset": "SPY",
+        "method": "LSTM",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.3745144865621498,
+          "registered": 0.3745144865621498,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.9472812665726406,
+          "registered": 0.9472812665726406,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2014,
+        "asset": "SPY",
+        "method": "LSTM",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.4514117110256992,
+          "registered": 0.4514117110256992,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.1313129343966306,
+          "registered": 1.1313129343966306,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2015,
+        "asset": "SPY",
+        "method": "LSTM",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.4971076590656663,
+          "registered": 0.4971076590656663,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.8740671876683879,
+          "registered": 0.8740671876683879,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2016,
+        "asset": "SPY",
+        "method": "LSTM",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.598336117715572,
+          "registered": 0.598336117715572,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.0445743250242316,
+          "registered": 1.0445743250242316,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2017,
+        "asset": "SPY",
+        "method": "LSTM",
+        "n": 251,
+        "QLIKE": {
+          "mine": 0.46759748340839813,
+          "registered": 0.46759748340839813,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.3372057901853593,
+          "registered": 1.3372057901853593,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2018,
+        "asset": "SPY",
+        "method": "LSTM",
+        "n": 251,
+        "QLIKE": {
+          "mine": 1.049374915195758,
+          "registered": 1.049374915195758,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.0258871355997234,
+          "registered": 1.0258871355997234,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2019,
+        "asset": "SPY",
+        "method": "LSTM",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.5076646169318292,
+          "registered": 0.5076646169318292,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.9442528832082304,
+          "registered": 0.9442528832082304,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2020,
+        "asset": "SPY",
+        "method": "LSTM",
+        "n": 253,
+        "QLIKE": {
+          "mine": 1.0941211413904997,
+          "registered": 1.0941211413904997,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.0733638885837973,
+          "registered": 1.0733638885837973,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2021,
+        "asset": "SPY",
+        "method": "LSTM",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.5842536685381379,
+          "registered": 0.5842536685381379,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.9881272911885082,
+          "registered": 0.9881272911885082,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2022,
+        "asset": "SPY",
+        "method": "LSTM",
+        "n": 251,
+        "QLIKE": {
+          "mine": 0.3087132190524474,
+          "registered": 0.3087132190524474,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.5056833533492019,
+          "registered": 0.5056833533492019,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2023,
+        "asset": "SPY",
+        "method": "LSTM",
+        "n": 250,
+        "QLIKE": {
+          "mine": 0.22913465655512477,
+          "registered": 0.22913465655512477,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.5063971208527682,
+          "registered": 0.5063971208527682,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2024,
+        "asset": "SPY",
+        "method": "LSTM",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.548618464204922,
+          "registered": 0.548618464204922,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.7478041785585756,
+          "registered": 0.7478041785585756,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2025,
+        "asset": "SPY",
+        "method": "LSTM",
+        "n": 250,
+        "QLIKE": {
+          "mine": 0.8676302734406736,
+          "registered": 0.8676302734406736,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.9211567870685793,
+          "registered": 0.9211567870685793,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2026,
+        "asset": "SPY",
+        "method": "LSTM",
+        "n": 214,
+        "QLIKE": {
+          "mine": 0.6183180626781842,
+          "registered": 0.6183180626781842,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.7133935836924995,
+          "registered": 0.7133935836924995,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2013,
+        "asset": "IEF",
+        "method": "EWMA",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.28191435882658494,
+          "registered": 0.28191435882658494,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.6873990657506192,
+          "registered": 0.6873990657506192,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2014,
+        "asset": "IEF",
+        "method": "EWMA",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.23483893621432644,
+          "registered": 0.23483893621432644,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.5330805950621771,
+          "registered": 0.5330805950621771,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2015,
+        "asset": "IEF",
+        "method": "EWMA",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.24454663364572238,
+          "registered": 0.24454663364572238,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.5845002158637073,
+          "registered": 0.5845002158637073,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2016,
+        "asset": "IEF",
+        "method": "EWMA",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.42753894039658813,
+          "registered": 0.42753894039658813,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.6559022371119042,
+          "registered": 0.6559022371119042,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2017,
+        "asset": "IEF",
+        "method": "EWMA",
+        "n": 251,
+        "QLIKE": {
+          "mine": 0.20165368974126177,
+          "registered": 0.20165368974126177,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.4817998586041385,
+          "registered": 0.4817998586041385,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2018,
+        "asset": "IEF",
+        "method": "EWMA",
+        "n": 251,
+        "QLIKE": {
+          "mine": 0.3377040874613629,
+          "registered": 0.3377040874613629,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.6478065362487752,
+          "registered": 0.6478065362487752,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2019,
+        "asset": "IEF",
+        "method": "EWMA",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.2974367392332633,
+          "registered": 0.2974367392332633,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.6554018894595351,
+          "registered": 0.6554018894595351,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2020,
+        "asset": "IEF",
+        "method": "EWMA",
+        "n": 253,
+        "QLIKE": {
+          "mine": 0.7133699138212943,
+          "registered": 0.7133699138212943,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.8557693820971952,
+          "registered": 1.8557693820971952,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2021,
+        "asset": "IEF",
+        "method": "EWMA",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.3470268738635682,
+          "registered": 0.3470268738635682,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.6123391691258707,
+          "registered": 0.6123391691258707,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2022,
+        "asset": "IEF",
+        "method": "EWMA",
+        "n": 251,
+        "QLIKE": {
+          "mine": 0.28713229550654173,
+          "registered": 0.28713229550654173,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.5234909082721054,
+          "registered": 0.5234909082721054,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2023,
+        "asset": "IEF",
+        "method": "EWMA",
+        "n": 250,
+        "QLIKE": {
+          "mine": 0.23591762621887774,
+          "registered": 0.23591762621887774,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.532915195641388,
+          "registered": 0.532915195641388,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2024,
+        "asset": "IEF",
+        "method": "EWMA",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.33816493056418756,
+          "registered": 0.33816493056418756,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.7316090147185931,
+          "registered": 0.7316090147185931,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2025,
+        "asset": "IEF",
+        "method": "EWMA",
+        "n": 250,
+        "QLIKE": {
+          "mine": 0.18952306776691005,
+          "registered": 0.18952306776691005,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.43202551812474954,
+          "registered": 0.43202551812474954,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2026,
+        "asset": "IEF",
+        "method": "EWMA",
+        "n": 214,
+        "QLIKE": {
+          "mine": 0.24555291510401153,
+          "registered": 0.24555291510401153,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.4960460454161199,
+          "registered": 0.4960460454161199,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2013,
+        "asset": "IEF",
+        "method": "HAR-RV",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.28440078175253114,
+          "registered": 0.28440078175253114,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.7890425623889719,
+          "registered": 0.7890425623889719,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2014,
+        "asset": "IEF",
+        "method": "HAR-RV",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.2561079190500315,
+          "registered": 0.2561079190500315,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.7418467832997424,
+          "registered": 0.7418467832997424,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2015,
+        "asset": "IEF",
+        "method": "HAR-RV",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.22919681473994138,
+          "registered": 0.22919681473994138,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.5977419444158028,
+          "registered": 0.5977419444158028,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2016,
+        "asset": "IEF",
+        "method": "HAR-RV",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.3377559616738867,
+          "registered": 0.3377559616738867,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.7639875613295277,
+          "registered": 0.7639875613295277,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2017,
+        "asset": "IEF",
+        "method": "HAR-RV",
+        "n": 251,
+        "QLIKE": {
+          "mine": 0.28834902005028423,
+          "registered": 0.28834902005028423,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.8587626450230227,
+          "registered": 0.8587626450230227,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2018,
+        "asset": "IEF",
+        "method": "HAR-RV",
+        "n": 251,
+        "QLIKE": {
+          "mine": 0.35062317703489826,
+          "registered": 0.35062317703489826,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.9830489925199352,
+          "registered": 0.9830489925199352,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2019,
+        "asset": "IEF",
+        "method": "HAR-RV",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.2745626750324719,
+          "registered": 0.2745626750324719,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.7181536399552099,
+          "registered": 0.7181536399552099,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2020,
+        "asset": "IEF",
+        "method": "HAR-RV",
+        "n": 253,
+        "QLIKE": {
+          "mine": 0.6700613174256622,
+          "registered": 0.6700613174256622,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.900139092069203,
+          "registered": 1.900139092069203,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2021,
+        "asset": "IEF",
+        "method": "HAR-RV",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.2890259670920809,
+          "registered": 0.2890259670920809,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.6839289940050648,
+          "registered": 0.6839289940050648,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2022,
+        "asset": "IEF",
+        "method": "HAR-RV",
+        "n": 251,
+        "QLIKE": {
+          "mine": 0.4193705663121323,
+          "registered": 0.4193705663121323,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.5767416035974603,
+          "registered": 0.5767416035974603,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2023,
+        "asset": "IEF",
+        "method": "HAR-RV",
+        "n": 250,
+        "QLIKE": {
+          "mine": 0.2667471299036807,
+          "registered": 0.2667471299036807,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.4834715076931482,
+          "registered": 0.4834715076931482,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2024,
+        "asset": "IEF",
+        "method": "HAR-RV",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.3202045059459021,
+          "registered": 0.3202045059459021,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.6970642783207147,
+          "registered": 0.6970642783207147,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2025,
+        "asset": "IEF",
+        "method": "HAR-RV",
+        "n": 250,
+        "QLIKE": {
+          "mine": 0.22755515359102657,
+          "registered": 0.22755515359102657,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.5960921057242529,
+          "registered": 0.5960921057242529,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2026,
+        "asset": "IEF",
+        "method": "HAR-RV",
+        "n": 214,
+        "QLIKE": {
+          "mine": 0.22739755958096616,
+          "registered": 0.22739755958096616,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.6166123597196996,
+          "registered": 0.6166123597196996,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2013,
+        "asset": "IEF",
+        "method": "LSTM",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.3600733979037889,
+          "registered": 0.3600733979037889,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.1224872567118023,
+          "registered": 1.1224872567118023,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2014,
+        "asset": "IEF",
+        "method": "LSTM",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.4993075634015404,
+          "registered": 0.4993075634015404,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.6452911653630307,
+          "registered": 1.6452911653630307,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2015,
+        "asset": "IEF",
+        "method": "LSTM",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.29698590592210666,
+          "registered": 0.29698590592210666,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.9305460330298608,
+          "registered": 0.9305460330298608,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2016,
+        "asset": "IEF",
+        "method": "LSTM",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.42850852834523984,
+          "registered": 0.42850852834523984,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.2739264050401489,
+          "registered": 1.2739264050401489,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2017,
+        "asset": "IEF",
+        "method": "LSTM",
+        "n": 251,
+        "QLIKE": {
+          "mine": 0.5237373911607462,
+          "registered": 0.5237373911607462,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.7067883403703423,
+          "registered": 1.7067883403703423,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2018,
+        "asset": "IEF",
+        "method": "LSTM",
+        "n": 251,
+        "QLIKE": {
+          "mine": 0.5580703735981912,
+          "registered": 0.5580703735981912,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.812192302857623,
+          "registered": 1.812192302857623,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2019,
+        "asset": "IEF",
+        "method": "LSTM",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.34082312414878146,
+          "registered": 0.34082312414878146,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.0302033584068406,
+          "registered": 1.0302033584068406,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2020,
+        "asset": "IEF",
+        "method": "LSTM",
+        "n": 253,
+        "QLIKE": {
+          "mine": 0.8532122998253671,
+          "registered": 0.8532122998253671,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 2.586426966288975,
+          "registered": 2.586426966288975,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2021,
+        "asset": "IEF",
+        "method": "LSTM",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.34391976956242043,
+          "registered": 0.34391976956242043,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.9876642711396056,
+          "registered": 0.9876642711396056,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2022,
+        "asset": "IEF",
+        "method": "LSTM",
+        "n": 251,
+        "QLIKE": {
+          "mine": 0.315519773068888,
+          "registered": 0.315519773068888,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.5047679432145619,
+          "registered": 0.5047679432145619,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2023,
+        "asset": "IEF",
+        "method": "LSTM",
+        "n": 250,
+        "QLIKE": {
+          "mine": 0.24682015109557007,
+          "registered": 0.24682015109557007,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.49001533537794445,
+          "registered": 0.49001533537794445,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2024,
+        "asset": "IEF",
+        "method": "LSTM",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.28799599356644834,
+          "registered": 0.28799599356644834,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.6411386772394871,
+          "registered": 0.6411386772394871,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2025,
+        "asset": "IEF",
+        "method": "LSTM",
+        "n": 250,
+        "QLIKE": {
+          "mine": 0.25949384496756805,
+          "registered": 0.25949384496756805,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.6659055879927684,
+          "registered": 0.6659055879927684,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2026,
+        "asset": "IEF",
+        "method": "LSTM",
+        "n": 214,
+        "QLIKE": {
+          "mine": 0.25103825247168765,
+          "registered": 0.25103825247168765,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.7077137284807145,
+          "registered": 0.7077137284807145,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2013,
+        "asset": "GLD",
+        "method": "EWMA",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.9090291375734919,
+          "registered": 0.9090291375734919,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.1978379548471685,
+          "registered": 1.1978379548471685,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2014,
+        "asset": "GLD",
+        "method": "EWMA",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.4411998851550589,
+          "registered": 0.4411998851550589,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.9731501798383927,
+          "registered": 0.9731501798383927,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2015,
+        "asset": "GLD",
+        "method": "EWMA",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.3368731024460048,
+          "registered": 0.3368731024460048,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.8627357004049688,
+          "registered": 0.8627357004049688,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2016,
+        "asset": "GLD",
+        "method": "EWMA",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.4085549491295288,
+          "registered": 0.4085549491295288,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.798807604739601,
+          "registered": 0.798807604739601,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2017,
+        "asset": "GLD",
+        "method": "EWMA",
+        "n": 251,
+        "QLIKE": {
+          "mine": 0.19201809439907278,
+          "registered": 0.19201809439907278,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.43100981968068497,
+          "registered": 0.43100981968068497,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2018,
+        "asset": "GLD",
+        "method": "EWMA",
+        "n": 251,
+        "QLIKE": {
+          "mine": 0.4057393277187654,
+          "registered": 0.4057393277187654,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.0507944790551837,
+          "registered": 1.0507944790551837,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2019,
+        "asset": "GLD",
+        "method": "EWMA",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.3318738941305625,
+          "registered": 0.3318738941305625,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.7580048760384742,
+          "registered": 0.7580048760384742,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2020,
+        "asset": "GLD",
+        "method": "EWMA",
+        "n": 253,
+        "QLIKE": {
+          "mine": 0.633482625198821,
+          "registered": 0.633482625198821,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.2602283052422734,
+          "registered": 1.2602283052422734,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2021,
+        "asset": "GLD",
+        "method": "EWMA",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.4087535296432858,
+          "registered": 0.4087535296432858,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.9862689782141953,
+          "registered": 0.9862689782141953,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2022,
+        "asset": "GLD",
+        "method": "EWMA",
+        "n": 251,
+        "QLIKE": {
+          "mine": 0.3158207663131065,
+          "registered": 0.3158207663131065,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.704182709709363,
+          "registered": 0.704182709709363,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2023,
+        "asset": "GLD",
+        "method": "EWMA",
+        "n": 250,
+        "QLIKE": {
+          "mine": 0.37243132624324315,
+          "registered": 0.37243132624324315,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.7947920903364145,
+          "registered": 0.7947920903364145,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2024,
+        "asset": "GLD",
+        "method": "EWMA",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.263660210478575,
+          "registered": 0.263660210478575,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.5365631846070891,
+          "registered": 0.5365631846070891,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2025,
+        "asset": "GLD",
+        "method": "EWMA",
+        "n": 250,
+        "QLIKE": {
+          "mine": 0.4597751541587194,
+          "registered": 0.4597751541587194,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.8989078753870732,
+          "registered": 0.8989078753870732,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2026,
+        "asset": "GLD",
+        "method": "EWMA",
+        "n": 214,
+        "QLIKE": {
+          "mine": 0.4933854811631467,
+          "registered": 0.4933854811631467,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.8588095689545505,
+          "registered": 0.8588095689545505,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2013,
+        "asset": "GLD",
+        "method": "HAR-RV",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.8194049406462593,
+          "registered": 0.8194049406462593,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.2962699028623577,
+          "registered": 1.2962699028623577,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2014,
+        "asset": "GLD",
+        "method": "HAR-RV",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.4110408201652332,
+          "registered": 0.4110408201652332,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.2718208855827304,
+          "registered": 1.2718208855827304,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2015,
+        "asset": "GLD",
+        "method": "HAR-RV",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.3358366365663609,
+          "registered": 0.3358366365663609,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.0611299067798752,
+          "registered": 1.0611299067798752,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2016,
+        "asset": "GLD",
+        "method": "HAR-RV",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.3706049013854191,
+          "registered": 0.3706049013854191,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.898691526666921,
+          "registered": 0.898691526666921,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2017,
+        "asset": "GLD",
+        "method": "HAR-RV",
+        "n": 251,
+        "QLIKE": {
+          "mine": 0.3336350081466841,
+          "registered": 0.3336350081466841,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.001993354344437,
+          "registered": 1.001993354344437,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2018,
+        "asset": "GLD",
+        "method": "HAR-RV",
+        "n": 251,
+        "QLIKE": {
+          "mine": 0.4892472482592508,
+          "registered": 0.4892472482592508,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.7096308599292434,
+          "registered": 1.7096308599292434,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2019,
+        "asset": "GLD",
+        "method": "HAR-RV",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.35999064837335254,
+          "registered": 0.35999064837335254,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.109113175722858,
+          "registered": 1.109113175722858,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2020,
+        "asset": "GLD",
+        "method": "HAR-RV",
+        "n": 253,
+        "QLIKE": {
+          "mine": 0.5674245722680307,
+          "registered": 0.5674245722680307,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.2407652214474383,
+          "registered": 1.2407652214474383,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2021,
+        "asset": "GLD",
+        "method": "HAR-RV",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.402474671121701,
+          "registered": 0.402474671121701,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.1400284253509285,
+          "registered": 1.1400284253509285,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2022,
+        "asset": "GLD",
+        "method": "HAR-RV",
+        "n": 251,
+        "QLIKE": {
+          "mine": 0.29515778487726857,
+          "registered": 0.29515778487726857,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.7510894093222239,
+          "registered": 0.7510894093222239,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2023,
+        "asset": "GLD",
+        "method": "HAR-RV",
+        "n": 250,
+        "QLIKE": {
+          "mine": 0.3752982722510001,
+          "registered": 0.3752982722510001,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.9948250663177225,
+          "registered": 0.9948250663177225,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2024,
+        "asset": "GLD",
+        "method": "HAR-RV",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.24144621999135238,
+          "registered": 0.24144621999135238,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.5845977436515076,
+          "registered": 0.5845977436515076,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2025,
+        "asset": "GLD",
+        "method": "HAR-RV",
+        "n": 250,
+        "QLIKE": {
+          "mine": 0.4519243634040098,
+          "registered": 0.4519243634040098,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.809444095701942,
+          "registered": 0.809444095701942,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2026,
+        "asset": "GLD",
+        "method": "HAR-RV",
+        "n": 214,
+        "QLIKE": {
+          "mine": 0.5285118352391336,
+          "registered": 0.5285118352391336,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.7729109978362686,
+          "registered": 0.7729109978362686,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2013,
+        "asset": "GLD",
+        "method": "LSTM",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.7827420021691783,
+          "registered": 0.7827420021691783,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.049767761237382,
+          "registered": 1.049767761237382,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2014,
+        "asset": "GLD",
+        "method": "LSTM",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.4348578074295082,
+          "registered": 0.4348578074295082,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.920591051929538,
+          "registered": 0.920591051929538,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2015,
+        "asset": "GLD",
+        "method": "LSTM",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.3279858441203159,
+          "registered": 0.3279858441203159,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.8855859834463622,
+          "registered": 0.8855859834463622,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2016,
+        "asset": "GLD",
+        "method": "LSTM",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.4470303597202711,
+          "registered": 0.4470303597202711,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.8005376746694677,
+          "registered": 0.8005376746694677,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2017,
+        "asset": "GLD",
+        "method": "LSTM",
+        "n": 251,
+        "QLIKE": {
+          "mine": 0.19506067722392856,
+          "registered": 0.19506067722392856,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.43439734002485575,
+          "registered": 0.43439734002485575,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2018,
+        "asset": "GLD",
+        "method": "LSTM",
+        "n": 251,
+        "QLIKE": {
+          "mine": 0.4319698540620369,
+          "registered": 0.4319698540620369,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.9213764371299451,
+          "registered": 0.9213764371299451,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2019,
+        "asset": "GLD",
+        "method": "LSTM",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.42374122929030145,
+          "registered": 0.42374122929030145,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.7945206252741601,
+          "registered": 0.7945206252741601,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2020,
+        "asset": "GLD",
+        "method": "LSTM",
+        "n": 253,
+        "QLIKE": {
+          "mine": 0.9831273547737238,
+          "registered": 0.9831273547737238,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.2051753916876444,
+          "registered": 1.2051753916876444,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2021,
+        "asset": "GLD",
+        "method": "LSTM",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.48701249863083057,
+          "registered": 0.48701249863083057,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.886747327509892,
+          "registered": 0.886747327509892,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2022,
+        "asset": "GLD",
+        "method": "LSTM",
+        "n": 251,
+        "QLIKE": {
+          "mine": 0.4602293659830714,
+          "registered": 0.4602293659830714,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.7391877776534603,
+          "registered": 0.7391877776534603,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2023,
+        "asset": "GLD",
+        "method": "LSTM",
+        "n": 250,
+        "QLIKE": {
+          "mine": 0.4747021397654831,
+          "registered": 0.4747021397654831,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.7677899530499449,
+          "registered": 0.7677899530499449,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2024,
+        "asset": "GLD",
+        "method": "LSTM",
+        "n": 252,
+        "QLIKE": {
+          "mine": 0.462305679444974,
+          "registered": 0.462305679444974,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.6663289928493326,
+          "registered": 0.6663289928493326,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2025,
+        "asset": "GLD",
+        "method": "LSTM",
+        "n": 250,
+        "QLIKE": {
+          "mine": 1.118682978252323,
+          "registered": 1.118682978252323,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 1.0826407453665166,
+          "registered": 1.0826407453665166,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "year": 2026,
+        "asset": "GLD",
+        "method": "LSTM",
+        "n": 214,
+        "QLIKE": {
+          "mine": 1.090748751997473,
+          "registered": 1.090748751997473,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "log_MSE": {
+          "mine": 0.9513839513634277,
+          "registered": 0.9513839513634277,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      }
+    ],
+    "DM_vs_HAR": [
+      {
+        "asset": "SPY",
+        "method": "LSTM",
+        "loss": "QLIKE",
+        "z": 2.7331908209542606,
+        "mean_loss_difference": {
+          "mine": 0.09181488648739108,
+          "registered": 0.09181488648739108,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "HAC_SE": {
+          "mine": 0.033592563601298434,
+          "registered": 0.033592563601298434,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "p": {
+          "mine": 0.006272398122935109,
+          "registered": 0.006272398122935104,
+          "abs_diff": 5.204170427930421e-18,
+          "rel_diff": 8.296938947324319e-16
+        },
+        "Holm_p": {
+          "mine": 0.025089592491740437,
+          "registered": 0.025089592491740417,
+          "abs_diff": 2.0816681711721685e-17,
+          "rel_diff": 8.296938947324319e-16
+        }
+      },
+      {
+        "asset": "SPY",
+        "method": "LSTM",
+        "loss": "MSE-log-variance",
+        "z": -10.846196814817185,
+        "mean_loss_difference": {
+          "mine": -0.40951337219010464,
+          "registered": -0.40951337219010464,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "HAC_SE": {
+          "mine": 0.03775640246825145,
+          "registered": 0.03775640246825145,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "p": {
+          "mine": 2.078968752079143e-27,
+          "registered": 2.078968752079115e-27,
+          "abs_diff": 2.7981127735637947e-41,
+          "rel_diff": 1.3459138194191159e-14
+        },
+        "Holm_p": {
+          "mine": 2.2868656272870574e-26,
+          "registered": 2.2868656272870267e-26,
+          "abs_diff": 3.070749402782831e-40,
+          "rel_diff": 1.3427764911687217e-14
+        }
+      },
+      {
+        "asset": "SPY",
+        "method": "EWMA",
+        "loss": "QLIKE",
+        "z": 2.5669841593708274,
+        "mean_loss_difference": {
+          "mine": 0.06442798874062004,
+          "registered": 0.06442798874062004,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "HAC_SE": {
+          "mine": 0.025098709123476424,
+          "registered": 0.025098709123476424,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "p": {
+          "mine": 0.010258729873930002,
+          "registered": 0.010258729873930011,
+          "abs_diff": 8.673617379884035e-18,
+          "rel_diff": 8.454864770273227e-16
+        },
+        "Holm_p": {
+          "mine": 0.030776189621790007,
+          "registered": 0.03077618962179003,
+          "abs_diff": 2.42861286636753e-17,
+          "rel_diff": 7.891207118921679e-16
+        }
+      },
+      {
+        "asset": "SPY",
+        "method": "EWMA",
+        "loss": "MSE-log-variance",
+        "z": -6.0540735722399255,
+        "mean_loss_difference": {
+          "mine": -0.19644797357265747,
+          "registered": -0.19644797357265747,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "HAC_SE": {
+          "mine": 0.03244889101999703,
+          "registered": 0.03244889101999703,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "p": {
+          "mine": 1.4122805724746383e-09,
+          "registered": 1.4122805724746383e-09,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "Holm_p": {
+          "mine": 9.885964007322468e-09,
+          "registered": 9.885964007322468e-09,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "asset": "IEF",
+        "method": "LSTM",
+        "loss": "QLIKE",
+        "z": 9.132582025218444,
+        "mean_loss_difference": {
+          "mine": 0.08100087458550592,
+          "registered": 0.08100087458550592,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "HAC_SE": {
+          "mine": 0.008869438496345555,
+          "registered": 0.008869438496345555,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "p": {
+          "mine": 6.688467499083437e-20,
+          "registered": 6.68846749908336e-20,
+          "abs_diff": 7.703719777548943e-34,
+          "rel_diff": 1.1517914647271175e-14
+        },
+        "Holm_p": {
+          "mine": 6.688467499083437e-19,
+          "registered": 6.68846749908336e-19,
+          "abs_diff": 7.703719777548943e-33,
+          "rel_diff": 1.1517914647271175e-14
+        }
+      },
+      {
+        "asset": "IEF",
+        "method": "LSTM",
+        "loss": "MSE-log-variance",
+        "z": 14.856122179597957,
+        "mean_loss_difference": {
+          "mine": 0.3674717904311091,
+          "registered": 0.3674717904311091,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "HAC_SE": {
+          "mine": 0.02473537750892769,
+          "registered": 0.02473537750892769,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "p": {
+          "mine": 6.349571977103572e-50,
+          "registered": 6.349571977103809e-50,
+          "abs_diff": 2.36439636869419e-63,
+          "rel_diff": 3.7237098456715937e-14
+        },
+        "Holm_p": {
+          "mine": 7.619486372524286e-49,
+          "registered": 7.61948637252457e-49,
+          "abs_diff": 2.841073869531332e-62,
+          "rel_diff": 3.728694731676509e-14
+        }
+      },
+      {
+        "asset": "IEF",
+        "method": "EWMA",
+        "loss": "QLIKE",
+        "z": -0.37592631208138755,
+        "mean_loss_difference": {
+          "mine": -0.004349735743589233,
+          "registered": -0.004349735743589233,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "HAC_SE": {
+          "mine": 0.01157071373776976,
+          "registered": 0.01157071373776976,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "p": {
+          "mine": 0.706971678659156,
+          "registered": 0.706971678659156,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "Holm_p": {
+          "mine": 1.0,
+          "registered": 1.0,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "asset": "IEF",
+        "method": "EWMA",
+        "loss": "MSE-log-variance",
+        "z": -6.134126968626082,
+        "mean_loss_difference": {
+          "mine": -0.11244499269445093,
+          "registered": -0.11244499269445093,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "HAC_SE": {
+          "mine": 0.018331050737874815,
+          "registered": 0.01833105073787482,
+          "abs_diff": 3.469446951953614e-18,
+          "rel_diff": 1.8926612563376927e-16
+        },
+        "p": {
+          "mine": 8.562811196323745e-10,
+          "registered": 8.562811196323812e-10,
+          "abs_diff": 6.72084247699335e-24,
+          "rel_diff": 7.848873836992626e-15
+        },
+        "Holm_p": {
+          "mine": 6.850248957058996e-09,
+          "registered": 6.850248957059049e-09,
+          "abs_diff": 5.37667398159468e-23,
+          "rel_diff": 7.848873836992626e-15
+        }
+      },
+      {
+        "asset": "GLD",
+        "method": "LSTM",
+        "loss": "QLIKE",
+        "z": 4.177537810280862,
+        "mean_loss_difference": {
+          "mine": 0.14821332015137906,
+          "registered": 0.14821332015137906,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "HAC_SE": {
+          "mine": 0.03547863044749186,
+          "registered": 0.03547863044749185,
+          "abs_diff": 6.938893903907228e-18,
+          "rel_diff": 1.9557953101309102e-16
+        },
+        "p": {
+          "mine": 2.9468168959622324e-05,
+          "registered": 2.9468168959622243e-05,
+          "abs_diff": 8.131516293641283e-20,
+          "rel_diff": 2.7594236699209975e-15
+        },
+        "Holm_p": {
+          "mine": 0.00014734084479811163,
+          "registered": 0.00014734084479811122,
+          "abs_diff": 4.0657581468206416e-19,
+          "rel_diff": 2.7594236699209975e-15
+        }
+      },
+      {
+        "asset": "GLD",
+        "method": "LSTM",
+        "loss": "MSE-log-variance",
+        "z": -5.514852913796128,
+        "mean_loss_difference": {
+          "mine": -0.1850414987846091,
+          "registered": -0.1850414987846091,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "HAC_SE": {
+          "mine": 0.03355329719160841,
+          "registered": 0.03355329719160841,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "p": {
+          "mine": 3.490717726800259e-08,
+          "registered": 3.4907177268002465e-08,
+          "abs_diff": 1.257314531080602e-22,
+          "rel_diff": 3.601879697769532e-15
+        },
+        "Holm_p": {
+          "mine": 2.0944306360801554e-07,
+          "registered": 2.094430636080148e-07,
+          "abs_diff": 7.411538288475128e-22,
+          "rel_diff": 3.5386888258788385e-15
+        }
+      },
+      {
+        "asset": "GLD",
+        "method": "EWMA",
+        "loss": "QLIKE",
+        "z": -0.0179094585768487,
+        "mean_loss_difference": {
+          "mine": -0.0002220312694113231,
+          "registered": -0.0002220312694113231,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "HAC_SE": {
+          "mine": 0.012397430578852882,
+          "registered": 0.01239743057885288,
+          "abs_diff": 1.734723475976807e-18,
+          "rel_diff": 1.399260487843215e-16
+        },
+        "p": {
+          "mine": 0.9857110833718647,
+          "registered": 0.9857110833718647,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "Holm_p": {
+          "mine": 1.0,
+          "registered": 1.0,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        }
+      },
+      {
+        "asset": "GLD",
+        "method": "EWMA",
+        "loss": "MSE-log-variance",
+        "z": -8.53797750055049,
+        "mean_loss_difference": {
+          "mine": -0.18351365189871816,
+          "registered": -0.18351365189871816,
+          "abs_diff": 0.0,
+          "rel_diff": 0.0
+        },
+        "HAC_SE": {
+          "mine": 0.02149380832719295,
+          "registered": 0.021493808327192946,
+          "abs_diff": 3.469446951953614e-18,
+          "rel_diff": 1.6141611105577017e-16
+        },
+        "p": {
+          "mine": 1.3659150908170178e-17,
+          "registered": 1.3659150908170028e-17,
+          "abs_diff": 1.494521636844495e-31,
+          "rel_diff": 1.0941541292662401e-14
+        },
+        "Holm_p": {
+          "mine": 1.229323581735316e-16,
+          "registered": 1.2293235817353026e-16,
+          "abs_diff": 1.3312027775604574e-30,
+          "rel_diff": 1.0828741897892685e-14
+        }
+      }
+    ]
+  },
+  "max_abs_diff_vs_registered": {
+    "A1a_levels_vs_BLOCKED_scores": 0.0,
+    "K_levels_vs_DONE_scores": 0.0,
+    "K_primary_CI_vs_DONE": 0.0,
+    "forecast_pooled_scores": 0.0,
+    "forecast_annual_scores": 0.0,
+    "DM_tests_QLIKE": 8.673617379884035e-18,
+    "DM_tests_all_incl_Holm": 2.42861286636753e-17
+  }
+}

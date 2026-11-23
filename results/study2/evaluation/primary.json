@@ -1,0 +1,1523 @@
+{
+  "git": {
+    "head": "27dd4b00d925e288674da9b8626b2fe380f7b511",
+    "dirty": true,
+    "dirty_paths": [
+      " M .gitignore",
+      "?? docs/governance/",
+      "?? docs/plans/study2-posthoc.md",
+      "?? results/study2/evaluation/",
+      "?? scripts/study2_eval/",
+      "?? tests/study2_eval/"
+    ]
+  },
+  "design_disclosure": "A1 was designed after seeing Study 1's 2013-2026 test results. Its evidence on 2013-2026 is weaker; sealed K confirmation is the decisive test. K is cross-market transfer in historical regimes, not independent future-time evidence. Changing only sleeve C is a narrower test than replacing the whole equity universe. (PROTOCOL section 1, verbatim apart from punctuation)",
+  "variant": "A1a",
+  "label": "hard stop 4 triggered; pre-registered leak checks passed; released under D-067",
+  "status": "registered primary (D-066): A1a Transformer ensemble minus its equal three-sleeve anchor; inherited paired stationary bootstrap",
+  "hard_stop_4_record": {
+    "frozen_gate_passed": false,
+    "suspicious": {
+      "mlp-1::CEQ-placebo-percentile": 100.0,
+      "mlp-2::CEQ-placebo-percentile": 99.8,
+      "mlp-3::CEQ-placebo-percentile": 99.5,
+      "mlp-4::CEQ-placebo-percentile": 100.0,
+      "mlp::CEQ-placebo-percentile": 99.8,
+      "transformer-0::CEQ-placebo-percentile": 99.2,
+      "transformer-1::CEQ-placebo-percentile": 100.0,
+      "transformer-3::CEQ-placebo-percentile": 100.0,
+      "transformer-4::CEQ-placebo-percentile": 100.0,
+      "transformer::CEQ-placebo-percentile": 100.0
+    },
+    "reason": "hard stop 4; retain all outputs, do not continue or unseal",
+    "source": "results/study2/runs/A1a/BLOCKED.json"
+  },
+  "primary": {
+    "label": "PRIMARY: A1a Transformer 5-seed ensemble minus equal three-sleeve (1/N) anchor",
+    "delta_sharpe": -0.13131475007554638,
+    "delta_ceq": 0.0188074201658696,
+    "bootstrap": {
+      "method": "paired stationary, percentile 95%",
+      "draws": 5000,
+      "seed": 12345,
+      "lambda_": 0.5
+    },
+    "blocks": {
+      "8": {
+        "role": "registered",
+        "ci95_sharpe": [
+          -0.3734477377404284,
+          0.12148338313475547
+        ],
+        "ci95_ceq": [
+          -0.01771563067797808,
+          0.052004401818483724
+        ],
+        "p_centred_sharpe": 0.3025394921015797,
+        "p_centred_ceq": 0.29674065186962606
+      },
+      "4": {
+        "role": "sensitivity",
+        "ci95_sharpe": [
+          -0.36329824810624467,
+          0.11380041426431052
+        ],
+        "ci95_ceq": [
+          -0.019097786077433808,
+          0.05225665453965173
+        ],
+        "p_centred_sharpe": 0.276744651069786,
+        "p_centred_ceq": 0.3017396520695861
+      },
+      "13": {
+        "role": "sensitivity",
+        "ci95_sharpe": [
+          -0.3737157343401592,
+          0.12646191020840605
+        ],
+        "ci95_ceq": [
+          -0.01856207969878367,
+          0.05061211190460943
+        ],
+        "p_centred_sharpe": 0.3193361327734453,
+        "p_centred_ceq": 0.27274545090981805
+      }
+    },
+    "source": "results/study2/releases/A1a-D067/stitched.npz keys transformer::net, anchor::net, rf"
+  },
+  "primary_registered_summary": {
+    "delta_sharpe": -0.13131475007554638,
+    "delta_sharpe_ci95_block8": [
+      -0.3734477377404284,
+      0.12148338313475547
+    ],
+    "p_centred_sharpe_block8": 0.3025394921015797,
+    "delta_ceq": 0.0188074201658696,
+    "delta_ceq_ci95_block8": [
+      -0.01771563067797808,
+      0.052004401818483724
+    ],
+    "p_centred_ceq_block8": 0.29674065186962606
+  },
+  "descriptive_vs_anchor": {
+    "diagnostic_static-0 - anchor": {
+      "label": "descriptive: diagnostic_static-0 minus 1/N anchor",
+      "delta_sharpe": -0.18516305561778157,
+      "delta_ceq": 0.015814978010839212,
+      "bootstrap": {
+        "method": "paired stationary, percentile 95%",
+        "draws": 5000,
+        "seed": 12345,
+        "lambda_": 0.5
+      },
+      "blocks": {
+        "8": {
+          "role": "registered",
+          "ci95_sharpe": [
+            -0.4307114715799893,
+            0.05055373403124127
+          ],
+          "ci95_ceq": [
+            -0.023459426591083143,
+            0.053382201900458
+          ],
+          "p_centred_sharpe": 0.13557288542291543,
+          "p_centred_ceq": 0.4231153769246151
+        },
+        "4": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.42111053027087636,
+            0.04490097684565695
+          ],
+          "ci95_ceq": [
+            -0.026142705604108047,
+            0.05431584270543896
+          ],
+          "p_centred_sharpe": 0.12377524495100979,
+          "p_centred_ceq": 0.43071385722855426
+        },
+        "13": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.43767215397465054,
+            0.05705997352734987
+          ],
+          "ci95_ceq": [
+            -0.021299553071280283,
+            0.053265978355732366
+          ],
+          "p_centred_sharpe": 0.13957208558288342,
+          "p_centred_ceq": 0.40771845630873826
+        }
+      },
+      "source": "results/study2/releases/A1a-D067/stitched.npz keys diagnostic_static-0::net, anchor::net"
+    },
+    "linear - anchor": {
+      "label": "descriptive: linear minus 1/N anchor",
+      "delta_sharpe": -0.354236552742385,
+      "delta_ceq": -0.01644494514187582,
+      "bootstrap": {
+        "method": "paired stationary, percentile 95%",
+        "draws": 5000,
+        "seed": 12345,
+        "lambda_": 0.5
+      },
+      "blocks": {
+        "8": {
+          "role": "registered",
+          "ci95_sharpe": [
+            -0.6217303512233665,
+            -0.10069916745349224
+          ],
+          "ci95_ceq": [
+            -0.0447297679770331,
+            0.011171475787052094
+          ],
+          "p_centred_sharpe": 0.0065986802639472104,
+          "p_centred_ceq": 0.2553489302139572
+        },
+        "4": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.6209527519035934,
+            -0.09292767556993384
+          ],
+          "ci95_ceq": [
+            -0.04708711253345966,
+            0.012743720865465352
+          ],
+          "p_centred_sharpe": 0.011597680463907219,
+          "p_centred_ceq": 0.28634273145370925
+        },
+        "13": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.6125023646014656,
+            -0.10829283866324683
+          ],
+          "ci95_ceq": [
+            -0.04450756742162357,
+            0.009385929117912214
+          ],
+          "p_centred_sharpe": 0.0065986802639472104,
+          "p_centred_ceq": 0.22315536892621476
+        }
+      },
+      "source": "results/study2/releases/A1a-D067/stitched.npz keys linear::net, anchor::net"
+    },
+    "linear-0 - anchor": {
+      "label": "descriptive: linear-0 minus 1/N anchor",
+      "delta_sharpe": -0.35423655274238497,
+      "delta_ceq": -0.01644494514187579,
+      "bootstrap": {
+        "method": "paired stationary, percentile 95%",
+        "draws": 5000,
+        "seed": 12345,
+        "lambda_": 0.5
+      },
+      "blocks": {
+        "8": {
+          "role": "registered",
+          "ci95_sharpe": [
+            -0.6217303512233665,
+            -0.10069916745349224
+          ],
+          "ci95_ceq": [
+            -0.04472976797703309,
+            0.011171475787052108
+          ],
+          "p_centred_sharpe": 0.0065986802639472104,
+          "p_centred_ceq": 0.2553489302139572
+        },
+        "4": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.6209527519035933,
+            -0.09292767556993384
+          ],
+          "ci95_ceq": [
+            -0.04708711253345966,
+            0.012743720865465392
+          ],
+          "p_centred_sharpe": 0.011597680463907219,
+          "p_centred_ceq": 0.28634273145370925
+        },
+        "13": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.6125023646014656,
+            -0.10829283866324661
+          ],
+          "ci95_ceq": [
+            -0.04450756742162354,
+            0.009385929117912216
+          ],
+          "p_centred_sharpe": 0.0065986802639472104,
+          "p_centred_ceq": 0.22315536892621476
+        }
+      },
+      "source": "results/study2/releases/A1a-D067/stitched.npz keys linear-0::net, anchor::net"
+    },
+    "linear-1 - anchor": {
+      "label": "descriptive: linear-1 minus 1/N anchor",
+      "delta_sharpe": -0.35423655274238497,
+      "delta_ceq": -0.01644494514187579,
+      "bootstrap": {
+        "method": "paired stationary, percentile 95%",
+        "draws": 5000,
+        "seed": 12345,
+        "lambda_": 0.5
+      },
+      "blocks": {
+        "8": {
+          "role": "registered",
+          "ci95_sharpe": [
+            -0.6217303512233665,
+            -0.10069916745349224
+          ],
+          "ci95_ceq": [
+            -0.04472976797703309,
+            0.011171475787052108
+          ],
+          "p_centred_sharpe": 0.0065986802639472104,
+          "p_centred_ceq": 0.2553489302139572
+        },
+        "4": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.6209527519035933,
+            -0.09292767556993384
+          ],
+          "ci95_ceq": [
+            -0.04708711253345966,
+            0.012743720865465392
+          ],
+          "p_centred_sharpe": 0.011597680463907219,
+          "p_centred_ceq": 0.28634273145370925
+        },
+        "13": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.6125023646014656,
+            -0.10829283866324661
+          ],
+          "ci95_ceq": [
+            -0.04450756742162354,
+            0.009385929117912216
+          ],
+          "p_centred_sharpe": 0.0065986802639472104,
+          "p_centred_ceq": 0.22315536892621476
+        }
+      },
+      "source": "results/study2/releases/A1a-D067/stitched.npz keys linear-1::net, anchor::net"
+    },
+    "linear-2 - anchor": {
+      "label": "descriptive: linear-2 minus 1/N anchor",
+      "delta_sharpe": -0.35423655274238497,
+      "delta_ceq": -0.01644494514187579,
+      "bootstrap": {
+        "method": "paired stationary, percentile 95%",
+        "draws": 5000,
+        "seed": 12345,
+        "lambda_": 0.5
+      },
+      "blocks": {
+        "8": {
+          "role": "registered",
+          "ci95_sharpe": [
+            -0.6217303512233665,
+            -0.10069916745349224
+          ],
+          "ci95_ceq": [
+            -0.04472976797703309,
+            0.011171475787052108
+          ],
+          "p_centred_sharpe": 0.0065986802639472104,
+          "p_centred_ceq": 0.2553489302139572
+        },
+        "4": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.6209527519035933,
+            -0.09292767556993384
+          ],
+          "ci95_ceq": [
+            -0.04708711253345966,
+            0.012743720865465392
+          ],
+          "p_centred_sharpe": 0.011597680463907219,
+          "p_centred_ceq": 0.28634273145370925
+        },
+        "13": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.6125023646014656,
+            -0.10829283866324661
+          ],
+          "ci95_ceq": [
+            -0.04450756742162354,
+            0.009385929117912216
+          ],
+          "p_centred_sharpe": 0.0065986802639472104,
+          "p_centred_ceq": 0.22315536892621476
+        }
+      },
+      "source": "results/study2/releases/A1a-D067/stitched.npz keys linear-2::net, anchor::net"
+    },
+    "linear-3 - anchor": {
+      "label": "descriptive: linear-3 minus 1/N anchor",
+      "delta_sharpe": -0.35423655274238497,
+      "delta_ceq": -0.01644494514187579,
+      "bootstrap": {
+        "method": "paired stationary, percentile 95%",
+        "draws": 5000,
+        "seed": 12345,
+        "lambda_": 0.5
+      },
+      "blocks": {
+        "8": {
+          "role": "registered",
+          "ci95_sharpe": [
+            -0.6217303512233665,
+            -0.10069916745349224
+          ],
+          "ci95_ceq": [
+            -0.04472976797703309,
+            0.011171475787052108
+          ],
+          "p_centred_sharpe": 0.0065986802639472104,
+          "p_centred_ceq": 0.2553489302139572
+        },
+        "4": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.6209527519035933,
+            -0.09292767556993384
+          ],
+          "ci95_ceq": [
+            -0.04708711253345966,
+            0.012743720865465392
+          ],
+          "p_centred_sharpe": 0.011597680463907219,
+          "p_centred_ceq": 0.28634273145370925
+        },
+        "13": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.6125023646014656,
+            -0.10829283866324661
+          ],
+          "ci95_ceq": [
+            -0.04450756742162354,
+            0.009385929117912216
+          ],
+          "p_centred_sharpe": 0.0065986802639472104,
+          "p_centred_ceq": 0.22315536892621476
+        }
+      },
+      "source": "results/study2/releases/A1a-D067/stitched.npz keys linear-3::net, anchor::net"
+    },
+    "linear-4 - anchor": {
+      "label": "descriptive: linear-4 minus 1/N anchor",
+      "delta_sharpe": -0.35423655274238497,
+      "delta_ceq": -0.01644494514187579,
+      "bootstrap": {
+        "method": "paired stationary, percentile 95%",
+        "draws": 5000,
+        "seed": 12345,
+        "lambda_": 0.5
+      },
+      "blocks": {
+        "8": {
+          "role": "registered",
+          "ci95_sharpe": [
+            -0.6217303512233665,
+            -0.10069916745349224
+          ],
+          "ci95_ceq": [
+            -0.04472976797703309,
+            0.011171475787052108
+          ],
+          "p_centred_sharpe": 0.0065986802639472104,
+          "p_centred_ceq": 0.2553489302139572
+        },
+        "4": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.6209527519035933,
+            -0.09292767556993384
+          ],
+          "ci95_ceq": [
+            -0.04708711253345966,
+            0.012743720865465392
+          ],
+          "p_centred_sharpe": 0.011597680463907219,
+          "p_centred_ceq": 0.28634273145370925
+        },
+        "13": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.6125023646014656,
+            -0.10829283866324661
+          ],
+          "ci95_ceq": [
+            -0.04450756742162354,
+            0.009385929117912216
+          ],
+          "p_centred_sharpe": 0.0065986802639472104,
+          "p_centred_ceq": 0.22315536892621476
+        }
+      },
+      "source": "results/study2/releases/A1a-D067/stitched.npz keys linear-4::net, anchor::net"
+    },
+    "linear_flat - anchor": {
+      "label": "descriptive: linear_flat minus 1/N anchor",
+      "delta_sharpe": -0.18736648654836308,
+      "delta_ceq": 0.0027331195963711807,
+      "bootstrap": {
+        "method": "paired stationary, percentile 95%",
+        "draws": 5000,
+        "seed": 12345,
+        "lambda_": 0.5
+      },
+      "blocks": {
+        "8": {
+          "role": "registered",
+          "ci95_sharpe": [
+            -0.4368580799347199,
+            0.07188158548288803
+          ],
+          "ci95_ceq": [
+            -0.026353577694096346,
+            0.02984059507057539
+          ],
+          "p_centred_sharpe": 0.14497100579884023,
+          "p_centred_ceq": 0.8444311137772446
+        },
+        "4": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.42574079647707896,
+            0.05422839130001766
+          ],
+          "ci95_ceq": [
+            -0.027667176668466124,
+            0.030330331042798246
+          ],
+          "p_centred_sharpe": 0.1311737652469506,
+          "p_centred_ceq": 0.8602279544091181
+        },
+        "13": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.43091862163063027,
+            0.07184942947960396
+          ],
+          "ci95_ceq": [
+            -0.02540124672062379,
+            0.02758209560433421
+          ],
+          "p_centred_sharpe": 0.15876824635072986,
+          "p_centred_ceq": 0.8438312337532493
+        }
+      },
+      "source": "results/study2/releases/A1a-D067/stitched.npz keys linear_flat::net, anchor::net"
+    },
+    "linear_flat-0 - anchor": {
+      "label": "descriptive: linear_flat-0 minus 1/N anchor",
+      "delta_sharpe": -0.18736648654836308,
+      "delta_ceq": 0.0027331195963711807,
+      "bootstrap": {
+        "method": "paired stationary, percentile 95%",
+        "draws": 5000,
+        "seed": 12345,
+        "lambda_": 0.5
+      },
+      "blocks": {
+        "8": {
+          "role": "registered",
+          "ci95_sharpe": [
+            -0.4368580799347199,
+            0.07188158548288803
+          ],
+          "ci95_ceq": [
+            -0.026353577694096346,
+            0.02984059507057539
+          ],
+          "p_centred_sharpe": 0.14497100579884023,
+          "p_centred_ceq": 0.8444311137772446
+        },
+        "4": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.42574079647707896,
+            0.05422839130001766
+          ],
+          "ci95_ceq": [
+            -0.027667176668466124,
+            0.030330331042798246
+          ],
+          "p_centred_sharpe": 0.1311737652469506,
+          "p_centred_ceq": 0.8602279544091181
+        },
+        "13": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.43091862163063027,
+            0.07184942947960396
+          ],
+          "ci95_ceq": [
+            -0.02540124672062379,
+            0.02758209560433421
+          ],
+          "p_centred_sharpe": 0.15876824635072986,
+          "p_centred_ceq": 0.8438312337532493
+        }
+      },
+      "source": "results/study2/releases/A1a-D067/stitched.npz keys linear_flat-0::net, anchor::net"
+    },
+    "linear_flat-1 - anchor": {
+      "label": "descriptive: linear_flat-1 minus 1/N anchor",
+      "delta_sharpe": -0.18736648654836308,
+      "delta_ceq": 0.0027331195963711807,
+      "bootstrap": {
+        "method": "paired stationary, percentile 95%",
+        "draws": 5000,
+        "seed": 12345,
+        "lambda_": 0.5
+      },
+      "blocks": {
+        "8": {
+          "role": "registered",
+          "ci95_sharpe": [
+            -0.4368580799347199,
+            0.07188158548288803
+          ],
+          "ci95_ceq": [
+            -0.026353577694096346,
+            0.02984059507057539
+          ],
+          "p_centred_sharpe": 0.14497100579884023,
+          "p_centred_ceq": 0.8444311137772446
+        },
+        "4": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.42574079647707896,
+            0.05422839130001766
+          ],
+          "ci95_ceq": [
+            -0.027667176668466124,
+            0.030330331042798246
+          ],
+          "p_centred_sharpe": 0.1311737652469506,
+          "p_centred_ceq": 0.8602279544091181
+        },
+        "13": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.43091862163063027,
+            0.07184942947960396
+          ],
+          "ci95_ceq": [
+            -0.02540124672062379,
+            0.02758209560433421
+          ],
+          "p_centred_sharpe": 0.15876824635072986,
+          "p_centred_ceq": 0.8438312337532493
+        }
+      },
+      "source": "results/study2/releases/A1a-D067/stitched.npz keys linear_flat-1::net, anchor::net"
+    },
+    "linear_flat-2 - anchor": {
+      "label": "descriptive: linear_flat-2 minus 1/N anchor",
+      "delta_sharpe": -0.18736648654836308,
+      "delta_ceq": 0.0027331195963711807,
+      "bootstrap": {
+        "method": "paired stationary, percentile 95%",
+        "draws": 5000,
+        "seed": 12345,
+        "lambda_": 0.5
+      },
+      "blocks": {
+        "8": {
+          "role": "registered",
+          "ci95_sharpe": [
+            -0.4368580799347199,
+            0.07188158548288803
+          ],
+          "ci95_ceq": [
+            -0.026353577694096346,
+            0.02984059507057539
+          ],
+          "p_centred_sharpe": 0.14497100579884023,
+          "p_centred_ceq": 0.8444311137772446
+        },
+        "4": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.42574079647707896,
+            0.05422839130001766
+          ],
+          "ci95_ceq": [
+            -0.027667176668466124,
+            0.030330331042798246
+          ],
+          "p_centred_sharpe": 0.1311737652469506,
+          "p_centred_ceq": 0.8602279544091181
+        },
+        "13": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.43091862163063027,
+            0.07184942947960396
+          ],
+          "ci95_ceq": [
+            -0.02540124672062379,
+            0.02758209560433421
+          ],
+          "p_centred_sharpe": 0.15876824635072986,
+          "p_centred_ceq": 0.8438312337532493
+        }
+      },
+      "source": "results/study2/releases/A1a-D067/stitched.npz keys linear_flat-2::net, anchor::net"
+    },
+    "linear_flat-3 - anchor": {
+      "label": "descriptive: linear_flat-3 minus 1/N anchor",
+      "delta_sharpe": -0.18736648654836308,
+      "delta_ceq": 0.0027331195963711807,
+      "bootstrap": {
+        "method": "paired stationary, percentile 95%",
+        "draws": 5000,
+        "seed": 12345,
+        "lambda_": 0.5
+      },
+      "blocks": {
+        "8": {
+          "role": "registered",
+          "ci95_sharpe": [
+            -0.4368580799347199,
+            0.07188158548288803
+          ],
+          "ci95_ceq": [
+            -0.026353577694096346,
+            0.02984059507057539
+          ],
+          "p_centred_sharpe": 0.14497100579884023,
+          "p_centred_ceq": 0.8444311137772446
+        },
+        "4": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.42574079647707896,
+            0.05422839130001766
+          ],
+          "ci95_ceq": [
+            -0.027667176668466124,
+            0.030330331042798246
+          ],
+          "p_centred_sharpe": 0.1311737652469506,
+          "p_centred_ceq": 0.8602279544091181
+        },
+        "13": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.43091862163063027,
+            0.07184942947960396
+          ],
+          "ci95_ceq": [
+            -0.02540124672062379,
+            0.02758209560433421
+          ],
+          "p_centred_sharpe": 0.15876824635072986,
+          "p_centred_ceq": 0.8438312337532493
+        }
+      },
+      "source": "results/study2/releases/A1a-D067/stitched.npz keys linear_flat-3::net, anchor::net"
+    },
+    "linear_flat-4 - anchor": {
+      "label": "descriptive: linear_flat-4 minus 1/N anchor",
+      "delta_sharpe": -0.18736648654836308,
+      "delta_ceq": 0.0027331195963711807,
+      "bootstrap": {
+        "method": "paired stationary, percentile 95%",
+        "draws": 5000,
+        "seed": 12345,
+        "lambda_": 0.5
+      },
+      "blocks": {
+        "8": {
+          "role": "registered",
+          "ci95_sharpe": [
+            -0.4368580799347199,
+            0.07188158548288803
+          ],
+          "ci95_ceq": [
+            -0.026353577694096346,
+            0.02984059507057539
+          ],
+          "p_centred_sharpe": 0.14497100579884023,
+          "p_centred_ceq": 0.8444311137772446
+        },
+        "4": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.42574079647707896,
+            0.05422839130001766
+          ],
+          "ci95_ceq": [
+            -0.027667176668466124,
+            0.030330331042798246
+          ],
+          "p_centred_sharpe": 0.1311737652469506,
+          "p_centred_ceq": 0.8602279544091181
+        },
+        "13": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.43091862163063027,
+            0.07184942947960396
+          ],
+          "ci95_ceq": [
+            -0.02540124672062379,
+            0.02758209560433421
+          ],
+          "p_centred_sharpe": 0.15876824635072986,
+          "p_centred_ceq": 0.8438312337532493
+        }
+      },
+      "source": "results/study2/releases/A1a-D067/stitched.npz keys linear_flat-4::net, anchor::net"
+    },
+    "mlp - anchor": {
+      "label": "descriptive: mlp minus 1/N anchor",
+      "delta_sharpe": -0.14603134434772191,
+      "delta_ceq": 0.01255953173620901,
+      "bootstrap": {
+        "method": "paired stationary, percentile 95%",
+        "draws": 5000,
+        "seed": 12345,
+        "lambda_": 0.5
+      },
+      "blocks": {
+        "8": {
+          "role": "registered",
+          "ci95_sharpe": [
+            -0.3402940161729517,
+            0.04600631537488875
+          ],
+          "ci95_ceq": [
+            -0.01197780794550349,
+            0.03585056973284477
+          ],
+          "p_centred_sharpe": 0.13017396520695862,
+          "p_centred_ceq": 0.3109378124375125
+        },
+        "4": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.3323358410874886,
+            0.037222110046172395
+          ],
+          "ci95_ceq": [
+            -0.014318728232979009,
+            0.038039840849215655
+          ],
+          "p_centred_sharpe": 0.11417716456708658,
+          "p_centred_ceq": 0.34613077384523094
+        },
+        "13": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.33465704777128963,
+            0.043082512601206865
+          ],
+          "ci95_ceq": [
+            -0.010337751799516,
+            0.034682864553255845
+          ],
+          "p_centred_sharpe": 0.13637272545490903,
+          "p_centred_ceq": 0.28014397120575885
+        }
+      },
+      "source": "results/study2/releases/A1a-D067/stitched.npz keys mlp::net, anchor::net"
+    },
+    "mlp-0 - anchor": {
+      "label": "descriptive: mlp-0 minus 1/N anchor",
+      "delta_sharpe": -0.19120052916678687,
+      "delta_ceq": 0.0065895067268577495,
+      "bootstrap": {
+        "method": "paired stationary, percentile 95%",
+        "draws": 5000,
+        "seed": 12345,
+        "lambda_": 0.5
+      },
+      "blocks": {
+        "8": {
+          "role": "registered",
+          "ci95_sharpe": [
+            -0.376815123114496,
+            -0.008100437630540231
+          ],
+          "ci95_ceq": [
+            -0.017870644745805176,
+            0.02955478280588984
+          ],
+          "p_centred_sharpe": 0.04439112177564487,
+          "p_centred_ceq": 0.5930813837232554
+        },
+        "4": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.3755984364024129,
+            -0.008846776927103556
+          ],
+          "ci95_ceq": [
+            -0.02083416717758988,
+            0.0324029335801002
+          ],
+          "p_centred_sharpe": 0.041591681663667265,
+          "p_centred_ceq": 0.621875624875025
+        },
+        "13": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.3738009694789186,
+            -0.008794769565628245
+          ],
+          "ci95_ceq": [
+            -0.016481197800947443,
+            0.02861114109332252
+          ],
+          "p_centred_sharpe": 0.04099180163967207,
+          "p_centred_ceq": 0.5742851429714058
+        }
+      },
+      "source": "results/study2/releases/A1a-D067/stitched.npz keys mlp-0::net, anchor::net"
+    },
+    "mlp-1 - anchor": {
+      "label": "descriptive: mlp-1 minus 1/N anchor",
+      "delta_sharpe": -0.14147698441812118,
+      "delta_ceq": 0.015175463593305127,
+      "bootstrap": {
+        "method": "paired stationary, percentile 95%",
+        "draws": 5000,
+        "seed": 12345,
+        "lambda_": 0.5
+      },
+      "blocks": {
+        "8": {
+          "role": "registered",
+          "ci95_sharpe": [
+            -0.3462612182899215,
+            0.0655589726972911
+          ],
+          "ci95_ceq": [
+            -0.011414411473177413,
+            0.04018132250686864
+          ],
+          "p_centred_sharpe": 0.17356528694261147,
+          "p_centred_ceq": 0.2633473305338932
+        },
+        "4": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.3415161552183645,
+            0.054255046860244696
+          ],
+          "ci95_ceq": [
+            -0.014208330043531973,
+            0.042855432603478655
+          ],
+          "p_centred_sharpe": 0.15116976604679064,
+          "p_centred_ceq": 0.29314137172565485
+        },
+        "13": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.35005818201248856,
+            0.0644683087944983
+          ],
+          "ci95_ceq": [
+            -0.010393628061342964,
+            0.03930500651494313
+          ],
+          "p_centred_sharpe": 0.1811637672465507,
+          "p_centred_ceq": 0.23735252949410118
+        }
+      },
+      "source": "results/study2/releases/A1a-D067/stitched.npz keys mlp-1::net, anchor::net"
+    },
+    "mlp-2 - anchor": {
+      "label": "descriptive: mlp-2 minus 1/N anchor",
+      "delta_sharpe": -0.14530075054107827,
+      "delta_ceq": 0.012379514822403098,
+      "bootstrap": {
+        "method": "paired stationary, percentile 95%",
+        "draws": 5000,
+        "seed": 12345,
+        "lambda_": 0.5
+      },
+      "blocks": {
+        "8": {
+          "role": "registered",
+          "ci95_sharpe": [
+            -0.3332887801719661,
+            0.03655441346083579
+          ],
+          "ci95_ceq": [
+            -0.011258209874176207,
+            0.034777166771095186
+          ],
+          "p_centred_sharpe": 0.11777644471105779,
+          "p_centred_ceq": 0.3047390521895621
+        },
+        "4": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.33110707891210656,
+            0.03376874463043905
+          ],
+          "ci95_ceq": [
+            -0.013760017351687167,
+            0.03763533744621432
+          ],
+          "p_centred_sharpe": 0.11177764447110577,
+          "p_centred_ceq": 0.33813237352529496
+        },
+        "13": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.3282520843106798,
+            0.03903960913263043
+          ],
+          "ci95_ceq": [
+            -0.009849404825140483,
+            0.03449545082732479
+          ],
+          "p_centred_sharpe": 0.11977604479104179,
+          "p_centred_ceq": 0.28074385122975404
+        }
+      },
+      "source": "results/study2/releases/A1a-D067/stitched.npz keys mlp-2::net, anchor::net"
+    },
+    "mlp-3 - anchor": {
+      "label": "descriptive: mlp-3 minus 1/N anchor",
+      "delta_sharpe": -0.1632279134155532,
+      "delta_ceq": 0.010436555095607356,
+      "bootstrap": {
+        "method": "paired stationary, percentile 95%",
+        "draws": 5000,
+        "seed": 12345,
+        "lambda_": 0.5
+      },
+      "blocks": {
+        "8": {
+          "role": "registered",
+          "ci95_sharpe": [
+            -0.3789116863815161,
+            0.0591672359529789
+          ],
+          "ci95_ceq": [
+            -0.01672864233915973,
+            0.03554569578230389
+          ],
+          "p_centred_sharpe": 0.14397120575884823,
+          "p_centred_ceq": 0.44571085782843434
+        },
+        "4": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.36410388353144,
+            0.04580590010746951
+          ],
+          "ci95_ceq": [
+            -0.01908953339391711,
+            0.03743776242742737
+          ],
+          "p_centred_sharpe": 0.118376324735053,
+          "p_centred_ceq": 0.4673065386922616
+        },
+        "13": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.37182706513303826,
+            0.06487034032701874
+          ],
+          "ci95_ceq": [
+            -0.01538946722750511,
+            0.03456107087313276
+          ],
+          "p_centred_sharpe": 0.14857028594281144,
+          "p_centred_ceq": 0.41271745650869823
+        }
+      },
+      "source": "results/study2/releases/A1a-D067/stitched.npz keys mlp-3::net, anchor::net"
+    },
+    "mlp-4 - anchor": {
+      "label": "descriptive: mlp-4 minus 1/N anchor",
+      "delta_sharpe": -0.10753401469103085,
+      "delta_ceq": 0.016901808111304067,
+      "bootstrap": {
+        "method": "paired stationary, percentile 95%",
+        "draws": 5000,
+        "seed": 12345,
+        "lambda_": 0.5
+      },
+      "blocks": {
+        "8": {
+          "role": "registered",
+          "ci95_sharpe": [
+            -0.29823627496559113,
+            0.07316834107734743
+          ],
+          "ci95_ceq": [
+            -0.00616035900357583,
+            0.03953983298113449
+          ],
+          "p_centred_sharpe": 0.25774845030993804,
+          "p_centred_ceq": 0.15296940611877624
+        },
+        "4": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.2885784168201397,
+            0.06298037376516578
+          ],
+          "ci95_ceq": [
+            -0.008171348519631316,
+            0.041211362923840256
+          ],
+          "p_centred_sharpe": 0.22715456908618276,
+          "p_centred_ceq": 0.17516496700659867
+        },
+        "13": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.3003241037639576,
+            0.07916936120430558
+          ],
+          "ci95_ceq": [
+            -0.004856446457666103,
+            0.03960967893762585
+          ],
+          "p_centred_sharpe": 0.2653469306138772,
+          "p_centred_ceq": 0.14037192561487702
+        }
+      },
+      "source": "results/study2/releases/A1a-D067/stitched.npz keys mlp-4::net, anchor::net"
+    },
+    "transformer-0 - anchor": {
+      "label": "descriptive: transformer-0 minus 1/N anchor",
+      "delta_sharpe": -0.2247585993689898,
+      "delta_ceq": 0.008334683793291622,
+      "bootstrap": {
+        "method": "paired stationary, percentile 95%",
+        "draws": 5000,
+        "seed": 12345,
+        "lambda_": 0.5
+      },
+      "blocks": {
+        "8": {
+          "role": "registered",
+          "ci95_sharpe": [
+            -0.5066280679745229,
+            0.05906541072081467
+          ],
+          "ci95_ceq": [
+            -0.031262248120798856,
+            0.04774907627743823
+          ],
+          "p_centred_sharpe": 0.1239752049590082,
+          "p_centred_ceq": 0.6816636672665467
+        },
+        "4": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.5147370539803221,
+            0.06495477616729545
+          ],
+          "ci95_ceq": [
+            -0.03376665556165339,
+            0.049636472975678456
+          ],
+          "p_centred_sharpe": 0.1285742851429714,
+          "p_centred_ceq": 0.6964607078584283
+        },
+        "13": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.5020234329213139,
+            0.062227549843150744
+          ],
+          "ci95_ceq": [
+            -0.029937171964258782,
+            0.04442831435165306
+          ],
+          "p_centred_sharpe": 0.12297540491901619,
+          "p_centred_ceq": 0.6712657468506299
+        }
+      },
+      "source": "results/study2/releases/A1a-D067/stitched.npz keys transformer-0::net, anchor::net"
+    },
+    "transformer-1 - anchor": {
+      "label": "descriptive: transformer-1 minus 1/N anchor",
+      "delta_sharpe": -0.1890554837236933,
+      "delta_ceq": 0.01574036842418372,
+      "bootstrap": {
+        "method": "paired stationary, percentile 95%",
+        "draws": 5000,
+        "seed": 12345,
+        "lambda_": 0.5
+      },
+      "blocks": {
+        "8": {
+          "role": "registered",
+          "ci95_sharpe": [
+            -0.4770019241511135,
+            0.10064707983631302
+          ],
+          "ci95_ceq": [
+            -0.028170542789132027,
+            0.0558472743146132
+          ],
+          "p_centred_sharpe": 0.20415916816636673,
+          "p_centred_ceq": 0.4783043391321736
+        },
+        "4": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.45768850167249764,
+            0.07155998510656954
+          ],
+          "ci95_ceq": [
+            -0.02764249855011172,
+            0.05612603333781087
+          ],
+          "p_centred_sharpe": 0.16196760647870426,
+          "p_centred_ceq": 0.45650869826034796
+        },
+        "13": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.48413545067217983,
+            0.1279827106784854
+          ],
+          "ci95_ceq": [
+            -0.029924280333542642,
+            0.056706740067159755
+          ],
+          "p_centred_sharpe": 0.22375524895020996,
+          "p_centred_ceq": 0.47910417916416714
+        }
+      },
+      "source": "results/study2/releases/A1a-D067/stitched.npz keys transformer-1::net, anchor::net"
+    },
+    "transformer-2 - anchor": {
+      "label": "descriptive: transformer-2 minus 1/N anchor",
+      "delta_sharpe": -0.2724766361857802,
+      "delta_ceq": 0.003125121248338872,
+      "bootstrap": {
+        "method": "paired stationary, percentile 95%",
+        "draws": 5000,
+        "seed": 12345,
+        "lambda_": 0.5
+      },
+      "blocks": {
+        "8": {
+          "role": "registered",
+          "ci95_sharpe": [
+            -0.5315920606120218,
+            -0.006576843891334973
+          ],
+          "ci95_ceq": [
+            -0.03634491071503029,
+            0.04192923953598606
+          ],
+          "p_centred_sharpe": 0.04279144171165767,
+          "p_centred_ceq": 0.8884223155368927
+        },
+        "4": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.5351232720031895,
+            -0.013330280826155451
+          ],
+          "ci95_ceq": [
+            -0.041142068688710225,
+            0.0441256427473699
+          ],
+          "p_centred_sharpe": 0.04079184163167367,
+          "p_centred_ceq": 0.8844231153769246
+        },
+        "13": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.5281396156173991,
+            -0.01469924961627915
+          ],
+          "ci95_ceq": [
+            -0.03672471798114678,
+            0.03979988069519561
+          ],
+          "p_centred_sharpe": 0.03759248150369926,
+          "p_centred_ceq": 0.8784243151369726
+        }
+      },
+      "source": "results/study2/releases/A1a-D067/stitched.npz keys transformer-2::net, anchor::net"
+    },
+    "transformer-3 - anchor": {
+      "label": "descriptive: transformer-3 minus 1/N anchor",
+      "delta_sharpe": -0.05080578268201652,
+      "delta_ceq": 0.0349986317141516,
+      "bootstrap": {
+        "method": "paired stationary, percentile 95%",
+        "draws": 5000,
+        "seed": 12345,
+        "lambda_": 0.5
+      },
+      "blocks": {
+        "8": {
+          "role": "registered",
+          "ci95_sharpe": [
+            -0.30916862856646526,
+            0.20919807444284294
+          ],
+          "ci95_ceq": [
+            -0.0030317176715489538,
+            0.07052197417997869
+          ],
+          "p_centred_sharpe": 0.6982603479304139,
+          "p_centred_ceq": 0.0633873225354929
+        },
+        "4": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.30774280932098436,
+            0.21936149116682013
+          ],
+          "ci95_ceq": [
+            -0.007013144341636929,
+            0.07477363170686495
+          ],
+          "p_centred_sharpe": 0.6882623475304939,
+          "p_centred_ceq": 0.09418116376724656
+        },
+        "13": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.30044278267315305,
+            0.20115488649075258
+          ],
+          "ci95_ceq": [
+            -0.0017357481781531538,
+            0.06913140391335948
+          ],
+          "p_centred_sharpe": 0.7000599880023995,
+          "p_centred_ceq": 0.05158968206358728
+        }
+      },
+      "source": "results/study2/releases/A1a-D067/stitched.npz keys transformer-3::net, anchor::net"
+    },
+    "transformer-4 - anchor": {
+      "label": "descriptive: transformer-4 minus 1/N anchor",
+      "delta_sharpe": -0.12877824545454308,
+      "delta_ceq": 0.02249235413838463,
+      "bootstrap": {
+        "method": "paired stationary, percentile 95%",
+        "draws": 5000,
+        "seed": 12345,
+        "lambda_": 0.5
+      },
+      "blocks": {
+        "8": {
+          "role": "registered",
+          "ci95_sharpe": [
+            -0.4580541927952754,
+            0.20124392810831124
+          ],
+          "ci95_ceq": [
+            -0.0316211195134683,
+            0.06773131375480289
+          ],
+          "p_centred_sharpe": 0.4451109778044391,
+          "p_centred_ceq": 0.3795240951809638
+        },
+        "4": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.4313769686392681,
+            0.1874173635673303
+          ],
+          "ci95_ceq": [
+            -0.027779577751910114,
+            0.06855380885148468
+          ],
+          "p_centred_sharpe": 0.42091581683663265,
+          "p_centred_ceq": 0.36272745450909816
+        },
+        "13": {
+          "role": "sensitivity",
+          "ci95_sharpe": [
+            -0.4631123674540691,
+            0.2067731017832209
+          ],
+          "ci95_ceq": [
+            -0.03312541102010322,
+            0.06640956101359248
+          ],
+          "p_centred_sharpe": 0.45870825834833034,
+          "p_centred_ceq": 0.36632673465306936
+        }
+      },
+      "source": "results/study2/releases/A1a-D067/stitched.npz keys transformer-4::net, anchor::net"
+    }
+  },
+  "scores": {
+    "anchor": [
+      0.8003747767160706,
+      0.08121799784733488
+    ],
+    "diagnostic_static-0": [
+      0.615211721098289,
+      0.0970329758581741
+    ],
+    "linear": [
+      0.4461382239736856,
+      0.06477305270545906
+    ],
+    "linear-0": [
+      0.44613822397368563,
+      0.06477305270545909
+    ],
+    "linear-1": [
+      0.44613822397368563,
+      0.06477305270545909
+    ],
+    "linear-2": [
+      0.44613822397368563,
+      0.06477305270545909
+    ],
+    "linear-3": [
+      0.44613822397368563,
+      0.06477305270545909
+    ],
+    "linear-4": [
+      0.44613822397368563,
+      0.06477305270545909
+    ],
+    "linear_flat": [
+      0.6130082901677075,
+      0.08395111744370606
+    ],
+    "linear_flat-0": [
+      0.6130082901677075,
+      0.08395111744370606
+    ],
+    "linear_flat-1": [
+      0.6130082901677075,
+      0.08395111744370606
+    ],
+    "linear_flat-2": [
+      0.6130082901677075,
+      0.08395111744370606
+    ],
+    "linear_flat-3": [
+      0.6130082901677075,
+      0.08395111744370606
+    ],
+    "linear_flat-4": [
+      0.6130082901677075,
+      0.08395111744370606
+    ],
+    "mlp": [
+      0.6543434323683487,
+      0.09377752958354389
+    ],
+    "mlp-0": [
+      0.6091742475492837,
+      0.08780750457419263
+    ],
+    "mlp-1": [
+      0.6588977922979494,
+      0.09639346144064001
+    ],
+    "mlp-2": [
+      0.6550740261749923,
+      0.09359751266973798
+    ],
+    "mlp-3": [
+      0.6371468633005174,
+      0.09165455294294224
+    ],
+    "mlp-4": [
+      0.6928407620250397,
+      0.09811980595863895
+    ],
+    "transformer": [
+      0.6690600266405242,
+      0.10002541801320448
+    ],
+    "transformer-0": [
+      0.5756161773470808,
+      0.0895526816406265
+    ],
+    "transformer-1": [
+      0.6113192929923773,
+      0.0969583662715186
+    ],
+    "transformer-2": [
+      0.5278981405302904,
+      0.08434311909567375
+    ],
+    "transformer-3": [
+      0.7495689940340541,
+      0.11621662956148648
+    ],
+    "transformer-4": [
+      0.6715965312615275,
+      0.10371035198571951
+    ]
+  },
+  "checks": {
+    "ensemble_allocation_max_abs_diff_vs_mean_of_seeds": {
+      "linear": 0.0,
+      "mlp": 0.0,
+      "transformer": 0.0,
+      "linear_flat": 0.0
+    },
+    "replayed_net_max_abs_diff_vs_saved": 0.0,
+    "rf_max_abs_diff_saved_vs_finish_walk_recompute": 0.0,
+    "scores_max_abs_diff_vs_BLOCKED": 0.0
+  },
+  "withdrawn": {
+    "A1b": {
+      "status": "withdrawn: registered, not executed",
+      "reasons": {
+        "docs/study2/PROTOCOL.md (D-066 normative revision)": "A1b and dependent A1c are withdrawn: registered, not executed. Their design and all failed evidence remain historical, with no further fits.",
+        "docs/study2/DECISIONS.md (D-066 [human])": "Before freeze, using synthetic evidence only: withdraw A1b and dependent A1c, retaining both as registered, not executed.",
+        "docs/study2/DECISIONS.md (D-064 BLOCKED, cause)": "required Linear risk control fails."
+      }
+    },
+    "A1c": {
+      "status": "withdrawn: registered, not executed (dependent on A1b)",
+      "reasons": {
+        "docs/study2/PROTOCOL.md (D-066 normative revision)": "A1b and dependent A1c are withdrawn: registered, not executed. Their design and all failed evidence remain historical, with no further fits.",
+        "docs/study2/DECISIONS.md (D-066 [human])": "Before freeze, using synthetic evidence only: withdraw A1b and dependent A1c, retaining both as registered, not executed.",
+        "docs/study2/DECISIONS.md (D-064 BLOCKED, cause)": "required Linear risk control fails."
+      }
+    }
+  },
+  "inputs_sha256": {
+    "configs/protocol.yaml": "f185880f943fedd5fd583e6ded6407b745af73a7ac963a1000f7b790615133f9",
+    "configs/study2/protocol.lock": "6eb4e93f474b2ec4bac9bf52360055b48a7df5fb6c7fe71a8c309d0010a0febb",
+    "configs/study2/protocol.yaml": "1835e20790116a92967208a4a3d3c247ad72fd5572c77aeba0c12424e7699d98",
+    "docs/study2/DECISIONS.md": "17d97f5bd405709f7ea2947b61b7daf9a0baf0e10da070da1fac7664c44347a6",
+    "docs/study2/PROTOCOL.md": "16c7ea3be89376dddc3caea4d9856133dc153c936eaf0220f95fc8bf882cb83b",
+    "docs/study2/audit-claude.md": "dac06360327528cbf5933a21df9439e00947d15d3649fca96bef71f69de3878c",
+    "results/study2/releases/A1a-D067/hashes.json": "bbb212e5e6272939db3a650ecbd0d861e7821ebdd2d12a2b0525a771338e07a9",
+    "results/study2/releases/A1a-D067/stitched.npz": "3285c9250fffe15b04008f96ff3e15a6f9f990811d8be4412069f19a45f34893",
+    "results/study2/releases/A1a-D067/summary.json": "1e19e54d7a987a27156b98e7a6d170ff780735e6098b56948e0a3967373d9c69",
+    "results/study2/runs/A1a/BLOCKED.json": "5a3344262f6429fa13f0495d4fdd77784866c5422f4f336d2bb00f3d2eecf76a"
+  }
+}
