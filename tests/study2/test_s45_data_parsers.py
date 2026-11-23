@@ -141,7 +141,7 @@ def test_french_acquire_three_attempts_then_hard_stop(tmp_path):
     assert not (tmp_path / "data/study4/french49m").exists()
 
 
-def test_compound_daily_and_rounding_bound():
+def test_compound_daily_excludes_incomplete_month():
     days = pd.to_datetime(["1926-07-01", "1926-07-02", "1926-08-02"])
     daily = pd.DataFrame({"A": [0.01, 0.02, np.nan], "B": [0.0, 0.0, 0.03]}, index=days)
     compounded, counts = french.compound_daily(daily)
@@ -149,7 +149,68 @@ def test_compound_daily_and_rounding_bound():
     assert math.isnan(compounded.loc["1926-08-31", "A"])
     assert compounded.loc["1926-08-31", "B"] == pytest.approx(0.03, abs=1e-12)
     assert counts.loc["1926-07-31", "A"] == 2
-    assert french.rounding_bound(pd.Series([21])).iloc[0] == pytest.approx(22 * 0.5e-4 * 1.1)
+
+
+def test_rounding_audit_counts_only_available_pairs_and_all_rounded_fields():
+    daily = pd.DataFrame(
+        {"Mkt": [0.0, np.nan, 0.0, 0.0, 0.0]},
+        index=pd.date_range("1926-07-01", periods=5, freq="MS"),
+    )
+    monthly = pd.DataFrame(
+        {"Mkt": [0.00015, 0.0, 0.001, np.nan, -0.0001]},
+        index=pd.date_range("1926-07-31", periods=5, freq="ME"),
+    )
+    single = french.difference_stats(monthly, daily)
+    double = french.difference_stats(monthly, daily, rounded_fields=2)
+    assert double["compared_cells"] == 3
+    assert double["cells_unavailable"] == 2
+    assert double["cells_monthly_only"] == double["cells_daily_only"] == 1
+    assert double["monthly_only_months_by_column"] == {"Mkt": ["1926-08"]}
+    assert single["cells_beyond_rounding_bound"] == single["cells_beyond_approximate_bound"] == 2
+    assert double["cells_beyond_rounding_bound"] == double["cells_beyond_approximate_bound"] == 1
+    assert double["share_beyond_rounding_bound_by_period"]["1926-1974"] == 1 / 3
+    assert double["share_beyond_approximate_bound"] == 1 / 3
+
+
+def test_feature_windows_and_target_split_counts():
+    dates = pd.date_range("1926-07-31", periods=64, freq="ME")
+    monthly = pd.DataFrame(0.01, index=dates, columns=["A", "B"])
+    monthly.loc["1931-08-31", "A"] = np.nan
+    complete_daily = pd.DataFrame(True, index=dates, columns=monthly.columns)
+    complete_daily.loc["1930-07-31", "B"] = False
+
+    windows = french.feature_windows(monthly.notna(), complete_daily)
+    momentum = windows["mom_12_2_monthly"]
+    assert not momentum.loc["1927-06-30", "A"]
+    assert momentum.loc["1927-07-31", "A"]
+    assert momentum.loc["1931-08-31", "A"] and momentum.loc["1931-09-30", "A"]
+    assert not momentum.loc["1931-10-31", "A"]
+    decisions = french.decision_eligibility(windows)
+    assert decisions.loc["1931-05-31"].tolist() == [False, False]
+    assert decisions.loc["1931-06-30"].tolist() == [True, False]
+    assert decisions.loc["1931-07-31"].tolist() == [True, True]
+
+    targets = french.target_eligibility(decisions, monthly)
+    assert targets.loc["1931-07-31"].tolist() == [True, False]
+    assert targets.loc["1931-08-31"].tolist() == [False, True]
+    periods = {"train": ("1931-07", "1931-08"), "validation": ("1931-09", "1931-09")}
+    counts = french.period_counts(targets, periods)
+    assert counts == {
+        "train": dict(
+            target_months=2,
+            target_months_with_any_industry=2,
+            industry_months=2,
+            min_industries=1,
+            max_industries=1,
+        ),
+        "validation": dict(
+            target_months=1,
+            target_months_with_any_industry=1,
+            industry_months=1,
+            min_industries=1,
+            max_industries=1,
+        ),
+    }
 
 
 def workbook(rows: list[list[str]]) -> bytes:

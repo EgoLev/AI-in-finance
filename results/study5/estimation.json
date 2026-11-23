@@ -1,10 +1,10 @@
 {
   "study": "study5",
   "purpose": "GBM/Heston simulator parameters for deep hedging; development data only",
-  "created_utc": "2026-11-23T18:24:38.857431+00:00",
+  "created_utc": "2026-11-23T18:49:13.286857+00:00",
   "script": "scripts/study45_data/estimate_sim_params.py",
   "git": {
-    "head": "0cd0e579605c1281c30f5d23ced7b1ba22756b56",
+    "head": "cfce924c67006792c6d4178f1530728f3da99387",
     "dirty": true
   },
   "inputs": {
@@ -71,7 +71,7 @@
       ]
     },
     "extreme_return_threshold": 0.1,
-    "measure": "simulate under a martingale: zero drift, r = 0, no dividends; no variance risk premium (lambda = 0); VIX^2 (risk-neutral) used as physical variance proxy, premium ignored"
+    "measure": "simulate under a martingale: zero drift, zero rates, zero dividends, and zero variance risk premium (lambda = 0). Use VIX^2 (forward implied variance) as a proxy for latent spot variance."
   },
   "cutoff": "2012-12-31",
   "cutoff_assertion": {
@@ -145,6 +145,7 @@
         "seed": 12345,
         "draws": 1000,
         "mean_block_length": 20,
+        "kappa_theta_interval_condition": "kappa > 0",
         "draws_with_nonpositive_kappa_excluded_for_kappa_theta": 64,
         "sigma_hist": {
           "sd": 0.02668354332994363,
@@ -152,9 +153,9 @@
           "p97_5": 0.27731604579512154
         },
         "sigma_vix": {
-          "sd": 0.0133404012429869,
-          "p2_5": 0.19157407790351338,
-          "p97_5": 0.2417318972872929
+          "sd": 0.013357437630884254,
+          "p2_5": 0.19010700662350452,
+          "p97_5": 0.24456515620658484
         },
         "kappa": {
           "sd": 1.513354365813515,
@@ -180,6 +181,11 @@
           "sd": 0.008650435007248925,
           "p2_5": 0.042609854632050935,
           "p97_5": 0.07589389654027423
+        },
+        "kappa_unconditional": {
+          "sd": 1.750461733131381,
+          "p2_5": -0.9307153189271427,
+          "p97_5": 5.9122792780786275
         }
       }
     },
@@ -242,8 +248,8 @@
           "skewness": 2.822283927352219,
           "excess_kurtosis": 28.097821539247327,
           "jarque_bera": 47193.328623874266,
-          "lag1_autocorr": -0.12530568697215347,
-          "lag1_autocorr_squared": 0.25684317452300365
+          "lag1_autocorr": -0.12520880069131415,
+          "lag1_autocorr_squared": 0.25683039039051103
         },
         "corr_raw_dv_vs_return": -0.768703569735151,
         "mean_vix_squared_variance": 0.03522792831712966,
@@ -256,6 +262,7 @@
         "seed": 12345,
         "draws": 1000,
         "mean_block_length": 20,
+        "kappa_theta_interval_condition": "kappa > 0",
         "draws_with_nonpositive_kappa_excluded_for_kappa_theta": 8,
         "sigma_hist": {
           "sd": 0.01353353719595678,
@@ -263,9 +270,9 @@
           "p97_5": 0.1814815022577197
         },
         "sigma_vix": {
-          "sd": 0.009754758507543529,
-          "p2_5": 0.1580718309606133,
-          "p97_5": 0.19694692869960959
+          "sd": 0.009480529659992609,
+          "p2_5": 0.15732771164934156,
+          "p97_5": 0.19367646069426542
         },
         "kappa": {
           "sd": 1.931526682211602,
@@ -291,6 +298,11 @@
           "sd": 0.004355746911306028,
           "p2_5": 0.02747336849380818,
           "p97_5": 0.04440603612830304
+        },
+        "kappa_unconditional": {
+          "sd": 1.990393401276523,
+          "p2_5": 1.1722009341795359,
+          "p97_5": 9.237769689344383
         }
       }
     },
@@ -359,6 +371,7 @@
         "seed": 12345,
         "draws": 1000,
         "mean_block_length": 20,
+        "kappa_theta_interval_condition": "kappa > 0",
         "draws_with_nonpositive_kappa_excluded_for_kappa_theta": 112,
         "sigma_hist": {
           "sd": 0.05858983944420681,
@@ -366,9 +379,9 @@
           "p97_5": 0.4525400329999097
         },
         "sigma_vix": {
-          "sd": 0.030912213082259003,
-          "p2_5": 0.2671176235145993,
-          "p97_5": 0.3841378473715177
+          "sd": 0.031162432937808834,
+          "p2_5": 0.2612914947519208,
+          "p97_5": 0.3865236331779178
         },
         "kappa": {
           "sd": 2.880418732840688,
@@ -394,6 +407,11 @@
           "sd": 0.024948330292412682,
           "p2_5": 0.07838749810224928,
           "p97_5": 0.17326180148360154
+        },
+        "kappa_unconditional": {
+          "sd": 3.495490905816284,
+          "p2_5": -2.727852595729302,
+          "p97_5": 11.179116769281046
         }
       }
     }

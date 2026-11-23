@@ -1,8 +1,9 @@
 # Study 4 data audit: Welch-Goyal macro predictors (+ FRED secondary extension)
 
 Stage 1, agent A1. Scope is acquisition, format, units, missing codes, dates and
-consistency. No model was trained and no predictive statistic was computed. Numbers come
-from `scripts/study45_data/acquire_macro.py audit` (run 2026-11-23).
+consistency. No model was trained and no predictive statistic was computed. The snapshot
+checks use `scripts/study45_data/acquire_macro.py audit` (run 2026-11-23) and the coverage
+calculation below.
 
 ## Primary source: Goyal "Updated data" workbook
 
@@ -41,8 +42,7 @@ Derived series, same dating as their inputs (Goyal and Welch 2008 definitions):
 
 ### First / last month and missing counts (Monthly sheet)
 
-There are no internal gaps. "NaN cells" counts all `NaN` cells in 1871-01..2025-12,
-i.e. the leading months before each series starts.
+There are no internal gaps. "NaN cells" counts all `NaN` cells in 1871-01..2025-12.
 
 | variable | first | last | NaN cells | | variable | first | last | NaN cells |
 |---|---|---|---|---|---|---|---|---|
@@ -57,20 +57,21 @@ i.e. the leading months before each series starts.
 | ntis | 1926-12 | 2025-12 | 671 | | dp / ep | 1871-01 | 2025-12 | 0 |
 | tms | 1920-01 | 2025-12 | 588 | | dfy | 1919-01 | 2025-12 | 576 |
 
-`csp` ends in 2002-12 and cannot be used in the validation-to-test design.
+`csp` has 796 leading missing months and 276 trailing missing months after 2002-12.
+It cannot be used in the validation-to-test design.
 
 ### End of data: the critical gap
 
 - **Goyal Monthly last month: 2025-12. French last month: 2026-09. Gap: 9 months
   (2026-01 .. 2026-09) without any Goyal value.**
-- With a one-month usage lag, the last decision month with all GKX-8 macro variables is
-  2026-01, which uses values dated 2025-12. The last forecastable target month is
-  **2026-02**. With macro data, a Goyal-only test therefore covers target months
+- Under the proposed lags, the last decision month with all nine macro inputs, including
+  `infl`, is 2026-01. The lag-one inputs use values dated 2025-12. The last forecastable
+  target month is **2026-02**. With macro data, a Goyal-only test therefore covers target months
   1990-01..2026-02 (434 months). Covering 2026-03..2026-09 (7 more target months) would need
   macro values dated 2026-01..2026-08.
 - FRED (below) can extend only `tbl`, `AAA`, `BAA`, `lty` (GS10) and `infl`, through
   2026-10. It **cannot** extend `D12`, `E12`, `b/m`, `ntis` or `svar` (dp, ep, bm, ntis,
-  svar). The full GKX-8 set therefore cannot be extended past 2025-12 from the authorized
+  svar). The full macro set therefore cannot be extended past 2025-12 from the authorized
   sources. This is a design decision for the caller; nothing was merged.
 
 ## Secondary source: FRED (extension / cross-check only; NOT merged)
@@ -104,14 +105,15 @@ month; each check also shows that the dating is aligned.
 | tbl vs TB3MS | 1934-01..2025-12 | **0 (exact)** | 7 bp |
 | AAA vs AAA | 1919-01..2025-12 | **0 (exact)** | 6 bp |
 | BAA vs BAA | 1919-01..2025-12 | **0 (exact)** | 8 bp |
-| lty vs GS10 | 1953-04..2025-12 | 145 bp (median 26 bp); **exact since 2022-01** | 28 bp |
+| lty vs GS10 | 1953-04..2025-12 | 145 bp (median 26 bp over full overlap, 28 bp before 2022); **exact since 2022-01** | 28 bp |
 | infl vs CPIAUCNS % change | 1913-02..2025-12 | **0 (exact)** where FRED has both months | 26 bp |
 | infl vs CPIAUCSL % change | 1947-02..2025-12 | 80 bp (median 12 bp), corr 0.88 | 19 bp |
 
 Consequences:
 - Goyal `tbl`, `AAA` and `BAA` are FRED TB3MS/AAA/BAA. FRED extends them consistently.
 - `lty` is Ibbotson's long-term government yield until 2021 and GS10 from 2022. **The
-  definition breaks inside the test period** (median level difference 26 bp before 2022).
+  definition breaks inside the test period** (median absolute difference 28 bp before 2022,
+  26 bp over the full overlap).
   `tms` inherits the break. `ltr` and `corpr` switch to Bloomberg indices in 2022
   (homepage note), a second break.
 - `infl` is CPI-U NSA, **dated by CPI reference month**: the workbook does not pre-lag it.
@@ -175,22 +177,27 @@ At decision month end t, "lag k" means the value dated t-k (`lag_months` in
 | csp | cross-sectional beta premium | ends 2002-12 | not usable | - |
 | CRSP_SPvw(x) | S&P 500 return over m | end of m | 1 | high |
 
-**Proposed rule (conservative, for the Study 4 protocol):**
+**Proposed conservative [auto] rule for the ex-post workbook**
+
 - Every macro variable used at decision month end t is dated at most t-1, as in Gu-Kelly-Xiu.
-- Inflation uses t-2.
+- Inflation uses t-2. This deviates from the human brief's one-month inflation lag.
+  The choice between one and two months is open for human review.
 - dp uses t-4 and ep uses t-6. These accounting-based variables come from quarterly
   interpolated earnings and dividends.
 - b/m keeps t-1, because its construction already lags book value.
 
-The first decision month at which GKX-8 is complete is 1927-01 (ntis starts 1926-12). It
-does not bind; French features start 1931-06/07. The last decision month is 2026-01, from
-the lag-1 variables dated 2025-12.
+For the coverage check, join the raw and derived Goyal panels, select GKX-8 plus `infl`,
+and reindex through the last French month before shifting by the proposed lags. The first
+complete decision month is 1927-01 (`ntis` starts 1926-12). The last is 2026-01, when the
+lag-one variables use 2025-12 values and inflation uses 2025-11. The coverage dates are the
+same with a one-month inflation lag. French features first become available for decision
+month 1931-06 and target month 1931-07.
 
 **Uncertainty and limitations.**
-- The workbook is a current, ex-post vintage, not real-time. Earnings, dividends and
-  book values can be restated, and the series contain the interpolation look-ahead
-  described above. Lags reduce this problem but cannot remove the revision effect.
-- The dp and ep lags of 4 and 6 months are judgment calls from the documented
-  construction. They are not published release dates.
+- The proposed design uses lagged ex-post data and lacks point-in-time vintages. The
+  workbook has no release-date history for D12, E12, book values or `ntis`. The lags are
+  conservative assumptions based on documented construction and typical publication
+  timing. Restatements and interpolation can still affect the values available in this
+  vintage.
 - FRED data are also current-vintage.
 - The lty/tms and ltr/corpr definitions break in 2022.

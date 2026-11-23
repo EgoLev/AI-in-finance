@@ -39,6 +39,7 @@ SOURCES = {
     "factorsm": ("F-F_Research_Data_Factors_CSV.zip", None, 4),
 }
 MISSING_CODES = (-99.99, -999.0)
+HALF_ROUNDING_UNIT = 0.5e-4  # Two decimals in percent, expressed in decimal returns.
 
 
 def _is_month_key(line: str) -> bool:
@@ -198,32 +199,38 @@ def compound_daily(daily: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     return compounded, daily.notna().groupby(key).sum()
 
 
-def rounding_bound(day_counts: pd.Series) -> pd.Series:
-    """First-order worst-case rounding error of a monthly-vs-compounded-daily comparison.
-
-    French files print percent with two decimals, so each printed value is within 0.5 bp
-    of the unrounded one; n daily values plus one monthly value give at most (n + 1) * 0.5 bp
-    (plus a negligible cross term), returned in decimal units with a 10% allowance.
-    """
-    return (day_counts + 1) * 0.5e-4 * 1.1
-
-
 def difference_stats(
-    monthly: pd.DataFrame, compounded: pd.DataFrame, day_counts: pd.DataFrame
+    monthly: pd.DataFrame, daily: pd.DataFrame, *, rounded_fields: int = 1
 ) -> dict[str, Any]:
-    """Audit statistics of |monthly - compounded daily| on common non-missing cells."""
+    """Compare reported monthly returns with daily returns from the same calendar month.
+
+    Each rounded field contributes up to half a rounding unit per observation on both
+    sides. Use endpoint products for the daily interval (gross returns are positive).
+    """
+    daily = daily.loc[:, list(monthly.columns)]
+    compounded, day_counts = compound_daily(daily)
+    half_width = rounded_fields * HALF_ROUNDING_UNIT
     common = monthly.index.intersection(compounded.index)
     m = monthly.loc[common]
-    c = compounded.loc[common, list(monthly.columns)]
-    diff = (m - c).abs()
+    c = compounded.loc[common]
     both = m.notna() & c.notna()
-    stacked = diff.where(both).stack()
+    diff = (m - c).abs().where(both)
+    stacked = diff.stack().dropna()
     worst = stacked.sort_values(ascending=False).head(10)
-    per_col = diff.where(both).max()
-    only_monthly = int((m.notna() & c.isna()).to_numpy().sum())
+    per_col = diff.max()
+    only_monthly = m.notna() & c.isna()
     only_daily = int((m.isna() & c.notna()).to_numpy().sum())
-    bound = day_counts.loc[common, list(monthly.columns)].apply(rounding_bound)
-    beyond = (diff > bound).where(both).stack().astype(bool)
+    # Retain the original first-order approximation as a comparison with the exact envelope.
+    approximate_bound = (day_counts.loc[common] + 1) * half_width * 1.1
+    beyond_approximate = (diff > approximate_bound).stack().loc[stacked.index]
+    lower, _ = compound_daily(daily - half_width)
+    upper, _ = compound_daily(daily + half_width)
+    # Keep touching endpoints inside the envelope despite floating-point roundoff.
+    tolerance = 1e-12
+    outside = ((m + half_width + tolerance) < lower.loc[common]) | (
+        (m - half_width - tolerance) > upper.loc[common]
+    )
+    beyond = outside.stack().loc[stacked.index]
     years = stacked.index.get_level_values(0).year
     periods = {
         "1926-1974": (years <= 1974),
@@ -233,7 +240,13 @@ def difference_stats(
     return dict(
         common_months=len(common),
         compared_cells=len(stacked),
-        cells_monthly_only=only_monthly,
+        cells_unavailable=int(both.size - len(stacked)),
+        cells_monthly_only=int(only_monthly.to_numpy().sum()),
+        monthly_only_months_by_column={
+            col: only_monthly.index[only_monthly[col]].strftime("%Y-%m").tolist()
+            for col in only_monthly
+            if only_monthly[col].any()
+        },
         cells_daily_only=only_daily,
         median_abs_diff=float(stacked.median()),
         mean_abs_diff=float(stacked.mean()),
@@ -242,11 +255,16 @@ def difference_stats(
         share_gt_10bp=float((stacked > 1e-3).mean()),
         share_beyond_rounding_bound=float(beyond.mean()),
         cells_beyond_rounding_bound=int(beyond.sum()),
+        share_beyond_approximate_bound=float(beyond_approximate.mean()),
+        cells_beyond_approximate_bound=int(beyond_approximate.sum()),
         share_gt_10bp_by_period={
             k: float((stacked[mask] > 1e-3).mean()) for k, mask in periods.items()
         },
         share_beyond_rounding_bound_by_period={
             k: float(beyond[mask].mean()) for k, mask in periods.items()
+        },
+        share_beyond_approximate_bound_by_period={
+            k: float(beyond_approximate[mask].mean()) for k, mask in periods.items()
         },
         median_abs_diff_by_period={k: float(stacked[mask].median()) for k, mask in periods.items()},
         max_abs_diff_by_column={k: float(v) for k, v in per_col.items()},
@@ -265,16 +283,44 @@ def full_window(available: pd.DataFrame, window: int) -> pd.DataFrame:
     return available.astype(int).rolling(window).sum() == window
 
 
+def feature_windows(avail_m: pd.DataFrame, avail_d: pd.DataFrame) -> dict[str, pd.DataFrame]:
+    """Availability as of decision month end t. Inputs share a gap-free month-end index."""
+    return dict(
+        beta60_monthly=full_window(avail_m, 60),
+        mom_12_2_monthly=full_window(avail_m, 11).shift(2, fill_value=False),
+        vol12_daily=full_window(avail_d, 12),
+        ivol_daily_1m=avail_d,
+        maxret_daily_1m=avail_d,
+    )
+
+
+def decision_eligibility(windows: dict[str, pd.DataFrame]) -> pd.DataFrame:
+    """Require every feature window at the same decision month end."""
+    masks = iter(windows.values())
+    ready = next(masks)
+    for mask in masks:
+        ready = ready & mask
+    return ready
+
+
+def target_eligibility(features_ready: pd.DataFrame, returns: pd.DataFrame) -> pd.DataFrame:
+    """A return in month m is usable only with features ready at the close of month m-1."""
+    prior_decisions = features_ready.shift(freq=pd.offsets.MonthEnd())
+    prior_decisions = prior_decisions.reindex(
+        index=returns.index, columns=returns.columns, fill_value=False
+    )
+    return prior_decisions & returns.notna()
+
+
 def period_counts(
-    features_ready: pd.DataFrame, returns: pd.DataFrame, periods: dict[str, tuple[str, str]]
+    targets_ready: pd.DataFrame, periods: dict[str, tuple[str, str]]
 ) -> dict[str, dict[str, int]]:
     """Count target months and industry-months per period.
 
     A target month m counts an industry iff its features are ready at decision month end
     m-1 and its return in month m is present. Periods are inclusive YYYY-MM target months.
     """
-    usable = features_ready.shift(1, fill_value=False).astype(bool) & returns.notna()
-    per_month = usable.sum(axis=1)
+    per_month = targets_ready.sum(axis=1)
     out = {}
     for name, (start, end) in periods.items():
         window = per_month.loc[pd.Timestamp(start) : pd.Timestamp(end) + pd.offsets.MonthEnd(0)]
@@ -296,14 +342,14 @@ def audit(root: Path, test_ends: tuple[str, ...] = ("2026-02", "2026-09")) -> di
     fac_m = pd.read_parquet(monthly_dir / "factorsm.parquet")
     ind_d = pd.read_parquet(daily_dir / "industry49.parquet")
     fac_d = pd.read_parquet(daily_dir / "market.parquet")
-    ind_c, day_counts = compound_daily(ind_d)
     mkt_m = pd.DataFrame({"Mkt": fac_m["Mkt-RF"] + fac_m["RF"], "RF": fac_m["RF"]})
-    mkt_c, mkt_days = compound_daily(
-        pd.DataFrame({"Mkt": fac_d["Mkt-RF"] + fac_d["RF"], "RF": fac_d["RF"]})
-    )
+    mkt_d = pd.DataFrame({"Mkt": fac_d["Mkt-RF"] + fac_d["RF"], "RF": fac_d["RF"]})
     out: dict[str, Any] = dict(
-        industry=difference_stats(ind_m, ind_c, day_counts),
-        market_rf=difference_stats(mkt_m, mkt_c, mkt_days),
+        industry=difference_stats(ind_m, ind_d),
+        market_rf={
+            "Mkt": difference_stats(mkt_m[["Mkt"]], mkt_d, rounded_fields=2),
+            "RF": difference_stats(mkt_m[["RF"]], mkt_d),
+        },
         columns_equal=list(ind_m.columns) == list(ind_d.columns),
         monthly_range=[ind_m.index.min().strftime("%Y-%m"), ind_m.index.max().strftime("%Y-%m")],
         daily_range=[ind_d.index.min().date().isoformat(), ind_d.index.max().date().isoformat()],
@@ -312,7 +358,8 @@ def audit(root: Path, test_ends: tuple[str, ...] = ("2026-02", "2026-09")) -> di
     )
     # Availability per industry: monthly return present / every trading day present.
     avail_m = ind_m.notna()
-    avail_d = (day_counts.reindex(ind_m.index) > 0) & ind_c.reindex(ind_m.index).notna()
+    daily_months = ind_d.index + pd.offsets.MonthEnd(0)
+    avail_d = ind_d.notna().groupby(daily_months).all().reindex(ind_m.index, fill_value=False)
     first_return = {c: ind_m[c].first_valid_index() for c in ind_m.columns}
     out["industries_starting_after_first_month"] = {
         c: d.strftime("%Y-%m") for c, d in first_return.items() if d != ind_m.index[0]
@@ -325,26 +372,21 @@ def audit(root: Path, test_ends: tuple[str, ...] = ("2026-02", "2026-09")) -> di
             if len(missing):
                 gap_months[label][c] = [d.strftime("%Y-%m") for d in missing.index]
     out["internal_gap_months_after_first_return"] = gap_months
-    # Feature windows at decision month end t, inclusive window t-L+1..t. Market (for beta
-    # and idiosyncratic volatility) has no missing month or day, so only industries bind.
-    windows = dict(
-        beta60_monthly=full_window(avail_m, 60),
-        mom_12_2_monthly=full_window(avail_m, 12),
-        vol12_daily=full_window(avail_d, 12),
-        ivol_daily_1m=full_window(avail_d, 1),
-        maxret_daily_1m=full_window(avail_d, 1),
-    )
-    all_ready = pd.DataFrame(True, index=ind_m.index, columns=ind_m.columns)
+    # The market inputs have no missing month or day, so only industries bind.
+    windows = feature_windows(avail_m, avail_d)
+    features_ready = decision_eligibility(windows)
+    targets_ready = target_eligibility(features_ready, ind_m)
     earliest, latest = {}, {}
     for feature, ready in windows.items():
-        all_ready &= ready
         firsts = [ready[c][ready[c]].index.min() for c in ind_m.columns]
         earliest[feature] = min(firsts).strftime("%Y-%m")
         latest[feature] = max(firsts).strftime("%Y-%m")
     out["first_month_by_feature_earliest_industry"] = earliest
     out["first_month_by_feature_latest_industry"] = latest
-    count = all_ready.sum(axis=1)
-    out["first_month_any_industry_all_features"] = count[count > 0].index[0].strftime("%Y-%m")
+    count = features_ready.sum(axis=1)
+    first_decision = count[count > 0].index[0]
+    out["first_month_any_industry_all_features"] = first_decision.strftime("%Y-%m")
+    out["industries_at_first_decision_month"] = int(count.loc[first_decision])
     out["first_month_all49_all_features"] = (
         count[count == 49].index[0].strftime("%Y-%m") if (count == 49).any() else "never"
     )
@@ -356,13 +398,19 @@ def audit(root: Path, test_ends: tuple[str, ...] = ("2026-02", "2026-09")) -> di
     out["industries_with_all_features_by_year_minmax"] = {
         int(y): [int(r["min"]), int(r["max"])] for y, r in by_year.iterrows() if y <= 1976
     }
-    full_years = [int(y) for y, r in by_year.iterrows() if int(r["min"]) > 0]
-    out["first_calendar_year_all_12_months_any_industry"] = full_years[0]
-    first_year = full_years[0]
+    decision_years = count.gt(0).groupby(count.index.year).sum()
+    out["first_calendar_year_all_12_months_any_industry"] = int(
+        decision_years[decision_years == 12].index[0]
+    )
+    target_count = targets_ready.sum(axis=1)
+    first_target = target_count[target_count > 0].index[0]
+    out["first_target_month_any_industry"] = first_target.strftime("%Y-%m")
+    target_years = target_count.gt(0).groupby(target_count.index.year).sum()
+    first_year = int(target_years[target_years == 12].index[0])
     periods = {"train": (f"{first_year}-01", "1974-12"), "validation": ("1975-01", "1989-12")}
     periods.update({f"test_to_{e}": ("1990-01", e) for e in test_ends})
     out["first_full_target_year"] = first_year
-    out["period_counts_by_target_month"] = period_counts(all_ready, ind_m, periods)
+    out["period_counts_by_target_month"] = period_counts(targets_ready, periods)
     out["all_ready_counts_by_month"] = count
     return out
 

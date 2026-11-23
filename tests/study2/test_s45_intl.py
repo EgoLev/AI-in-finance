@@ -195,7 +195,8 @@ def test_download_hard_stop_after_three_attempts_with_backoff() -> None:
     assert waits == [1.0, 2.0]
 
 
-def test_committed_listing_report_hash_and_conclusion() -> None:
+def test_committed_listing_artifact_checksum_and_internal_counts() -> None:
+    """Check consistency of the saved artifact from the captured index."""
     module = load()
     report = json.loads((ROOT / module.REPORT).read_text("utf-8"))
     recomputed = module.canonical_sha256(

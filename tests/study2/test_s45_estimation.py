@@ -131,7 +131,8 @@ def test_poisoning_after_cutoff_leaves_every_estimate_bit_identical(tmp_path):
     shifted.loc[pd.Timestamp("2012-12-31"), "Close"] *= 1.5
     shifted.to_parquet(moved / "VIX.parquet")
     changed = est.estimate(moved / "SPY.parquet", moved / "VIX.parquet", DRAWS)
-    assert json.dumps(changed, sort_keys=True) != reference
+    baseline_kappa = base["windows"]["full"]["heston"]["kappa"]
+    assert changed["windows"]["full"]["heston"]["kappa"] != baseline_kappa
 
 
 def test_calendar_mismatch_on_or_before_cutoff_raises(tmp_path):
@@ -167,6 +168,26 @@ def test_stationary_bootstrap_is_seeded_and_in_range():
     assert a.min() >= 0 and a.max() < 500
     continuing = np.mean(a[1:] == (a[:-1] + 1) % 500)
     assert continuing > 0.9  # mean block length 20 -> about 95 % continuations
+
+
+def test_bootstrap_sigma_vix_uses_all_levels(monkeypatch):
+    v, x = simulate_heston(500, 4.0, 0.04, 0.4, -0.7, seed=7)
+    levels = 100.0 * np.sqrt(v)
+    monkeypatch.setattr(est, "stationary_indices", lambda n, rng: np.arange(n))
+    result = est.bootstrap(x, levels, v[:-1], v[1:], x, draws=2)
+    assert result["sigma_vix"]["p2_5"] == pytest.approx(np.mean(levels) / 100.0, abs=1e-12)
+    assert result["kappa_theta_interval_condition"] == "kappa > 0"
+
+
+def test_residual_autocorrelation_excludes_segment_boundary():
+    residuals = np.array([1.0, -2.0, 3.0, 10.0, 8.0, -7.0])
+    stats = est.moments(residuals, [3, 3])
+    previous = np.array([1.0, -2.0, 10.0, 8.0])
+    following = np.array([-2.0, 3.0, 8.0, -7.0])
+    assert stats["lag1_autocorr"] == pytest.approx(np.corrcoef(previous, following)[0, 1])
+    assert stats["lag1_autocorr_squared"] == pytest.approx(
+        np.corrcoef(previous**2, following**2)[0, 1]
+    )
 
 
 def test_main_refuses_overwrite_and_writes_cutoff_field(tmp_path, monkeypatch):

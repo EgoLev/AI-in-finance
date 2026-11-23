@@ -7,8 +7,8 @@ parameter estimation, not network training.
 
 - Script: `scripts/study45_data/estimate_sim_params.py` (no network, no training)
 - Output: `results/study5/estimation.json` (all values below come from it; it also stores the
-  pre-declared constants, git HEAD `0cd0e57…` with dirty flag `true` at run time, and input hashes)
-- Tests: `tests/study2/test_s45_estimation.py` (10 unit tests, synthetic data, offline)
+  pre-declared constants, git HEAD `cfce924…` with dirty flag `true` at run time, and input hashes)
+- Tests: `tests/study2/test_s45_estimation.py` (12 unit tests, synthetic data, offline)
 - Rerun: `uv run --frozen python scripts/study45_data/estimate_sim_params.py --force`
 
 ## 1. Cutoff guard
@@ -25,7 +25,8 @@ the full output of `estimate()` (every estimate, bootstrap interval, range and a
 compares the output for (a) the original synthetic files, (b) files whose post-2012 rows were
 replaced by junk (negative prices, NaN dividends, NaN VIX, dates dropped from VIX after the
 cutoff), and (c) files with all post-2012 rows removed. All three outputs are byte-identical
-JSON. A control shows that a change on 2012-12-31 does change the output. The test passes.
+JSON. The positive control changes the VIX close on 2012-12-31 and checks that the fitted
+full-window κ changes.
 
 ## 2. Source files
 
@@ -96,39 +97,51 @@ All constants are pre-declared in the script and copied to `constants` in the JS
 **GBM.**
 - Estimator: `sigma_hist = std(x, ddof=1)·√252`, with iid SE `sigma/√(2(n−1))`. Alternative: `sigma_VIX = mean(VIX)/100`.
 - **The GBM simulator uses sigma_hist** (physical). sigma_VIX is kept as a sensitivity.
+- The bootstrap resamples sigma_VIX from all VIX levels using its own random stream. The
+  return and paired transition draws use their original stream.
 
-**Heston (variance proxy v_t = (VIX_t/100)²).**
+**Heston.** The fit uses forward implied variance `v_t = (VIX_t/100)²` as a proxy
+for latent spot variance.
 - Model and fit:
   - Euler discretization: `v_{t+1} − v_t = κ(θ − v_t)dt + ξ√(v_t dt)·e_t`.
   - The fit is Gaussian quasi-ML with conditional variance ξ²v_t dt, which equals weighted least squares.
   - Divide by √v_t and run OLS of `y = Δv/√v_t` on `[1/√v_t, √v_t]` with no intercept.
 - Coefficients: b1 = κθ dt and b2 = −κ dt. So `κ = −b2/dt`, `θ = −b1/b2`, `ξ = √(RSS/(n−2)/dt)`.
 - Standard errors: OLS covariance plus the delta method for κ and θ; `ξ/√(2(n−2))` for ξ.
-- Transitions are formed only inside a segment, so the calm pool never bridges 2007-06-29 → 2010-01-04. Bootstrap blocks may still wrap across the pooled boundary.
+- Transitions and residual autocorrelation pairs are formed within each segment. Bootstrap
+  blocks may still wrap across the pooled boundary.
 - ρ is the Pearson correlation of the standardized variance innovation e_t with `x_{t+1}/√v_t`. Its SE is Fisher `(1−ρ²)/√(n−3)`.
-- v0 is the window mean of v_t. It is an added `[auto]` choice: the brief only required "a documented level". v0's randomization range uses the same ×/÷1.25 rule as θ.
-- If a bootstrap draw has κ ≤ 0, it is excluded from the κ and θ intervals, and the count is reported.
+- v0 is the mean of v_t over transition origins in the window. This is an `[auto]` choice
+  for the documented starting level.
+- The main κ and θ bootstrap intervals are conditional on κ > 0. The JSON separately
+  reports the unconditional κ interval and the number of draws with κ ≤ 0.
 
 **Ranges for domain randomization (per regime).**
-- `[p/1.25, p·1.25]` for κ, θ, ξ, v0 and the GBM sigma.
+- The point estimate is divided and multiplied by 1.25 (−20 % / +25 %) for κ, θ, ξ, v0
+  and the GBM sigma.
 - `[ρ−0.1, ρ+0.1]` for ρ, clipped to [−0.99, −0.1].
 
-**Measure assumption (stated simplification).**
-- The simulators run under a martingale measure: zero drift, r = 0, no dividends.
-- There is no variance risk premium (λ = 0), so the same κ, θ apply under P and Q.
-- VIX² is a risk-neutral variance and therefore mixes Q and P. In the full window, mean VIX² is 1.18× the realized variance (calm 1.50×, crisis 1.00×). This premium is **ignored**. As a result, the Heston θ and v0 levels lie above the physical variance, most of all in calm periods.
+**Simulation assumptions.** The simulators use zero drift, zero rates, zero dividends
+and zero variance risk premium (λ = 0).
+
+Mean VIX² divided by realized variance is 1.18× in the full window, 1.50× in calm and
+1.00× in crisis. Fitted θ is above realized variance in the full and calm windows. In
+crisis, fitted θ is 0.1197 and realized variance is 0.1202.
 
 ## 7. Estimates
 
-The full table below includes analytic SEs and bootstrap 95 % percentile intervals [p2.5, p97.5] for every parameter.
+The table includes analytic SEs and bootstrap 95 % percentile intervals [p2.5, p97.5].
+The κ and θ intervals are conditional on κ > 0.
 
 | Window (sessions) | sigma_hist | sigma_VIX | κ | θ | ξ | ρ | v0 |
 |---|---|---|---|---|---|---|---|
-| full (2013 rows, 2012 transitions) | 0.2205 (SE 0.0035) [0.174, 0.277] | 0.2150 [0.192, 0.242] | 2.555 (SE 1.381) [0.35, 5.94] | 0.0581 (SE 0.0222) [0.036, 0.268] | 0.660 (SE 0.010) [0.50, 0.82] | −0.734 (SE 0.010) [−0.773, −0.700] | 0.0575 [0.043, 0.076] |
-| calm (1381 rows, 1379 transitions) | 0.1533 (SE 0.0029) [0.129, 0.182] | 0.1760 [0.158, 0.197] | 4.719 (SE 2.037) [1.49, 9.26] | 0.0352 (SE 0.0089) [0.025, 0.074] | 0.525 (SE 0.010) [0.38, 0.67] | −0.727 (SE 0.013) [−0.773, −0.691] | 0.0352 [0.028, 0.044] |
-| crisis (505 rows, 504 transitions) | 0.3470 (SE 0.0109) [0.237, 0.453] | 0.3209 [0.267, 0.384] | 3.613 (SE 3.041) [0.63, 11.35] | 0.1197 (SE 0.0635) [0.065, 0.501] | 0.942 (SE 0.030) [0.57, 1.31] | −0.759 (SE 0.019) [−0.811, −0.718] | 0.1206 [0.078, 0.173] |
+| full (2013 rows, 2012 transitions) | 0.2205 (SE 0.0035) [0.173, 0.277] | 0.2150 [0.190, 0.245] | 2.555 (SE 1.381) [0.35, 5.94] | 0.0581 (SE 0.0222) [0.036, 0.268] | 0.660 (SE 0.010) [0.50, 0.82] | −0.734 (SE 0.010) [−0.773, −0.700] | 0.0575 [0.043, 0.076] |
+| calm (1381 rows, 1379 transitions) | 0.1533 (SE 0.0029) [0.129, 0.181] | 0.1760 [0.157, 0.194] | 4.719 (SE 2.037) [1.49, 9.26] | 0.0352 (SE 0.0089) [0.025, 0.074] | 0.525 (SE 0.010) [0.38, 0.67] | −0.727 (SE 0.013) [−0.773, −0.691] | 0.0352 [0.027, 0.044] |
+| crisis (505 rows, 504 transitions) | 0.3470 (SE 0.0109) [0.236, 0.453] | 0.3209 [0.261, 0.387] | 3.613 (SE 3.041) [0.63, 11.35] | 0.1197 (SE 0.0635) [0.065, 0.501] | 0.942 (SE 0.030) [0.57, 1.31] | −0.759 (SE 0.019) [−0.811, −0.718] | 0.1206 [0.078, 0.173] |
 
 Bootstrap draws with κ ≤ 0 (excluded for κ, θ): full 64/1000, calm 8/1000, crisis 112/1000.
+The unconditional κ interval is [−0.93, 5.91] for full, [1.17, 9.24] for calm and
+[−2.73, 11.18] for crisis. It crosses zero in the full and crisis windows.
 
 Diagnostics:
 
@@ -152,7 +165,7 @@ Randomization ranges (from `ranges` in the JSON):
   - The standardized innovations are strongly right-skewed and fat-tailed (excess kurtosis 10–28), consistent with jumps in VIX.
   - The innovations show negative lag-1 autocorrelation (≈ −0.14), consistent with VIX mean-reverting faster than at a daily CIR rate or with microstructure noise.
   - Squared innovations are autocorrelated, so the volatility of volatility is itself time-varying.
-- **The pre-declared ±25 % ranges are narrower than the sampling uncertainty** for κ and θ in every window and for crisis ξ. They describe a design choice for the randomization, not a confidence region. ρ is precisely estimated (≈ −0.73 to −0.76, stable across regimes), and its ±0.1 range is wider than its bootstrap interval.
+- **The pre-declared ranges obtained by dividing and multiplying by 1.25 are narrower than the sampling uncertainty** for κ and θ in every window and for crisis ξ. They define the domain randomization. ρ is precisely estimated (≈ −0.73 to −0.76, stable across regimes), and its ±0.1 range is wider than its bootstrap interval.
 - **Feller fails** for full and crisis and can fail inside the calm ranges (for example κ, θ at the lower bound and ξ at the upper bound). The Heston simulator therefore needs a positivity-preserving scheme (for example full truncation). The ranges are not adjusted for this.
 - The crisis window is short (504 transitions) and dominated by the autumn of 2008. 11 % of the bootstrap draws show no mean reversion.
 - The GBM physical sigma (0.2205 full) and sigma_VIX (0.2150) almost coincide over the full window. They differ by regime: calm VIX is above realized vol (0.176 vs 0.153) and crisis VIX is below it (0.321 vs 0.347).

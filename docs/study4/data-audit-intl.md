@@ -10,7 +10,7 @@ files only if international industry portfolios are listed.
 
 ## Answer
 
-**No.** The Data Library index lists no industry portfolios for any region other than the US.
+**Non-US industry portfolios are absent from the captured index.**
 It lists 311 downloadable entries. All 31 industry entries are in the US research section:
 5, 10, 12, 17, 30, 38, 48 and 49 industries, each as monthly, `[ex. Dividends]` and `[Daily]`
 files, plus `[Old Specification]` for every size except 49. None of the 163 entries (322 files)
@@ -24,12 +24,13 @@ contains no "industr", "sector", "SIC" or "GICS" string. Because nothing qualifi
 |---|---|
 | https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html | Full listing. 245,761 bytes, sha256 `dd48316327898aea2e3ad3dd070b34c3325ce3b25ced7f719245efd5ad36146a` |
 | https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/ | HTTP 403. The file directory cannot be listed, so unlisted files cannot be enumerated |
-| 29 `Data_Library/*.html` details pages linked from the international sections | Stated date ranges, construction, region membership and data sources. URLs and sha256 are in the JSON (`details_pages`) |
+| 28 distinct `Data_Library/*.html` detail pages linked from international entries | Stated date ranges, construction, region membership and data sources. The JSON records these pages' URLs, SHA-256 hashes and parsed metadata in `details_pages` |
 | HEAD requests on `ftp/` names | Control `Developed_3_Factors_CSV.zip` returned 200. `Developed_49_Industry_Portfolios_CSV.zip`, `Developed_ex_US_10_Industry_Portfolios_CSV.zip`, `Europe_10_Industry_Portfolios_CSV.zip`, `Japan_10_Industry_Portfolios_CSV.zip`, `Emerging_10_Industry_Portfolios_CSV.zip` and `International_Industry_Portfolios_CSV.zip` returned 404 |
 
 The JSON lists every international entry: title, file names, URLs, region, frequency, portfolio
-count, sort definition and details link. `listing_sha256` is a hash of the canonical JSON form of
-that list (the test suite recomputes it).
+count, sort definition and details link. `listing_sha256` covers the canonical JSON encoding of
+the international entries and the US industry entries. The checksum test verifies the saved
+artifact's internal consistency.
 
 ## Every international file offered (2026-11-23)
 
@@ -122,8 +123,6 @@ Saudi Arabia, South Africa, South Korea, Taiwan, Thailand, Turkey and United Ara
 - **Developed and regional files**:
   - No data vendor is stated on any page read.
   - No mention of Compustat Global, Datastream or Worldscope was found on the international pages.
-  - `details_main.html` describes them as updated versions of the returns in Fama and French
-    (2012), "Size, Value, and Momentum in International Stock Returns", JFE.
   - Stated ranges end on 2026-09-30.
 - **Terms**: the index states no data license or terms of use. Apart from the copyright footer,
   the only rights statement is an HTML source comment about the site's images and code.
@@ -199,3 +198,7 @@ Rejected as non-independent (verified from the French index): US 5, 10, 12, 17, 
 industry files, and all `[ex. Dividends]`, `[Daily]` and `[Old Specification]` variants including
 the 49-industry ones. They regroup the same CRSP NYSE/AMEX/NASDAQ stocks as the US 49-industry
 panel, so their returns are mechanically related to it.
+
+### (d) Construct industry portfolios from licensed non-US security-level data with historical industry classifications
+
+Unverified and requires a paid license.

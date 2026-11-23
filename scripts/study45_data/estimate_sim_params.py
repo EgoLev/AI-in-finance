@@ -9,7 +9,8 @@ last date in the file) come from parquet metadata and row-group statistics only,
 Timing contract: every estimate uses only observations dated <= 2012-12-31. Returns are SPY daily
 close-to-close total returns (``aatc.data.returns.close_to_close``: (Close[t] + Div[t]) /
 Close[t-1] - 1, dividends credited on the ex-date), converted to log returns. The Heston variance
-proxy is v_t = (VIX_t / 100)^2 with VIX in percent.
+proxy for latent spot variance is the forward implied variance v_t = (VIX_t / 100)^2,
+with VIX in percent.
 
 Formulas (dt = 1 / 252 per trading-session step, weekends and holidays ignored):
 
@@ -24,14 +25,15 @@ Formulas (dt = 1 / 252 per trading-session step, weekends and holidays ignored):
   method for kappa and theta, xi / sqrt(2 (n - 2)) for xi.
 * rho = Pearson corr(e_t, x_{t+1} / sqrt(v_t)), e_t the standardized variance innovation;
   Fisher SE (1 - rho^2) / sqrt(n - 3).
-* v0 point = mean(v_t) over the window.
+* v0 point = mean(v_t) over the transition origins in the window.
 * Uncertainty for every parameter: stationary bootstrap (Politis-Romano 1994, mean block length
-  BOOT_MEAN_BLOCK sessions, seed BOOT_SEED, BOOT_DRAWS draws) of the transition rows / returns.
+  BOOT_MEAN_BLOCK sessions, seed BOOT_SEED, BOOT_DRAWS draws). Resample returns, all VIX levels,
+  and transition rows for their respective statistics. The main kappa and theta intervals are
+  conditional on kappa > 0.
 
 Measure assumption (stated simplification): the deep-hedging simulators run under a martingale
-measure (zero drift, r = 0, no dividends) with no variance risk premium (lambda = 0). VIX^2 is a
-risk-neutral variance and exceeds realized variance on average; this premium is reported and
-ignored.
+measure (zero drift, zero rates, zero dividends) with zero variance risk premium (lambda = 0).
+The ratio of mean VIX^2 to realized variance is reported for each window.
 """
 
 from __future__ import annotations
@@ -206,20 +208,24 @@ def heston_residuals(v_now: FloatArray, v_next: FloatArray, fit: dict[str, float
     return np.asarray((v_next - v_now - mean) / (fit["xi"] * root * math.sqrt(DT)))
 
 
-def moments(e: FloatArray) -> dict[str, float]:
+def moments(e: FloatArray, segment_lengths: Sequence[int]) -> dict[str, float]:
+    """Pool residual moments and correlate only adjacent residuals within each segment."""
     c = e - e.mean()
     sd = float(np.sqrt(np.mean(c**2)))
     skew = float(np.mean(c**3) / sd**3)
     kurt = float(np.mean(c**4) / sd**4 - 3.0)
     n = len(e)
+    parts = np.split(e, np.cumsum(segment_lengths)[:-1])
+    previous = np.concatenate([part[:-1] for part in parts])
+    following = np.concatenate([part[1:] for part in parts])
     return {
         "mean": float(e.mean()),
         "std": float(np.std(e, ddof=1)),
         "skewness": skew,
         "excess_kurtosis": kurt,
         "jarque_bera": n / 6.0 * (skew**2 + kurt**2 / 4.0),
-        "lag1_autocorr": float(np.corrcoef(e[:-1], e[1:])[0, 1]),
-        "lag1_autocorr_squared": float(np.corrcoef(e[:-1] ** 2, e[1:] ** 2)[0, 1]),
+        "lag1_autocorr": float(np.corrcoef(previous, following)[0, 1]),
+        "lag1_autocorr_squared": float(np.corrcoef(previous**2, following**2)[0, 1]),
     }
 
 
@@ -242,17 +248,22 @@ def bootstrap(
     x_next: FloatArray,
     draws: int,
 ) -> dict[str, Any]:
-    """Stationary-bootstrap SD and percentile interval of every parameter (seed BOOT_SEED)."""
-    rng = np.random.default_rng(BOOT_SEED)
-    names = ("sigma_hist", "sigma_vix", "kappa", "theta", "xi", "rho", "v0")
+    """Use separate bootstrap indices for returns, VIX levels and paired transitions."""
+    seed = np.random.SeedSequence(BOOT_SEED)
+    rng = np.random.default_rng(seed)
+    # Preserve the sequence of return and transition draws when resampling VIX levels.
+    level_rng = np.random.default_rng(seed.spawn(1)[0])
+    names = ("sigma_hist", "sigma_vix", "kappa", "theta", "xi", "rho", "v0", "kappa_unconditional")
     samples: dict[str, list[float]] = {name: [] for name in names}
     invalid = 0
     for _ in range(draws):
         ix = stationary_indices(len(x), rng)
         it = stationary_indices(len(v_now), rng)
+        iv = stationary_indices(len(vix), level_rng)
         samples["sigma_hist"].append(gbm_fit(x[ix])["sigma"])
-        samples["sigma_vix"].append(float(np.mean(vix[it]) / 100.0))
+        samples["sigma_vix"].append(float(np.mean(vix[iv]) / 100.0))
         fit = heston_fit(v_now[it], v_next[it], x_next[it])
+        samples["kappa_unconditional"].append(fit["kappa"])
         samples["xi"].append(fit["xi"])
         samples["rho"].append(fit["rho"])
         samples["v0"].append(fit["v0"])
@@ -265,6 +276,7 @@ def bootstrap(
         "seed": BOOT_SEED,
         "draws": draws,
         "mean_block_length": BOOT_MEAN_BLOCK,
+        "kappa_theta_interval_condition": "kappa > 0",
         "draws_with_nonpositive_kappa_excluded_for_kappa_theta": invalid,
     }
     for name, values in samples.items():
@@ -284,7 +296,7 @@ def segments(index: pd.DatetimeIndex, window: str) -> list[npt.NDArray[np.bool_]
 
 def window_data(
     x: pd.Series, vix: pd.Series, window: str
-) -> tuple[FloatArray, FloatArray, FloatArray, FloatArray, FloatArray, dict[str, Any]]:
+) -> tuple[FloatArray, FloatArray, FloatArray, FloatArray, FloatArray, list[int], dict[str, Any]]:
     """Returns in the window, VIX levels, and Heston transitions (t, t+1) inside one segment."""
     xs, levels, now, nxt, ret = [], [], [], [], []
     bounds = []
@@ -310,11 +322,20 @@ def window_data(
         "vix_rows": int(sum(len(a) for a in levels)),
         "heston_transitions": len(v_now),
     }
-    return np.concatenate(xs), np.concatenate(levels), v_now, v_next, x_next, info
+    transition_lengths = [len(part) for part in now]
+    return (
+        np.concatenate(xs),
+        np.concatenate(levels),
+        v_now,
+        v_next,
+        x_next,
+        transition_lengths,
+        info,
+    )
 
 
 def estimate_window(x: pd.Series, vix: pd.Series, window: str, draws: int) -> dict[str, Any]:
-    xs, levels, v_now, v_next, x_next, info = window_data(x, vix, window)
+    xs, levels, v_now, v_next, x_next, transition_lengths, info = window_data(x, vix, window)
     gbm = gbm_fit(xs)
     fit = heston_fit(v_now, v_next, x_next)
     resid = heston_residuals(v_now, v_next, fit)
@@ -344,7 +365,7 @@ def estimate_window(x: pd.Series, vix: pd.Series, window: str, draws: int) -> di
                 math.log(2.0) / fit["kappa"] * TRADING_DAYS_PER_YEAR if fit["kappa"] > 0 else None
             ),
             "regression_r2": fit["_r2"],
-            "standardized_variance_residuals": moments(resid),
+            "standardized_variance_residuals": moments(resid, transition_lengths),
             "corr_raw_dv_vs_return": float(np.corrcoef(v_next - v_now, x_next)[0, 1]),
             "mean_vix_squared_variance": mean_vix_var,
             "realized_variance_annualized": realized_var,
@@ -506,9 +527,9 @@ def constants() -> dict[str, Any]:
         },
         "extreme_return_threshold": EXTREME_RETURN,
         "measure": (
-            "simulate under a martingale: zero drift, r = 0, no dividends; no variance risk "
-            "premium (lambda = 0); VIX^2 (risk-neutral) used as physical variance proxy, "
-            "premium ignored"
+            "simulate under a martingale: zero drift, zero rates, zero dividends, and zero "
+            "variance risk premium (lambda = 0). Use VIX^2 (forward implied variance) as a "
+            "proxy for latent spot variance."
         ),
     }
 
@@ -555,7 +576,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         **result,
     }
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(output, indent=2) + "\n", encoding="utf-8")
+    args.out.write_text(json.dumps(output, indent=2) + "\n", encoding="utf-8", newline="\n")
     LOGGER.info("wrote %s", args.out)
     return 0
 
