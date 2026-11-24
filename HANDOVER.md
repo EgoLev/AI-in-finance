@@ -1,3 +1,24 @@
+## Studies 4-5 stage 1: human review needed
+
+Branch `study45`. Stage 1 only: protocol drafts, data audits and analytic runtime estimates; **no model
+was trained, fitted, timed or launched**, nothing is frozen. Studies 1-3 files, results and tags untouched.
+
+- **Study 4** (49 French industries): `docs/study4/PROTOCOL.md` + `PLAN.md`, revision 2 after two Codex
+  review rounds (both FAIL, fixes of round 2 applied but UNREVIEWED; review limit reached). Data audits:
+  `docs/study4/data-audit-*.md`. Open questions O1-O15 (PROTOCOL section 15); PLAN section 8 proposes a
+  simpler design. Runtime (analytic, serial / wall): A 5.1 / 2.1 h, B 44.6 / 18.2 h, C 728 / 574 h.
+- **Study 5** (deep hedging): `docs/study5/PROTOCOL.md` + `PLAN.md`, revision 1 after Codex review round 1
+  (`docs/review/codex-study5.md`, FAIL: 3 critical / 8 major / 2 minor; all 13 fixes applied, round 2
+  NOT run, so the revision is UNREVIEWED). Data audit: `docs/study5/data-audit-spy-vix.md`. Open
+  questions O1-O19 (PROTOCOL section 15). Runtime (GPU+CPU, analytic): low about 12 h, central about 37 h,
+  high about 124 h; every scenario exceeds 8 h (hard stop 6 condition, needs a D-040-style human decision).
+- Conservative `[auto]` readings the human must confirm: Study 5 success requires beating every frozen
+  baseline (intersection-union per slot); same-close real-backtest variant removed; no post-freeze
+  design-changing runtime fallback.
+- Not done: Codex review of Study 5 round 2; separate review of the runtime estimates; addition 5 of the
+  instruction (merge study2 into study3/study45, push of all three branches, `study2-results` tag) was not
+  verified. Next: human answers O1-O15 / O1-O19, then S4-01 / S5-0. Do not start stage 2 before that.
+
 ## Final-phase progress (2026-11-23): Phases 1-2 done, Codex-reviewed
 
 Phase 1: registered evaluation (RESULTS.md), tag `study2-results`, Codex review `docs/review/codex-phase1.md`

@@ -2,8 +2,8 @@
 
 **STATUS: DRAFT.** This plan accompanies `docs/study5/PROTOCOL.md` (cited as "P §n"). Nothing is
 implemented, trained, measured or launched. Every runtime number below is an **unmeasured analytic
-scenario**: no GPU or CPU timing was taken for Study 5 and no network was initialised. The arithmetic
-was done with a small pure-`math` script in the scratchpad (no simulation, no torch).
+scenario** calculated from the registered unit inventory and assumed throughput. No GPU or CPU
+timing was taken for Study 5 and no network was initialised.
 
 ## 1. Tasks for stage 2 (after the human approves and freezes the protocol)
 
@@ -13,18 +13,18 @@ agent never launches.
 
 | Id | Task | Device | Acceptance | Launch |
 |---|---|---|---|---|
-| S5-0 | Human approves the protocol (O1-O13) and freezes it: lock hash and tag | none | lock file and hash recorded | human |
-| S5-1 | **Tests first**: P §12 tests 1-7 and 9 against stubs, committed before the code they guard (frozen-test rule) | CPU | tests exist and fail on stubs; commit hash recorded | agent |
-| S5-2 | Modules of section 2 (simulators, pricing, P&L, baselines, policy, CVaR/bootstrap, backtest guard, launcher) | CPU | fast suite, ruff, mypy; S5-1 tests pass unchanged | agent |
-| S5-3 | Generate train and validation sets; simulator gate (P §3.5) | CPU | gate passes, or the gate-failure stop is triggered | agent (synthetic only, minutes) |
-| S5-4 | GPU determinism preflight (P §12 test 8) and **runtime pilot**: two configs (depth 2/width 32 and depth 4/width 128), seed 0, 10 epochs each | GPU | identical hashes; measured `t_k`, `F_eff` and peak VRAM recorded; section 3 re-projected | human |
-| S5-5 | Random search: 60 configs x 3 seeds x 2 simulators at 10 bp | GPU | 360 units, at most 20% non-finite; selected configs recorded | human |
-| S5-6 | Final ensembles: 2 simulators x 4 costs x 10 seeds, plus the no-signal ensemble (10 seeds) | GPU | 90 units | human |
-| S5-7 | WW `gamma*` and best baseline on validation; controls P §8.1 and §8.2 | CPU + GPU forward | both pass, or a hard stop 3 analogue is triggered | human |
-| S5-8 | Model freeze record (hashes of weights, configs, `gamma*`, best baselines, protocol lock) | CPU | `freeze_proof`-style guard green | agent |
-| S5-9 | Generate the test, held-out and GBM-VIX sets; evaluate P §9 and §11; bootstraps; Holm | CPU + GPU forward | families computed; P §8.3 checks done | human |
-| S5-10 | Real SPY backtest, once (P §10) | CPU | 116 options; labels as in P §10.3 | human |
-| S5-11 | Report, `results/study5/final/`, HANDOVER, LLM-use log | none | neutral labels (P §11) | agent |
+| S5-0 | Human approves the protocol (O1-O19), execution authorization and study lock/tag | none | lock hash recorded with 60 configs, 200 epochs and ten seeds fixed (W7) | human |
+| S5-1 | **Tests first:** P §12 CPU tests, including fixture checks for D2 and W7 | CPU | tests fail on stubs; frozen-test commit hash recorded | agent |
+| S5-2 | Implement the modules in §2 | CPU | fast suite, ruff, mypy and all frozen S5-1 tests pass unchanged, including the leaky canaries' rejection | agent |
+| S5-3 | Generate train and validation sets, then run the simulator gate | CPU | transitions, seed reproducibility and gate/stop decisions (A1-A2, D1, W1, W5) | agent (synthetic only, minutes) |
+| S5-4 | GPU determinism and runtime pilots. GPU: depth 2/width 32 and depth 4/width 128, seed 0, 10 epochs each. CPU: §3.3 timing pilots | GPU + CPU | identical GPU hashes, measured rates, VRAM and RAM recorded, §3 re-projected, overrun rule enforced (D2, W7) | human |
+| S5-5 | Random search: 60 configs x 3 seeds x 2 simulators at 10 bp | GPU | 360 units, at most 20% non-finite, a finite eligible winner per simulator (W2, W7) | human |
+| S5-6 | Final ensembles at all costs and the no-signal ensemble | GPU | 90 valid fits, all ten seeds present in every ensemble (W2, W7) | human |
+| S5-7 | Select WW `gamma*` and validation winners, publish control receipt, run controls | CPU + GPU forward | validation-only selection, both controls pass and any hold is cleared (C3-C4, A3, W2-W5, W7) | human |
+| S5-8 | Publish model-freeze receipt | CPU | exact hashes, gate/control outcomes, releases and complete inventory verified under P §8.4 (W4-W5, W7) | agent |
+| S5-9 | Generate and evaluate test, held-out and GBM-VIX sets, bootstrap and apply Holm | CPU + GPU forward | guarded generation, full inventory, two fixed families and gate decisions (C1, A3, W4-W7) | human |
+| S5-10 | Real SPY backtest, once after freeze | CPU | guard, timestamp/accounting tests, 116 and 3,459 sample labels, flag disposition (C2, A4, W4-W5, W7) | human |
+| S5-11 | Report, `results/study5/final/`, HANDOVER, LLM-use log | none | exact labels from P §8.3, §10.3 and §11 (A4, W3-W4, W6) | agent |
 
 A hard stop in any task means: write `BLOCKED`, commit the evidence and stop. Nothing is retuned.
 
@@ -59,14 +59,14 @@ A hard stop in any task means: write `BLOCKED`, commit the evidence and stop. No
 - `src/aatc/study5/` (a new package; no frozen file is edited, D-083):
   - `simulate.py`: GBM, Heston full truncation, seed and chunk scheme;
   - `pricing.py`: BS and the Heston characteristic-function pricer with Greeks, numpy only, using
-    Gauss-Legendre from `numpy.polynomial.legendre`;
+    the fixed transformed Gauss-Legendre rule (P §3.6) from `numpy.polynomial.legendre`;
   - `pnl.py`;
   - `baselines.py`: no hedge, BS delta, WW band;
   - `policy.py`: network, RU objective, state-feedback ensemble;
   - `train.py`;
   - `evaluate.py`: CVaR, paired path bootstrap, families;
-  - `backtest.py`: real paths and the freeze guard;
-  - `workflow.py`: unit definitions.
+  - `backtest.py`: real paths and timestamp-aware guarded access;
+  - `workflow.py`: unit inventory, phase receipts and evaluation guards.
 - `scripts/run_study5.ps1` and `scripts/study5_runtime.py`.
 - Tests in `tests/study2/test_s45_s5_*.py`.
 
@@ -113,55 +113,78 @@ GPU     = (360 search + 80 final + 10 no-signal) * t_fit            (one GPU fit
   the FLOP term, but has the same `t_k` term.
 - **Tasks outside the table.** S5-4 (pilot and determinism preflight, about 4 short fits) adds well
   under 1 h in every scenario.
-- **GPU forward passes for the control and test evaluations (S5-7, S5-9).** Hedge paths do not depend
-  on the evaluation cost (cost enters only the CPU P&L), so each ensemble runs once per path set:
-  - about 30 M paths x 30 steps x 10 members x `2P` = 2.7e14 FLOP, i.e. 0.04-0.19 h in the scenarios;
-  - chunk overhead about 460 chunks x 300 member-steps x `t_k/3`, under 2 min.
+- **GPU forward passes (S5-7, S5-9).** The §3.3 inventory gives 461,373,440 member-paths,
+  including standalone trajectories. Per trajectory, reuse positions when only the scoring cost
+  changes. At `30 * 2P` FLOP per member-path, this is about `4.13e14` FLOP. Include overhead of
+  `7,040 * 30 * t_k/3` for chunks of `2^16` paths. Forward wall time adds 0.06/0.13/0.31 h.
 - **Peak VRAM** (unmeasured estimate). Activations are about
   `B * w * d * n * 3 * 4 bytes = 0.75 GB` at depth 4, width 128, plus the CUDA context (unmeasured,
   typically several hundred MB). This is within 4 GB for one fit.
 
-### 3.3 CPU stages (unmeasured per-element costs; serial time, then wall time with RAM-maximised workers)
+### 3.3 Evaluation inventory and CPU stages
 
-Wall time = serial time x the brief's wall/serial ratio, 0.407 (A1a) or 0.551 (K).
+Generate the runtime inventory and receipt unit list from the same fixed unit definitions (§4).
+An ensemble pass runs all ten members on shared state. A standalone pass runs one member on
+its own previous position. A pass may emit losses for multiple scoring costs using those
+positions. Classical WW positions are cost-specific. Each two-sided contrast gets one paired
+bootstrap unit with 5,000 draws. Per-seed and per-regime metric rows reuse their path losses.
 
-| Stage | Formula | low / central / high (serial) |
+| Set | Paths per set | Trajectories per set | Bootstrap contrasts, total over sets |
+|---|---:|---|---|
+| Positive and no-signal controls (2 sets) | `2^20` | 1 ensemble, 10 standalone, and its reference (BS or no hedge) | 2 descriptive, one per control |
+| GBM and Heston test (2 sets) | `2^20` | 4 matched and 4 cross-simulator ensembles, 40 matched standalone, 6 classical including inception-vol BS | 12 registered (9 Heston, 3 GBM) in six Holm slots, plus 34 descriptive |
+| H1-H3 in both simulators, H4 in Heston, GBM-VIX (8 sets) | `2^18` | 4 matched ensembles, 40 matched standalone, 6 classical including inception-vol BS | 32 descriptive, one per set and cost |
+| Heston oracle subsamples (5 from test and H1-H4) | `2^18` | 1 oracle, reuse matched ensemble and baseline paths and losses | 20 descriptive, matched ensemble vs validation winner at each cost |
+| Real (2 samples) | 116 and 3,459 | 8 ensembles, 80 standalone, 8 classical including both frozen WW grids' selections | 16 descriptive, one per sample, simulator and cost |
+
+In both test sets, the 34 descriptive contrasts are 24 off-diagonal matched-simulator cost
+transfers, 8 cross-simulator same-cost transfers, and 2 matched zero-cost contrasts. The
+primary and secondary slots cover matched positive costs. Each test or held-out simulator
+set's classical passes are no hedge, BS delta, WW at each of 5/10/50 bp and inception-vol BS.
+At 0 bp WW reuses BS delta. Score test-set matched ensembles at all four costs, cross-simulator
+ensembles at their training cost, and standalone passes at their training cost. Held-out and real
+ensemble results use matched costs. Test-best, oracle, frozen-proxy and regime metrics are
+descriptive; the paired intervals are exactly the comparisons in the table. Record one additional
+descriptive BS-delta CVaR for Heston validation at `M = 50` and 10 bp, alongside its `M = 10` value.
+
+| CPU stage | Unit-based work | Low / central / high (serial) |
 |---|---|---|
-| Heston paths, M = 10 | `n_paths * 30 * M * c_e`, with n_paths = 2^18 + 2^17 + 2^20 + 4*2^18 = 2,490,368 plus the gate's M = 50 re-simulation of 2^17 (= 655,360 M=10-equivalents); `c_e` = 20 / 40 / 80 ns | 19 s / 38 s / 76 s |
-| GBM and independent-payoff paths | exact, about 30 normals per path | < 10 s |
-| Heston premiums | `n_paths * 512 nodes * c_f`, `c_f` = 50 / 100 / 200 ns | 64 s / 127 s / 255 s |
-| Model-aware reference (P §6.4) | 5 Heston sets (test, H1-H4) x 2^18 paths x 30 steps x 512 nodes x 3 x `c_f` = 6.04e10 x `c_f` | 0.84 h / 1.68 h / 3.36 h |
-| WW grid on validation | 13-17 `gamma` x 2 simulators x 3 costs x 2^17 x 30 | < 5 min |
-| Registered bootstraps | 8 contrasts x 5000 x 2^20 x `c_b`, `c_b` = 20 / 40 / 80 ns | 0.23 h / 0.47 h / 0.93 h |
-| Descriptive bootstraps | about 50 x 2^20 path-equivalents x 5000 x `c_b` | 1.46 h / 2.91 h / 5.83 h |
-| Real backtest | 116 options and the overlapping variant | < 5 min |
+| Heston generation | 2,490,368 paths x 30 x 10 plus `2^17 x 30 x 50` for the coupled validation sensitivity, at 20/40/80 ns per sub-step | 19 / 38 / 76 s |
+| GBM generation | 3,538,944 GBM paths and 1,441,792 no-signal paths with two assets, x 30, at 20/40/80 ns per asset step | 4 / 8 / 15 s |
+| Heston premiums | 2,490,368 paths x 512 nodes, at 50/100/200 ns per node. Reuse premium for the coupled validation path. | 64 / 127 / 255 s |
+| Heston oracle | 5 sets x `2^18` x 30 x 512 nodes x 3 integral terms, at 50/100/200 ns per term | 0.84 / 1.68 / 3.36 h |
+| WW validation | Up to 15 values x 2 simulators x 3 costs x `2^17` x 30, at 200/400/800 ns per step (90 candidates) | 71 / 142 / 283 s |
+| Other post-fit accounting | About 9.4 billion path-steps across the trajectory and scoring-cost pairs above, at 20/40/80 ns per step | 187 / 374 / 748 s |
+| Registered bootstraps | 12 x 5,000 x `2^20`, at 20/40/80 ns per paired draw element | 0.35 / 0.70 / 1.40 h |
+| Descriptive synthetic bootstraps | `(36 x 2^20 + 52 x 2^18) x 5,000`, same rates | 1.43 / 2.85 / 5.71 h |
+| Real evaluation overhead | 16 contrasts: `8 x (116 + 3,459) x 5,000` bootstrap elements, plus real forward passes and guarded reads | < 5 min (assumed) |
 
-**CPU total** (all rows), serial: about 2.7 / 5.3 / 10.4 h. Wall time with workers: low 1.1-1.5 h,
-central 2.1-2.9 h, high 4.2-5.7 h.
+**CPU total**, serial: about 2.7 / 5.4 / 10.9 h, before real-data overhead. Use serial CPU time for
+the scenario totals until S5-4 measures wall time. The pilot times generation, pricing, and P&L on
+development fixtures and measures bootstrap throughput separately. Use deterministic synthetic
+float64 loss pairs at `2^20` and `2^18` with 100 draws each. Measure single-worker and selected-pool
+throughput, peak RAM and per-unit work buffers, including sampled indices, paired arrays and CVaR
+scratch. Use one contrast per CPU work unit, `choose_workers`, 25% per-worker headroom, 1 GiB system
+reserve, ceiling 11 and one thread per worker. Record settings and extrapolate each size to 5,000
+draws over the listed units. Include real-sized fixture checks for the iid and stationary variants.
 
 ### 3.4 Totals and the 8-hour rule
 
-| Scenario | GPU | CPU (wall) | Total |
+| Scenario | GPU fits and forwards | CPU (serial proxy) | Total |
 |---|---|---|---|
-| low | 8.8 h | 1.1-1.5 h | about 10 h |
-| central | 31.6 h | 2.1-2.9 h | about 34 h |
-| high | 112.6 h | 4.2-5.7 h | about 118 h |
+| low | 8.9 h | 2.7 h | about 12 h |
+| central | 31.7 h | 5.4 h | about 37 h |
+| high | 112.9 h | 10.9 h | about 124 h |
 
 - **Flag: every scenario exceeds 8 hours.** This is the hard stop 6 condition, as at T09 for Study 1
   (resolved for T10 only by D-040). The Study 2 protocol, D-060 section, allows human-launched
   multi-session runs above 8 h. The human instruction for Studies 4 and 5 says "Multi-day training is
   acceptable".
-- **Proposed handling (O3).**
-  1. A `[human]` authorisation, analogous to D-040, of multi-session human launches for S5-5 and S5-6.
-  2. After S5-4, re-project with the measured `t_k`, `F_eff` and VRAM.
-  3. If the measured central projection exceeds 72 h, the human chooses among the reduction options
-     (O3 b-d) before S5-5. No reduction is applied without that decision.
-- **The search dominates** (80% of GPU time). Reduction options that leave the research design
-  unchanged:
-  - concurrent GPU fits (VRAM permitting; this breaks Study 2's one-fit rule, so a human decision is
-    needed);
-  - CUDA graphs to cut `t_k`. This is runtime only, and determinism must be re-verified.
-- **Options that change the design** (human only): a 30-config search, or an epoch cap of 100.
+- **Execution rule (O3).** Obtain explicit multi-session authorization before stage 2. S5-4
+  re-projects the central wall time with measured rates and resources, including CPU bootstrap
+  throughput. If it exceeds 72 h, write `BLOCKED` and report before S5-5. Resume only if the
+  human explicitly authorizes more execution sessions. Keep one GPU fit at a time, the 60-config
+  search, 200-epoch cap, and ten-member ensembles fixed.
 
 ## 4. Launcher and isolation
 
@@ -175,36 +198,38 @@ central 2.1-2.9 h, high 4.2-5.7 h.
   - A search, final or no-signal unit is one fit (simulator, cost, config, seed). It stores the
     best-epoch weights, the per-epoch validation CVaR, the best epoch, its status, seconds and peak
     VRAM.
-  - An evaluation unit is one (ensemble or baseline, path set). It stores per-path losses at the four
-    costs, as float64.
-  - A bootstrap unit is one contrast.
-- **Resume.** It requires the identical unit-list signature on the same host (`execute` rule).
-  `status` only reads published units and verifies their hashes.
+  - A path unit is one admitted set and chunk (or one real sample). An evaluation unit keys the
+    set and policy, including ensemble, standalone seed and classical variants, with the admitted
+    scoring costs. It stores per-path losses as float64. A bootstrap unit is one named contrast.
+- **Resume.** It requires the identical unit-list signature, bound receipts and hashes on the same
+  host. `status` reads published units and verifies their hashes. Interrupted staging can be retried.
 - **Stop.** `-Stop` stops the whole process tree and releases the lock.
 - **Sleep inhibition.** Only while a step runs.
 - **Manifests.** Each step's manifest records git SHA, dirty flag, protocol lock hash, the
-  estimation.json sha256, package versions (torch, CUDA, driver), device, dtype, seeds, workers,
-  memory budgets and wall time (R8).
+  estimation.json sha256, source and input hashes, receipt and inventory digests where applicable,
+  package versions (torch, CUDA, driver), device, dtype, seeds, workers, memory budgets and wall time.
 - **Isolation.**
   - GPU steps run with `environments/study2-forecaster/.venv`.
   - CPU steps run with the main `.venv`.
   - Outputs go under `results/study5/runs/<step>/`. They are immutable and gitignored like
     `results/runs/`. Committed summaries go to `results/study5/final/`.
   - The preservation test's `:!results/study5` pathspec (D-085) already covers this tree.
-- **Authorisation.** Real (non-synthetic) steps refuse to run without `-HumanLaunch`. `s5-test`,
-  `s5-robust` and `s5-real` refuse to run without the freeze record.
+- **Authorisation.** Each §1 human launch requires `-HumanLaunch`. Apply P §8.4 receipt verification
+  to every registered evaluation entry point before generation, decoding or scoring. Phase receipts
+  separate development, controls and post-freeze units. Resume and direct generator calls use the
+  same guard.
 
 ## 5. Risk register
 
 | Risk | Effect | Mitigation in the draft |
 |---|---|---|
 | Heston poorly identified (R^2 0.002-0.005; `kappa <= 0` in 64/8/112 of 1000 draws; ±25% ranges narrower than sampling uncertainty) | the "Heston world" is a stylised domain, not SPY's dynamics | P §3.4 labels it so in every report; held-out H1-H4 lie outside the ranges, with H4 at slow mean reversion; claims stay inside the simulators |
-| VIX as proxy (30 calendar days, about 21 sessions, versus a 30-session option; SPX, not SPY; variance-swap rate above ATM IV; variance premium 1.18x/1.50x) | BS-delta and WW baselines use a mis-specified vol, and the network may gain from re-mapping the proxy rather than from cost handling | model-aware oracle reference (P §6.4); per-regime reporting; limitation stated |
+| VIX as proxy (30 calendar days, about 21 sessions, versus a 30-session option; SPX, not SPY; variance-swap rate above ATM IV; variance premium 1.18x/1.50x) | the network can gain from re-mapping the proxy | descriptive oracle reference (P §6.4) and per-regime reporting |
 | Sim-to-real gap (drift, jumps, dividends, variance premium, overnight gaps) | real backtest is unlike training | real backtest descriptive only, evaluated once, never a success path |
-| CVaR estimation noise (5% tail; validation SE 0.33-0.47%; real tail about 6 of 116 options) | noisy selection; real CVaR nearly uninformative | 2^20 test paths (paired SE <= 0.41% pessimistic); paired bootstrap; real labelled n = 116 |
+| CVaR estimation noise (5% tail; validation SE 0.33-0.47%; primary real tail about 6 of 116 options) | noisy selection; real CVaR nearly uninformative | 2^20 test paths (paired SE about 0.41% pessimistic), paired bootstrap and separate real sample labels |
 | Discrete-hedging benefit makes the zero-cost CVaR criterion lenient (better is allowed) | a network far from delta could pass (i) | criterion (ii), MAD <= 0.02, and the too-good trigger at -10% |
 | MAD near maturity: the BS delta is step-like and a discrete-time optimum may legitimately differ | possible false control failure | MAD for t <= 27 reported; tolerance revisable before the freeze only (O6) |
-| Deep hedging versus WW fairness (WW is asymptotic and derived for exponential utility, not CVaR) | baseline possibly weak | `gamma` tuned on validation for CVaR with a 13-point grid and an edge-extension rule; same proxy information; best baseline fixed before the test |
+| Deep hedging versus WW fairness (WW is asymptotic and derived for exponential utility) | baseline possibly weak | exact-fee validation CVaR on the 13-value grid with one edge extension to 15, same proxy, three frozen primary comparisons |
 | Runtime unmeasured; at least 8.8 h in every scenario | hard stop 6 condition | pilot S5-4, human authorisation (O3) |
 | GPU nondeterminism (an op without a deterministic kernel) | irreproducible weights | `use_deterministic_algorithms(True)` raises; byte-identical preflight blocks the launcher |
 | Feller violation and truncation bias | premium and payoff mismatch | M = 10, gate (a); M = 50 sensitivity |
@@ -213,11 +238,13 @@ central 2.1-2.9 h, high 4.2-5.7 h.
 
 ## 6. Not done in stage 1
 
-No code, no tests, no simulated paths, no GPU use, no timing, no training, no test or real-path
-evaluation. Post-2012 data access was limited to the SPY and VIX `Date` columns, to count 3,489
-sessions and 116 options (P §10.1).
+Code, tests, simulation, GPU use, timing, training and evaluation are future stages. Stage 1 decoded
+only the post-2012 SPY and VIX `Date` columns to count 3,489 sessions and derive the 116 and 3,459
+options (P §10.1). The audit hashed the full parquet files as bytes.
 
 ## 7. Handover state
 
-This draft awaits the Codex review (`docs/review/codex-study5.md`, by the lead) and the human
-decisions O1-O13 (P §15). Stage 2 starts at S5-0 only after explicit human approval.
+**STATUS: DRAFT, NOT FROZEN (revision 1); Codex review round 1: FAIL (3 critical / 8 major / 2 minor); fixes applied, UNREVIEWED**
+
+Revision 1 addresses `docs/review/codex-study5.md` and awaits re-review and the human decisions
+O1-O19 (P §15). Stage 2 starts at S5-0 after explicit human approval.
