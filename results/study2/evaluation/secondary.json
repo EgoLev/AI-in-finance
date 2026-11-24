@@ -1,0 +1,1919 @@
+{
+  "git": {
+    "head": "be920bbf38d6f0ecafba6a66fb1389d2514037bc",
+    "dirty": true,
+    "dirty_paths": [
+      " M scripts/study2_eval/evaluate.py",
+      " M scripts/study2_eval/integrity.py",
+      "?? docs/governance/",
+      "?? docs/plans/study2-posthoc.md"
+    ]
+  },
+  "design_disclosure": "A1 was designed after seeing Study 1's 2013-2026 test results. Its evidence on 2013-2026 is weaker; sealed K confirmation is the decisive test. K is cross-market transfer in historical regimes, not independent future-time evidence. Changing only sleeve C is a narrower test than replacing the whole equity universe. (PROTOCOL section 1, verbatim apart from punctuation)",
+  "label": "hard stop 4 triggered; pre-registered leak checks passed; released under D-067",
+  "holm26": {
+    "alpha": 0.05,
+    "family_size": 26,
+    "rule": "Holm over all 26 endpoint slots; only slot 2 executed; the other 24 keep p=1 (withdrawn/non-executed, never repurposed); p from block 8",
+    "slots": [
+      {
+        "contrast_number": 1,
+        "contrast": "A1b Transformer - A",
+        "endpoint": "sharpe",
+        "executed": false,
+        "p_unadjusted": 1.0,
+        "status": "withdrawn/non-executed: p=1 (D-066/D-068)",
+        "p_holm26": 1.0
+      },
+      {
+        "contrast_number": 1,
+        "contrast": "A1b Transformer - A",
+        "endpoint": "ceq",
+        "executed": false,
+        "p_unadjusted": 1.0,
+        "status": "withdrawn/non-executed: p=1 (D-066/D-068)",
+        "p_holm26": 1.0
+      },
+      {
+        "contrast_number": 2,
+        "contrast": "A1a Transformer - A (matched Study 1 seeds 0-4 Transformer ensemble)",
+        "endpoint": "sharpe",
+        "executed": true,
+        "p_unadjusted": 0.9654069186162767,
+        "status": "executed",
+        "p_holm26": 1.0
+      },
+      {
+        "contrast_number": 2,
+        "contrast": "A1a Transformer - A (matched Study 1 seeds 0-4 Transformer ensemble)",
+        "endpoint": "ceq",
+        "executed": true,
+        "p_unadjusted": 0.7540491901619676,
+        "status": "executed",
+        "p_holm26": 1.0
+      },
+      {
+        "contrast_number": 3,
+        "contrast": "A1b - A1a Transformer",
+        "endpoint": "sharpe",
+        "executed": false,
+        "p_unadjusted": 1.0,
+        "status": "withdrawn/non-executed: p=1 (D-066/D-068)",
+        "p_holm26": 1.0
+      },
+      {
+        "contrast_number": 3,
+        "contrast": "A1b - A1a Transformer",
+        "endpoint": "ceq",
+        "executed": false,
+        "p_unadjusted": 1.0,
+        "status": "withdrawn/non-executed: p=1 (D-066/D-068)",
+        "p_holm26": 1.0
+      },
+      {
+        "contrast_number": 4,
+        "contrast": "A1b EW sleeves -> fresh static",
+        "endpoint": "sharpe",
+        "executed": false,
+        "p_unadjusted": 1.0,
+        "status": "withdrawn/non-executed: p=1 (D-066/D-068)",
+        "p_holm26": 1.0
+      },
+      {
+        "contrast_number": 4,
+        "contrast": "A1b EW sleeves -> fresh static",
+        "endpoint": "ceq",
+        "executed": false,
+        "p_unadjusted": 1.0,
+        "status": "withdrawn/non-executed: p=1 (D-066/D-068)",
+        "p_holm26": 1.0
+      },
+      {
+        "contrast_number": 5,
+        "contrast": "A1b fresh static -> Linear",
+        "endpoint": "sharpe",
+        "executed": false,
+        "p_unadjusted": 1.0,
+        "status": "withdrawn/non-executed: p=1 (D-066/D-068)",
+        "p_holm26": 1.0
+      },
+      {
+        "contrast_number": 5,
+        "contrast": "A1b fresh static -> Linear",
+        "endpoint": "ceq",
+        "executed": false,
+        "p_unadjusted": 1.0,
+        "status": "withdrawn/non-executed: p=1 (D-066/D-068)",
+        "p_holm26": 1.0
+      },
+      {
+        "contrast_number": 6,
+        "contrast": "A1b Linear -> MLP",
+        "endpoint": "sharpe",
+        "executed": false,
+        "p_unadjusted": 1.0,
+        "status": "withdrawn/non-executed: p=1 (D-066/D-068)",
+        "p_holm26": 1.0
+      },
+      {
+        "contrast_number": 6,
+        "contrast": "A1b Linear -> MLP",
+        "endpoint": "ceq",
+        "executed": false,
+        "p_unadjusted": 1.0,
+        "status": "withdrawn/non-executed: p=1 (D-066/D-068)",
+        "p_holm26": 1.0
+      },
+      {
+        "contrast_number": 7,
+        "contrast": "A1b MLP -> Transformer",
+        "endpoint": "sharpe",
+        "executed": false,
+        "p_unadjusted": 1.0,
+        "status": "withdrawn/non-executed: p=1 (D-066/D-068)",
+        "p_holm26": 1.0
+      },
+      {
+        "contrast_number": 7,
+        "contrast": "A1b MLP -> Transformer",
+        "endpoint": "ceq",
+        "executed": false,
+        "p_unadjusted": 1.0,
+        "status": "withdrawn/non-executed: p=1 (D-066/D-068)",
+        "p_holm26": 1.0
+      },
+      {
+        "contrast_number": 8,
+        "contrast": "A1b Linear-flat - Linear",
+        "endpoint": "sharpe",
+        "executed": false,
+        "p_unadjusted": 1.0,
+        "status": "withdrawn/non-executed: p=1 (D-066/D-068)",
+        "p_holm26": 1.0
+      },
+      {
+        "contrast_number": 8,
+        "contrast": "A1b Linear-flat - Linear",
+        "endpoint": "ceq",
+        "executed": false,
+        "p_unadjusted": 1.0,
+        "status": "withdrawn/non-executed: p=1 (D-066/D-068)",
+        "p_holm26": 1.0
+      },
+      {
+        "contrast_number": 9,
+        "contrast": "A1b Transformer - SPY",
+        "endpoint": "sharpe",
+        "executed": false,
+        "p_unadjusted": 1.0,
+        "status": "withdrawn/non-executed: p=1 (D-066/D-068)",
+        "p_holm26": 1.0
+      },
+      {
+        "contrast_number": 9,
+        "contrast": "A1b Transformer - SPY",
+        "endpoint": "ceq",
+        "executed": false,
+        "p_unadjusted": 1.0,
+        "status": "withdrawn/non-executed: p=1 (D-066/D-068)",
+        "p_holm26": 1.0
+      },
+      {
+        "contrast_number": 10,
+        "contrast": "A1b Transformer - 60:40 SPY:IEF",
+        "endpoint": "sharpe",
+        "executed": false,
+        "p_unadjusted": 1.0,
+        "status": "withdrawn/non-executed: p=1 (D-066/D-068)",
+        "p_holm26": 1.0
+      },
+      {
+        "contrast_number": 10,
+        "contrast": "A1b Transformer - 60:40 SPY:IEF",
+        "endpoint": "ceq",
+        "executed": false,
+        "p_unadjusted": 1.0,
+        "status": "withdrawn/non-executed: p=1 (D-066/D-068)",
+        "p_holm26": 1.0
+      },
+      {
+        "contrast_number": 11,
+        "contrast": "A1b Transformer - equal-four-assets",
+        "endpoint": "sharpe",
+        "executed": false,
+        "p_unadjusted": 1.0,
+        "status": "withdrawn/non-executed: p=1 (D-066/D-068)",
+        "p_holm26": 1.0
+      },
+      {
+        "contrast_number": 11,
+        "contrast": "A1b Transformer - equal-four-assets",
+        "endpoint": "ceq",
+        "executed": false,
+        "p_unadjusted": 1.0,
+        "status": "withdrawn/non-executed: p=1 (D-066/D-068)",
+        "p_holm26": 1.0
+      },
+      {
+        "contrast_number": 12,
+        "contrast": "A1c - A1b Transformer",
+        "endpoint": "sharpe",
+        "executed": false,
+        "p_unadjusted": 1.0,
+        "status": "withdrawn/non-executed: p=1 (D-066/D-068)",
+        "p_holm26": 1.0
+      },
+      {
+        "contrast_number": 12,
+        "contrast": "A1c - A1b Transformer",
+        "endpoint": "ceq",
+        "executed": false,
+        "p_unadjusted": 1.0,
+        "status": "withdrawn/non-executed: p=1 (D-066/D-068)",
+        "p_holm26": 1.0
+      },
+      {
+        "contrast_number": 13,
+        "contrast": "A1c Transformer - its own equal-sleeve anchor",
+        "endpoint": "sharpe",
+        "executed": false,
+        "p_unadjusted": 1.0,
+        "status": "withdrawn/non-executed: p=1 (D-066/D-068)",
+        "p_holm26": 1.0
+      },
+      {
+        "contrast_number": 13,
+        "contrast": "A1c Transformer - its own equal-sleeve anchor",
+        "endpoint": "ceq",
+        "executed": false,
+        "p_unadjusted": 1.0,
+        "status": "withdrawn/non-executed: p=1 (D-066/D-068)",
+        "p_holm26": 1.0
+      }
+    ],
+    "live": [
+      {
+        "contrast_number": 2,
+        "contrast": "A1a Transformer - A (matched Study 1 seeds 0-4 Transformer ensemble)",
+        "endpoint": "sharpe",
+        "executed": true,
+        "p_unadjusted": 0.9654069186162767,
+        "status": "executed",
+        "p_holm26": 1.0
+      },
+      {
+        "contrast_number": 2,
+        "contrast": "A1a Transformer - A (matched Study 1 seeds 0-4 Transformer ensemble)",
+        "endpoint": "ceq",
+        "executed": true,
+        "p_unadjusted": 0.7540491901619676,
+        "status": "executed",
+        "p_holm26": 1.0
+      }
+    ],
+    "slot2_contrast": {
+      "label": "Holm-26 slot 2: A1a Transformer ensemble minus matched Study 1 seeds 0-4 Transformer ensemble",
+      "delta_sharpe": 0.003560536695756289,
+      "delta_ceq": -0.003622530416444239,
+      "bootstrap": {
+        "method": "paired stationary, percentile 95%",
+        "draws": 5000,
+        "seed": 12345,
+        "lambda_": 0.5
+      },
+      "blocks": {
+        "8": {
+          "block_role": "registered_block",
+          "ci95_sharpe": [
+            -0.1456971426408577,
+            0.17772514210942036
+          ],
+          "ci95_ceq": [
+            -0.026926462425829228,
+            0.019738873793843738
+          ],
+          "p_centred_sharpe": 0.9654069186162767,
+          "p_centred_ceq": 0.7540491901619676
+        },
+        "4": {
+          "block_role": "sensitivity_block",
+          "ci95_sharpe": [
+            -0.12846352579926507,
+            0.14953872455521128
+          ],
+          "ci95_ceq": [
+            -0.023470711941202264,
+            0.01671663269638419
+          ],
+          "p_centred_sharpe": 0.9576084783043392,
+          "p_centred_ceq": 0.7224555088982204
+        },
+        "13": {
+          "block_role": "sensitivity_block",
+          "ci95_sharpe": [
+            -0.15300942441706789,
+            0.20475697867329165
+          ],
+          "ci95_ceq": [
+            -0.028837384067365825,
+            0.023421218415194324
+          ],
+          "p_centred_sharpe": 0.9698060387922416,
+          "p_centred_ceq": 0.7898420315936813
+        }
+      },
+      "source": "results/study2/releases/A1a-D067/stitched.npz transformer::net minus Study 1 run 20261120T214021068584Z_3b073a5 folds/*/allocations.npz transformer_seed_0..4 -> seed_ensemble -> posthoc.replay (5 bp)"
+    }
+  },
+  "study1_matched_definition": "Study 1 run seeds 0-4 per-seed sleeve allocations (folds/<year>/allocations.npz) averaged by aatc.training.trainer.seed_ensemble per fold, stitched, then aatc.evaluation.posthoc.replay (shared simulator, 5 bp); validated by the identical procedure on seeds 0-9 reproducing the saved 10-seed ensemble",
+  "study1_checks": {
+    "decision_dates_equal_A1a": true,
+    "execution_dates_equal_A1a": true,
+    "exit_dates_equal_A1a": true,
+    "fold_Q_R_equal_stitched": true,
+    "Q_max_abs_diff_vs_A1a_sleeves": 0.0,
+    "R_max_abs_diff_vs_A1a_returns": 0.0,
+    "weekly_dates_equal_A1a": true,
+    "risk_free_max_abs_diff_vs_A1a_rf": 0.0,
+    "ew_sleeves_vs_A1a_anchor_net_max_abs_diff": 0.0,
+    "spy_vs_A1a_passive_net_max_abs_diff": 0.0,
+    "60_40_vs_A1a_passive_net_max_abs_diff": 0.0,
+    "linear_10seed_alloc_bitwise_equal_saved": true,
+    "linear_10seed_net_max_abs_diff_vs_weekly_csv": 0.0,
+    "linear_10seed_net_max_abs_diff_vs_saved_npz": 0.0,
+    "mlp_10seed_alloc_bitwise_equal_saved": true,
+    "mlp_10seed_net_max_abs_diff_vs_weekly_csv": 0.0,
+    "mlp_10seed_net_max_abs_diff_vs_saved_npz": 0.0,
+    "transformer_10seed_alloc_bitwise_equal_saved": true,
+    "transformer_10seed_net_max_abs_diff_vs_weekly_csv": 0.0,
+    "transformer_10seed_net_max_abs_diff_vs_saved_npz": 0.0,
+    "linear_flat_10seed_alloc_bitwise_equal_saved": true,
+    "linear_flat_10seed_net_max_abs_diff_vs_weekly_csv": 0.0,
+    "linear_flat_10seed_net_max_abs_diff_vs_saved_npz": 0.0,
+    "tenseed_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "matched_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "linear_5seed_bound_sim_vs_replay_max_abs_diff": 0.0,
+    "mlp_5seed_bound_sim_vs_replay_max_abs_diff": 0.0,
+    "transformer_5seed_bound_sim_vs_replay_max_abs_diff": 0.0,
+    "linear_flat_5seed_bound_sim_vs_replay_max_abs_diff": 0.0
+  },
+  "descriptive": {
+    "note": "DESCRIPTIVE ONLY: CI and unadjusted centred p; not in any Holm family",
+    "a1a_vs_study1_10seed": {
+      "label": "DESCRIPTIVE (not in family): A1a Transformer minus Study 1 10-seed A reference",
+      "delta_sharpe": 0.021880499689163724,
+      "delta_ceq": -0.0004060294734277159,
+      "bootstrap": {
+        "method": "paired stationary, percentile 95%",
+        "draws": 5000,
+        "seed": 12345,
+        "lambda_": 0.5
+      },
+      "blocks": {
+        "8": {
+          "block_role": "registered_block",
+          "ci95_sharpe": [
+            -0.12033123889429409,
+            0.19186790831241343
+          ],
+          "ci95_ceq": [
+            -0.02213280926304142,
+            0.02223352445621755
+          ],
+          "p_centred_sharpe": 0.7758448310337932,
+          "p_centred_ceq": 0.9698060387922416
+        },
+        "4": {
+          "block_role": "sensitivity_block",
+          "ci95_sharpe": [
+            -0.1028205916881837,
+            0.16590528242270983
+          ],
+          "ci95_ceq": [
+            -0.01884345196031048,
+            0.018796310772995126
+          ],
+          "p_centred_sharpe": 0.7486502699460108,
+          "p_centred_ceq": 0.9692061587682463
+        },
+        "13": {
+          "block_role": "sensitivity_block",
+          "ci95_sharpe": [
+            -0.12832683539319792,
+            0.2183742932873281
+          ],
+          "ci95_ceq": [
+            -0.02406314787598614,
+            0.025600518469853346
+          ],
+          "p_centred_sharpe": 0.8014397120575885,
+          "p_centred_ceq": 0.9744051189762047
+        }
+      },
+      "source": "results/final/weekly_returns.csv column transformer_ensemble (10-seed reference)"
+    },
+    "ladder": {
+      "diagnostic_static-0 - anchor": {
+        "label": "DESCRIPTIVE ladder (not in family): diagnostic_static-0 minus anchor",
+        "delta_sharpe": -0.18516305561778157,
+        "delta_ceq": 0.015814978010839212,
+        "bootstrap": {
+          "method": "paired stationary, percentile 95%",
+          "draws": 5000,
+          "seed": 12345,
+          "lambda_": 0.5
+        },
+        "blocks": {
+          "8": {
+            "block_role": "registered_block",
+            "ci95_sharpe": [
+              -0.4307114715799893,
+              0.05055373403124127
+            ],
+            "ci95_ceq": [
+              -0.023459426591083143,
+              0.053382201900458
+            ],
+            "p_centred_sharpe": 0.13557288542291543,
+            "p_centred_ceq": 0.4231153769246151
+          },
+          "4": {
+            "block_role": "sensitivity_block",
+            "ci95_sharpe": [
+              -0.42111053027087636,
+              0.04490097684565695
+            ],
+            "ci95_ceq": [
+              -0.026142705604108047,
+              0.05431584270543896
+            ],
+            "p_centred_sharpe": 0.12377524495100979,
+            "p_centred_ceq": 0.43071385722855426
+          },
+          "13": {
+            "block_role": "sensitivity_block",
+            "ci95_sharpe": [
+              -0.43767215397465054,
+              0.05705997352734987
+            ],
+            "ci95_ceq": [
+              -0.021299553071280283,
+              0.053265978355732366
+            ],
+            "p_centred_sharpe": 0.13957208558288342,
+            "p_centred_ceq": 0.40771845630873826
+          }
+        },
+        "source": "results/study2/releases/A1a-D067/stitched.npz keys diagnostic_static-0::net, anchor::net"
+      },
+      "linear - diagnostic_static-0": {
+        "label": "DESCRIPTIVE ladder (not in family): linear minus diagnostic_static-0",
+        "delta_sharpe": -0.16907349712460346,
+        "delta_ceq": -0.03225992315271503,
+        "bootstrap": {
+          "method": "paired stationary, percentile 95%",
+          "draws": 5000,
+          "seed": 12345,
+          "lambda_": 0.5
+        },
+        "blocks": {
+          "8": {
+            "block_role": "registered_block",
+            "ci95_sharpe": [
+              -0.4223640828839416,
+              0.06833301848377792
+            ],
+            "ci95_ceq": [
+              -0.06892169660593045,
+              0.002272343698949372
+            ],
+            "p_centred_sharpe": 0.16736652669466107,
+            "p_centred_ceq": 0.07418516296740651
+          },
+          "4": {
+            "block_role": "sensitivity_block",
+            "ci95_sharpe": [
+              -0.4466852443595466,
+              0.10550678576516707
+            ],
+            "ci95_ceq": [
+              -0.07176922760260236,
+              0.007442062489848272
+            ],
+            "p_centred_sharpe": 0.22335532893421317,
+            "p_centred_ceq": 0.10737852429514097
+          },
+          "13": {
+            "block_role": "sensitivity_block",
+            "ci95_sharpe": [
+              -0.40062991752788746,
+              0.05078475517550054
+            ],
+            "ci95_ceq": [
+              -0.06661402834612122,
+              0.0006666166985922364
+            ],
+            "p_centred_sharpe": 0.13917216556688664,
+            "p_centred_ceq": 0.0621875624875025
+          }
+        },
+        "source": "results/study2/releases/A1a-D067/stitched.npz keys linear::net, diagnostic_static-0::net"
+      },
+      "mlp - linear": {
+        "label": "DESCRIPTIVE ladder (not in family): mlp minus linear",
+        "delta_sharpe": 0.2082052083946631,
+        "delta_ceq": 0.02900447687808483,
+        "bootstrap": {
+          "method": "paired stationary, percentile 95%",
+          "draws": 5000,
+          "seed": 12345,
+          "lambda_": 0.5
+        },
+        "blocks": {
+          "8": {
+            "block_role": "registered_block",
+            "ci95_sharpe": [
+              0.042146863319922775,
+              0.3856477223705725
+            ],
+            "ci95_ceq": [
+              0.007798637318523254,
+              0.05017437836428265
+            ],
+            "p_centred_sharpe": 0.01919616076784643,
+            "p_centred_ceq": 0.007798440311937612
+          },
+          "4": {
+            "block_role": "sensitivity_block",
+            "ci95_sharpe": [
+              0.015219666541475971,
+              0.4042236160378715
+            ],
+            "ci95_ceq": [
+              0.005498139887644724,
+              0.053304121282131835
+            ],
+            "p_centred_sharpe": 0.03719256148770246,
+            "p_centred_ceq": 0.01999600079984003
+          },
+          "13": {
+            "block_role": "sensitivity_block",
+            "ci95_sharpe": [
+              0.059687830587972716,
+              0.370460807572367
+            ],
+            "ci95_ceq": [
+              0.010602311091363215,
+              0.04877255210211688
+            ],
+            "p_centred_sharpe": 0.009198160367926415,
+            "p_centred_ceq": 0.003599280143971206
+          }
+        },
+        "source": "results/study2/releases/A1a-D067/stitched.npz keys mlp::net, linear::net"
+      },
+      "transformer - mlp": {
+        "label": "DESCRIPTIVE ladder (not in family): transformer minus mlp",
+        "delta_sharpe": 0.014716594272175532,
+        "delta_ceq": 0.006247888429660592,
+        "bootstrap": {
+          "method": "paired stationary, percentile 95%",
+          "draws": 5000,
+          "seed": 12345,
+          "lambda_": 0.5
+        },
+        "blocks": {
+          "8": {
+            "block_role": "registered_block",
+            "ci95_sharpe": [
+              -0.10455955179430913,
+              0.13408120058719938
+            ],
+            "ci95_ceq": [
+              -0.01284002168238323,
+              0.022399117577446254
+            ],
+            "p_centred_sharpe": 0.8208358328334333,
+            "p_centred_ceq": 0.4917016596680664
+          },
+          "4": {
+            "block_role": "sensitivity_block",
+            "ci95_sharpe": [
+              -0.0958131413411473,
+              0.13337601239273866
+            ],
+            "ci95_ceq": [
+              -0.011612035734137202,
+              0.022136727590562982
+            ],
+            "p_centred_sharpe": 0.8010397920415917,
+            "p_centred_ceq": 0.4605078984203159
+          },
+          "13": {
+            "block_role": "sensitivity_block",
+            "ci95_sharpe": [
+              -0.1114279074695787,
+              0.13710825568983123
+            ],
+            "ci95_ceq": [
+              -0.014159331693385924,
+              0.022510354158657722
+            ],
+            "p_centred_sharpe": 0.823635272945411,
+            "p_centred_ceq": 0.5072985402919417
+          }
+        },
+        "source": "results/study2/releases/A1a-D067/stitched.npz keys transformer::net, mlp::net"
+      },
+      "linear_flat - linear": {
+        "label": "DESCRIPTIVE ladder (not in family): linear_flat minus linear",
+        "delta_sharpe": 0.16687006619402195,
+        "delta_ceq": 0.019178064738247,
+        "bootstrap": {
+          "method": "paired stationary, percentile 95%",
+          "draws": 5000,
+          "seed": 12345,
+          "lambda_": 0.5
+        },
+        "blocks": {
+          "8": {
+            "block_role": "registered_block",
+            "ci95_sharpe": [
+              -0.05218339802817736,
+              0.4185934922773006
+            ],
+            "ci95_ceq": [
+              -0.007124475815514989,
+              0.047308830531448194
+            ],
+            "p_centred_sharpe": 0.16096780643871225,
+            "p_centred_ceq": 0.16616676664667065
+          },
+          "4": {
+            "block_role": "sensitivity_block",
+            "ci95_sharpe": [
+              -0.06529770553788679,
+              0.42268690917639457
+            ],
+            "ci95_ceq": [
+              -0.008833342096727162,
+              0.048182698625535446
+            ],
+            "p_centred_sharpe": 0.18156368726254749,
+            "p_centred_ceq": 0.1871625674865027
+          },
+          "13": {
+            "block_role": "sensitivity_block",
+            "ci95_sharpe": [
+              -0.042631858569085634,
+              0.4045677015504505
+            ],
+            "ci95_ceq": [
+              -0.0054479622489993695,
+              0.04620821994899155
+            ],
+            "p_centred_sharpe": 0.14817036592681462,
+            "p_centred_ceq": 0.14217156568686262
+          }
+        },
+        "source": "results/study2/releases/A1a-D067/stitched.npz keys linear_flat::net, linear::net"
+      }
+    },
+    "passive": {
+      "transformer - spy": {
+        "label": "DESCRIPTIVE (not in family): Transformer ensemble minus spy",
+        "delta_sharpe": -0.14229793677410807,
+        "delta_ceq": -0.03420244722308914,
+        "bootstrap": {
+          "method": "paired stationary, percentile 95%",
+          "draws": 5000,
+          "seed": 12345,
+          "lambda_": 0.5
+        },
+        "blocks": {
+          "8": {
+            "block_role": "registered_block",
+            "ci95_sharpe": [
+              -0.2729574975095321,
+              -0.005969195856392312
+            ],
+            "ci95_ceq": [
+              -0.05606321973804777,
+              -0.014324220584084455
+            ],
+            "p_centred_sharpe": 0.03679264147170566,
+            "p_centred_ceq": 0.0021995600879824036
+          },
+          "4": {
+            "block_role": "sensitivity_block",
+            "ci95_sharpe": [
+              -0.27307233652810575,
+              0.0005633264749000056
+            ],
+            "ci95_ceq": [
+              -0.0571514545707867,
+              -0.01228163783850191
+            ],
+            "p_centred_sharpe": 0.04439112177564487,
+            "p_centred_ceq": 0.0021995600879824036
+          },
+          "13": {
+            "block_role": "sensitivity_block",
+            "ci95_sharpe": [
+              -0.26611715603126707,
+              -0.017704514061239005
+            ],
+            "ci95_ceq": [
+              -0.056272675518511964,
+              -0.015711077683729174
+            ],
+            "p_centred_sharpe": 0.02419516096780644,
+            "p_centred_ceq": 0.0015996800639872025
+          }
+        },
+        "source": "results/study2/releases/A1a-D067/stitched.npz transformer::net; passive_weights('spy') via bound simulator"
+      },
+      "spy - anchor": {
+        "label": "DESCRIPTIVE (not in family): spy minus 1/N anchor",
+        "delta_sharpe": 0.010983186698561687,
+        "delta_ceq": 0.05300986738895874,
+        "bootstrap": {
+          "method": "paired stationary, percentile 95%",
+          "draws": 5000,
+          "seed": 12345,
+          "lambda_": 0.5
+        },
+        "blocks": {
+          "8": {
+            "block_role": "registered_block",
+            "ci95_sharpe": [
+              -0.21966100591674068,
+              0.23989815688810098
+            ],
+            "ci95_ceq": [
+              0.01333070987497852,
+              0.09080591560993796
+            ],
+            "p_centred_sharpe": 0.9248150369926015,
+            "p_centred_ceq": 0.005598880223955209
+          },
+          "4": {
+            "block_role": "sensitivity_block",
+            "ci95_sharpe": [
+              -0.22370450620185503,
+              0.24226075883698578
+            ],
+            "ci95_ceq": [
+              0.007642314590618967,
+              0.09564623497525133
+            ],
+            "p_centred_sharpe": 0.9264147170565887,
+            "p_centred_ceq": 0.017996400719856028
+          },
+          "13": {
+            "block_role": "sensitivity_block",
+            "ci95_sharpe": [
+              -0.20992256404899579,
+              0.24235879020087797
+            ],
+            "ci95_ceq": [
+              0.01694630166804322,
+              0.08771196359747373
+            ],
+            "p_centred_sharpe": 0.9320135972805439,
+            "p_centred_ceq": 0.003999200159968006
+          }
+        },
+        "source": "results/study2/releases/A1a-D067/stitched.npz anchor::net; passive 'spy' via bound simulator"
+      },
+      "transformer - 60_40": {
+        "label": "DESCRIPTIVE (not in family): Transformer ensemble minus 60_40",
+        "delta_sharpe": -0.12506427356438998,
+        "delta_ceq": 0.011170384237739028,
+        "bootstrap": {
+          "method": "paired stationary, percentile 95%",
+          "draws": 5000,
+          "seed": 12345,
+          "lambda_": 0.5
+        },
+        "blocks": {
+          "8": {
+            "block_role": "registered_block",
+            "ci95_sharpe": [
+              -0.3223574885641461,
+              0.09102297432192241
+            ],
+            "ci95_ceq": [
+              -0.020947881864646863,
+              0.04064099123556176
+            ],
+            "p_centred_sharpe": 0.24335132973405318,
+            "p_centred_ceq": 0.4783043391321736
+          },
+          "4": {
+            "block_role": "sensitivity_block",
+            "ci95_sharpe": [
+              -0.31460720731376834,
+              0.08242157658639207
+            ],
+            "ci95_ceq": [
+              -0.021399438833289257,
+              0.04059947442409744
+            ],
+            "p_centred_sharpe": 0.23095380923815237,
+            "p_centred_ceq": 0.47330533893221355
+          },
+          "13": {
+            "block_role": "sensitivity_block",
+            "ci95_sharpe": [
+              -0.3334700363815912,
+              0.09325789152287033
+            ],
+            "ci95_ceq": [
+              -0.022567063374886356,
+              0.03958169129401635
+            ],
+            "p_centred_sharpe": 0.2633473305338932,
+            "p_centred_ceq": 0.4767046590681864
+          }
+        },
+        "source": "results/study2/releases/A1a-D067/stitched.npz transformer::net; passive_weights('60_40') via bound simulator"
+      },
+      "60_40 - anchor": {
+        "label": "DESCRIPTIVE (not in family): 60_40 minus 1/N anchor",
+        "delta_sharpe": -0.0062504765111564,
+        "delta_ceq": 0.007637035928130573,
+        "bootstrap": {
+          "method": "paired stationary, percentile 95%",
+          "draws": 5000,
+          "seed": 12345,
+          "lambda_": 0.5
+        },
+        "blocks": {
+          "8": {
+            "block_role": "registered_block",
+            "ci95_sharpe": [
+              -0.1741342195373422,
+              0.1625169814383323
+            ],
+            "ci95_ceq": [
+              -0.007261858445229141,
+              0.022291754118085923
+            ],
+            "p_centred_sharpe": 0.9456108778244351,
+            "p_centred_ceq": 0.3143371325734853
+          },
+          "4": {
+            "block_role": "sensitivity_block",
+            "ci95_sharpe": [
+              -0.1842754039747802,
+              0.16511072259833137
+            ],
+            "ci95_ceq": [
+              -0.009078343145742029,
+              0.023202415725886685
+            ],
+            "p_centred_sharpe": 0.9462107578484303,
+            "p_centred_ceq": 0.33353329334133175
+          },
+          "13": {
+            "block_role": "sensitivity_block",
+            "ci95_sharpe": [
+              -0.15948703385331023,
+              0.16144113797567425
+            ],
+            "ci95_ceq": [
+              -0.006574408258097418,
+              0.02103898555868697
+            ],
+            "p_centred_sharpe": 0.9384123175364927,
+            "p_centred_ceq": 0.2871425714857029
+          }
+        },
+        "source": "results/study2/releases/A1a-D067/stitched.npz anchor::net; passive '60_40' via bound simulator"
+      },
+      "transformer - equal_four_assets": {
+        "label": "DESCRIPTIVE (not in family): Transformer ensemble minus equal_four_assets",
+        "delta_sharpe": -0.040956978940530075,
+        "delta_ceq": 0.03974010314443755,
+        "bootstrap": {
+          "method": "paired stationary, percentile 95%",
+          "draws": 5000,
+          "seed": 12345,
+          "lambda_": 0.5
+        },
+        "blocks": {
+          "8": {
+            "block_role": "registered_block",
+            "ci95_sharpe": [
+              -0.5090667075343468,
+              0.4796133493484007
+            ],
+            "ci95_ceq": [
+              -0.01643816149014215,
+              0.09078347345354476
+            ],
+            "p_centred_sharpe": 0.872625474905019,
+            "p_centred_ceq": 0.15196960607878424
+          },
+          "4": {
+            "block_role": "sensitivity_block",
+            "ci95_sharpe": [
+              -0.4916089694185066,
+              0.454288763303052
+            ],
+            "ci95_ceq": [
+              -0.01685144180798233,
+              0.09098691936589066
+            ],
+            "p_centred_sharpe": 0.8610277944411118,
+            "p_centred_ceq": 0.15716856628674264
+          },
+          "13": {
+            "block_role": "sensitivity_block",
+            "ci95_sharpe": [
+              -0.523094079124673,
+              0.4830094981803904
+            ],
+            "ci95_ceq": [
+              -0.014348332086706937,
+              0.0897314929582745
+            ],
+            "p_centred_sharpe": 0.8718256348730254,
+            "p_centred_ceq": 0.13537292541491702
+          }
+        },
+        "source": "results/study2/releases/A1a-D067/stitched.npz transformer::net; passive_weights('equal_four_assets') via bound simulator"
+      },
+      "equal_four_assets - anchor": {
+        "label": "DESCRIPTIVE (not in family): equal_four_assets minus 1/N anchor",
+        "delta_sharpe": -0.09035777113501631,
+        "delta_ceq": -0.02093268297856795,
+        "bootstrap": {
+          "method": "paired stationary, percentile 95%",
+          "draws": 5000,
+          "seed": 12345,
+          "lambda_": 0.5
+        },
+        "blocks": {
+          "8": {
+            "block_role": "registered_block",
+            "ci95_sharpe": [
+              -0.4269962803574444,
+              0.2162375017266956
+            ],
+            "ci95_ceq": [
+              -0.04336468481970609,
+              0.0021899522555223205
+            ],
+            "p_centred_sharpe": 0.5830833833233353,
+            "p_centred_ceq": 0.06958608278344332
+          },
+          "4": {
+            "block_role": "sensitivity_block",
+            "ci95_sharpe": [
+              -0.40742732829187533,
+              0.21848656796740806
+            ],
+            "ci95_ceq": [
+              -0.04343098878272674,
+              0.0025331075031125305
+            ],
+            "p_centred_sharpe": 0.5678864227154569,
+            "p_centred_ceq": 0.07418516296740651
+          },
+          "13": {
+            "block_role": "sensitivity_block",
+            "ci95_sharpe": [
+              -0.43178991449494525,
+              0.21673102470938288
+            ],
+            "ci95_ceq": [
+              -0.04299214280331924,
+              0.001613455362419697
+            ],
+            "p_centred_sharpe": 0.5916816636672666,
+            "p_centred_ceq": 0.0651869626074785
+          }
+        },
+        "source": "results/study2/releases/A1a-D067/stitched.npz anchor::net; passive 'equal_four_assets' via bound simulator"
+      }
+    }
+  },
+  "levels": {
+    "anchor": {
+      "sharpe": 0.8003747767160706,
+      "ceq": 0.08121799784733488,
+      "cagr": 0.08482854241572024,
+      "volatility": 0.08408085058485232,
+      "max_drawdown": 0.1665216468525582,
+      "sortino": 1.1399417800717564,
+      "mean_turnover": 0.06413718024722992,
+      "total_costs": 0.02315352206925,
+      "final_wealth": 3.0852832823897964,
+      "mean_weekly_return": 0.0016298613954782886,
+      "annualized_mean_return": 0.084752792564871,
+      "exposure_SPY": 0.5262683625381549,
+      "exposure_IEF": 0.2729568897736001,
+      "exposure_GLD": 0.1427467361768255,
+      "exposure_SHY": 0.05802801151141944,
+      "mean_weight_A": 0.33333333333333337,
+      "mean_weight_B": 0.33333333333333337,
+      "mean_weight_C": 0.33333333333333337,
+      "vertex_share": 0.0
+    },
+    "diagnostic_static-0": {
+      "sharpe": 0.615211721098289,
+      "ceq": 0.0970329758581741,
+      "cagr": 0.10212312837835946,
+      "volatility": 0.14687827416569518,
+      "max_drawdown": 0.3176792892028668,
+      "sortino": 0.8778274327630441,
+      "mean_turnover": 0.04075322044230072,
+      "total_costs": 0.014711912579670559,
+      "final_wealth": 3.8400975104907844,
+      "mean_weekly_return": 0.0020734536455600124,
+      "annualized_mean_return": 0.10781958956912065,
+      "exposure_SPY": 0.7971313890892525,
+      "exposure_IEF": 0.13733030103060398,
+      "exposure_GLD": 0.033284661708122484,
+      "exposure_SHY": 0.03225364817202096,
+      "mean_weight_A": 0.20140997575756148,
+      "mean_weight_B": 0.08804794906698667,
+      "mean_weight_C": 0.7105420751754519,
+      "vertex_share": 0.0
+    },
+    "linear": {
+      "sharpe": 0.4461382239736856,
+      "ceq": 0.06477305270545906,
+      "cagr": 0.06707745299247603,
+      "volatility": 0.12295488348725715,
+      "max_drawdown": 0.23437369823326237,
+      "sortino": 0.6298309579530825,
+      "mean_turnover": 0.3066477430165141,
+      "total_costs": 0.11069983522896161,
+      "final_wealth": 2.4555570578742385,
+      "mean_weekly_return": 0.0013910000844642608,
+      "annualized_mean_return": 0.07233200439214156,
+      "exposure_SPY": 0.6195849629988883,
+      "exposure_IEF": 0.21449360513933471,
+      "exposure_GLD": 0.11307127214374031,
+      "exposure_SHY": 0.0528501597180366,
+      "mean_weight_A": 0.18904345840046197,
+      "mean_weight_B": 0.3274175196779907,
+      "mean_weight_C": 0.48353902192154724,
+      "vertex_share": 0.0
+    },
+    "linear-0": {
+      "sharpe": 0.44613822397368563,
+      "ceq": 0.06477305270545909,
+      "cagr": 0.06707745299247603,
+      "volatility": 0.12295488348725715,
+      "max_drawdown": 0.23437369823326237,
+      "sortino": 0.6298309579530827,
+      "mean_turnover": 0.30664774301651415,
+      "total_costs": 0.1106998352289616,
+      "final_wealth": 2.4555570578742403,
+      "mean_weekly_return": 0.0013910000844642612,
+      "annualized_mean_return": 0.07233200439214159,
+      "exposure_SPY": 0.6195849629988882,
+      "exposure_IEF": 0.21449360513933471,
+      "exposure_GLD": 0.11307127214374031,
+      "exposure_SHY": 0.0528501597180366,
+      "mean_weight_A": 0.18904345840046197,
+      "mean_weight_B": 0.3274175196779907,
+      "mean_weight_C": 0.48353902192154724,
+      "vertex_share": 0.0
+    },
+    "linear-1": {
+      "sharpe": 0.44613822397368563,
+      "ceq": 0.06477305270545909,
+      "cagr": 0.06707745299247603,
+      "volatility": 0.12295488348725715,
+      "max_drawdown": 0.23437369823326237,
+      "sortino": 0.6298309579530827,
+      "mean_turnover": 0.30664774301651415,
+      "total_costs": 0.1106998352289616,
+      "final_wealth": 2.4555570578742403,
+      "mean_weekly_return": 0.0013910000844642612,
+      "annualized_mean_return": 0.07233200439214159,
+      "exposure_SPY": 0.6195849629988882,
+      "exposure_IEF": 0.21449360513933471,
+      "exposure_GLD": 0.11307127214374031,
+      "exposure_SHY": 0.0528501597180366,
+      "mean_weight_A": 0.18904345840046197,
+      "mean_weight_B": 0.3274175196779907,
+      "mean_weight_C": 0.48353902192154724,
+      "vertex_share": 0.0
+    },
+    "linear-2": {
+      "sharpe": 0.44613822397368563,
+      "ceq": 0.06477305270545909,
+      "cagr": 0.06707745299247603,
+      "volatility": 0.12295488348725715,
+      "max_drawdown": 0.23437369823326237,
+      "sortino": 0.6298309579530827,
+      "mean_turnover": 0.30664774301651415,
+      "total_costs": 0.1106998352289616,
+      "final_wealth": 2.4555570578742403,
+      "mean_weekly_return": 0.0013910000844642612,
+      "annualized_mean_return": 0.07233200439214159,
+      "exposure_SPY": 0.6195849629988882,
+      "exposure_IEF": 0.21449360513933471,
+      "exposure_GLD": 0.11307127214374031,
+      "exposure_SHY": 0.0528501597180366,
+      "mean_weight_A": 0.18904345840046197,
+      "mean_weight_B": 0.3274175196779907,
+      "mean_weight_C": 0.48353902192154724,
+      "vertex_share": 0.0
+    },
+    "linear-3": {
+      "sharpe": 0.44613822397368563,
+      "ceq": 0.06477305270545909,
+      "cagr": 0.06707745299247603,
+      "volatility": 0.12295488348725715,
+      "max_drawdown": 0.23437369823326237,
+      "sortino": 0.6298309579530827,
+      "mean_turnover": 0.30664774301651415,
+      "total_costs": 0.1106998352289616,
+      "final_wealth": 2.4555570578742403,
+      "mean_weekly_return": 0.0013910000844642612,
+      "annualized_mean_return": 0.07233200439214159,
+      "exposure_SPY": 0.6195849629988882,
+      "exposure_IEF": 0.21449360513933471,
+      "exposure_GLD": 0.11307127214374031,
+      "exposure_SHY": 0.0528501597180366,
+      "mean_weight_A": 0.18904345840046197,
+      "mean_weight_B": 0.3274175196779907,
+      "mean_weight_C": 0.48353902192154724,
+      "vertex_share": 0.0
+    },
+    "linear-4": {
+      "sharpe": 0.44613822397368563,
+      "ceq": 0.06477305270545909,
+      "cagr": 0.06707745299247603,
+      "volatility": 0.12295488348725715,
+      "max_drawdown": 0.23437369823326237,
+      "sortino": 0.6298309579530827,
+      "mean_turnover": 0.30664774301651415,
+      "total_costs": 0.1106998352289616,
+      "final_wealth": 2.4555570578742403,
+      "mean_weekly_return": 0.0013910000844642612,
+      "annualized_mean_return": 0.07233200439214159,
+      "exposure_SPY": 0.6195849629988882,
+      "exposure_IEF": 0.21449360513933471,
+      "exposure_GLD": 0.11307127214374031,
+      "exposure_SHY": 0.0528501597180366,
+      "mean_weight_A": 0.18904345840046197,
+      "mean_weight_B": 0.3274175196779907,
+      "mean_weight_C": 0.48353902192154724,
+      "vertex_share": 0.0
+    },
+    "linear_flat": {
+      "sharpe": 0.6130082901677075,
+      "ceq": 0.08395111744370606,
+      "cagr": 0.0877834047701398,
+      "volatility": 0.12023083950174904,
+      "max_drawdown": 0.29477728640095446,
+      "sortino": 0.8732111602885974,
+      "mean_turnover": 0.1346773025602866,
+      "total_costs": 0.04861850622426346,
+      "final_wealth": 3.203621250671346,
+      "mean_weekly_return": 0.0017534393236029564,
+      "annualized_mean_return": 0.09117884482735374,
+      "exposure_SPY": 0.612146342645785,
+      "exposure_IEF": 0.2433549923550359,
+      "exposure_GLD": 0.12763694973470466,
+      "exposure_SHY": 0.016861715264474445,
+      "mean_weight_A": 0.1902391782449677,
+      "mean_weight_B": 0.3476810988091624,
+      "mean_weight_C": 0.4620797229458699,
+      "vertex_share": 0.0
+    },
+    "linear_flat-0": {
+      "sharpe": 0.6130082901677075,
+      "ceq": 0.08395111744370606,
+      "cagr": 0.0877834047701398,
+      "volatility": 0.12023083950174904,
+      "max_drawdown": 0.29477728640095446,
+      "sortino": 0.8732111602885974,
+      "mean_turnover": 0.1346773025602866,
+      "total_costs": 0.04861850622426346,
+      "final_wealth": 3.203621250671346,
+      "mean_weekly_return": 0.0017534393236029564,
+      "annualized_mean_return": 0.09117884482735374,
+      "exposure_SPY": 0.612146342645785,
+      "exposure_IEF": 0.2433549923550359,
+      "exposure_GLD": 0.12763694973470466,
+      "exposure_SHY": 0.016861715264474445,
+      "mean_weight_A": 0.1902391782449677,
+      "mean_weight_B": 0.3476810988091624,
+      "mean_weight_C": 0.4620797229458699,
+      "vertex_share": 0.0
+    },
+    "linear_flat-1": {
+      "sharpe": 0.6130082901677075,
+      "ceq": 0.08395111744370606,
+      "cagr": 0.0877834047701398,
+      "volatility": 0.12023083950174904,
+      "max_drawdown": 0.29477728640095446,
+      "sortino": 0.8732111602885974,
+      "mean_turnover": 0.1346773025602866,
+      "total_costs": 0.04861850622426346,
+      "final_wealth": 3.203621250671346,
+      "mean_weekly_return": 0.0017534393236029564,
+      "annualized_mean_return": 0.09117884482735374,
+      "exposure_SPY": 0.612146342645785,
+      "exposure_IEF": 0.2433549923550359,
+      "exposure_GLD": 0.12763694973470466,
+      "exposure_SHY": 0.016861715264474445,
+      "mean_weight_A": 0.1902391782449677,
+      "mean_weight_B": 0.3476810988091624,
+      "mean_weight_C": 0.4620797229458699,
+      "vertex_share": 0.0
+    },
+    "linear_flat-2": {
+      "sharpe": 0.6130082901677075,
+      "ceq": 0.08395111744370606,
+      "cagr": 0.0877834047701398,
+      "volatility": 0.12023083950174904,
+      "max_drawdown": 0.29477728640095446,
+      "sortino": 0.8732111602885974,
+      "mean_turnover": 0.1346773025602866,
+      "total_costs": 0.04861850622426346,
+      "final_wealth": 3.203621250671346,
+      "mean_weekly_return": 0.0017534393236029564,
+      "annualized_mean_return": 0.09117884482735374,
+      "exposure_SPY": 0.612146342645785,
+      "exposure_IEF": 0.2433549923550359,
+      "exposure_GLD": 0.12763694973470466,
+      "exposure_SHY": 0.016861715264474445,
+      "mean_weight_A": 0.1902391782449677,
+      "mean_weight_B": 0.3476810988091624,
+      "mean_weight_C": 0.4620797229458699,
+      "vertex_share": 0.0
+    },
+    "linear_flat-3": {
+      "sharpe": 0.6130082901677075,
+      "ceq": 0.08395111744370606,
+      "cagr": 0.0877834047701398,
+      "volatility": 0.12023083950174904,
+      "max_drawdown": 0.29477728640095446,
+      "sortino": 0.8732111602885974,
+      "mean_turnover": 0.1346773025602866,
+      "total_costs": 0.04861850622426346,
+      "final_wealth": 3.203621250671346,
+      "mean_weekly_return": 0.0017534393236029564,
+      "annualized_mean_return": 0.09117884482735374,
+      "exposure_SPY": 0.612146342645785,
+      "exposure_IEF": 0.2433549923550359,
+      "exposure_GLD": 0.12763694973470466,
+      "exposure_SHY": 0.016861715264474445,
+      "mean_weight_A": 0.1902391782449677,
+      "mean_weight_B": 0.3476810988091624,
+      "mean_weight_C": 0.4620797229458699,
+      "vertex_share": 0.0
+    },
+    "linear_flat-4": {
+      "sharpe": 0.6130082901677075,
+      "ceq": 0.08395111744370606,
+      "cagr": 0.0877834047701398,
+      "volatility": 0.12023083950174904,
+      "max_drawdown": 0.29477728640095446,
+      "sortino": 0.8732111602885974,
+      "mean_turnover": 0.1346773025602866,
+      "total_costs": 0.04861850622426346,
+      "final_wealth": 3.203621250671346,
+      "mean_weekly_return": 0.0017534393236029564,
+      "annualized_mean_return": 0.09117884482735374,
+      "exposure_SPY": 0.612146342645785,
+      "exposure_IEF": 0.2433549923550359,
+      "exposure_GLD": 0.12763694973470466,
+      "exposure_SHY": 0.016861715264474445,
+      "mean_weight_A": 0.1902391782449677,
+      "mean_weight_B": 0.3476810988091624,
+      "mean_weight_C": 0.4620797229458699,
+      "vertex_share": 0.0
+    },
+    "mlp": {
+      "sharpe": 0.6543434323683487,
+      "ceq": 0.09377752958354389,
+      "cagr": 0.09854724935829995,
+      "volatility": 0.12936367683378297,
+      "max_drawdown": 0.25964606897286846,
+      "sortino": 0.935602340374529,
+      "mean_turnover": 0.144165163740822,
+      "total_costs": 0.05204362411043674,
+      "final_wealth": 3.671241165400578,
+      "mean_weekly_return": 0.0019643271158754157,
+      "annualized_mean_return": 0.10214501002552162,
+      "exposure_SPY": 0.7363097974080236,
+      "exposure_IEF": 0.14780750463677192,
+      "exposure_GLD": 0.08109258017000458,
+      "exposure_SHY": 0.03479011778519999,
+      "mean_weight_A": 0.21613591128434861,
+      "mean_weight_B": 0.16228664982515725,
+      "mean_weight_C": 0.6215774388904942,
+      "vertex_share": 0.0
+    },
+    "mlp-0": {
+      "sharpe": 0.6091742475492837,
+      "ceq": 0.08780750457419263,
+      "cagr": 0.09199303656142033,
+      "volatility": 0.1291059818389195,
+      "max_drawdown": 0.2698216769663212,
+      "sortino": 0.8654142643838482,
+      "mean_turnover": 0.15088637825857606,
+      "total_costs": 0.05446998255134596,
+      "final_wealth": 3.379497019129028,
+      "mean_weekly_return": 0.0018488784970670834,
+      "annualized_mean_return": 0.09614168184748834,
+      "exposure_SPY": 0.7344941512013221,
+      "exposure_IEF": 0.14449086444391657,
+      "exposure_GLD": 0.08124615655745741,
+      "exposure_SHY": 0.03976882779730378,
+      "mean_weight_A": 0.22452482943232904,
+      "mean_weight_B": 0.16092302458634541,
+      "mean_weight_C": 0.6145521459813256,
+      "vertex_share": 0.0
+    },
+    "mlp-1": {
+      "sharpe": 0.6588977922979494,
+      "ceq": 0.09639346144064001,
+      "cagr": 0.10142019711306038,
+      "volatility": 0.13320307042347032,
+      "max_drawdown": 0.26253624072845816,
+      "sortino": 0.940529307164781,
+      "mean_turnover": 0.1500312912882226,
+      "total_costs": 0.05416129615504837,
+      "final_wealth": 3.8063460197704564,
+      "mean_weekly_return": 0.0020243267389569233,
+      "annualized_mean_return": 0.10526499042576001,
+      "exposure_SPY": 0.7603304627559154,
+      "exposure_IEF": 0.1368816409554145,
+      "exposure_GLD": 0.07347589799323158,
+      "exposure_SHY": 0.029311998295438478,
+      "mean_weight_A": 0.18948162960673523,
+      "mean_weight_B": 0.15256934873760322,
+      "mean_weight_C": 0.6579490216556615,
+      "vertex_share": 0.0
+    },
+    "mlp-2": {
+      "sharpe": 0.6550740261749923,
+      "ceq": 0.09359751266973798,
+      "cagr": 0.09834486892495597,
+      "volatility": 0.12883788159025605,
+      "max_drawdown": 0.24062702157668414,
+      "sortino": 0.9360091756038575,
+      "mean_turnover": 0.16343420290779437,
+      "total_costs": 0.05899974724971376,
+      "final_wealth": 3.661893691923676,
+      "mean_weekly_return": 0.0019595598564628924,
+      "annualized_mean_return": 0.10189711253607041,
+      "exposure_SPY": 0.7271479684287078,
+      "exposure_IEF": 0.1543267174316897,
+      "exposure_GLD": 0.0843580222603927,
+      "exposure_SHY": 0.0341672918792099,
+      "mean_weight_A": 0.22552748326106295,
+      "mean_weight_B": 0.16739391387231428,
+      "mean_weight_C": 0.6070786028666227,
+      "vertex_share": 0.0
+    },
+    "mlp-3": {
+      "sharpe": 0.6371468633005174,
+      "ceq": 0.09165455294294224,
+      "cagr": 0.09621070223567663,
+      "volatility": 0.12957557857597626,
+      "max_drawdown": 0.2897572289298489,
+      "sortino": 0.9061660884937326,
+      "mean_turnover": 0.1466090886589281,
+      "total_costs": 0.052925881005873046,
+      "final_wealth": 3.5646566530462622,
+      "mean_weekly_return": 0.0019240282350883027,
+      "annualized_mean_return": 0.10004946822459174,
+      "exposure_SPY": 0.7313988177801406,
+      "exposure_IEF": 0.14619961708699802,
+      "exposure_GLD": 0.0811852391483994,
+      "exposure_SHY": 0.041216325984461996,
+      "mean_weight_A": 0.22726774317185963,
+      "mean_weight_B": 0.160307892259733,
+      "mean_weight_C": 0.6124243645684074,
+      "vertex_share": 0.0
+    },
+    "mlp-4": {
+      "sharpe": 0.6928407620250397,
+      "ceq": 0.09811980595863895,
+      "cagr": 0.10335053884285061,
+      "volatility": 0.12821985617580467,
+      "max_drawdown": 0.23472964258412043,
+      "sortino": 1.0024722211305517,
+      "mean_turnover": 0.14950763161193065,
+      "total_costs": 0.05397225501190696,
+      "final_wealth": 3.89969856396849,
+      "mean_weekly_return": 0.0020449994561059803,
+      "annualized_mean_return": 0.10633997171751097,
+      "exposure_SPY": 0.7281775868740317,
+      "exposure_IEF": 0.15713868326584085,
+      "exposure_GLD": 0.08519758489054177,
+      "exposure_SHY": 0.029486144969585786,
+      "mean_weight_A": 0.21387787094975616,
+      "mean_weight_B": 0.17023906966979044,
+      "mean_weight_C": 0.6158830593804534,
+      "vertex_share": 0.0
+    },
+    "transformer": {
+      "sharpe": 0.6690600266405242,
+      "ceq": 0.10002541801320448,
+      "cagr": 0.10540280770894572,
+      "volatility": 0.1374839532740454,
+      "max_drawdown": 0.31771419637318665,
+      "sortino": 0.936787298130765,
+      "mean_turnover": 0.16809934286991668,
+      "total_costs": 0.060683862776039904,
+      "final_wealth": 4.0012740247252925,
+      "mean_weekly_return": 0.0021053141676372006,
+      "annualized_mean_return": 0.10947633671713443,
+      "exposure_SPY": 0.8144139797038672,
+      "exposure_IEF": 0.0770848872603666,
+      "exposure_GLD": 0.06376397538470219,
+      "exposure_SHY": 0.04473715765106415,
+      "mean_weight_A": 0.26375314744548073,
+      "mean_weight_B": 0.015945155026130847,
+      "mean_weight_C": 0.7203016975283886,
+      "vertex_share": 0.21745152354570638
+    },
+    "transformer-0": {
+      "sharpe": 0.5756161773470808,
+      "ceq": 0.0895526816406265,
+      "cagr": 0.09388292729605241,
+      "volatility": 0.14289460732735915,
+      "max_drawdown": 0.31771419637318665,
+      "sortino": 0.8172759597892165,
+      "mean_turnover": 0.24227444773363355,
+      "total_costs": 0.08746107563184172,
+      "final_wealth": 3.461333017340468,
+      "mean_weekly_return": 0.0019185022315816654,
+      "annualized_mean_return": 0.0997621160422466,
+      "exposure_SPY": 0.7583315044541741,
+      "exposure_IEF": 0.09103671159247113,
+      "exposure_GLD": 0.08841918464299173,
+      "exposure_SHY": 0.062212599310362986,
+      "mean_weight_A": 0.3361170933932218,
+      "mean_weight_B": 0.04153020650184427,
+      "mean_weight_C": 0.6223527001049339,
+      "vertex_share": 0.7437673130193906
+    },
+    "transformer-1": {
+      "sharpe": 0.6113192929923773,
+      "ceq": 0.0969583662715186,
+      "cagr": 0.10201727125845905,
+      "volatility": 0.14783501283342945,
+      "max_drawdown": 0.31771419637318665,
+      "sortino": 0.8638378636804336,
+      "mean_turnover": 0.15634107287864743,
+      "total_costs": 0.05643912730919172,
+      "final_wealth": 3.834997048645033,
+      "mean_weekly_return": 0.0020747300342547834,
+      "annualized_mean_return": 0.10788596178124873,
+      "exposure_SPY": 0.8146952055979135,
+      "exposure_IEF": 0.10394437254773646,
+      "exposure_GLD": 0.05502075518455079,
+      "exposure_SHY": 0.026339666669799228,
+      "mean_weight_A": 0.23985885312899963,
+      "mean_weight_B": 0.014000980683222464,
+      "mean_weight_C": 0.7461401661877779,
+      "vertex_share": 0.8476454293628809
+    },
+    "transformer-2": {
+      "sharpe": 0.5278981405302904,
+      "ceq": 0.08434311909567375,
+      "cagr": 0.08820546502001902,
+      "volatility": 0.14720449664498494,
+      "max_drawdown": 0.31771419637318665,
+      "sortino": 0.7519068452651402,
+      "mean_turnover": 0.2210499133885006,
+      "total_costs": 0.07979901873324871,
+      "final_wealth": 3.2208637444075974,
+      "mean_weekly_return": 0.0018303404040754894,
+      "annualized_mean_return": 0.09517770101192545,
+      "exposure_SPY": 0.8112045553080024,
+      "exposure_IEF": 0.07865121779480697,
+      "exposure_GLD": 0.0580080386912375,
+      "exposure_SHY": 0.05213618820595298,
+      "mean_weight_A": 0.28321853832834504,
+      "mean_weight_B": 0.01703000964081255,
+      "mean_weight_C": 0.6997514520308424,
+      "vertex_share": 0.7368421052631579
+    },
+    "transformer-3": {
+      "sharpe": 0.7495689940340541,
+      "ceq": 0.11621662956148648,
+      "cagr": 0.12351513065777486,
+      "volatility": 0.14588727206061863,
+      "max_drawdown": 0.31771419637318676,
+      "sortino": 1.0893626743598528,
+      "mean_turnover": 0.19137911761096152,
+      "total_costs": 0.06908786145755713,
+      "final_wealth": 5.0103209114905916,
+      "mean_weekly_return": 0.0024395803391563647,
+      "annualized_mean_return": 0.12685817763613097,
+      "exposure_SPY": 0.8451718646318345,
+      "exposure_IEF": 0.06348480673079882,
+      "exposure_GLD": 0.055892935847780476,
+      "exposure_SHY": 0.0354503927895862,
+      "mean_weight_A": 0.22986401968310025,
+      "mean_weight_B": 0.00642440775219095,
+      "mean_weight_C": 0.7637115725647088,
+      "vertex_share": 0.832409972299169
+    },
+    "transformer-4": {
+      "sharpe": 0.6715965312615275,
+      "ceq": 0.10371035198571951,
+      "cagr": 0.10945635889594407,
+      "volatility": 0.14379813315014503,
+      "max_drawdown": 0.31771419637318665,
+      "sortino": 0.9378334718918193,
+      "mean_turnover": 0.17087347883796453,
+      "total_costs": 0.061685325860505194,
+      "final_wealth": 4.20915172082857,
+      "mean_weekly_return": 0.002193255837201018,
+      "annualized_mean_return": 0.11404930353445293,
+      "exposure_SPY": 0.8426667685274106,
+      "exposure_IEF": 0.04830732763601953,
+      "exposure_GLD": 0.061478962556950505,
+      "exposure_SHY": 0.047546941279619365,
+      "mean_weight_A": 0.2297072326937369,
+      "mean_weight_B": 0.000740170552583991,
+      "mean_weight_C": 0.769552596753679,
+      "vertex_share": 0.8490304709141274
+    },
+    "passive_spy": {
+      "sharpe": 0.8113579634146323,
+      "ceq": 0.13422786523629363,
+      "cagr": 0.1439138374597133,
+      "volatility": 0.15954505838597244,
+      "max_drawdown": 0.31771419637318665,
+      "sortino": 1.1663992842139514,
+      "mean_turnover": 0.0,
+      "total_costs": 0.0,
+      "final_wealth": 6.426788301036278,
+      "mean_weekly_return": 0.002826061116615102,
+      "annualized_mean_return": 0.1469551780639853,
+      "exposure_SPY": 1.0,
+      "exposure_IEF": 0.0,
+      "exposure_GLD": 0.0,
+      "exposure_SHY": 0.0
+    },
+    "passive_60_40": {
+      "sharpe": 0.7941243002049142,
+      "ceq": 0.08885503377546546,
+      "cagr": 0.09316511931952243,
+      "volatility": 0.09560823836767174,
+      "max_drawdown": 0.19689731580019065,
+      "sortino": 1.148088093270513,
+      "mean_turnover": 0.008247388701254925,
+      "total_costs": 0.0029773073211530284,
+      "final_wealth": 3.4300363906563236,
+      "mean_weekly_return": 0.0017966442576413505,
+      "annualized_mean_return": 0.09342550139735023,
+      "exposure_SPY": 0.5999999999999999,
+      "exposure_IEF": 0.3999999999999999,
+      "exposure_GLD": 0.0,
+      "exposure_SHY": 0.0
+    },
+    "passive_equal_four_assets": {
+      "sharpe": 0.7100170055810543,
+      "ceq": 0.06028531486876693,
+      "cagr": 0.06231767105407071,
+      "volatility": 0.06321380160820032,
+      "max_drawdown": 0.12986019516545755,
+      "sortino": 1.0255447131646684,
+      "mean_turnover": 0.009347043860000574,
+      "total_costs": 0.0033742828334602072,
+      "final_wealth": 2.3082603019418526,
+      "mean_weekly_return": 0.0011977559081855266,
+      "annualized_mean_return": 0.06228330722564738,
+      "exposure_SPY": 0.25,
+      "exposure_IEF": 0.25,
+      "exposure_GLD": 0.25,
+      "exposure_SHY": 0.25
+    },
+    "study1_linear_5seed": {
+      "sharpe": 0.6417777129054585,
+      "ceq": 0.09535259987244697,
+      "cagr": 0.10027192741015023,
+      "volatility": 0.13568545166491214,
+      "max_drawdown": 0.231256740182603,
+      "sortino": 0.9109885074387745,
+      "mean_turnover": 0.1337670447954415,
+      "total_costs": 0.04828990317115438,
+      "final_wealth": 3.7518028626131503,
+      "mean_weekly_return": 0.0020107282840231265,
+      "annualized_mean_return": 0.10455787076920257,
+      "exposure_SPY": 0.8077145996007067,
+      "exposure_IEF": 0.12002208579307078,
+      "exposure_GLD": 0.04570530537936226,
+      "exposure_SHY": 0.026558009226860337,
+      "mean_weight_A": 0.1255044380101153,
+      "mean_weight_B": 0.13653312935675707,
+      "mean_weight_C": 0.7379624326331278,
+      "vertex_share": 0.3268698060941828
+    },
+    "study1_mlp_5seed": {
+      "sharpe": 0.6564259413662282,
+      "ceq": 0.10065721057534667,
+      "cagr": 0.10612658829962052,
+      "volatility": 0.14208791138690488,
+      "max_drawdown": 0.2809838473118619,
+      "sortino": 0.9362449891770268,
+      "mean_turnover": 0.1456871328473253,
+      "total_costs": 0.052593054957884425,
+      "final_wealth": 4.037678581185244,
+      "mean_weekly_return": 0.0021298403433940988,
+      "annualized_mean_return": 0.11075169785649314,
+      "exposure_SPY": 0.8167554103261021,
+      "exposure_IEF": 0.11451449089727257,
+      "exposure_GLD": 0.044997627171625414,
+      "exposure_SHY": 0.023732471605000024,
+      "mean_weight_A": 0.1597101870515204,
+      "mean_weight_B": 0.09465345931975266,
+      "mean_weight_C": 0.745636353628727,
+      "vertex_share": 0.31994459833795014
+    },
+    "study1_transformer_5seed": {
+      "sharpe": 0.6654994899447679,
+      "ceq": 0.10364794842964872,
+      "cagr": 0.10944276575044709,
+      "volatility": 0.14534585113762086,
+      "max_drawdown": 0.31771419637318665,
+      "sortino": 0.9491153126767641,
+      "mean_turnover": 0.11477463291233173,
+      "total_costs": 0.04143364248135175,
+      "final_wealth": 4.208438185990385,
+      "mean_weekly_return": 0.0021963587817520856,
+      "annualized_mean_return": 0.11421065665110845,
+      "exposure_SPY": 0.8295377609866759,
+      "exposure_IEF": 0.09700298540288461,
+      "exposure_GLD": 0.04457930518268409,
+      "exposure_SHY": 0.028879948427755514,
+      "mean_weight_A": 0.18111114271453113,
+      "mean_weight_B": 0.0700735561255517,
+      "mean_weight_C": 0.7488153011599172,
+      "vertex_share": 0.3656509695290859
+    },
+    "study1_linear_flat_5seed": {
+      "sharpe": 0.6479014178800754,
+      "ceq": 0.09657413878691948,
+      "cagr": 0.10163260013092934,
+      "volatility": 0.1364886906011585,
+      "max_drawdown": 0.31771419637318665,
+      "sortino": 0.9267043346008246,
+      "mean_turnover": 0.16196030193453304,
+      "total_costs": 0.05846766899836643,
+      "final_wealth": 3.816515495503744,
+      "mean_weekly_return": 0.002036321540729401,
+      "annualized_mean_return": 0.10588872011792885,
+      "exposure_SPY": 0.7567230192150466,
+      "exposure_IEF": 0.1550152329954086,
+      "exposure_GLD": 0.06711794632673702,
+      "exposure_SHY": 0.021143801462807796,
+      "mean_weight_A": 0.16546866757229306,
+      "mean_weight_B": 0.17574934879000037,
+      "mean_weight_C": 0.6587819836377065,
+      "vertex_share": 0.2922437673130194
+    },
+    "study1_linear_10seed": {
+      "sharpe": 0.6417777129054586,
+      "ceq": 0.09535259987244697,
+      "cagr": 0.10027192741015023,
+      "volatility": 0.13568545166491214,
+      "max_drawdown": 0.231256740182603,
+      "sortino": 0.9109885074387745,
+      "mean_turnover": 0.1337670447954415,
+      "total_costs": 0.04828990317115438,
+      "final_wealth": 3.751802862613151,
+      "mean_weekly_return": 0.0020107282840231265,
+      "annualized_mean_return": 0.10455787076920257,
+      "exposure_SPY": 0.8077145996007067,
+      "exposure_IEF": 0.12002208579307079,
+      "exposure_GLD": 0.04570530537936226,
+      "exposure_SHY": 0.026558009226860337,
+      "mean_weight_A": 0.1255044380101153,
+      "mean_weight_B": 0.13653312935675707,
+      "mean_weight_C": 0.7379624326331278,
+      "vertex_share": 0.3268698060941828
+    },
+    "study1_mlp_10seed": {
+      "sharpe": 0.6376961013905811,
+      "ceq": 0.09819984052014755,
+      "cagr": 0.10340315492356944,
+      "volatility": 0.14250774674813202,
+      "max_drawdown": 0.2823150634631101,
+      "sortino": 0.9055279442616585,
+      "mean_turnover": 0.13854598528699974,
+      "total_costs": 0.05001510068860691,
+      "final_wealth": 3.9022725961411564,
+      "mean_weekly_return": 0.0020837321050338926,
+      "annualized_mean_return": 0.10835406946176242,
+      "exposure_SPY": 0.8131103089442522,
+      "exposure_IEF": 0.11717391036608826,
+      "exposure_GLD": 0.04498143488606575,
+      "exposure_SHY": 0.024734345803593707,
+      "mean_weight_A": 0.16416268299712228,
+      "mean_weight_B": 0.0962857625292415,
+      "mean_weight_C": 0.7395515544736363,
+      "vertex_share": 0.25346260387811637
+    },
+    "study1_transformer_10seed": {
+      "sharpe": 0.6471795269513605,
+      "ceq": 0.1004314474866322,
+      "cagr": 0.10587264356478299,
+      "volatility": 0.14425348684741587,
+      "max_drawdown": 0.3177390126353389,
+      "sortino": 0.9197200978659295,
+      "mean_turnover": 0.10267677803949662,
+      "total_costs": 0.03706631687225828,
+      "final_wealth": 4.024870877175799,
+      "mean_weekly_return": 0.00213146118693175,
+      "annualized_mean_return": 0.11083598172045099,
+      "exposure_SPY": 0.8257019718711118,
+      "exposure_IEF": 0.09723789732238206,
+      "exposure_GLD": 0.04639639953370249,
+      "exposure_SHY": 0.03066373127280368,
+      "mean_weight_A": 0.18891149665388624,
+      "mean_weight_B": 0.06729425128805352,
+      "mean_weight_C": 0.7437942520580602,
+      "vertex_share": 0.2188365650969529
+    },
+    "study1_linear_flat_10seed": {
+      "sharpe": 0.6479014178800754,
+      "ceq": 0.09657413878691948,
+      "cagr": 0.10163260013092934,
+      "volatility": 0.1364886906011585,
+      "max_drawdown": 0.31771419637318665,
+      "sortino": 0.9267043346008246,
+      "mean_turnover": 0.161960301934533,
+      "total_costs": 0.058467668998366425,
+      "final_wealth": 3.816515495503744,
+      "mean_weekly_return": 0.002036321540729401,
+      "annualized_mean_return": 0.10588872011792885,
+      "exposure_SPY": 0.7567230192150466,
+      "exposure_IEF": 0.1550152329954086,
+      "exposure_GLD": 0.06711794632673702,
+      "exposure_SHY": 0.021143801462807796,
+      "mean_weight_A": 0.16546866757229306,
+      "mean_weight_B": 0.17574934879000037,
+      "mean_weight_C": 0.6587819836377065,
+      "vertex_share": 0.2922437673130194
+    }
+  },
+  "withdrawn": {
+    "A1b": {
+      "status": "withdrawn: registered, not executed",
+      "reasons": {
+        "docs/study2/PROTOCOL.md (D-066 normative revision)": "A1b and dependent A1c are withdrawn: registered, not executed. Their design and all failed evidence remain historical, with no further fits.",
+        "docs/study2/DECISIONS.md (D-066 [human])": "Before freeze, using synthetic evidence only: withdraw A1b and dependent A1c, retaining both as registered, not executed.",
+        "docs/study2/DECISIONS.md (D-064 BLOCKED, cause)": "required Linear risk control fails."
+      }
+    },
+    "A1c": {
+      "status": "withdrawn: registered, not executed (dependent on A1b)",
+      "reasons": {
+        "docs/study2/PROTOCOL.md (D-066 normative revision)": "A1b and dependent A1c are withdrawn: registered, not executed. Their design and all failed evidence remain historical, with no further fits.",
+        "docs/study2/DECISIONS.md (D-066 [human])": "Before freeze, using synthetic evidence only: withdraw A1b and dependent A1c, retaining both as registered, not executed.",
+        "docs/study2/DECISIONS.md (D-064 BLOCKED, cause)": "required Linear risk control fails."
+      }
+    }
+  },
+  "inputs_sha256": {
+    "configs/protocol.yaml": "f185880f943fedd5fd583e6ded6407b745af73a7ac963a1000f7b790615133f9",
+    "configs/study2/protocol.lock": "6eb4e93f474b2ec4bac9bf52360055b48a7df5fb6c7fe71a8c309d0010a0febb",
+    "configs/study2/protocol.yaml": "1835e20790116a92967208a4a3d3c247ad72fd5572c77aeba0c12424e7699d98",
+    "docs/study2/DECISIONS.md": "5dcb6fd892f13774f294b77734ce19e49e4d61f2b80fbdf378649990348bcfea",
+    "docs/study2/PROTOCOL.md": "16c7ea3be89376dddc3caea4d9856133dc153c936eaf0220f95fc8bf882cb83b",
+    "docs/study2/audit-claude.md": "dac06360327528cbf5933a21df9439e00947d15d3649fca96bef71f69de3878c",
+    "results/final/allocations.csv": "4713f8437d1344972e23f2e5fe169879dd6c58dd5cddd5e28ebfe82e4a39877c",
+    "results/final/allocations_linear_ensemble.png": "18f4c8b15b87e93d203e2eea2112cd11674d01f476760dbb5e0efc51992ea5ec",
+    "results/final/allocations_linear_flat_ensemble.png": "4023ea56855722d58e7ecfee3b2df6fbe89264ab8a871874c6ffeb118af33a2b",
+    "results/final/allocations_mlp_ensemble.png": "a545a1f7e15b153665ddb91fecd8247cc04362e5e7a340b0a8e84fe27c08c5ee",
+    "results/final/allocations_static_optimal.png": "ab44eba089983ffa2132e44dfc84340beed7479c635064a69b75aa15b6a224af",
+    "results/final/allocations_transformer_ensemble.png": "2b0acf7867920d8c3f59087b385478c4953ef641b3b4bad806d40892bee93a2b",
+    "results/final/artifacts.json": "19cf84d4204ced02efe07f285d6bbc60ad0a0d70c1cd9052de3d09b87ade47b3",
+    "results/final/case2022_allocations_linear_ensemble.csv": "3c148a56e2a4bba8b21db841734f17b3205a891acaab8064b649c20912c36b1a",
+    "results/final/case2022_allocations_linear_ensemble.png": "791703741226d1795b1c63c7d379df32bb8567256a57595aba5176ffaa15e13c",
+    "results/final/case2022_allocations_static_optimal.csv": "98ff67c143e39458ce5234c92f2243b54035ea723cad1055281eb57dc5b9e340",
+    "results/final/case2022_allocations_static_optimal.png": "007719c1a6641d50faf2b6d8f1d56d940d9eb0139234f7656045ab6eda26c522",
+    "results/final/case2022_allocations_transformer_ensemble.csv": "73a3dcbecc2c88a677f927275c8943ccf15318f2f43972c5be939b0a30989b05",
+    "results/final/case2022_allocations_transformer_ensemble.png": "416288709d3780c5bfb566fb3bea9eac7f77b2ddde453b9e76625989fde31642",
+    "results/final/case2022_exposures_linear_ensemble.csv": "c1a57b9309e0251ca3ca0448ca4ffaf1b3813ddd266b392c380b2adfd42935d3",
+    "results/final/case2022_exposures_linear_ensemble.png": "9f50aa3ae5efc33af3c7ef3c534f56c46c7c1d45b5f413bd30f328ac4b6531ce",
+    "results/final/case2022_exposures_static_optimal.csv": "15621ac5b50170eff3bcf06d786772e5d269d54a7ddcce2e0c46c2ac260aa8fd",
+    "results/final/case2022_exposures_static_optimal.png": "4fd0b53a36a9f5ec1bb4d6629d8fc7ae2bfdb03390706b13e5936e7338d16f59",
+    "results/final/case2022_exposures_transformer_ensemble.csv": "5987178062c32d48324ad03653e8919d08c3a7a923fb3840fbbb1b5bdc89b670",
+    "results/final/case2022_exposures_transformer_ensemble.png": "08acc52e221b6072caff4352a21189218bc9b23c522f8743ceb759ca4c0e1859",
+    "results/final/case2022_returns.csv": "d67b558526e51d01f718b56c65a2b17c47ca45bf565cd04e097973417f084a3c",
+    "results/final/case2022_shifts.csv": "5724463146a4a921d511822bac260d1b9d6f255d83b5e692abc98063a7710731",
+    "results/final/case2022_wealth.png": "8ef6efddfbfe10985c1ace21441e8e39691fbc4e431baedaf6627ccbabcb5a2e",
+    "results/final/concentration.csv": "d29f8582fb008424e8a053c20d17380cf849bdaca9c53c436f4050873cd57d16",
+    "results/final/concentration_weeks.csv": "f1e88c37f7a27e3c9ffbb0c869b7e12a8c384a2ce84de8c94e6b64a5e5f017b1",
+    "results/final/confidence_intervals.csv": "12508b54d888097c12d2d3f0f7b07be052669c4cd4d0031f055fed3a705de33a",
+    "results/final/confidence_intervals.md": "a971036157a29c5bd032d744c96ff366adb3cddf11a6548df4e0759d3d8afc03",
+    "results/final/cost_sensitivity.csv": "b6a07fae7e9b62582f040790bbd1f81d88e417d9546a968af9d5cc271a23d256",
+    "results/final/course_concepts.md": "1d83a52d9d121cf3799155765d55bd5a09db0db928c8e320c09411eee6eb0779",
+    "results/final/decisions.md": "91937db6ea2e524ade8da6df89b1265e0483380b1bda1747e537233c1b8f45f1",
+    "results/final/exposures.csv": "e98d28dd59dc328a56be213c32354ba810fc139a1c4681eee83d03baecb83f21",
+    "results/final/fold_metrics.csv": "494c788acb4c4d60188de92a7da7a644232346f0288c841a5bda53dbc5722f5b",
+    "results/final/ladder.csv": "b3db0147c14357c5fac15d0718c74a5fb4a65ba3da05959dbe4a588252f745b0",
+    "results/final/ladder.md": "c49d0038f76affc93212414cfbaa11a15208702ed262e83770b928764abab9f6",
+    "results/final/llm_use.md": "cb886f326cdd6e3089c0c8a9e0ae67db8191c3e826c7731de54378220d348142",
+    "results/final/placebo.csv": "71414e183b054bf830279b1424a2a5bbd63d8fe8ade19d022959567636ebc62b",
+    "results/final/placebo.png": "b5d2e954151430cee53e83389e5b0e87c3b939a23bdc29e5f360be3a70e66518",
+    "results/final/primary.json": "d02d530e661246dcec89e0a12040beefc4916a73a6d472f2cc5c8cdc49591e05",
+    "results/final/primary_point_estimates.json": "57da2934b41aee2812b1593ede8177c831ac711880aaca9755456a0ed612bb21",
+    "results/final/robustness.json": "4413e487dfece431eb79eaf722a7598851e681e74ed810e50d7cb2cf0b27acdc",
+    "results/final/seed_distribution.csv": "7e7f5f6994ae092b2d2c381a3915562edf2c975028e0fb86320c316d8e0eccb6",
+    "results/final/study_context.json": "029aea0505a93290adfd2f6606d30d8a0c576cb56ce56614b2080961ac799d40",
+    "results/final/verification.json": "775efeed693650edac1432f1facb9366ccedabb31a4044d0ba7fa335bf6713c1",
+    "results/final/wealth.csv": "40e7c68e2e4f5bfc5f98ae2a84a8c7c49046c6cec3466bd33ea27d9b3c98f151",
+    "results/final/wealth.png": "1bcb61b4774305e6d0263f3373f3ac7310d606cfd55579ce588282aa2aca6fb1",
+    "results/final/weekday_0_returns.csv": "0d44deaf50f3ab170992ff3c00aa86c058dcdc932b4bb6ed4f211c679e27cbad",
+    "results/final/weekday_1_returns.csv": "977e0edc1e0f225ff02bc49751cd112b18d336f05827064440f9a8ce05e704b4",
+    "results/final/weekday_2_returns.csv": "e78e82d2b37558ea936f6aa2292e913c506d15f734f5a908b30ae00cd0999d91",
+    "results/final/weekday_3_returns.csv": "d59a5783cc43e14ea2f23d8e146fe802c270441cebe71c6244e9df600e5abe39",
+    "results/final/weekday_4_returns.csv": "4e65ec125374e0ded4d4c295aaf288872dc32615dceab89622a33ee1567ca7ab",
+    "results/final/weekday_anchors.csv": "165b4152000d41fd34b969ee92a7082c9b209a1e83de471089ec9721a01a353c",
+    "results/final/weekdays.csv": "c5a508ff782daf020a50b02d86e28efc1777d403ee46648efc8bde2614459681",
+    "results/final/weekly_returns.csv": "1b43330be4b1f2e1a313fe254d5a118dc0071ab56ca6dd6d3094bbf9f7eea76f",
+    "results/runs/20261120T214021068584Z_3b073a5/completion.json": "2c23714494fa90bcd23da2ce369fec3db9effba0225022e0883e8d160e47cf79",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2013/allocations.npz": "61fa38f83112c77d563f45cd2264dcfec2047abbe8040d930527fecb0050aeb5",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2013/complete.json": "4f67b5e82012f11f4202101a6621f31e8cdf98d172c14cc2a686045037e016cc",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2013/test.npz": "9937f83a16f012bffd163f16502022fd7bd498f036b5dc22fcbdf8d6eef96535",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2014/allocations.npz": "67cbd53e3a3b9d327e0e13dbabff3838f2658f40fb96010c79786d7357985957",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2014/complete.json": "43ca395bb00eba48510e79aab25a452aa34724e786d902a3380f04810ad6eb9c",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2014/test.npz": "47ed5770d1298bd4fdf570af264d09c6c900896f771ef6b5e29a45a54dce464c",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2015/allocations.npz": "e1b705cc0443ce21dee38f85b1ce0291968710357d442cb4b55ae430bc926a20",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2015/complete.json": "500c7fa626a6486b914c8fb24b28743fc119ab33726bc46f81ca9682cc1774a4",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2015/test.npz": "022cdacc15ba4aa2ad975cc5eba73cc313f5fa5d8e3b57d00378fcb2f280404d",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2016/allocations.npz": "77404b5cc26c6a07527a31986bbfba3316f1a86a5d836a9e4aba9bd37f712319",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2016/complete.json": "6fcd338fc55ebb415b38c0e2ebc39d7e0ad368e1dcd38293c0592e834e5481d4",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2016/test.npz": "0f2f76821373191ad84bf92cbc170d0950c063903452d10d434af3f265b0423d",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2017/allocations.npz": "ee6b305d80b73dd383438db745fef902193ed19ebaf541142c3bffd7a4f0d2c5",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2017/complete.json": "edff350216bc9db6eb1d8154cc0cb9acdfe8bd1dafa8425b57e49d9cc28886f9",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2017/test.npz": "3e0fad1a287c5c771a5531404d18467cd29ee20c9cb5215b96a7804d90be3b86",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2018/allocations.npz": "0e8bdbf43dff60dd9b0f3ecd700ad67a850c75c931b9c43d97605bedd823a84c",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2018/complete.json": "26369330c9a864b6ca03b6aa16d4376026386062d3a72c3d1ed9f85d18ffa4b3",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2018/test.npz": "86be3ac5c35ff673163693c3f4bb0ee01952bce5ae0c2b0d3343deb78a0d0811",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2019/allocations.npz": "0aed87dc45d44b405a467abf9ac023206bc118a71a975eb50e5decd9eb7c4239",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2019/complete.json": "a337218a1a07e5f118962fd003287e506d602026e6868289c8b492749d08939a",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2019/test.npz": "92fa8b61148ff447bccf8c321f21a7c97b371088dab6332dc6ec3214330cc9d4",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2020/allocations.npz": "becdf481df8639d00bb8aeba567c0b8a1b5d0c6706fef8d448000e75266d9485",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2020/complete.json": "dbec94645359b7367b9551a1e0c672cb10d9e1dce3e4c362d1c465ab973fc158",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2020/test.npz": "d4d70a0017caeb68de18139c2000fcc2184e596ced793daf0284723d2f49f5ce",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2021/allocations.npz": "cc89b3fc53f7690397e93cd45e3489387028f0613a8f93c9b9ed7a6707ecc3ea",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2021/complete.json": "ba90bd18ea766ca065ddb2dd1c751e61ea02dd4961a8f7b24c134cec0071a614",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2021/test.npz": "a2e819de71ce11ee0ccc14d8be74a6cf81609749d40b31a3093aa42dea873cd8",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2022/allocations.npz": "c69297654e49f6b8ef1405d71161205c6eb5f0c080ff301e4da397cb7a8d7259",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2022/complete.json": "69160a834410b245fc06a120148e8a6b682ab965959926b5b2df8eecdb0636de",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2022/test.npz": "88c9bbe764b05db3c30a01d695fdd478e8d358cc74e6525c319f93f1111452e6",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2023/allocations.npz": "60290e09e6d8977a3d0b0ca10e959fed3a9af036f58876d09971a7a8f377f922",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2023/complete.json": "0682f190c4540b6c7b827c13b24777ae037d160dccf08cf64b835531c8748f52",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2023/test.npz": "c8f06baa6215ab00e6716a928f6b56f87d322f3205940b9297b0d91c3347e01d",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2024/allocations.npz": "1ab26b0a18ee63797767281c5ca5db315c1603093645e9942d1e9be07c9821af",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2024/complete.json": "dab11e9d5f7031c3aeefe41696046aa20302b6994ab5f905ba94e75874fd2d04",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2024/test.npz": "270adff7d7efa3cfc7af866cdddd5b984696f777c871096f12d6300fb7fee712",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2025/allocations.npz": "4bd16b9fbe6e2d7d033a6afff7a7cbe6d737626b6adefdc09c4d0718625ecc6b",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2025/complete.json": "7800d587ba7504974d61c3a8bc198b9b0cf3c471409b3d1e216275b7fe9f693a",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2025/test.npz": "50bb5758438526622eaff8b2e308fa5e9815b147b376d9f1a0c50b1bdb19eee4",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2026/allocations.npz": "0b3afadc1a533dba1435c31bef1f1eb4dc7c00e569bf738b3d972aadb2934504",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2026/complete.json": "ca3b0ad65427052fe65b8cb596c2757f90b6adbd7acb7f123c47077f30348467",
+    "results/runs/20261120T214021068584Z_3b073a5/folds/2026/test.npz": "5c581caa7e36173c8a6c1711f39764048d8d8baec61908128f31dae9987fb2b3",
+    "results/runs/20261120T214021068584Z_3b073a5/stitched/data.npz": "9697a1cfe0f1f77064f7557406cd90684e5463df3a473186adaaf9b61cf03bd7",
+    "results/runs/20261120T214021068584Z_3b073a5/stitched/returns/60_40.npz": "8100ed581b2d86354d45c71f370b86003e5c087e1e5ce622282993f9ae8ebd0d",
+    "results/runs/20261120T214021068584Z_3b073a5/stitched/returns/ew.npz": "84e320a4672edd8dc77f4412a811b9980241be207628b05c308aadd75091ebbd",
+    "results/runs/20261120T214021068584Z_3b073a5/stitched/returns/linear_ensemble.npz": "2d16570fcaaa56d54738ee611aba6bf92f1ad80695b09e85ddbdca9d37b8fac3",
+    "results/runs/20261120T214021068584Z_3b073a5/stitched/returns/linear_flat_ensemble.npz": "b466be4c16352b785c741fdf7a3c08ad09279b3d131a7164065b411341612742",
+    "results/runs/20261120T214021068584Z_3b073a5/stitched/returns/mlp_ensemble.npz": "a28da1d8dee627192c0e80696ea63cdf969e13102b7b24b1acf6700badafbcbb",
+    "results/runs/20261120T214021068584Z_3b073a5/stitched/returns/spy.npz": "a4e1db6dd6d8408610ac760f51ffdef0a89df5a2729563e5483032d0a00afd10",
+    "results/runs/20261120T214021068584Z_3b073a5/stitched/returns/transformer_ensemble.npz": "ff75acdf24c60795c6babd54d8c1096ddf0cb973fe7127b2e35e1b3593d5cee2",
+    "results/study2/releases/A1a-D067/hashes.json": "bbb212e5e6272939db3a650ecbd0d861e7821ebdd2d12a2b0525a771338e07a9",
+    "results/study2/releases/A1a-D067/stitched.npz": "3285c9250fffe15b04008f96ff3e15a6f9f990811d8be4412069f19a45f34893",
+    "results/study2/releases/A1a-D067/summary.json": "1e19e54d7a987a27156b98e7a6d170ff780735e6098b56948e0a3967373d9c69"
+  }
+}

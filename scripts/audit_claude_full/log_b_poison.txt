@@ -1,0 +1,8 @@
+A1a linear {'train_last_exit': '2010-12-27T00:00:00', 'train_rows': 246, 'n_state_and_normalizer_arrays': 5, 'all_bit_identical': True, 'test_allocations_differ_after_poison': True}
+A1a mlp {'train_last_exit': '2010-12-27T00:00:00', 'train_rows': 246, 'n_state_and_normalizer_arrays': 7, 'all_bit_identical': True, 'test_allocations_differ_after_poison': True}
+A1a transformer {'train_last_exit': '2010-12-27T00:00:00', 'train_rows': 246, 'n_state_and_normalizer_arrays': 22, 'all_bit_identical': True, 'test_allocations_differ_after_poison': True}
+A1a linear_flat {'train_last_exit': '2010-12-27T00:00:00', 'train_rows': 246, 'n_state_and_normalizer_arrays': 5, 'all_bit_identical': True, 'test_allocations_differ_after_poison': True}
+K linear {'train_last_exit': '2010-12-27T00:00:00', 'train_rows': 246, 'n_state_and_normalizer_arrays': 5, 'all_bit_identical': True, 'test_allocations_differ_after_poison': True}
+K mlp {'train_last_exit': '2010-12-27T00:00:00', 'train_rows': 246, 'n_state_and_normalizer_arrays': 7, 'all_bit_identical': True, 'test_allocations_differ_after_poison': True}
+K transformer {'train_last_exit': '2010-12-27T00:00:00', 'train_rows': 246, 'n_state_and_normalizer_arrays': 22, 'all_bit_identical': True, 'test_allocations_differ_after_poison': True}
+K linear_flat {'train_last_exit': '2010-12-27T00:00:00', 'train_rows': 246, 'n_state_and_normalizer_arrays': 5, 'all_bit_identical': True, 'test_allocations_differ_after_poison': True}

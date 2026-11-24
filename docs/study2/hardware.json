@@ -1,0 +1,36 @@
+{
+  "timestamp_utc": "2026-11-22T19:05:34.301317+00:00",
+  "host": "LAPTOP-N7STKSEP",
+  "gpu_query": "NVIDIA GeForce RTX 3050 4GB Laptop GPU, 555.97, 4096 MiB, [N/A]",
+  "torch_version": "2.6.0+cu124",
+  "CUDA": "12.4",
+  "default_environment_sha256": {
+    "pyproject.toml": "3567873133c9deac9d744ec276ecfe011deca8b0cd3a5ed4fdb6d842251b913d",
+    "uv.lock": "3217b3b448557bfeb4b756bf46560d2492bdc571c9db7a27be16f7b428e29c15"
+  },
+  "spec": {
+    "lookback": 60,
+    "horizon": 5,
+    "stride": 5,
+    "windows": [
+      5,
+      22
+    ],
+    "floor": 1e-12,
+    "hidden": 32,
+    "batch_size": 256,
+    "lr": 0.001,
+    "decay": 0.0001,
+    "clip": 1.0,
+    "seed": 12345
+  },
+  "device": "cuda",
+  "synthetic_only": true,
+  "reproducibility_scope": "same GPU type and software stack only; not cross-GPU bit equivalence",
+  "identical": true,
+  "state_sha256": [
+    "bbd2013c3f2d9f8c24a9ecd51d43f642a46e104501c0932c6577f4e769855a79",
+    "bbd2013c3f2d9f8c24a9ecd51d43f642a46e104501c0932c6577f4e769855a79"
+  ],
+  "peak_vram_bytes": 77417472
+}

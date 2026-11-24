@@ -1,0 +1,165 @@
+study: A1
+status: frozen-D066
+frozen: true
+study1_tag: v1.1
+study1_protocol: configs/protocol.yaml
+study1_protocol_sha256: f185880f943fedd5fd583e6ded6407b745af73a7ac963a1000f7b790615133f9
+data:
+  start: '2005-01-01'
+  cutoff: '2026-11-13'
+  base_snapshot: data/snapshot
+  risk_snapshot: data/study2/risk
+  global_snapshot: data/study2/primary_global
+  breadth_snapshot: data/study2/breadth
+  french_snapshot: data/study2/french
+  lean_industry_snapshot: data/study2/french10
+  sealed_snapshot: data/study2/sealed_k
+  primary_risky_assets: [SPY, IEF, GLD]
+  breadth_risky_assets: [SPY, EFA, EEM, IEF, TLT, LQD, GLD, DBC, VNQ]
+  cash: SHY
+  confirmation_C: [EWJ]
+  sealed_unused: [EWU, EWC]
+  vix: ^VIX
+  max_vix_stale_sessions: 5
+variants:
+  A1a: {features: 35, sleeves: [A, B, C], anchor: equal, execution: mandatory}
+  A1b: {features: 39, sleeves: [A, B, C, D], anchor: equal, execution: withdrawn-not-executed}
+  A1c: {features: 45, sleeves: [A, B, C, D], anchor: equal, execution: withdrawn-not-executed}
+risk:
+  forecaster: pooled-LSTM-unless-pre-freeze-control-fails
+  lstm: {layers: 1, hidden: 32, lookback: 60, input_features: 5, dropout: 0, seed: 12345}
+  inputs: [log_return, abs_log_return, squared_log_return, mean_5_squared_log_return, mean_22_squared_log_return]
+  target: log-sum-next-five-squared-log-total-returns
+  variance_floor: 1.0e-12
+  horizon_sessions: 5
+  har_windows: [1, 5, 22]
+  min_fit_rows: 4
+  ewma_lambda: 0.94
+  train_loss: mean-squared-log-variance
+  optimizer: AdamW
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  batch_size: 256
+  stride: 5
+  dtype: float32
+  training_industries: 10
+  total_cost_limit_hours: 4
+  gradient_clip: 1.0
+  forecaster_epoch_grid: [5, 10, 20]
+  selected_forecaster_epochs: 5
+  training_forecasts: annual-expanding-prefix-cross-fit-labels-settled-before-forecast-year
+  test_forecasts: fixed-for-test-year-no-warm-starts
+  scoring: {primary: QLIKE, secondary: MSE-log-variance, DM_HAC_lag: 4, Holm_family_size: 48}
+  fallback: {decided_before_freeze: true, synthetic_pass: LSTM, synthetic_fail: HAR-RV}
+breadth:
+  momentum_months: [1, 3, 6, 12]
+  sessions_per_month: 21
+  volatility_window: 63
+  annualization: 252
+  per_asset_cap: 0.25
+  inverse_volatility_window: 63
+  sleeve_selection: none
+  parameters_origin: D060-fixed-human-defaults-no-dev-selection
+calibration:
+  status: complete-dev-only-D066
+  fixed_lambda: 0.5
+  selected_A1a: {"linear":{"decay":0.01,"epochs":1000,"lr":0.001,"mean_val_loss":-0.0021959443972591184,"model":"linear","seed_val_losses":[-0.0021959443972591184,-0.0021959443972591184,-0.0021959443972591184]},"linear_flat":{"decay":0.01,"epochs":100,"lr":0.0001,"mean_val_loss":-0.0021867836511262648,"model":"linear_flat","seed_val_losses":[-0.0021867836511262648,-0.0021867836511262648,-0.0021867836511262648]},"mlp":{"decay":0.0001,"epochs":100,"lr":0.001,"mean_val_loss":-0.001988593686874086,"model":"mlp","seed_val_losses":[-0.0021432159751671957,-0.0018522442198817294,-0.001970320865573333]},"transformer":{"decay":0.0001,"epochs":100,"lr":0.01,"mean_val_loss":-0.002368314783631517,"model":"transformer","seed_val_losses":[-0.0028999159550186517,-0.0022210686593291777,-0.001983959736546721]}}
+  selected_A1b: null
+  selected_A1c: null
+  lambda_grid: [0.5, 1, 2, 4, 8, 16, 32, 64]
+  lambda_target_volatility: 0.10
+  lambda_reference: freshly-fitted-dev-static-never-controller-anchor
+  dev_train_end: '2010-12-31'
+  dev_end: '2012-12-31'
+  lr_grid: [0.01, 0.001, 0.0001]
+  weight_decay_grid: [0.0001, 0.01]
+  epochs_grid: [100, 300, 1000]
+  seeds: [0, 1, 2]
+risk_control:
+  datasets: 20
+  first_seed: 1000
+  periods: 256
+  training_periods: 160
+  warmup_weeks: 20
+  sessions_per_week: 5
+  stay_probability: 0.9
+  risky_weekly_log_volatility: [0.004, 0.08]
+  risky_conditional_mean: 0.001
+  cash_weekly_return: 0.0001
+  legacy_feature_sd: 0.1
+  state_stream: 0
+  risky_stream: 1
+  legacy_stream: 2
+  A1c_risky_stream_mapping: [0, 0, 0, 1, 1, 1, 2, 2, 2]
+  A1c_sleeve_baskets: [[0, 1, 2], [3, 4, 5], [6, 7, 8]]
+  lambda: 0.5
+  se_multiplier: 2
+  A1b: mean-delta-CEQ-greater-than-plus-two-SE
+  A1a: mean-delta-CEQ-no-greater-than-plus-two-SE
+forecaster_control:
+  datasets: 20
+  seeds: [2000, 2019]
+  training_days: 2500
+  test_days: 1000
+  burn_in_days: 1000
+  omega: 0.000002
+  alpha: 0.05
+  beta: 0.85
+  nonlinear_gamma: 0.10
+  criterion: mean-OOS-QLIKE-EWMA-minus-LSTM-greater-than-two-SE-across-datasets
+execution:
+  variants: [A1a]
+  runtime_authorized: true
+  training_authorized_in_stage1: false
+  seeds: [0, 1, 2, 3, 4]
+  agent_real_walkforward_authorized: false
+  prefreeze_agent_step_limit_hours: 2
+  fast_suite_target_seconds: 90
+  multi_session_human_launch: true
+  A1c_condition: withdrawn-D066-never-execute
+secondary:
+  alpha: 0.05
+  correction: Holm
+  family_size: 26
+  metrics: [delta_sharpe, delta_ceq]
+  common_ceq_lambda: 0.5
+confirmation:
+  models: [linear, transformer]
+  seeds: [0, 1, 2, 3, 4]
+  reduction_rule: D066-human-A1a-one-market
+  altered_component: sleeve-C-ticker-only
+  settings_from: A1a
+  retrain_forecaster: false
+  Holm_family_size: 2
+forecast_evaluation:
+  optional: true
+  policy_input: false
+  assets: [SPY, IEF, GLD]
+  years: [2013, 2026]
+  cost_limit_hours: 2
+  LSTM_epochs: 5
+  metrics: [QLIKE, MSE-log-variance]
+  DM_reference: HAR-RV
+  DM_HAC_lag: 4
+  Holm_family_size: 12
+runtime:
+  sensitivity_free_ram_gib: [4, 6, 8, 10, 12]
+  decision_hours: 10
+  parameter_margin: 1.25
+  epoch_scenarios: {study1_selected: [100, 1000, 1000, 100], all_upper_grid: [1000, 1000, 1000, 1000]}
+  models: [linear, mlp, transformer, linear_flat]
+  baseline_features: 35
+  baseline_sleeves: 3
+  process_base_mib: 256
+  har_setup_seconds_per_fold_allowance: 60
+  forecaster_epoch_scenarios: [5, 10, 20]
+  mandatory_controller_hours_limit: 40
+  comparison_ram_gib: 10
+  forecaster_kernel_factors: [0.5, 1.0, 4.0]
+  forecaster_workers: 1
+  forecast_years: [2005, 2026]
+  forecaster_prefix_window_overhead: 85
+sealing:
+  freeze_record: docs/study2/freeze.json
+  primary_completion: results/study2/primary_complete.json
+  receipt: data/study2/unseal.json

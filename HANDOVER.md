@@ -1,4 +1,309 @@
-## Human to-do
+## Project frozen for presentation (v2.0)
+
+Human decision D-095 (2026-11-24): no training, evaluation, download or other compute; only fast
+unit tests, lint and type checks. Studies 3, 4, 5 are **registered design drafts, not executed**;
+their protocols and plans are unchanged and their open questions unanswered.
+
+**Flag for the human (item 2b).** Exactly one pre-existing test changed after `study2-freeze`:
+`tests/study2/test_seal.py` (two assertions of one seal test relaxed because the human-authorized EWJ
+unseal receipt, D-067/D-072/D-074, made them false by design). No gate, threshold, tolerance, hash
+or research assertion was weakened, so work continued; if you read this as "weakened", see
+`docs/study2/RESULTS.md` section 2.1 and decide. The forecaster `dirty:true` manifest is recorded
+there as a known limitation (affects provenance of the optional forecast sub-result only).
+
+**What is final.**
+- Study 1 (v1.0/v1.1): frozen, `results/final/`, report `notebooks/report.html`.
+- Study 2: A1a (label: hard stop 4 triggered; pre-registered leak checks passed; released under
+  D-067), K = EWC under D-072, forecaster sub-result (HAR-RV fallback stands), A1b/A1c withdrawn.
+  Registered evaluation `docs/study2/RESULTS.md`, tag `study2-results`.
+- Post-hoc (labelled): `docs/study2/POSTHOC.md`. Synthesis: `docs/synthesis.md`. Governance:
+  `docs/governance/agentic-research.md`. Reviews: `docs/review/` (incl. `codex-final.md`).
+- **Grader entry point: `docs/FINAL.md`** (numbers checked by `tests/integration/test_final_claims.py`,
+  registry `docs/final_claims.json`), README "Start here".
+
+**Where things are.** Branch `final` = `study45` + `study3` docs, merged into `main`, tag `v2.0`
+(v1.0 and v1.1 untouched). Branches `study2`, `study3`, `study45` kept as they are.
+
+**Future work (not executed).** Study 3 `docs/study3/`, Study 4 `docs/study4/` (revision 2, round-2 fixes
+unreviewed), Study 5 `docs/study5/` (revision 1, round-2 review not run). Stage-1 data audits and
+parameter estimates exist for Studies 4-5; no model was trained.
+
+**Human to-do.**
+1. Fill in the team names and the "Team verification" text in the LLM disclosure
+   (`docs/LLM_USE.md`, `llm_use.md`, report notebook section).
+2. Review the `[auto]` decisions (`docs/DECISIONS.md`, `docs/study2/DECISIONS.md`,
+   `docs/study45/DECISIONS.md`, `docs/study3/DECISIONS.md`); confirm or object.
+3. Decide whether the `test_seal.py` relaxation (above) is acceptable.
+4. Rehearse the presentation (`docs/presentation/slides_outline.md`, `qa_prep.md`).
+
+## Studies 4-5 stage 1: human review needed
+
+Branch `study45`. Stage 1 only: protocol drafts, data audits and analytic runtime estimates; **no model
+was trained, fitted, timed or launched**, nothing is frozen. Studies 1-3 files, results and tags untouched.
+
+- **Study 4** (49 French industries): `docs/study4/PROTOCOL.md` + `PLAN.md`, revision 2 after two Codex
+  review rounds (both FAIL, fixes of round 2 applied but UNREVIEWED; review limit reached). Data audits:
+  `docs/study4/data-audit-*.md`. Open questions O1-O15 (PROTOCOL section 15); PLAN section 8 proposes a
+  simpler design. Runtime (analytic, serial / wall): A 5.1 / 2.1 h, B 44.6 / 18.2 h, C 728 / 574 h.
+- **Study 5** (deep hedging): `docs/study5/PROTOCOL.md` + `PLAN.md`, revision 1 after Codex review round 1
+  (`docs/review/codex-study5.md`, FAIL: 3 critical / 8 major / 2 minor; all 13 fixes applied, round 2
+  NOT run, so the revision is UNREVIEWED). Data audit: `docs/study5/data-audit-spy-vix.md`. Open
+  questions O1-O19 (PROTOCOL section 15). Runtime (GPU+CPU, analytic): low about 12 h, central about 37 h,
+  high about 124 h; every scenario exceeds 8 h (hard stop 6 condition, needs a D-040-style human decision).
+- Conservative `[auto]` readings the human must confirm: Study 5 success requires beating every frozen
+  baseline (intersection-union per slot); same-close real-backtest variant removed; no post-freeze
+  design-changing runtime fallback.
+- Not done: Codex review of Study 5 round 2; separate review of the runtime estimates; addition 5 of the
+  instruction (merge study2 into study3/study45, push of all three branches, `study2-results` tag) was not
+  verified. Next: human answers O1-O15 / O1-O19, then S4-01 / S5-0. Do not start stage 2 before that.
+
+## Study 3 stage 1: human review needed
+
+Branch `study3` (from `study2` at d7945ed) holds only a DRAFT: [`docs/study3/PROTOCOL.md`](docs/study3/PROTOCOL.md),
+[`docs/study3/PLAN.md`](docs/study3/PLAN.md), [`docs/study3/DECISIONS.md`](docs/study3/DECISIONS.md) (D-078).
+Hypothesis: pretraining the A1a controllers on synthetic scenarios (G-B block bootstrap; G-V VAE only if it
+beats G-B on a 2011-2012 quality gate; both fitted on 2006-2010 only) reduces their overfitting cost and
+improves results versus A1a; new sealed markets (EWL, EWA, EWG, first eligible) decide. Nothing was
+implemented, trained, downloaded, frozen or launched. Decisions needed (PROTOCOL section 12, O1-O10):
+authorize implementation; confirmation-market mapping; quality-gate threshold; synthetic budget P and
+pretrain-once vs per-fold; sealed data acquisition; Holm family; the [auto] numeric proposals.
+Runtime (scenario estimates, formulas in PLAN.md section 4): pretrain-once configurations fit one overnight
+(main run about 1.1-2.0 h; one confirmation market about 2.8 h); per-fold pretraining at P=10 would be about
+15.7 h (main) and 17.1 h (K-like), over the 10 h target. Earliest feasible freeze, planning estimate: Fri
+2026-11-27 if authorized Tue 2026-11-24; deadline Sun 2026-12-06. Recommendation (PLAN.md section 7): the draft is
+not ready to implement (two Codex rounds returned FAIL; round-2 fixes unreviewed); conditional go after
+O1-O10 are resolved, pretrain-once, P about 5; a simpler G-B-only design is proposed (PLAN.md section 8). **Stop here; do not implement before the human decides.**
+
+## Final-phase progress (2026-11-23): Phases 1-2 done, Codex-reviewed
+
+Phase 1: registered evaluation (RESULTS.md), tag `study2-results`, Codex review `docs/review/codex-phase1.md`
+(verdict FAIL on two critical findings, all fixed). Phase 2 (post-hoc, no training): 2A volatility-managed
+SPY, 2B robust static anchors (Michaud NOT executed: projected 5.5-6.1 h > 1 h rule), 2C governance note;
+see `docs/study2/POSTHOC.md`, D-076/D-077, `docs/governance/agentic-research.md`.
+**Push status:** `push.py` refuses: its guard requires both `*.key` (added, authorized) and `*.pem`
+ignore patterns; `*.pem` was not authorized, so nothing was pushed. Commits are local on branch study2.
+
+## Study 2 evaluation computed (final-phase Phase 1, 2026-11-23)
+
+All Study 2 runs are complete (A1a released under D-067; K = EWC under D-072, 165/165, no gate;
+forecaster 14/14). The registered evaluation is in [`docs/study2/RESULTS.md`](docs/study2/RESULTS.md)
+with artifacts in `results/study2/evaluation/` (integrity audit, evaluation, independent numpy-only
+recomputation; D-075). Labels: A1a = "hard stop 4 triggered; pre-registered leak checks passed;
+released under D-067"; K = sleeve C EWC under D-072 (EWJ and EWU failed the split check; EWC
+passed; selection by data eligibility only). Neutral summary: A1a Transformer minus 1/N anchor dSharpe -0.131
+(CI -0.373..+0.121), dCEQ +0.019 (CI -0.018..+0.052); Holm-26 slot 2 (vs Study 1 A) null; K verdict
+mixed/no support (Transformer dSharpe -0.282, Holm-2 p 0.096); forecaster: HAR-RV fallback stands.
+Disclosed integrity items: forecaster manifest `dirty:true`; post-freeze tests under `tests/study2`
+(incl. modified `test_seal.py`, D-074). No research number was recomputed with a different design.
+Next in the final-phase instruction: Phase 2 post-hoc (plan in `docs/plans/study2-posthoc.md`),
+Phase 3 synthesis, Phase 4 Study 3 stage-1 draft. LLM use this session: Claude Code (Opus/Sonnet
+sub-agents) wrote scripts/study2_eval and the governance draft; Codex reviews only; the lead
+re-verified key numbers against saved artifacts.
+
+## HUMAN ACTION: K = EWC (D-072); launch prepared, not started (HISTORICAL: K has since run)
+
+EWJ has a genuine snapshot split entry: **2016-11-07, ratio 0.25 (1-for-4 reverse)**. Its
+original failed preflight and unseal receipt are preserved; the SPY error label was the correct
+validation alias, not a mapping defect. D-072 [human] was recorded before opening alternatives.
+EWU then failed the same unchanged check (**2016-11-07, ratio 0.5, 1-for-2 reverse**); EWC
+passed the exact inherited preflight. Only eligibility verdicts/corporate actions were reported;
+no return/performance statistics informed selection. No failed market was retried or repaired.
+
+K is now the same A1a design with **sleeve C = EWC**, Linear/Transformer, seeds 0-4. All numerical
+code/config/protocol/tags remain frozen. Explicit ticker, actual asset order, legacy input slot,
+receipt and adapter hashes are recorded in
+[`results/study2/eligibility/D072/`](results/study2/eligibility/D072/). No K run exists.
+The human launch/resume command, on this host/checkout only, is:
+
+```powershell
+uv run python scripts/study2_launch_K.py --ticker EWC --human-launch
+```
+
+Status/stop: same path with `--ticker EWC --status` / `--ticker EWC --stop`. Wait for inactive
+status before shutting down. Do not use `run_study2.ps1 -Step K` or any historical EWJ command.
+EWC's eligibility-only unseal receipt is already recorded; do not run the old EWJ unseal command.
+The original supervisor and RAM-maximized workers are retained (25% headroom, 1 GiB reserve,
+cap 11, one CPU thread, float64). Close memory-heavy applications to allow more workers.
+Plan: 154 production + 11 independent reference units. Existing estimate: ~1.37 h at 10 GiB
+free or ~2.03 h at 5.17 GiB, plus unbenchmarked metadata-check overhead; no timing fit repeated.
+Full corporate-action evidence, ordered receipts/verdicts and execution-binding explanation:
+[`docs/study2/K-D072-eligibility.md`](docs/study2/K-D072-eligibility.md).
+
+**Stop after preparation/commit/push. Do not launch K, retry EWJ/EWU, compute A1a evaluation or
+start an independent next task.** Old commands below are historical and superseded.
+
+## A1a released under D-067; evaluation pending (prior publication)
+
+**hard stop 4 triggered; pre-registered leak checks passed; released under D-067**
+
+The human explicitly authorized release on 2026-11-23 after checks (a)/(b) passed all 14 folds,
+140 trained states and 722 decisions. Published 11:09:47 UTC (12:09:47 Bratislava):
+[`results/study2/releases/A1a-D067/`](results/study2/releases/A1a-D067/) contains all 26 stitched
+paths/722 weeks from 294 verified units, labeled summary, check (c), verbatim gate/metadata
+archive, original file hashes and primary completion receipt. Canonical receipt:
+`results/study2/primary_complete.json`; its identical archival copy is committed. Both explicitly
+say `evaluation_computed:false`, `evaluation_status:pending`. No primary inference was computed.
+
+Full publication details, all tripping-policy HAC coefficients/SEs and exposures:
+[`docs/study2/a1a-D067-release.md`](docs/study2/a1a-D067-release.md). Existing check (c) is
+re-published numerically unchanged: ensemble incremental SPY slopes 0.3045 / 0.3465 (MLP /
+Transformer), annual intercepts -2.202 / -2.013 pp and mean SPY weights 73.63% / 81.44% versus
+anchor 52.63%. The original run and BLOCKED are archived in place and unchanged, with no added
+raw DONE/summary/stitched file; the old status may still say blocked. The separate released
+summary/receipt is the current publication proof. Do not restart the raw run.
+
+The D-067 task stopped after release, with K then sealed/unstarted. The human subsequently
+opened EWJ and requested the D-072 eligibility sequence above. A1a evaluation remains pending;
+the old EWJ launch commands below are suspended and superseded.
+
+## HUMAN ACTION: Study 2 runs (prior preparation; suspended)
+
+**D-067 [human, 2026-11-23] accepted before research launch.** Full independent audit:
+[`docs/audit-claude-full.md`](docs/audit-claude-full.md), merged unchanged from 27b7189.
+Outside the requested unchanged audit import, this session changes documentation only:
+no research launch, unseal, audit-script execution, test-period performance statistic,
+or production-source/config/protocol/lock/tag change.
+The prior authorized scratch fitted the 2013 fold and saved reference arrays/timing only;
+`performance_computed:false` remains disclosed. The existing D-067 [auto] is preserved;
+the new human entry is distinguished by date and provenance in the Study 2 decision log.
+
+**Ready for human launch on this host only.** Branch `study2`, tag `study2-freeze` (89cf82c);
+frozen numerical
+source/config commit 253abc4, verified in `docs/study2/freeze.json`. D-066 [human] is recorded.
+A1a uses equal A/B/C, all four models, seeds 0–4, lambda 0.5. K uses A1a with C=EWJ,
+Linear/Transformer, seeds 0–4. A1b/A1c are withdrawn: registered, not executed; EWU/EWC stay sealed.
+
+From the repository root, start A1a (the same command resumes after a planned stop):
+
+```powershell
+powershell -NoProfile -File scripts/run_study2.ps1 -Step A1a -HumanLaunch
+```
+
+Status/stop; wait for `active: false` before shutting down:
+
+```powershell
+powershell -NoProfile -File scripts/run_study2.ps1 -Step A1a -Status
+powershell -NoProfile -File scripts/run_study2.ps1 -Step A1a -Stop
+```
+
+Only after A1a finishes all jobs, hashes, first-fold comparison, stitching and suspicious-result
+gates does it normally write the primary completion receipt. If hard stop 4 trips, follow
+the D-067 review below and keep EWJ sealed until the human releases A1a. No automatic bypass
+or release path is added by this documentation task. After valid completion/release and the
+required completion proof, explicitly unseal EWJ and start K:
+
+```powershell
+uv run python -m aatc.study2.data unseal --confirm K-EWJ-after-primary
+uv run python scripts/study2_launch_K.py --human-launch
+```
+
+Finally, optional independent forecast evaluation on this measured RTX3050 machine:
+
+```powershell
+uv sync --project environments/study2-forecaster --frozen
+powershell -NoProfile -File scripts/run_study2.ps1 -Step forecaster-evaluation -HumanLaunch
+```
+
+**K must use `scripts/study2_launch_K.py` only, pinned by c4db684 (post-freeze D-070). Never
+launch K through `run_study2.ps1 -Step K`.**
+K status/stop: `uv run python scripts/study2_launch_K.py --status` / `--stop`. Its guarded
+entry inherits the original schema, calendar, corporate-action and TR checks after explicit
+unseal and refuses training if they fail. Optional forecast status/stop uses its corresponding
+`-Step forecaster-evaluation` with `-Status`/`-Stop`. Resume with the original start command.
+All Study 2 runs stay on LAPTOP-N7STKSEP in this checkout; no host/clone transfer. M2: the frozen
+data/snapshot/manifest.json hash depends on its current CRLF bytes; other clones fail closed.
+Do not normalize or re-checkout it. Fix the reproduction path after runs, with an erratum and
+preserved original provenance. The Windows supervisor provides full-tree stop, exclusive locking,
+atomic publication,
+session timing/lower bounds, and idle-sleep inhibition only while active. Real starts require
+an explicit human-launch flag. A recorded BLOCKED/data gate cannot be bypassed with resume.
+
+| Projection on this laptop | A1a | K |
+|---|---:|---:|
+| 10 GiB free RAM | 1.38 h | 1.37 h |
+| 5.17 GiB free at estimate time | 1.98 h | 2.03 h |
+
+Mandatory total at 10GiB is **2.75h < 40h**. Optional forecasts:
+**0.353h (21.2min) < 2h**, eligible but not executed.
+Runtime estimates use the independent 2013 scratch: 21/21 units, 351 training rows,
+52 held-out weeks, 148.281s wall, 616.2MiB peak per worker; all hashes/common inputs
+verified, no partial output, **no OOS performance statistic computed**. Method: measured
+per-model costs/peaks, row growth, time margin and K accounting/reference overhead, with RAM
+scenarios in `docs/study2/runtime-D066.json`. These are estimates, not performance results.
+
+Freeing memory-heavy applications can increase parallelism. Workers use measured peaks,
+25% headroom, 1GiB reserve, ceiling 11, one CPU thread; later folds are measured again.
+Do not run duplicate instances. The scratch session recorded 4.94 GiB free; 5.17 GiB is the
+later estimate-time RAM sample (m12). K creates its own independent first-fold reference
+automatically on this host. Full setup and commands: `docs/study2/LAUNCH.md`.
+
+Completed: corrected inherited controls 28/28 once; dev grid 72/72 (31.15min); selected controls 28/28
+once; canonical source/data/gate freeze; five supervisor stop/resume/worker-identity cases;
+A1a/K trained-state poisoning; complete synthetic stitching/primary-receipt acceptance.
+The independent audit is accepted: -7.5 synthetic QLIKE is a budget artifact, not LSTM skill;
+use its sufficient-budget comparisons and +0.026 oracle headroom. HAR fallback stands.
+The risk oracle has low power at lambda 0.5, and learned A1b acts opposite in 14/20 despite
+perfect synthetic VIX. No control was retried to reinstate it and lambda was not changed.
+
+**No real walk-forward, unseal or optional OOS forecast evaluation was launched by the agent.**
+A1 remains designed after Study1 test results; 2013–2026 evidence is weaker and the sealed
+C-only EWJ confirmation is decisive under that narrower design. All Study1/main/v1.1/default
+CPU files, frozen tests, final artifacts and the original independent audit bytes stay untouched.
+Final quality/publication details are in the latest session log; no automatic next training action.
+
+### D-067 major findings: pre-committed handling
+
+M1: a learned tilt away from the 1/N-centred placebo can trigger hard stop 4 for economic reasons.
+The frozen per-policy/per-seed Sharpe and CEQ gates remain unchanged. A plausible explanation
+does not establish absence of leakage. For any A1a or K trip, keep results withheld and preserve
+the original BLOCKED evidence. Before any human release:
+
+1. For **every tripping fold**, poison all real data after its training end; its training arrays,
+   normalizers and trained parameters must remain bit-identical. Keep complete evidence for all
+   implicated policies/folds; do not select a favourable subset.
+2. Check causal timing of **all inputs at the tripping decisions**, including quote availability
+   at decision close and next-open execution.
+3. Show exposure attribution: HAC regression of the tripping policy's weekly return difference
+   versus its 1/N anchor on SPY weekly excess returns, plus average sleeve weights and comparison
+   with SPY and 60/40. This is explanatory reporting, not a replacement gate.
+
+If 1 and 2 pass, **the human** releases the withheld results, with item 3 shown, using exactly:
+**"hard stop 4 triggered; pre-registered leak checks passed; released under D-067"**.
+If either fails, results remain withheld and the failure is reported. K may proceed only after
+release of a blocked A1a result; a K trip requires the same checks and human release. This task
+adds documentation only: no automated release, forged receipt or deletion of BLOCKED evidence.
+
+M2: all runs remain on this host; the CRLF-specific manifest hash fails closed elsewhere.
+Reproduction repair is post-run work, documented as an erratum, without rewriting freeze history.
+M3: guarded K launch only via the c4db684 script; its outside-freeze status is disclosed and its
+latched data checks must not be bypassed. No source/config/protocol/lock/tag fix is made now.
+
+### Full-audit minor findings: post-run cleanup and disclosure
+
+All 17 findings from audit section 5 are retained below. Cleanup does not authorize retuning,
+editing frozen evidence, or changing the current execution path before the runs.
+
+| ID | Finding and deferred handling |
+|---|---|
+| m1 | Corrected-control evidence was generated at d469a7c with a dirty tree; audit reruns on frozen code were bit-identical. Preserve both provenance and independent reproduction evidence. |
+| m2 | Study 2 records but does not reject a dirty tree; freeze hashes cover frozen files only. Review enforcement after runs; keep run provenance explicit. |
+| m3 | Completion/unseal receipts are software checks, not cryptographic access control; tracked sealed files can be decoded by a bypassing reader. Disclose the software seal and review enforcement after runs; no manual receipt forgery. |
+| m4 | Real K inherited data checks cannot be verified while EWJ is sealed. Run them only after authorized unseal through the guarded launcher; a failure stops K before fitting, without repair or substitution. |
+| m5 | Final A1a-versus-A comparison, secondary Holm-26, K Holm family and report code are absent. Implement/report after runs under the frozen families; primary output alone is not the full report. |
+| m6 | Study 1 five- and ten-seed ensembles differ. Frozen protocol section 0 already requires the matched seeds 0-4 A comparison and retention of the ten-seed reference; label both and derive the former from committed allocations only at final comparison. Do not choose after outcomes. |
+| m7 | Linear and Linear-flat are deterministic across seeds; each five-seed ensemble is one distinct model and calibration seed losses repeat. Disclose this in reporting. |
+| m8 | Dev Transformer selection is noisy and hits grid boundaries (maximum learning rate, minimum epochs). Preserve the dev evidence and disclose selection uncertainty; no retuning. |
+| m9 | Transformer-above-MLP sequence gate is weak evidence of absolute sequence skill. Disclose the limitation; keep the frozen gate. |
+| m10 | Authorized scratch already fitted 2013 and contains OOS allocation arrays, but no performance statistic was computed. Preserve that distinction and the timing/hash-only evidence. |
+| m11 | Stop without owner.json raises FileNotFoundError; combining status and stop makes status win. Use separate documented commands now; defer software cleanup. |
+| m12 | 5.17 GiB is estimate-time RAM, while scratch recorded 4.94 GiB. Freeze tag predates launch_K.py/LAUNCH/runtime artifacts. Clarify measurement labels and post-freeze provenance; preserve the tag. |
+| m13 | Optional forecasts lack end-to-end/poison coverage for fit_year; summary always sets passed=true; HAR flooring lacks counts; year ordering relies on directory names. No leakage found on review; DM/Holm correct; no policy dependency. Review and disclose these limitations after runs, without changing the registered budget or endpoints. |
+| m14 | align_vix understates age for off-calendar quotes; unused by A1a/K. Defer the fix and regression coverage. |
+| m15 | Study 1 evaluation used a dirty tree; non-frozen test_report.py changed from v1.0 to v1.1. Preserve provenance and the audit's reproduced results; no Study 1 edits. |
+| m16 | Lambda 0.5 inherits Study 1's grid-edge selection and unreachable dev static-volatility target. Disclose; keep lambda fixed. |
+| m17 | A1b/A1c withdrawal followed the failed Linear risk control; A1a/K design follows public Study 1 test results. Preserve prominent design-leakage disclosure and registered/unexecuted status. |
+
+## Study 1 human to-do (preserved)
 
 - Fill in team names in the report title block (`posthoc/editorial.json`, then rebuild/execute).
 - Complete the Team verification text in `docs/LLM_USE.md` and `llm_use.md` from actual human checks.
@@ -373,6 +678,307 @@ change; no research setting was changed to gain admission.
 ---
 
 ## Session log (append-only, newest first)
+
+### 2026-11-23 — D-072 human K eligibility substitution/preparation · Codex / GPT-6
+
+- Inspected the original failed preflight, manifest, alias/schema source and only EWJ's
+  corporate-action column: genuine 2016-11-07 Stock Splits 0.25, correctly aliased as SPY.
+  No EWJ preflight retry, data repair, split handling, relaxed check or return/performance
+  statistic. Recorded D-072 [human] before any EWU/EWC decode; kept earlier D-072 [auto].
+- Added exclusive ordered eligibility receipts after freeze/released A1a. Reused the exact
+  c4db684 preflight once per candidate. EWU failed at 12:33:51 UTC (2016-11-07 split 0.5);
+  only then EWC opened and passed at 12:34:17 UTC. Discarded numeric integrity-check scalars;
+  reported pass/fail/corporate actions only. Original EWJ failure and receipt remain byte-exact,
+  archived with all candidate receipts/verdicts/hashes. Committed the unchanged human EWJ
+  receipt too; no snapshot/acquisition/frozen-source/config/protocol/lock/tag edit.
+- Prepared K=A1a with C=EWC, Linear/Transformer, seeds 0-4, 165 units including 11 independent
+  first-fold references. Added explicit --ticker to the pinned launcher path and a new guarded
+  I/O binding outside frozen source; original fitting, numeric functions, simulator, runner,
+  first-fold/suspicious gates and Windows supervisor remain unchanged. Every unit records EWC,
+  actual asset order, legacy EWJ slot and selection/binding/launcher hashes. Worker initializer
+  applies the same I/O binding in every spawned process. Source-pinned selection and exact
+  commands are in results/study2/eligibility/D072/ and docs/study2/K-D072-eligibility.md.
+- Generated eight synthetic/hand tests: action rows, ordering/no retry, original verifier AST,
+  wrong ticker/changed data denial before decoder, unchanged primary context/numerical function
+  identity, actual-ticker unit metadata, worker initializer and supervisor command interception.
+  The non-frozen live seal test now recognizes the valid human EWJ receipt using a mocked
+  decoder; all original missing/forged/tampered guards remain. No test decoded a real market.
+- 312 fast tests pass, 54 deselected, 30 existing warnings, 88.58s (over 60s target); strict
+  mypy passes 57 files; scoped Ruff format/lint pass. Global Ruff retains unchanged audit-only
+  eight formatting failures/76 lint findings, as previously accepted; no exclusion config or
+  audit cleanup. Self-review: selection uses data eligibility only, no market result/tuning;
+  original raw A1a/release/frozen/data bytes verified unchanged. K directory remains absent;
+  read-only `--ticker EWC --status` confirms not-started, done 0, without creating a run.
+  no training, K launch, A1a evaluation or next task. Commit/push study2 and stop.
+
+### 2026-11-23 — Human D-067 A1a release publication · Codex / GPT-6
+
+- Recorded the explicit human release decision and exact instruction, referencing the committed
+  diagnostic hash; added D-073 for append-only publication without statistical evaluation.
+  Generated a standalone publisher, hand/synthetic tests and release documentation. No frozen
+  source/config/protocol/lock/tag or prior diagnosis artifact was changed.
+- Reverified 294 complete-unit hashes and frozen coverage, compared all 21 first-fold arrays
+  against scratch without fitting, and required every recorded leak-check verdict/hash. Published
+  26 continuous paths over 722 weeks, averaging seed allocations before the shared 5 bp simulator;
+  no training, production restart, control/diagnostic retry, new metrics, placebo or bootstrap.
+- Exact label: "hard stop 4 triggered; pre-registered leak checks passed; released under D-067".
+  Released check (c)'s existing full-precision coefficients/SEs and weights without refitting.
+  Wrote a genuine primary completion receipt pointing to the new released summary; frozen
+  primary_proof passes. Receipt/summary explicitly distinguish pending evaluation from completed
+  fitting/stitching and the human-resolved suspicious gate, which remains failed in its archive.
+- All original A1a and opaque sealed bytes are unchanged. Raw run remains archived in place;
+  verbatim BLOCKED/metadata/diagnostics copies and full hash inventory accompany the release.
+  No raw DONE, summary or stitched file; no unseal receipt, K run or evaluation stage. The ignored
+  canonical primary receipt has a byte-identical committed archival copy, explicitly force-added
+  outside runs; no ignore-rule change. Existing audit bytes and Study 1/frozen tests/tags preserved.
+- Validation: 304 fast tests passed, 54 deselected, 30 existing warnings, 36.82s; strict mypy
+  passes 57 files. Scoped Ruff format and lint pass; unqualified checks retain eight
+  unchanged full-audit formatting failures/76 lint findings. Self-review: no research change,
+  result mutation, new inference, receipt forgery or automatic next-stage launch. Commit/push
+  study2 and stop; A1a evaluation and K await separate human instructions.
+
+### 2026-11-23 — A1a hard-stop diagnosis and D-067 checks · Codex / GPT-6
+
+- Generated the diagnostic report, new standalone check scripts, hand-case tests and evidence
+  JSON; recorded conservative all-fold coverage in D-071 and the human-requested execution-only
+  worker handoff in D-072. Read the saved BLOCKED, session/progress/completion evidence and
+  frozen runner/finalizer. The actual gate is hard stop 4: ten CEQ placebo percentiles >99;
+  no delta-Sharpe flag. Line 302's aggregate-control text is generic; selected-setting synthetic
+  controls and all frozen gate proofs pass. Later owner attempt has no persisted traceback,
+  second runner session or new units; distinguish the existing-block pre-start latch.
+- Verified all 294 complete-unit hashes and the 21-unit first-fold comparison record. Original
+  production session is 08:19:31-09:19:22 UTC, 3590.797s, three workers, not a lower bound.
+  D-067 future-poisoning checks passed for every 2013-2026 MLP/Transformer fold, all five seeds:
+  140 trained states, training tensors, normalizers and dates byte-identical. All 722 complete
+  60x35 prefix-input windows and next-open/date checks passed; independent raw-prefix sleeve
+  and last-known IRX quote checks also passed for all 722 decisions. No registered control rerun.
+- Generated only the requested HAC attribution and mean exposure diagnostics for all ten
+  tripping policies. No primary Sharpe/CEQ estimates, CIs, completion/release receipt, unseal
+  or K launch. One diagnostic worker initially; after the human requested more workers and
+  RAM permitted, preserved ten completed fold checkpoints and ran the final four with four
+  workers. Numerical function/constant digests match across the handoff. Diagnostic summed
+  execution wall time >=4763.393s; span with handoff >=4851.077s, separate from production.
+- Original production/sealed bytes and all frozen source/data/gates verified unchanged before
+  and after. New evidence: docs/study2/evidence/a1a-D067-diagnostics.json. Study 1, configs,
+  protocol/locks, existing results, frozen tests, audit import and tags untouched. All A1a
+  completion/primary receipts, actual unseal receipt and K run directory remain absent.
+- Validation: 296 fast tests passed, 54 deselected, 30 existing warnings, 51.62s; strict mypy
+  passes 57 files; scoped Ruff format/lint passes (214 files). Unqualified Ruff still fails
+  on the eight unchanged full-audit scripts (formatting, 76 lint findings), as already recorded
+  under D-067; no audit repair or exclusion-config change. Self-review: no tuning, production
+  rerun, control retry, frozen change, result release, sealed read or next-stage execution.
+  Commit/push study2, then stop for the human decision.
+
+### 2026-11-23 — D-067 human full-audit acceptance · Codex / GPT-6
+
+- Read docs/audit-claude-full.md first; verified all 22 additions were restricted to that report
+  and scripts/audit_claude_full/, then fast-forwarded study2 from c4db684 to 27b7189. Independent
+  audit files remain byte-for-byte unchanged. Did not execute audit scripts or repeat controls.
+- Recorded D-067 [human] before research launch/outcomes, preserving the older D-067 [auto].
+  Kept the prior authorized scratch's model fitting/reference arrays distinct from absent
+  test-period performance statistics. Documented M1's all-fold poisoning, input-timing checks,
+  HAC attribution and human-only release; frozen suspicious-result gate remains unchanged.
+- M2 restricts every Study 2 run to this host/checkout until post-run reproduction erratum.
+  M3 restricts K to scripts/study2_launch_K.py pinned by c4db684. Listed every m1-m17 finding
+  above for post-run cleanup/disclosure. No real launch, unseal, new research analysis or
+  production-source/config/protocol/lock/tag change; historical D-066 inventory is retained
+  at its commit.
+- Verified all 17 minor IDs, the exact release label in all three guidance documents, and the
+  guarded K script's byte identity with c4db684. Freeze proof passes for 72 source files,
+  eight manifests and three gates. Independent audit bytes, Study 1/frozen tests, numerical
+  files, configs/locks/data and existing tags remain unchanged. Self-review: no new research
+  choice, no outcomes inspected, no result mutation, no test/protocol weakening.
+- Fast suite: 286 passed, 54 slow deselected, 30 existing pandas warnings, 93.80s. Assertions
+  pass; elapsed time exceeds the 60s target. Strict mypy passes for 57 files. Unqualified
+  repository-wide Ruff is not clean: the eight newly imported, unchanged audit scripts need
+  formatting and contain 76 lint findings. With only scripts/audit_claude_full excluded by
+  command-line flags, format (209 files) and lint pass. No exclusion config, audit source,
+  production code or tests were modified to hide or repair these findings. Full unqualified
+  style gates remain outstanding under this documentation-only scope; defer audit-style
+  cleanup until authorized. Commit/push study2, then stop without launching anything.
+
+### 2026-11-23 — D-066 human launch preparation complete · Codex / GPT-6
+
+- Published frozen source253abc4 and source/data/gate proof89cf82c, tagstudy2-freeze. Source
+  verification covers72 files; default CPU environment, Study1/main/v1.1/frozen tests and
+  independent Claude audit bytes remain unchanged. A1b/A1c stay withdrawn, no failed retry.
+- Independent2013 scratch completed21/21 (20 policy plus one diagnostic-static),351 train
+  rows,52 OOS weeks,148.281s wall,616.18MiB peak. Independently verified every hash, exact
+  common inputs/dates/normalizers, allocation dtype/simplex, complete coverage and no partial
+  output. No OOS performance statistic. The full run will make its own first-fold byte check.
+- Measured projection at10GiB: A1a1.375759h, K1.370867h, total2.746627h<40h. Optional forecasts
+  0.353299h<2h, eligible but unexecuted; no accuracy result. Host-bound local runtime receipt,
+  public timing/verification evidence, separate artifact inventory and exact commands/RAM/host
+  instructions are in docs/study2 and the top HUMAN ACTION section. Local runtime/completion/
+  data-check receipts are ignored; immutable public review evidence is committed separately.
+- Final review added only a separate execution preflight for K (D-070), reusing inherited
+  schema/calendar/actions/extreme-return/vendor-TR checks after explicit unseal and before any
+  fit. Synthetic valid/invalid hand cases pass. No frozen code/protocol/tag or result changed,
+  and actual EWJ/EWU/EWC remain sealed. The guarded K entry is the supported human command.
+- Final gates:286 fast tests pass/54 slow deselected in28.34s;30 existing pandas warnings.
+  Format/lint, strict mypy57, source-boundary guard, canonical gate hashes, frozen source/data
+  proof, artifact hashes and protected Study1/frozen-test checks pass. Supervisor acceptance
+  remains5 passed171.36s; A1a/K trained-state poisoning and synthetic full completion pass.
+- Read-only preflight plans294 A1a units and14 optional annual forecast units; K is correctly
+  denied pending A1a completion/unseal. No real A1a/K walk-forward, unseal or optional OOS
+  accuracy run was started. Codex/GPT-6 generated and verified the code/tests/docs/timing
+  projections; independent Claude audit findings were accepted, not rerun to reinstate models.
+  Commit/push final preparation, then stop. No automatic next training action.
+
+### 2026-11-23 — D-066 selected controls and freeze acceptance · Codex / GPT-6
+
+- Selected-setting controls passed 28/28 once, all unit verdicts true, session 74.937s. Sequence
+  Transformer deltaSharpe1.505529 versus MLP-0.323823; Linear noise mean-0.905042/SE0.138005.
+  Canonical public evidence matches all three immutable producer DONE hashes; no failed retry.
+- Completed real-step dispatch, explicit HumanLaunch, withdrawn-step denial, source/data/gate
+  freeze proof, A1a-only explicit K opening, host-bound scratch/runtime gate, first-fold barrier,
+  source/package resume checks, version/seed provenance and read-only lower-bound session status.
+  Profiles precede RAM-maximized known-shape pools. K's independent reference fits on its run host.
+- Fast suite285 passed/54 slow deselected in27.77s,30 existing warnings; format/lint/mypy57,
+  source guard and protected Study1 checks pass. Five supervisor stop/resume/one-two-worker cases
+  passed171.36s; A1a/K all-architecture future poisoning passed; synthetic full completion/receipt
+  test passes. Study2's historical-draft test now pins the historical Git blob and additionally
+  checks the current frozen lock/settings/scope. No frozen Study1 test was changed.
+- Protocol/config are frozen after passed gates under D-066; source commit/proof/tag next, then
+  the authorized independent scratch and runtime projection. No real full run or unseal yet.
+  Codex/GPT-6 generated launch/proof/status/test scaffolding and verified exact arrays, causal
+  parameters, coverage, hashes, session cleanup and all prerequisites. Publication remains pending.
+
+### 2026-11-22–23 — D-066 A1a dev calibration complete · Codex / GPT-6
+
+- Completed all 72 cold trajectories from committed 9307103, 246 train rows each, full registered
+  lr/decay grid, seeds 0–2, checkpoints 100/300/1000, fixed lambda 0.5. Session wall 1868.843s;
+  no lost timing. Preserved all candidates, checkpoint losses, state hashes and session/resource
+  records in evidence/A1a-calibration.json. No 2013+ selection or performance statistic.
+- Selected Linear lr .001/decay .01/1000 epochs; MLP .001/.0001/100; Transformer .01/.0001/100;
+  Linear-flat .0001/.01/100. No runner-up or altered budget. Corrected selected-setting controls
+  run next once; any failure stops. No freeze, scratch, real walk-forward or unseal yet.
+- Numerical calibration/policy/input/accounting code stayed unchanged during the whole grid.
+  Independent launch modules were prepared separately: C-only EWJ adapter, fold/byte/stitch
+  barriers, suspicious-result checks, standalone forecast accuracy, authorization/status and
+  freeze/runtime helpers. They remain scaffolding until gated integration/acceptance completes.
+- Generic pre-freeze manifest header model_seeds=[0] underreports calibration seeds; every
+  unit explicitly records its true seed, and complete 0–2 coverage was verified. Preserve the
+  immutable manifest; correct future headers rather than edit results. Read-only boolean-mask
+  warnings do not change indexing or results; no calibration retry to suppress warnings.
+- Quality: 282 fast tests passed/54 slow deselected in 24.14s after calibration stopped,
+  meeting the 90s target; 30 original pandas warnings retained. Format/lint, strict mypy57,
+  source guard and audit-byte preservation pass. New actual A1a/K fold future-poison tests
+  (all four architectures) pass, 2 cases/5.70s; no real EWJ decoding. Codex/GPT-6 generated the
+  new code/tests/docs and verified hand cases, complete grid, hashes, seed/tie selection and
+  parameter/normalizer identity. Real launch supervisor integration/acceptance remains pending.
+
+### 2026-11-22 — D-066 audit merge and corrected A1a controls · Codex / GPT-6
+
+- Merged audit d469a7c into study2, only docs/study2/audit-claude.md and scripts/audit_claude.
+  Recorded D-066 before implementation; A1b/A1c withdrawn, lambda 0.5 unchanged, K=A1a C=EWJ.
+  The audit's -7.5 diagnosis is a training-budget artifact, not evidence about LSTM skill;
+  retain sufficient-budget comparison, small oracle headroom and risk-oracle power qualification.
+- Corrected train-only input normalization and conjunction of every unit verdict. New immutable
+  controls-A1a-D066 completed 28/28 once: all unit verdicts pass; sequence MLP -0.878368,
+  Transformer 16.261900; Linear noise mean -0.905042, SE 0.138005. No control retry.
+  Scalar/hash/session evidence exported; original failed outputs and audit bytes preserved.
+- Added dev-only A1a grid and pure fold/stitch scaffolding; calibration has not started at this
+  checkpoint, no freeze, scratch, real walk-forward or unseal. Calibration serial envelope from
+  measured new control throughput is under two hours; RAM pools measure each new shape first.
+- Format/lint/strict mypy (53 files), source guard pass. Fast suite 270 passed in 31.17s plus
+  three new fold/stitch hand tests passed separately; 30 existing pandas warnings retained.
+  No Study 1 numerical/protocol/result/frozen-test changes. Codex/GPT-6 generated scope records,
+  repairs, regression tests and calibration/fold scaffolding; verified hand cases and actual gates.
+
+### 2026-11-22 — Study 2 mandatory Linear risk hard stop · Codex / GPT-6
+
+- **Executed once:** Initial inherited A1a/A1b controls passed (28 units each). Dev-only GPU
+  forecaster selection chose 5 epochs; the nonlinear GARCH forecaster control failed across
+  20 datasets, fixing the explicitly registered HAR fallback without retry. The required Linear
+  risk control then finished all 20 datasets and failed A1b's mean delta CEQ > +2 SE gate:
+  mean 0.032876491924, SE 0.038973744618. A1a passed its no-detectable-gain condition.
+- **Stopped:** D-064 records D-060/AGENTS hard stop 3. No repair, retry, remaining risk-model fit,
+  policy calibration, scratch fold, real walk-forward, freeze/tag or unseal followed. Supervisor
+  and descendants stopped, lock released, idle-sleep inhibition released. Implementation and
+  launch preparation remain unfinished; no launch-ready claim is made.
+- **Evidence:** Committed scalar/source/hash/session exports in docs/study2/evidence/ retain
+  every completed unit. Read-only replay verified all 20 risk unit hashes and reproduced each
+  variant's saved-path CEQ difference bit-exactly, with zero fits and no partial output. Raw
+  immutable synthetic arrays remain under the ignored results/study2 namespace. Session times
+  are preserved per step; the risk-control session took 43.297 seconds.
+- **Quality:** Final fast suite 266 passed, 52 slow deselected, 24.41 seconds; the 30 pre-existing
+  pandas warnings remain. Format/lint, strict mypy (51 source files), source-boundary guard and
+  protected Study 1/frozen-test checks pass. Earlier actual synthetic supervisor (5 cases) and
+  production-input/controller poisoning (2 cases) acceptance evidence remains valid. No failed
+  research control was repeated as a software check.
+- **LLM use:** Codex (GPT-6) generated the synthetic risk generator/control, immutable evidence
+  exports, replay audit, hand-case/regression tests and blocked-state documentation from the
+  registered design. Verified conditional means, HAR prefix equivalence/poisoning, quote timing,
+  hash completeness, saved-path accounting, threshold calculations and preservation gates.
+
+### 2026-11-22 — Study2 stage2 foundation · Codex / GPT-6
+
+- **Authority/work:** D-060 [human] recorded verbatim before implementation; D-061/D-062 document
+  conservative mechanics. Updated lean design/config and sealed-K boundary. Added original-code
+  dimension binding, fresh CPU policies/input pipeline, lean float32 forecaster and benchmarks,
+  immutable ten-industry snapshot and isolated CUDA12.4 project/environment/lock.
+- **Software evidence:** RTX3050/driver555.97, torch2.6.0+cu124; two synthetic GPU fits have identical
+  state hashes. Original default pyproject/uv.lock hashes unchanged. Core hand/forecaster fitted
+  poison/controller identity tests pass; production input/all-controller future poisoning passes
+  for A1a/A1b (2 cases,6.11s). Five Windows supervisor cases pass with actual synthetic fits,
+  full-tree stop/resume and one/two-worker identity (235.74s). No partial output counted.
+- **Gates:** Fast suite260 passed/52 slow deselected in23.42s, coverage retained;30 existing pandas
+  warnings unchanged. Format/lint, strict mypy50 source files, source guard and frozen/protected
+  Study1 diffs pass. Initial software Windows long-path failure and an invalidated in-flight
+  workload comparison were corrected/rerun, without changing any research-control outcome.
+- **State:** No new research control, dev calibration, real scratch fold, freeze/tag, real
+  walk-forward or unseal yet. Next is initial A1a controls once, largest registered1000 epochs
+  as original T06 plan requires, lr.001/decay.01. Expected step<2h. Any failed policy control stops
+  without repair/retry. Remaining handlers/evidence pending, no launch-ready claim.
+- **LLM use:** Codex (GPT-6) generated new implementation/test/supervisor/environment scaffolding
+  and documentation from the human instruction and frozen source definitions. Verified hand
+  cases, state hashes, poisoning, interruption/process cleanup and quality/preservation gates.
+
+### 2026-11-22 — Study 2 stage 1 revision D-052 · Codex / GPT-6
+
+- **Work:** Revised unfrozen A1a/A1b/A1c protocol/config/plan; pooled LSTM/benchmark/fallback,
+  causal annual-prefix forecasts, dev-only sleeve selection, full-ladder freeze/deadline and K
+  C-only transfer. Recorded D-052 [human] before work; historical duplicate auto identifier retained.
+- **Data:** Audited both prior commits/source and absent opening receipts before opaque EFA/EEM
+  relocation; hashes unchanged. Acquired TLT/LQD/DBC/VNQ, official French market/49 industries
+  (raw ZIPs plus normalized percent/sentinel-checked snapshot), and sealed EWJ/EWU/EWC metadata.
+  No ETF value statistics, research fit, test-period performance or real K decoding/unseal.
+- **Feasibility:** Saved T09/T10 metadata only for controller extrapolation; explicit LSTM MAC/
+  sample/epoch/kernel scenarios include causal-prefix construction. Selected only the expressly
+  allowed K Linear+Transformer/seeds0–4 reduction from runtime; other execution options unselected.
+  All real execution still needs review/runtime resolution; stage 1 stops here.
+- **Verified:** Format/lint, strict mypy (43 source files), source-boundary scanner, hash and
+  protected Study 1/frozen-test checks pass. Full fast suite: 249 passed, 45 slow deselected,
+  71.71 s with coverage; 30 existing pandas warnings retained. Initial 256-case run took78.53 s;
+  grouping all eight tampering cases in one temporary Git fixture reduced collected tests, not
+  cases/assertions (grouped70.50 s). Final one-thread environment did not improve elapsed time;
+  **60-second target unmet**, explicitly recorded under D-059. No slow training tests run.
+- **Pending:** Actual pooled forecaster/policy trained-state poisoning, controls/calibration,
+  cache/worker equivalence and exact primary-data validation before any freeze. Draft details
+  and [auto] D-056–D-059 need review; no new research result is claimed.
+- **LLM use:** Codex (GPT-6) generated revised draft mechanics, acquisition/guards/tests, runtime
+  estimator and review documentation from human D-052. Verified raw hashes, units/sentinels,
+  synthetic hand cases/poisoning, real-Git synthetic seal proofs and quality commands. No LLM
+  claim substitutes for pending learned-control or human verification evidence.
+
+### 2026-11-22 — Study 2 A1 stage 1 · Codex / GPT-6
+
+- **Work:** Created study2 from v1.1; recorded D-051 in a separate Study 2 decision log; drafted
+  protocol/config/plan, metadata-only VIX/EFA/EEM acquisition, dimensional timing feasibility,
+  guarded seal access, synthetic causal HAR/VIX preprocessing and source-boundary tests.
+- **Verified:** Format/lint/strict mypy (41 files); 246 fast tests passed/28.46 s; 45 slow tests
+  deselected, including the new deferred trained-state regression. The 32 Study 2 non-training
+  tests cover real denial/synthetic successful seal access, tampered proofs, causal HAR labels,
+  backward VIX, future-poison equality and forbidden-import/path canaries. New temporary Git
+  fixture read-only cleanup was repaired locally without changing shared fixtures (D-055).
+  Study 1 v1.1 protected-file/frozen-test diffs empty; original hashes remain valid.
+- **Decisions:** D-051 [human], D-052–D-055 [auto]/draft, all in docs/study2/DECISIONS.md.
+  No research fit, OOS statistic, control, calibration, freeze or real unseal was executed.
+- **LLM use:** Codex (GPT-6) generated draft design details, feasibility/guard code/tests and
+  documentation from the human's storyline and existing written specification. Verified metadata,
+  hashes, synthetic hand cases, Git freeze proof/order, source boundaries and quality gates.
+  Real model/control evidence remains pending, and the task stops for human review.
 
 ### 2026-11-22 — v1.1 final release
 

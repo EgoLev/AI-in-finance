@@ -1,0 +1,170 @@
+{
+  "study": "Study 4 stage 1 (A1 data acquisition)",
+  "downloaded_at_utc": "2026-11-23T18:30:13.188982+00:00",
+  "inspection": "format/units/missing codes and count/date metadata only; no performance",
+  "primary": {
+    "source": "Amit Goyal, 'Updated data' link for Goyal and Welch (2008, RFS)",
+    "homepage": "https://sites.google.com/view/agoyal145/",
+    "link_on_homepage": "https://docs.google.com/spreadsheets/d/1qwpl2R_DNujpU5YUkk8lacP1tTeMb9iJ/edit",
+    "download_url": "https://drive.google.com/uc?export=download&id=1qwpl2R_DNujpU5YUkk8lacP1tTeMb9iJ",
+    "archive": "PredictorData2025.xlsx",
+    "archive_sha256": "8d210b779442a5a9206702060aac67c1de4283186c0f167ebdb4488d149be872",
+    "vintage_label": "PredictorData2025 ('Updated data (up to 2025)'; from 2022 lty from FRED, ltr/corpr from Bloomberg indices, per the homepage)",
+    "sheet": "Monthly",
+    "real_time_vintage": false,
+    "derivations": {
+      "dp": "log(D12) - log(Index)",
+      "ep": "log(E12) - log(Index)",
+      "tms": "lty - tbl",
+      "dfy": "BAA - AAA"
+    },
+    "columns": [
+      "Index",
+      "D12",
+      "E12",
+      "b/m",
+      "tbl",
+      "AAA",
+      "BAA",
+      "lty",
+      "ntis",
+      "Rfree",
+      "infl",
+      "ltr",
+      "corpr",
+      "svar",
+      "csp",
+      "CRSP_SPvw",
+      "CRSP_SPvwx"
+    ],
+    "missing_code": "text 'NaN' (or blank) -> NaN",
+    "missing_cells_by_column": {
+      "Index": 0,
+      "D12": 0,
+      "E12": 0,
+      "b/m": 602,
+      "tbl": 588,
+      "AAA": 576,
+      "BAA": 576,
+      "lty": 576,
+      "ntis": 671,
+      "Rfree": 1,
+      "infl": 505,
+      "ltr": 660,
+      "corpr": 660,
+      "svar": 169,
+      "csp": 1072,
+      "CRSP_SPvw": 660,
+      "CRSP_SPvwx": 660
+    },
+    "units": {
+      "Index": "S&P 500 price level (index points)",
+      "D12": "12-month moving sum of S&P 500 dividends (index points)",
+      "E12": "12-month moving sum of S&P 500 earnings (index points)",
+      "b/m": "book-to-market ratio, Dow Jones Industrial Average (ratio)",
+      "tbl": "3-month T-bill yield, decimal per annum",
+      "AAA": "Moody's AAA corporate bond yield, decimal per annum",
+      "BAA": "Moody's BAA corporate bond yield, decimal per annum",
+      "lty": "long-term government bond yield, decimal per annum",
+      "ntis": "net equity expansion (ratio, 12-month moving sum / NYSE cap)",
+      "Rfree": "risk-free rate, decimal per month",
+      "infl": "CPI inflation, decimal per month",
+      "ltr": "long-term government bond return, decimal per month",
+      "corpr": "long-term corporate bond return, decimal per month",
+      "svar": "stock variance: sum of squared daily S&P 500 returns in the month",
+      "csp": "cross-sectional beta premium (Polk-Thompson-Vuolteenaho)",
+      "CRSP_SPvw": "CRSP S&P 500 value-weighted return incl. dividends, decimal per month",
+      "CRSP_SPvwx": "CRSP S&P 500 value-weighted return excl. dividends, decimal per month"
+    },
+    "conversion": "none: workbook values are stored as given (rates already decimal)",
+    "workbook_sheets": [
+      "Monthly",
+      "Quarterly",
+      "Annual"
+    ],
+    "workbook_core_modified": "2026-08-18T16:17:12Z"
+  },
+  "files": {
+    "goyal_monthly.parquet": {
+      "rows": 1860,
+      "first_date": "1871-01-31",
+      "last_date": "2025-12-31",
+      "sha256": "ca3e41d27c9443b697c6be41e109a39d38788ef3a469101a36fe34e6cad3f122"
+    },
+    "goyal_monthly_derived.parquet": {
+      "rows": 1860,
+      "first_date": "1871-01-31",
+      "last_date": "2025-12-31",
+      "sha256": "996504094f8c724322c817d811b700e27d719b8e4b46e8523aa4f1adbf308c02"
+    },
+    "fred_secondary.parquet": {
+      "rows": 1366,
+      "first_date": "1913-01-31",
+      "last_date": "2026-10-31",
+      "sha256": "12a5570231e15f7c2a69043f64da358e2798367aba1eb319f7e0805abd7b6852"
+    }
+  },
+  "failures": [],
+  "secondary": {
+    "label": "SECONDARY / EXTENSION DATA - not merged into the Goyal file",
+    "reason": "Goyal Monthly ends 2025-12-31 before French 2026-09-30",
+    "units": "FRED native units: yields in percent per annum; CPI index levels",
+    "vintage": "FRED current vintage at downloaded_at_utc (revisable; not ALFRED real-time); CPIAUCNS is not seasonally adjusted, CPIAUCSL is",
+    "series": {
+      "BAA": {
+        "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAA",
+        "file": "fred_BAA.csv",
+        "sha256": "0d7a21abcb6af2a2d7ac83fb6a8941a5e3ad8ddcec913dcff1b7d9d50eed6404",
+        "first_date": "1919-01-31",
+        "last_date": "2026-10-31",
+        "missing_cells": 0,
+        "missing_code": "'.' or blank -> NaN"
+      },
+      "AAA": {
+        "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=AAA",
+        "file": "fred_AAA.csv",
+        "sha256": "0f89a825d20cbc97cda34952c9727a642eda7167625feb5d77d1756f53dec59a",
+        "first_date": "1919-01-31",
+        "last_date": "2026-10-31",
+        "missing_cells": 0,
+        "missing_code": "'.' or blank -> NaN"
+      },
+      "TB3MS": {
+        "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=TB3MS",
+        "file": "fred_TB3MS.csv",
+        "sha256": "33fae406051a658c316580f8e8b5e461157e6663bc03b35648cc7cd3e89ee26b",
+        "first_date": "1934-01-31",
+        "last_date": "2026-10-31",
+        "missing_cells": 0,
+        "missing_code": "'.' or blank -> NaN"
+      },
+      "GS10": {
+        "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=GS10",
+        "file": "fred_GS10.csv",
+        "sha256": "018e609eb98c52ec8d2cf0ea9f8e1450c24974c31cca455cc19717a77703af78",
+        "first_date": "1953-04-30",
+        "last_date": "2026-10-31",
+        "missing_cells": 0,
+        "missing_code": "'.' or blank -> NaN"
+      },
+      "CPIAUCNS": {
+        "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCNS",
+        "file": "fred_CPIAUCNS.csv",
+        "sha256": "0e1fc35d62c4b76698418b4e6a8f259ca23407a52bf3f5971597afe0388cadfc",
+        "first_date": "1913-01-31",
+        "last_date": "2026-10-31",
+        "missing_cells": 1,
+        "missing_code": "'.' or blank -> NaN"
+      },
+      "CPIAUCSL": {
+        "url": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=CPIAUCSL",
+        "file": "fred_CPIAUCSL.csv",
+        "sha256": "c9be2d4909ffd28d91f07df5d113151b0fe7ba602144ee6fd453d3bc8426efde",
+        "first_date": "1947-01-31",
+        "last_date": "2026-10-31",
+        "missing_cells": 1,
+        "missing_code": "'.' or blank -> NaN"
+      }
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "first_fold_training_rows": 351,
+  "host": "LAPTOP-N7STKSEP",
+  "mandatory_hours_at_10GiB": 2.7466266782421345,
+  "measured_peak_bytes": 646111232,
+  "measured_scratch_fit_seconds": 274.7190000002156,
+  "method": "new scratch per-model times/peaks; 53 added weeks/year; full peak scaled by rows; 25% time margin; K 5/4 asset factor; first shape serial; live RAM rule; 8s per pool; independent K first fold included; no performance statistics",
+  "optional_forecast": {
+    "eligible": true,
+    "measured_dev_unit_seconds": 32.25,
+    "method": "measured full dev unit per annual fit, span scaling, 25% margin, 600s overhead",
+    "projected_hours": 0.3532986111111111,
+    "span_ratio": 1.1904761904761905
+  },
+  "scenarios": [
+    {
+      "free_ram_GiB": 4,
+      "hours": {
+        "A1a": 2.4240581006659947,
+        "K": 2.521532770952427
+      },
+      "workers_range": [
+        1,
+        6
+      ]
+    },
+    {
+      "free_ram_GiB": 6,
+      "hours": {
+        "A1a": 1.713562649375851,
+        "K": 1.751649245212489
+      },
+      "workers_range": [
+        2,
+        11
+      ]
+    },
+    {
+      "free_ram_GiB": 8,
+      "hours": {
+        "A1a": 1.5563555951260142,
+        "K": 1.593835061036321
+      },
+      "workers_range": [
+        3,
+        11
+      ]
+    },
+    {
+      "free_ram_GiB": 10,
+      "hours": {
+        "A1a": 1.3757592592602461,
+        "K": 1.3708674189818886
+      },
+      "workers_range": [
+        4,
+        11
+      ]
+    },
+    {
+      "free_ram_GiB": 12,
+      "hours": {
+        "A1a": 1.3757592592602461,
+        "K": 1.3708674189818886
+      },
+      "workers_range": [
+        4,
+        11
+      ]
+    },
+    {
+      "free_ram_GiB": 5.166511535644531,
+      "hours": {
+        "A1a": 1.9773248009666358,
+        "K": 2.0280655097542755
+      },
+      "workers_range": [
+        1,
+        9
+      ]
+    }
+  ],
+  "scratch_completion_sha256": "ac05cb1ebb524dc2691a7d4f3117955c5ee9f78e33a20cc9f4c0edf480b4bb7f",
+  "scratch_units": 21
+}

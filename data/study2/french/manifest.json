@@ -1,0 +1,111 @@
+{
+  "study": "A1",
+  "downloaded_at_utc": "2026-11-22T17:13:21.229331+00:00",
+  "cutoff": "2026-11-13",
+  "files": {
+    "market.parquet": {
+      "ticker": "French-market",
+      "rows": 26338,
+      "first_date": "1926-07-01",
+      "last_date": "2026-09-30",
+      "sha256": "f3c9bf5eed7e961a099fa8e2514eb6ccf23709ccde3746b4d77700332926151b"
+    },
+    "industry49.parquet": {
+      "ticker": "French-industry49",
+      "rows": 26338,
+      "first_date": "1926-07-01",
+      "last_date": "2026-09-30",
+      "sha256": "ca60280b3f3918eedd33586686987337323885cfab7d407beaa06582e8c68ec8"
+    }
+  },
+  "sources": {
+    "market": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/F-F_Research_Data_Factors_daily_CSV.zip",
+      "archive": "F-F_Research_Data_Factors_daily_CSV.zip",
+      "archive_sha256": "96c23b88e651cbfff3740a53f8225e59ee39893371e96385a1d8125ec2cd9c89",
+      "source_units": "percent (French daily return-file convention)",
+      "stored_units": "decimal simple daily return",
+      "conversion": "divide by 100 after replacing -99.99 and -999 with NaN",
+      "missing_codes": [
+        -99.99,
+        -999.0
+      ],
+      "missing_code_cells": 0,
+      "selected_block": "first daily return block; industries are value-weighted",
+      "columns": [
+        "Mkt-RF",
+        "SMB",
+        "HML",
+        "RF"
+      ],
+      "source_preamble": "This file was created by using the 202609 CRSP database.\nThe Tbill return is the simple daily rate that, over the number of trading days\ncompounds to 1-month TBill rate. The 1-month TBill rate data until 202405 are from Ibbotson Associates. Starting from 202406, the 1-month TBill rate is from ICE BofA US 1-Month Treasury Bill Index."
+    },
+    "industry49": {
+      "url": "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/49_Industry_Portfolios_Daily_CSV.zip",
+      "archive": "49_Industry_Portfolios_Daily_CSV.zip",
+      "archive_sha256": "b9d36d571e968d71f7b03207e7fed6398554f953719b8c1bf3ee3ad8d00e7520",
+      "source_units": "percent (French daily return-file convention)",
+      "stored_units": "decimal simple daily return",
+      "conversion": "divide by 100 after replacing -99.99 and -999 with NaN",
+      "missing_codes": [
+        -99.99,
+        -999.0
+      ],
+      "missing_code_cells": 67250,
+      "selected_block": "first daily return block; industries are value-weighted",
+      "columns": [
+        "Agric",
+        "Food",
+        "Soda",
+        "Beer",
+        "Smoke",
+        "Toys",
+        "Fun",
+        "Books",
+        "Hshld",
+        "Clths",
+        "Hlth",
+        "MedEq",
+        "Drugs",
+        "Chems",
+        "Rubbr",
+        "Txtls",
+        "BldMt",
+        "Cnstr",
+        "Steel",
+        "FabPr",
+        "Mach",
+        "ElcEq",
+        "Autos",
+        "Aero",
+        "Ships",
+        "Guns",
+        "Gold",
+        "Mines",
+        "Coal",
+        "Oil",
+        "Util",
+        "Telcm",
+        "PerSv",
+        "BusSv",
+        "Hardw",
+        "Softw",
+        "Chips",
+        "LabEq",
+        "Paper",
+        "Boxes",
+        "Trans",
+        "Whlsl",
+        "Rtail",
+        "Meals",
+        "Banks",
+        "Insur",
+        "RlEst",
+        "Fin",
+        "Other"
+      ],
+      "source_preamble": "This file was created using the 202609 CRSP database.\nIt contains value- and equal-weighted returns for 49 industry portfolios.\n\nThe portfolios are constructed at the end of June.\n\nMissing data are indicated by -99.99 or -999.\n\n\n  Average Value Weighted Returns -- Daily"
+    }
+  },
+  "inspection": "format/units/missing codes and count/date metadata only; no performance"
+}

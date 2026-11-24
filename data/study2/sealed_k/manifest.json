@@ -1,0 +1,32 @@
+{
+  "study": "A1",
+  "sealed": true,
+  "downloaded_at_utc": "2026-11-22T17:13:16.707869+00:00",
+  "yfinance_version": "1.8.0",
+  "start": "2005-01-01",
+  "cutoff": "2026-11-13",
+  "inspection": "hashes, rows and date bounds only; no value statistics",
+  "files": {
+    "EWJ.parquet": {
+      "ticker": "EWJ",
+      "rows": 5502,
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "sha256": "a0d5668151c4ebdc3c1f10f6be50d727caa45098ab43891249e737d4ca84fdde"
+    },
+    "EWU.parquet": {
+      "ticker": "EWU",
+      "rows": 5502,
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "sha256": "60d089e1db27d02490030bf879513bb22a8ea49a62676089db959796ee0e82bc"
+    },
+    "EWC.parquet": {
+      "ticker": "EWC",
+      "rows": 5502,
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "sha256": "c9d5836a8fbac05b0d990ec1acb6dbb9f5e071f94987e9e9c3874db74621c05b"
+    }
+  }
+}

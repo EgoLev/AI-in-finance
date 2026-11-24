@@ -1,0 +1,15 @@
+noise-linear S2_uniform_lr1e-3_wd1e-2_ep1000 {'mean': -0.9050423892231505, 'se': 0.1380045149512016, 'vertex_share': 0.09947916666666666}
+noise-linear uniform_lr1e-2_wd1e-2_ep100 (Study1 Linear selected) {'mean': -0.9479800933918296, 'se': 0.1296046097288112, 'vertex_share': 0.09322916666666668}
+noise-linear static_anchor_lr1e-3_wd1e-2_ep1000 {'mean': -0.4805343075270212, 'se': 0.12485275853599216, 'vertex_share': 0.2973958333333334}
+noise-linear static_anchor_lr1e-2_wd1e-2_ep100 (Study1 recipe) {'mean': -0.5676175497767948, 'se': 0.12785803797845194, 'vertex_share': 0.30208333333333337}
+noise-linear uniform_lr1e-3_wd1e-2_ep100 {'mean': -0.46928643400277437, 'se': 0.08834792990183687, 'vertex_share': 0.0}
+last-linear S2_uniform_lr1e-3_wd1e-2_ep1000 {'delta_sharpe': 14.932143259061686, 'gain': 0.022999280608697093, 'anchor': None, 'vertex_share': 0.0}
+last-linear uniform_lr1e-2_wd1e-2_ep100 (Study1 Linear selected) {'delta_sharpe': 15.055190061815956, 'gain': 0.023267963108192537, 'anchor': None, 'vertex_share': 0.0}
+last-linear static_anchor_lr1e-3_wd1e-2_ep1000 {'delta_sharpe': 3.8428940433650216, 'gain': 0.010563447329193124, 'anchor': [0.9999113642145661, 3.853235879223235e-05, 5.010342664167602e-05], 'vertex_share': 0.375}
+last-linear static_anchor_lr1e-2_wd1e-2_ep100 (Study1 recipe) {'delta_sharpe': 3.960731248592466, 'gain': 0.010865671470730273, 'anchor': [0.9999113642145661, 3.853235879223235e-05, 5.010342664167602e-05], 'vertex_share': 0.3854166666666667}
+last-linear uniform_lr1e-3_wd1e-2_ep100 {'delta_sharpe': 4.814787992387536, 'gain': 0.007571617910095198, 'anchor': None, 'vertex_share': 0.0}
+sequence-transformer uniform_lr1e-3_wd1e-2_ep1000 (corrected control) {'delta_sharpe': 16.26190000407208, 'gain': 0.02556567597542335, 'anchor': None, 'vertex_share': 1.0, 'sec': 149.1}
+sequence-transformer uniform_lr1e-2_wd1e-4_ep100 (selected) {'delta_sharpe': 1.5055286573944207, 'gain': 0.007685184527814042, 'anchor': None, 'vertex_share': 1.0, 'sec': 13.4}
+sequence-transformer uniform_lr1e-3_wd1e-4_ep100 {'delta_sharpe': 16.03104020205625, 'gain': 0.02546134467309691, 'anchor': None, 'vertex_share': 0.9791666666666666, 'sec': 13.6}
+sequence-transformer uniform_lr1e-2_wd1e-4_ep1000 {'delta_sharpe': 4.7153764748581075, 'gain': 0.01699437748270727, 'anchor': None, 'vertex_share': 1.0, 'sec': 262.4}
+sequence-transformer static_lr1e-3_wd1e-4_ep1000 (Study1 selected) {'delta_sharpe': 0.8670309230380373, 'gain': 0.0043858764511608495, 'anchor': [0.9999113642145661, 3.853235879223235e-05, 5.010342664167602e-05], 'vertex_share': 0.4791666666666667, 'sec': 266.3}

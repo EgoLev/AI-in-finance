@@ -1,0 +1,21 @@
+{
+ "workers_1_exit": 0,
+ "workers_3_exit": 0,
+ "worker_independence_identical_unit_bytes": true,
+ "units_complete": 3,
+ "resume_exit": 0,
+ "resume_untouched_completed_units": true,
+ "resume_recreated_unit2_identical_arrays": true,
+ "resume_done_written": true,
+ "tamper_exit_nonzero": true,
+ "tamper_message": "ValueError: published unit hash mismatch",
+ "supervisor_tree_size_while_running": 4,
+ "second_instance_exit_nonzero": true,
+ "second_instance_error": "PermissionError: [Errno 13] Permission denied",
+ "stop_exit": 0,
+ "stop_tree_alive_after": 0,
+ "owner_state_after_stop": "stopped",
+ "units_after_stop": 0,
+ "resume_after_stop_exit": 0,
+ "resume_after_stop_identical_to_clean": true
+}

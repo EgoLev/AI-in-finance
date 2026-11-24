@@ -1,0 +1,39 @@
+{
+  "study": "A1",
+  "sealed": false,
+  "downloaded_at_utc": "2026-11-22T17:13:15.413707+00:00",
+  "yfinance_version": "1.8.0",
+  "start": "2005-01-01",
+  "cutoff": "2026-11-13",
+  "inspection": "hashes, rows and date bounds only; no value statistics",
+  "files": {
+    "TLT.parquet": {
+      "ticker": "TLT",
+      "rows": 5502,
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "sha256": "82ec43d71f616d6ae56ec386a50dbeafced046f70673ecbf26115ce21bb42c90"
+    },
+    "LQD.parquet": {
+      "ticker": "LQD",
+      "rows": 5502,
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "sha256": "5b119b37b0dd18c85385b13c73c374f0d5e0df45c9ada5c5bb992a28b037f885"
+    },
+    "DBC.parquet": {
+      "ticker": "DBC",
+      "rows": 5227,
+      "first_date": "2006-02-06",
+      "last_date": "2026-11-13",
+      "sha256": "e46d82393241613b6d1728f37df4216fd9af33b12e73e085f05081b3a8924708"
+    },
+    "VNQ.parquet": {
+      "ticker": "VNQ",
+      "rows": 5502,
+      "first_date": "2005-01-03",
+      "last_date": "2026-11-13",
+      "sha256": "f188a5968c6184517b9ecd7cd9d0687095ffa8cf0a355df84f89454fa52f355d"
+    }
+  }
+}

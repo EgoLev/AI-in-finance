@@ -1,0 +1,15 @@
+{
+  "artifact": "results/study2/releases/A1a-D067/summary.json",
+  "artifact_sha256": "1e19e54d7a987a27156b98e7a6d170ff780735e6098b56948e0a3967373d9c69",
+  "completed_at_utc": "2026-11-23T11:09:47.380827+00:00",
+  "evaluation_computed": false,
+  "evaluation_status": "pending",
+  "freeze_commit": "253abc42725272fadc086d101b6cce03947b9515",
+  "frozen_suspicious_gate_passed": false,
+  "human_decision": "D-067 release decision [human, 2026-11-23]",
+  "release_label": "hard stop 4 triggered; pre-registered leak checks passed; released under D-067",
+  "status": "complete",
+  "variants": {
+    "A1a": "complete"
+  }
+}

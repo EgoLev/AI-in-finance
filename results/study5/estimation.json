@@ -1,0 +1,578 @@
+{
+  "study": "study5",
+  "purpose": "GBM/Heston simulator parameters for deep hedging; development data only",
+  "created_utc": "2026-11-23T18:49:13.286857+00:00",
+  "script": "scripts/study45_data/estimate_sim_params.py",
+  "git": {
+    "head": "cfce924c67006792c6d4178f1530728f3da99387",
+    "dirty": true
+  },
+  "inputs": {
+    "spy": {
+      "path": "data/snapshot/SPY.parquet",
+      "sha256": "ebab1e3882a6e019c02aa622f8fb0075dbc2cd3fef9665a98a5b52d0ef36504d",
+      "file_metadata": {
+        "rows": 5502,
+        "first_date": "2005-01-03",
+        "last_date": "2026-11-13"
+      }
+    },
+    "vix": {
+      "path": "data/study2/risk/VIX.parquet",
+      "sha256": "70105b38c42561c0cc79ac180589c5f425aaa118dbece1a6733a76868147b1d3",
+      "file_metadata": {
+        "rows": 5504,
+        "first_date": "2005-01-03",
+        "last_date": "2026-11-13"
+      }
+    }
+  },
+  "constants": {
+    "trading_days_per_year": 252,
+    "dt": 0.003968253968253968,
+    "windows": {
+      "full": [
+        [
+          "2005-01-01",
+          "2012-12-31"
+        ]
+      ],
+      "calm": [
+        [
+          "2005-01-01",
+          "2007-06-30"
+        ],
+        [
+          "2010-01-01",
+          "2012-12-31"
+        ]
+      ],
+      "crisis": [
+        [
+          "2008-01-01",
+          "2009-12-31"
+        ]
+      ]
+    },
+    "range_multiplier": 1.25,
+    "rho_half_width": 0.1,
+    "rho_clip": [
+      -0.99,
+      -0.1
+    ],
+    "bootstrap": {
+      "method": "stationary (Politis-Romano), circular",
+      "seed": 12345,
+      "draws": 1000,
+      "mean_block_length": 20,
+      "percentiles": [
+        2.5,
+        97.5
+      ]
+    },
+    "extreme_return_threshold": 0.1,
+    "measure": "simulate under a martingale: zero drift, zero rates, zero dividends, and zero variance risk premium (lambda = 0). Use VIX^2 (forward implied variance) as a proxy for latent spot variance."
+  },
+  "cutoff": "2012-12-31",
+  "cutoff_assertion": {
+    "max_spy_date_used": "2012-12-31",
+    "max_vix_date_used": "2012-12-31",
+    "all_used_dates_le_cutoff": true
+  },
+  "windows": {
+    "full": {
+      "window": {
+        "declared": [
+          [
+            "2005-01-01",
+            "2012-12-31"
+          ]
+        ],
+        "used_segments": [
+          [
+            "2005-01-03",
+            "2012-12-31"
+          ]
+        ],
+        "spy_return_rows": 2012,
+        "vix_rows": 2013,
+        "heston_transitions": 2012
+      },
+      "gbm": {
+        "sigma_hist": 0.22052442060898894,
+        "sigma_hist_se_iid": 0.0034772479245838857,
+        "sigma_vix": 0.21499383987032591,
+        "sigma_vix_se_iid_naive": 0.0023663753749253993,
+        "used_for_simulator": "sigma_hist"
+      },
+      "heston": {
+        "kappa": 2.5549328449597803,
+        "kappa_se": 1.3814705755005214,
+        "theta": 0.058121450543428696,
+        "theta_se": 0.022173025224159818,
+        "xi": 0.6603834284874056,
+        "xi_se": 0.010415572351921164,
+        "rho": -0.7339099082452681,
+        "rho_se": 0.010293552010621924,
+        "v0": 0.05750144668355668,
+        "v0_se_iid": 0.001591240244942244
+      },
+      "diagnostics": {
+        "feller_2kappa_theta": 0.2969928059802229,
+        "xi_squared": 0.43610627262078033,
+        "feller_satisfied": false,
+        "feller_ratio": 0.6810101679928721,
+        "half_life_years": 0.2712976123530389,
+        "half_life_sessions": 68.3669983129658,
+        "regression_r2": 0.002448142569723699,
+        "standardized_variance_residuals": {
+          "mean": 0.005933997253962333,
+          "std": 0.9997337171089434,
+          "skewness": 1.8844962107123395,
+          "excess_kurtosis": 19.39276063283539,
+          "jarque_bera": 32718.84797068483,
+          "lag1_autocorr": -0.14237165700099674,
+          "lag1_autocorr_squared": 0.1691389555214134
+        },
+        "corr_raw_dv_vs_return": -0.7936086004231097,
+        "mean_vix_squared_variance": 0.05748901280127462,
+        "realized_variance_annualized": 0.0486136853299209,
+        "variance_premium_ratio_vix2_over_realized": 1.182568497144797,
+        "v_min": 0.009781210679092418,
+        "v_max": 0.6538339698706056
+      },
+      "bootstrap": {
+        "seed": 12345,
+        "draws": 1000,
+        "mean_block_length": 20,
+        "kappa_theta_interval_condition": "kappa > 0",
+        "draws_with_nonpositive_kappa_excluded_for_kappa_theta": 64,
+        "sigma_hist": {
+          "sd": 0.02668354332994363,
+          "p2_5": 0.17346059248335693,
+          "p97_5": 0.27731604579512154
+        },
+        "sigma_vix": {
+          "sd": 0.013357437630884254,
+          "p2_5": 0.19010700662350452,
+          "p97_5": 0.24456515620658484
+        },
+        "kappa": {
+          "sd": 1.513354365813515,
+          "p2_5": 0.35388678817215,
+          "p97_5": 5.9377867009032705
+        },
+        "theta": {
+          "sd": 0.2090326204478626,
+          "p2_5": 0.03563455060619228,
+          "p97_5": 0.2676749700545114
+        },
+        "xi": {
+          "sd": 0.0834982005831789,
+          "p2_5": 0.5001142260284762,
+          "p97_5": 0.822066063897831
+        },
+        "rho": {
+          "sd": 0.018394939752784355,
+          "p2_5": -0.7734344348559365,
+          "p97_5": -0.6997721522306486
+        },
+        "v0": {
+          "sd": 0.008650435007248925,
+          "p2_5": 0.042609854632050935,
+          "p97_5": 0.07589389654027423
+        },
+        "kappa_unconditional": {
+          "sd": 1.750461733131381,
+          "p2_5": -0.9307153189271427,
+          "p97_5": 5.9122792780786275
+        }
+      }
+    },
+    "calm": {
+      "window": {
+        "declared": [
+          [
+            "2005-01-01",
+            "2007-06-30"
+          ],
+          [
+            "2010-01-01",
+            "2012-12-31"
+          ]
+        ],
+        "used_segments": [
+          [
+            "2005-01-03",
+            "2007-06-29"
+          ],
+          [
+            "2010-01-04",
+            "2012-12-31"
+          ]
+        ],
+        "spy_return_rows": 1380,
+        "vix_rows": 1381,
+        "heston_transitions": 1379
+      },
+      "gbm": {
+        "sigma_hist": 0.15330602103164573,
+        "sigma_hist_se_iid": 0.002919188106986637,
+        "sigma_vix": 0.17599131044143357,
+        "sigma_vix_se_iid_naive": 0.0017559396027703417,
+        "used_for_simulator": "sigma_hist"
+      },
+      "heston": {
+        "kappa": 4.719319263342557,
+        "kappa_se": 2.0373752266138014,
+        "theta": 0.035191009349969264,
+        "theta_se": 0.008919529169945279,
+        "xi": 0.5252503242874542,
+        "xi_se": 0.010008854162326927,
+        "rho": -0.7273373823570839,
+        "rho_se": 0.012696778837050105,
+        "v0": 0.03523637104843524,
+        "v0_se_iid": 0.0008147915925560713
+      },
+      "diagnostics": {
+        "feller_2kappa_theta": 0.33215521664355596,
+        "xi_squared": 0.2758879031640758,
+        "feller_satisfied": true,
+        "feller_ratio": 1.2039499116640027,
+        "half_life_years": 0.14687439901427843,
+        "half_life_sessions": 37.012348551598166,
+        "regression_r2": 0.004920441677201515,
+        "standardized_variance_residuals": {
+          "mean": 0.005195482081770973,
+          "std": 0.9996235781395136,
+          "skewness": 2.822283927352219,
+          "excess_kurtosis": 28.097821539247327,
+          "jarque_bera": 47193.328623874266,
+          "lag1_autocorr": -0.12520880069131415,
+          "lag1_autocorr_squared": 0.25683039039051103
+        },
+        "corr_raw_dv_vs_return": -0.768703569735151,
+        "mean_vix_squared_variance": 0.03522792831712966,
+        "realized_variance_annualized": 0.02352943530155093,
+        "variance_premium_ratio_vix2_over_realized": 1.497185455819572,
+        "v_min": 0.009781210679092418,
+        "v_max": 0.2304
+      },
+      "bootstrap": {
+        "seed": 12345,
+        "draws": 1000,
+        "mean_block_length": 20,
+        "kappa_theta_interval_condition": "kappa > 0",
+        "draws_with_nonpositive_kappa_excluded_for_kappa_theta": 8,
+        "sigma_hist": {
+          "sd": 0.01353353719595678,
+          "p2_5": 0.12870542014737232,
+          "p97_5": 0.1814815022577197
+        },
+        "sigma_vix": {
+          "sd": 0.009480529659992609,
+          "p2_5": 0.15732771164934156,
+          "p97_5": 0.19367646069426542
+        },
+        "kappa": {
+          "sd": 1.931526682211602,
+          "p2_5": 1.4946649527107432,
+          "p97_5": 9.256437884292332
+        },
+        "theta": {
+          "sd": 0.019357055017537,
+          "p2_5": 0.024704426541703253,
+          "p97_5": 0.07436105205673559
+        },
+        "xi": {
+          "sd": 0.07634440054169042,
+          "p2_5": 0.3754518253764982,
+          "p97_5": 0.6727218874270722
+        },
+        "rho": {
+          "sd": 0.020599760883197975,
+          "p2_5": -0.7731834422023689,
+          "p97_5": -0.6912787870175535
+        },
+        "v0": {
+          "sd": 0.004355746911306028,
+          "p2_5": 0.02747336849380818,
+          "p97_5": 0.04440603612830304
+        },
+        "kappa_unconditional": {
+          "sd": 1.990393401276523,
+          "p2_5": 1.1722009341795359,
+          "p97_5": 9.237769689344383
+        }
+      }
+    },
+    "crisis": {
+      "window": {
+        "declared": [
+          [
+            "2008-01-01",
+            "2009-12-31"
+          ]
+        ],
+        "used_segments": [
+          [
+            "2008-01-02",
+            "2009-12-31"
+          ]
+        ],
+        "spy_return_rows": 505,
+        "vix_rows": 505,
+        "heston_transitions": 504
+      },
+      "gbm": {
+        "sigma_hist": 0.3470140217932062,
+        "sigma_hist_se_iid": 0.010929914322823472,
+        "sigma_vix": 0.32086792082833776,
+        "sigma_vix_se_iid_naive": 0.005895839034068975,
+        "used_for_simulator": "sigma_hist"
+      },
+      "heston": {
+        "kappa": 3.6134122115927507,
+        "kappa_se": 3.040571192464704,
+        "theta": 0.11969680534748968,
+        "theta_se": 0.06350668472938426,
+        "xi": 0.941590613608819,
+        "xi_se": 0.029716336265965638,
+        "rho": -0.7590179019206442,
+        "rho_se": 0.018938090066151294,
+        "v0": 0.12062150596825803,
+        "v0_se_iid": 0.004962690656397324
+      },
+      "diagnostics": {
+        "feller_2kappa_theta": 0.8650277962625194,
+        "xi_squared": 0.8865928836362323,
+        "feller_satisfied": false,
+        "feller_ratio": 0.9756764488281624,
+        "half_life_years": 0.1918262130005959,
+        "half_life_sessions": 48.34020567615017,
+        "regression_r2": 0.0036636102694458383,
+        "standardized_variance_residuals": {
+          "mean": 0.0054410095348596185,
+          "std": 0.9989906230734258,
+          "skewness": 1.2956046522536695,
+          "excess_kurtosis": 10.360153281017185,
+          "jarque_bera": 2394.9899749846677,
+          "lag1_autocorr": -0.14094030657321593,
+          "lag1_autocorr_squared": 0.08618189102254425
+        },
+        "corr_raw_dv_vs_return": -0.8203144192908592,
+        "mean_vix_squared_variance": 0.12047572524618869,
+        "realized_variance_annualized": 0.1202302935028482,
+        "variance_premium_ratio_vix2_over_realized": 1.002041346953334,
+        "v_min": 0.026568997512817442,
+        "v_max": 0.6538339698706056
+      },
+      "bootstrap": {
+        "seed": 12345,
+        "draws": 1000,
+        "mean_block_length": 20,
+        "kappa_theta_interval_condition": "kappa > 0",
+        "draws_with_nonpositive_kappa_excluded_for_kappa_theta": 112,
+        "sigma_hist": {
+          "sd": 0.05858983944420681,
+          "p2_5": 0.23646329447925432,
+          "p97_5": 0.4525400329999097
+        },
+        "sigma_vix": {
+          "sd": 0.031162432937808834,
+          "p2_5": 0.2612914947519208,
+          "p97_5": 0.3865236331779178
+        },
+        "kappa": {
+          "sd": 2.880418732840688,
+          "p2_5": 0.6313828909957457,
+          "p97_5": 11.3461205488006
+        },
+        "theta": {
+          "sd": 2.878448816353349,
+          "p2_5": 0.0651421046427721,
+          "p97_5": 0.5008285016566939
+        },
+        "xi": {
+          "sd": 0.1940397189632862,
+          "p2_5": 0.5696592126864292,
+          "p97_5": 1.3097864367535323
+        },
+        "rho": {
+          "sd": 0.0238004517198929,
+          "p2_5": -0.8108538871329624,
+          "p97_5": -0.718253189233492
+        },
+        "v0": {
+          "sd": 0.024948330292412682,
+          "p2_5": 0.07838749810224928,
+          "p97_5": 0.17326180148360154
+        },
+        "kappa_unconditional": {
+          "sd": 3.495490905816284,
+          "p2_5": -2.727852595729302,
+          "p97_5": 11.179116769281046
+        }
+      }
+    }
+  },
+  "ranges": {
+    "calm": {
+      "gbm_sigma": [
+        0.12264481682531658,
+        0.19163252628955715
+      ],
+      "kappa": [
+        3.775455410674046,
+        5.899149079178196
+      ],
+      "theta": [
+        0.028152807479975412,
+        0.04398876168746158
+      ],
+      "xi": [
+        0.42020025942996336,
+        0.6565629053593178
+      ],
+      "rho": [
+        -0.8273373823570839,
+        -0.6273373823570839
+      ],
+      "v0": [
+        0.02818909683874819,
+        0.04404546381054405
+      ]
+    },
+    "crisis": {
+      "gbm_sigma": [
+        0.27761121743456496,
+        0.4337675272415077
+      ],
+      "kappa": [
+        2.8907297692742007,
+        4.516765264490939
+      ],
+      "theta": [
+        0.09575744427799174,
+        0.1496210066843621
+      ],
+      "xi": [
+        0.7532724908870552,
+        1.1769882670110237
+      ],
+      "rho": [
+        -0.8590179019206442,
+        -0.6590179019206442
+      ],
+      "v0": [
+        0.09649720477460642,
+        0.15077688246032253
+      ]
+    }
+  },
+  "audit": {
+    "used_rows": {
+      "spy": 2013,
+      "vix": 2013
+    },
+    "used_first_last": {
+      "spy": [
+        "2005-01-03",
+        "2012-12-31"
+      ],
+      "vix": [
+        "2005-01-03",
+        "2012-12-31"
+      ]
+    },
+    "calendar": {
+      "dates_spy_only": [],
+      "dates_vix_only": [],
+      "common_sessions": 2013,
+      "gaps_over_4_calendar_days": {
+        "2007-01-03": 5,
+        "2012-10-31": 5
+      }
+    },
+    "stale_values": {
+      "spy_close": {
+        "days_equal_to_previous": 7,
+        "longest_run_extra_days": 1,
+        "dates": [
+          "2005-01-28",
+          "2005-08-22",
+          "2005-11-08",
+          "2007-12-19",
+          "2010-08-31",
+          "2012-07-30",
+          "2012-10-31"
+        ]
+      },
+      "vix_close": {
+        "days_equal_to_previous": 12,
+        "longest_run_extra_days": 2,
+        "dates": [
+          "2005-01-28",
+          "2005-08-19",
+          "2005-08-22",
+          "2006-04-25",
+          "2006-05-03",
+          "2006-08-08",
+          "2006-08-24",
+          "2006-11-06",
+          "2011-07-08",
+          "2012-02-22",
+          "2012-04-16",
+          "2012-12-24"
+        ]
+      }
+    },
+    "spy_returns": {
+      "log_return_rows": 2012,
+      "extreme_abs_simple_return_gt_10pct": {
+        "2008-10-13": 0.14519772287142474,
+        "2008-10-28": 0.11685533704112538
+      },
+      "min": [
+        "2008-10-15",
+        -0.09844769134976405
+      ],
+      "max": [
+        "2008-10-13",
+        0.14519772287142474
+      ],
+      "max_abs_diff_vs_adj_close_pct_change": 0.00022871283333025794
+    },
+    "dividends": {
+      "ex_dates": 32,
+      "sum_usd": 20.139000000000003,
+      "first": "2005-03-18",
+      "last": "2012-12-21"
+    },
+    "vix": {
+      "min": [
+        "2007-01-24",
+        9.890000343322754
+      ],
+      "max": [
+        "2008-11-20",
+        80.86000061035156
+      ],
+      "mean": 21.49938398703259,
+      "median": 18.610000610351562,
+      "units": "percent (VIX 20.0 = 20% annualized vol); variance proxy (VIX/100)^2"
+    },
+    "horizon_overlap": {
+      "sessions_in_30_calendar_days": {
+        "mean": 20.66432513798294,
+        "min": 16,
+        "max": 22
+      },
+      "calendar_days_spanned_by_30_sessions": {
+        "mean": 43.51084215834594,
+        "min": 42,
+        "max": 48
+      }
+    }
+  }
+}

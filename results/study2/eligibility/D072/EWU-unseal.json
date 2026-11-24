@@ -1,0 +1,15 @@
+{
+  "checker_pinned_commit": "c4db684b165e0bb0f0d621437056cae65c1e2809",
+  "checker_source_sha256": "03098d7c7f01630487641ed90f5d69dad78ea9bf8c976303437b0069a9e424ff",
+  "data_sha256": "60d089e1db27d02490030bf879513bb22a8ea49a62676089db959796ee0e82bc",
+  "decision": "D-072 [human, 2026-11-23]",
+  "earlier_failed_ticker": "EWJ",
+  "freeze_commit": "253abc42725272fadc086d101b6cce03947b9515",
+  "human_authorization_sha256": "0c1aac4858e9ccde98a1744706edf97d46e27ce12b00a02685a0166fae120e87",
+  "manifest_sha256": "f3e17ed431d566cc2556c9febf70bd7f4787d537d24b092ebe862daa15ff5eaf",
+  "original_EWJ_unseal_sha256": "5ce86b0c31bcd0c3f32c58511c2a0ce83c2c113bfbca20108bd2d3c9f7173255",
+  "primary_completion_sha256": "dd86df983049027f3aa397f1c4272e17a0662d30b9301c1e14f34a0ccd7de70a",
+  "scope": "eligibility-only; no K launch or performance statistics",
+  "ticker": "EWU",
+  "unsealed_at_utc": "2026-11-23T12:33:51.345758+00:00"
+}

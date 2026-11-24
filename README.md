@@ -2,6 +2,33 @@
 
 HSG "AI in Finance" group project (HS 2026).
 
+## Start here (v2.0, frozen for presentation)
+
+| Read | Path |
+|---|---|
+| One-page summary of everything (Study 1, Study 2, post-hoc, synthesis, limitations, future work) | [`docs/FINAL.md`](docs/FINAL.md) |
+| Study 1 report (executed notebook; standalone offline HTML) | [`notebooks/report.ipynb`](notebooks/report.ipynb), [`notebooks/report.html`](notebooks/report.html) |
+| Study 2 registered evaluation (A1a, K = EWC, forecaster; integrity section) | [`docs/study2/RESULTS.md`](docs/study2/RESULTS.md) |
+| Synthesis with the course recipe | [`docs/synthesis.md`](docs/synthesis.md) |
+
+Studies 3-5 are **registered design drafts, not executed** (human decision D-095, project frozen
+for presentation): [Study 3](docs/study3/PROTOCOL.md), [Study 4](docs/study4/PROTOCOL.md),
+[Study 5](docs/study5/PROTOCOL.md). They stopped at the draft and preparatory stage (Studies 4-5
+include data audits and development-only parameter estimates; no model was trained and no
+performance evaluated), and their latest revisions were not re-reviewed after fixes. They are future
+work, not results.
+
+**Reproduction notes.** Nothing needs retraining to check the reported numbers. After
+`uv sync --all-extras`, `uv run python scripts/reproduce.py --report-only` re-executes the Study 1
+report from the committed artifacts (seconds to a minute; no raw run, no download), and
+`uv run pytest tests/integration/test_final_claims.py -q` matches the registered numeric tokens in
+`docs/FINAL.md` to their committed artifacts (values and coverage; interval endpoint pairing was
+reviewed by hand). The committed tables and this test suffice to check the reported numbers without
+retraining. Rerunning the Study 2 evaluation scripts under `scripts/study2_eval/` is a separate
+matter: they read the original gitignored A1a, K and forecaster run archives (and the saved Study 1
+run), which a fresh clone does not contain. Full retraining is a separate, human-launched,
+many-hour command described below.
+
 This frozen course experiment asks whether learned weekly allocation among momentum, inverse
 volatility and passive-equity sleeves adds value beyond a train-only optimized static mix.
 The Transformer ensemble's primary Sharpe increment is +0.03197 with a paired confidence interval

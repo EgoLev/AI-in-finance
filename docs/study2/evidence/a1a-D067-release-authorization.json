@@ -1,0 +1,12 @@
+{
+  "actor": "human",
+  "decision": "D-067 release decision",
+  "recorded_date_local": "2026-11-23",
+  "timezone": "Europe/Bratislava",
+  "diagnostic_commit": "3513b19b70fa635f54b5f816a0a63f87a1f77415",
+  "diagnostic_sha256": "a8426491109c8af12c962da9bd61c746b569742b842d294a9b3264e7ee2a70d7",
+  "release_label": "hard stop 4 triggered; pre-registered leak checks passed; released under D-067",
+  "request_verbatim": "D-067 release decision [human]: checks (a) and (b) passed for all 14 folds and all 140 trained\nstates, so release the withheld A1a results as specified in D-067. Label them \"hard stop 4\ntriggered; pre-registered leak checks passed; released under D-067\" and report check (c) with\nthem. Publish the stitched results and the primary completion receipt, keep the raw run and the\nBLOCKED record untouched (archive, do not delete), commit and push study2. Do not compute the A1a\nevaluation yet and do not start K. Then stop and report what was published.",
+  "authorized": ["publish A1a stitched paths", "publish existing D-067 check (c)", "archive unchanged raw evidence", "issue primary completion receipt", "commit and push study2"],
+  "not_authorized": ["training or production restart", "A1a evaluation or new inference", "unseal", "K launch"]
+}

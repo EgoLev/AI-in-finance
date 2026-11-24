@@ -25,6 +25,8 @@ results/cache/
 .env
 .env.*
 *.local.toml
+*.key
+*.pem
 
 # OS / editor
 .DS_Store

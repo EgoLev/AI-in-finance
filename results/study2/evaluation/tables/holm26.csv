@@ -1,0 +1,27 @@
+contrast_number,contrast,endpoint,executed,p_unadjusted,status,p_holm26
+1,A1b Transformer - A,sharpe,False,1.0,withdrawn/non-executed: p=1 (D-066/D-068),1.0
+1,A1b Transformer - A,ceq,False,1.0,withdrawn/non-executed: p=1 (D-066/D-068),1.0
+2,A1a Transformer - A (matched Study 1 seeds 0-4 Transformer ensemble),sharpe,True,0.9654069186162767,executed,1.0
+2,A1a Transformer - A (matched Study 1 seeds 0-4 Transformer ensemble),ceq,True,0.7540491901619676,executed,1.0
+3,A1b - A1a Transformer,sharpe,False,1.0,withdrawn/non-executed: p=1 (D-066/D-068),1.0
+3,A1b - A1a Transformer,ceq,False,1.0,withdrawn/non-executed: p=1 (D-066/D-068),1.0
+4,A1b EW sleeves -> fresh static,sharpe,False,1.0,withdrawn/non-executed: p=1 (D-066/D-068),1.0
+4,A1b EW sleeves -> fresh static,ceq,False,1.0,withdrawn/non-executed: p=1 (D-066/D-068),1.0
+5,A1b fresh static -> Linear,sharpe,False,1.0,withdrawn/non-executed: p=1 (D-066/D-068),1.0
+5,A1b fresh static -> Linear,ceq,False,1.0,withdrawn/non-executed: p=1 (D-066/D-068),1.0
+6,A1b Linear -> MLP,sharpe,False,1.0,withdrawn/non-executed: p=1 (D-066/D-068),1.0
+6,A1b Linear -> MLP,ceq,False,1.0,withdrawn/non-executed: p=1 (D-066/D-068),1.0
+7,A1b MLP -> Transformer,sharpe,False,1.0,withdrawn/non-executed: p=1 (D-066/D-068),1.0
+7,A1b MLP -> Transformer,ceq,False,1.0,withdrawn/non-executed: p=1 (D-066/D-068),1.0
+8,A1b Linear-flat - Linear,sharpe,False,1.0,withdrawn/non-executed: p=1 (D-066/D-068),1.0
+8,A1b Linear-flat - Linear,ceq,False,1.0,withdrawn/non-executed: p=1 (D-066/D-068),1.0
+9,A1b Transformer - SPY,sharpe,False,1.0,withdrawn/non-executed: p=1 (D-066/D-068),1.0
+9,A1b Transformer - SPY,ceq,False,1.0,withdrawn/non-executed: p=1 (D-066/D-068),1.0
+10,A1b Transformer - 60:40 SPY:IEF,sharpe,False,1.0,withdrawn/non-executed: p=1 (D-066/D-068),1.0
+10,A1b Transformer - 60:40 SPY:IEF,ceq,False,1.0,withdrawn/non-executed: p=1 (D-066/D-068),1.0
+11,A1b Transformer - equal-four-assets,sharpe,False,1.0,withdrawn/non-executed: p=1 (D-066/D-068),1.0
+11,A1b Transformer - equal-four-assets,ceq,False,1.0,withdrawn/non-executed: p=1 (D-066/D-068),1.0
+12,A1c - A1b Transformer,sharpe,False,1.0,withdrawn/non-executed: p=1 (D-066/D-068),1.0
+12,A1c - A1b Transformer,ceq,False,1.0,withdrawn/non-executed: p=1 (D-066/D-068),1.0
+13,A1c Transformer - its own equal-sleeve anchor,sharpe,False,1.0,withdrawn/non-executed: p=1 (D-066/D-068),1.0
+13,A1c Transformer - its own equal-sleeve anchor,ceq,False,1.0,withdrawn/non-executed: p=1 (D-066/D-068),1.0
