@@ -1,3 +1,11 @@
+# AI in Finance · course foundation
+
+Open [01_foundation.ipynb](01_foundation.ipynb) first. The notebook contains the data checks, strategy rules, worked trade, validation calendar and benchmark results. Prices, weights and fees are visible in the same document. The five model inputs are ready for the linear and neural-network experiments described in its last section.
+
+**Run locally.** Use VS Code's Python and Jupyter extensions. From the repository root, create a Python 3.12 environment and install `numpy pandas pyarrow ipykernel`. Select that kernel, open the notebook and choose **Run All**. Both the original snapshots and the reference returns are already in the repository.
+
+## Earlier group research
+
 # Adaptive AI Trading Strategy Controller (AATC)
 
 HSG "AI in Finance" group project (HS 2026).
