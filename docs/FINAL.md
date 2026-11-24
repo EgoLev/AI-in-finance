@@ -1,8 +1,9 @@
 # Final summary: does deep learning improve weekly portfolio allocation?
 
-Single grader-facing summary of the project (frozen for presentation, v2.0). Every number below is
-checked against a committed artifact by `tests/integration/test_final_claims.py` (registry:
-`docs/final_claims.json`). Nothing here was newly computed. Status labels used throughout:
+Single grader-facing summary of the project (frozen for presentation, v2.0). Registered numeric
+tokens below are matched to their committed artifacts by `tests/integration/test_final_claims.py`
+(registry: `docs/final_claims.json`; it checks values and token coverage, not the pairing of
+interval endpoints, which was reviewed by hand). Nothing here was newly computed. Status labels used throughout:
 **pre-registered** (frozen protocol, evaluated as frozen), **descriptive** (reported, not
 registered inference), **post-hoc** (chosen after seeing results; unadjusted), **draft, not
 executed** (design only).
@@ -39,8 +40,10 @@ overfitting cost. Synthetic sequence signal: the Transformer improved by +2.085 
 for the last-day MLP, after the human-authorized v0.10/v0.11 control amendments made before any
 real out-of-sample data (D-024 to D-031).
 
-**v1.1 additions are post-hoc.** Extra benchmarks, weekday paths, the 2022 case and the
-presentation material are exploratory and labelled so in `results/final/posthoc/`.
+**Predefined versus post-hoc.** The non-neural weekday sensitivity and the 2022 case study were
+predefined robustness analyses in the frozen Study 1 protocol. The v1.1 extensions (extra
+benchmarks, additional diagnostics, presentation material) are post-hoc, exploratory and labelled
+so in `results/final/posthoc/`.
 
 ## 3. Study 2 (A1a, K, forecaster)
 
@@ -62,14 +65,14 @@ can trip it.
 | Transformer minus matched Study 1 Transformer (seeds 0-4), Sharpe | +0.004 | -0.146 to +0.178 | Holm-26 p 1.0 |
 | Transformer minus matched Study 1 Transformer (seeds 0-4), CEQ | -0.004 | -0.027 to +0.020 | Holm-26 p 1.0 |
 
-Neither primary endpoint is significant, and the intervals include zero.
+Neither primary endpoint is significant, and the intervals include zero. CEQ is annualized and in decimal units, not percentage points.
 
 **K (confirmation).** Label: **sleeve C = EWC under D-072**. The frozen protocol named EWJ. EWJ
 (split 2016-11-07, ratio 0.25) and EWU (split 2016-11-07, ratio 0.5) failed the inherited split
 check; EWC passed. Selection used data eligibility only, no performance statistic. This is a
 post-freeze human amendment and tests a sleeve-C swap in the same historical period, not new time.
 Transformer minus the K anchor: ΔSharpe -0.282 (95% CI -0.532 to +0.022, Holm-2 p 0.096), ΔCEQ
--0.019 (95% CI -0.061 to +0.016, p 0.335). Registered verdict: **mixed/no support**.
+-0.019 (95% CI -0.061 to +0.016, Holm-adjusted p 0.335). Registered verdict: **mixed/no support**.
 
 **Forecaster sub-result (secondary; no policy used it).** The pre-freeze nonlinear-GARCH control
 failed, so the registered HAR-RV fallback applied. Daily QLIKE, equal-asset average (lower is
@@ -84,15 +87,17 @@ had inadequate power for a loss-optimal risk rule at lambda 0.5 (D-066). Both we
 executed; their Holm slots carry p = 1 and no A1b/A1c number exists.
 
 **Integrity.** The integrity audit passed 93 of 96 checks; the three disclosed failures concern the
-forecaster manifest (see section 6) and `tests/study2` (D-074). An independent numpy-only
-recomputation reproduced the registered evaluation results (maximum difference 2.4e-17 for the
-Diebold-Mariano tests, 0.0 for levels and K).
+forecaster manifest (see section 7) and `tests/study2` (D-074). An independent numpy-only
+recomputation (by a sub-agent of the same AI workflow, not a human team check) reproduced the A1a
+primary contrast, the K contrast and the forecaster scores and tests (maximum difference 2.4e-17
+for the Diebold-Mariano tests, 0.0 for levels and K). It does not cover every registered contrast.
 
 ## 4. Post-hoc analyses (exploratory, descriptive, unadjusted)
 
 Source: [`docs/study2/POSTHOC.md`](study2/POSTHOC.md); A1a-sample inputs under the D-067 label.
 
-- **2A volatility-managed SPY** has Sharpe 0.68 to 0.70 against 0.81 for SPY and a lower maximum
+- **2A volatility-managed SPY** (its inputs are the saved daily forecasts from the forecaster run
+  whose manifest is `dirty: true`, see section 7) has Sharpe 0.68 to 0.70 against 0.81 for SPY and a lower maximum
   drawdown (0.15 to 0.18 against 0.32); no HAC alpha is distinguishable from zero.
 - **2B robust static anchors:** all 95% CIs against the fitted static mix include zero; 1/N has the
   highest Sharpe (0.800) and the fitted static mix the highest CEQ (0.097). The Michaud resampled
@@ -108,14 +113,15 @@ points were supplied for this task; the mapping is our own reading.
 | 1 Problem | Weekly reweighting of three fixed sleeves vs a static or 1/N anchor, net of costs |
 | 2 Model | Residual controllers (linear, MLP, Transformer) that start exactly at the anchor |
 | 3 Data | About 350 weekly training rows in the first fold, 1,029 by 2026: scarce for 12,771 Transformer parameters |
-| 4 Challenges | Noise and overfitting visible in the synthetic controls; fitted mix changes by fold (non-stationarity) |
+| 4 Challenges | Noise and overfitting visible in the synthetic controls; the fitted mix changes by fold (an observation: estimation error or changing regimes) |
 | 5 Pipeline | Frozen protocols, hashes, immutable runs, shared simulator, leakage and poisoning tests |
 | 6 Robustness | Placebo, cost and block sensitivities, K transfer, integrity audit, independent recomputation |
 
 Where deep learning is said to excel, our synthetic controls agree (a built-in signal is learned);
 where it is said to struggle, the real-data results are compatible with that, without identifying
-the cause. Complexity did not demonstrate a detectable gain over the simple anchors in any
-pre-registered test.
+the cause. In the registered real-data allocation contrasts, complexity did not demonstrate a
+detectable gain over the simple anchors; that is not evidence of equivalence, since the intervals
+are wide.
 
 ## 6. Governance and the agentic workflow
 
@@ -135,26 +141,36 @@ verification status: [`docs/LLM_USE.md`](LLM_USE.md).
 - Study 2 was designed after seeing Study 1; A1a was released after a tripped hard stop; K used a
   substituted market (D-072) in the same historical period.
 - **Forecaster manifest `dirty: true`.** The forecaster-evaluation manifest recorded an uncommitted
-  tree at launch. Its recorded source hashes equal the frozen sources, so the affected material was
-  outside the hashed sources, but the exact paths were not recorded. It affects only the provenance
-  of the optional forecast sub-result; no policy used the forecasts. It was not rerun.
-- **`tests/study2` after the freeze.** Eight test files were added and one pre-freeze test,
-  `test_seal.py`, was modified to follow the human-created unseal receipt (D-074). The one relaxed
-  assertion is documented in [`docs/study2/RESULTS.md`](study2/RESULTS.md) section 2.
+  tree at launch. Two separate facts: its recorded source hashes equal the frozen sources, and the
+  exact uncommitted paths were not recorded (unknown). The limitation covers the provenance of the
+  forecast scores and of the post-hoc 2A portfolios, which use those saved forecasts as inputs.
+  Study 1, A1a and K did not use the forecasts (no policy did). It was not rerun.
+- **`tests/study2` after the freeze.** On branch `study2`, eight test files were added and one
+  pre-freeze test file, `test_seal.py`, was modified. On the presentation branch `final` the diff
+  against the tag shows eleven additions and two modifications, because the merged Study 4 and Study 5 work
+  added three tests and changed `test_feasibility_and_preservation.py`. In `test_seal.py`, two
+  assertions of one test were changed to follow the human-created unseal receipt (D-074); the live
+  test observes the decoder outcome, while the unchanged synthetic tests exercise invalid proofs.
+  Its pass was observed in the original checkout, which holds the gitignored
+  `results/study2/primary_complete.json`; a fresh clone contains only the archival copy under
+  `results/study2/releases/`, so this test is not expected to pass there. Details are in the
+  integrity section of [`docs/study2/RESULTS.md`](study2/RESULTS.md).
 - Post-hoc analyses are descriptive; the Michaud analysis was not run.
 - Study 2 runs are bound to one host and checkout.
 
 ## 8. Future work (registered design drafts, not executed)
 
-By human decision (D-095) the project is frozen for presentation. No training, evaluation or
-download was run for these designs; none has passed review without findings, and their open
-questions are unanswered.
+By human decision (D-095) the project is frozen for presentation. These designs stopped at the
+draft and preparatory stage: no model of Study 3, Study 4 or Study 5 was trained and no performance was evaluated.
+Study 4 and Study 5 first-stage work did include data acquisition, audits and development-only parameter
+estimates (no training). The latest revisions of all three drafts were not re-reviewed after their
+fixes, and their open questions are unanswered.
 
 - **Study 3 (A2):** pretraining controllers on synthetic scenarios.
   [`docs/study3/PROTOCOL.md`](study3/PROTOCOL.md), [`PLAN`](study3/PLAN.md).
 - **Study 4:** cross-sectional allocation across 49 US industries with a conditional autoencoder.
   [`docs/study4/PROTOCOL.md`](study4/PROTOCOL.md), [`PLAN`](study4/PLAN.md).
-- **Study 5:** deep hedging of a 30-session at-the-money call on SPY.
+- **Study 5:** deep hedging of a short 30-session at-the-money call on an SPY-like underlying.
   [`docs/study5/PROTOCOL.md`](study5/PROTOCOL.md), [`PLAN`](study5/PLAN.md).
 
 ## 9. Where to look

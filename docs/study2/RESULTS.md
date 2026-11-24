@@ -108,16 +108,21 @@ reported here (two of the three overlap, so they describe two facts):
 
 ### 2.1 Resolution of the two disclosed items (human decision D-095, 2026-11-24; no new runs)
 
-**(a) Forecaster manifest `dirty: true`: known limitation, not rerun.** It affects only the
-provenance of the optional forecaster sub-result (section 7): the manifest records an uncommitted
-tree at launch, and the exact uncommitted paths were not recorded. The manifest's 20 recorded
-source hashes equal the frozen sources. No policy used the forecasts (`policy_input: false`), so
-no A1a, K or Study 1 number depends on it.
+**(a) Forecaster manifest `dirty: true`: known limitation, not rerun.** Two separate facts: the
+manifest's 20 recorded source hashes equal the frozen sources, and the exact uncommitted paths at
+launch were not recorded (unknown). The limitation covers the provenance of the forecaster
+sub-result (section 7) and of the post-hoc 2A portfolios, which use those saved forecasts as inputs
+(`docs/study2/POSTHOC.md`). No policy used the forecasts (`policy_input: false`), so no A1a, K or
+Study 1 number depends on it.
 
 **(b) `tests/study2` against the tag `study2-freeze`** (`git diff --name-status study2-freeze
 study2 -- tests src configs scripts`, checked at the head of `study2`, 0cd0e57). Eight files were
-added after the freeze (the audit in this section counted four when it ran; later D-073/D-075
-evaluation, post-hoc and release tests were added afterwards): `test_K_eligibility_binding`,
+added after the freeze on `study2` (the audit in this section counted four when it ran; two
+evaluation tests then lived outside `tests/study2` and were moved there later, D-077, and further
+release and post-hoc tests followed). On branch `final` the same diff shows eleven additions and two
+modifications, because the merged Study 4 and Study 5 work added `test_s45_data_parsers`,
+`test_s45_estimation`, `test_s45_intl` and changed `test_feasibility_and_preservation.py`. The
+eight files on `study2` are: `test_K_eligibility_binding`,
 `test_a1a_block_diagnostics`, `test_a1a_human_release`, `test_d066_confirmation_data`,
 `test_s2eval_evaluate`, `test_s2eval_integrity`, `test_s2posthoc_robust_static`,
 `test_s2posthoc_vol_managed`. Added tests cannot weaken an existing assertion. Exactly one existing
@@ -135,7 +140,11 @@ file was modified, `tests/study2/test_seal.py`, in one test; nothing under `src/
   EWJ's unconditional "sealed" expectation became conditional on the receipt. This is a narrow
   relaxation of that single test as a regression detector for EWJ while the receipt exists; the
   other tests in the same file (such as `test_freeze_alone_cannot_unseal_or_decode`) are unchanged.
-  The modified file passes (6 tests, 24 s, 2026-11-24).
+  The modified file passed in the original checkout (6 tests, 24 s, 2026-11-24). That pass depends on
+the gitignored `results/study2/primary_complete.json` (the frozen reader looks for it); a fresh
+clone has only the archival copy in `results/study2/releases/A1a-D067/`, so the live test is not
+expected to pass there. The unchanged synthetic tests exercise invalid proofs; the live test only
+observes the decoder outcome.
 
 ## 3. Primary result: A1a Transformer ensemble minus the 1/N anchor (pre-registered)
 

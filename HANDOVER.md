@@ -1,3 +1,41 @@
+## Project frozen for presentation (v2.0)
+
+Human decision D-095 (2026-11-24): no training, evaluation, download or other compute; only fast
+unit tests, lint and type checks. Studies 3, 4, 5 are **registered design drafts, not executed**;
+their protocols and plans are unchanged and their open questions unanswered.
+
+**Flag for the human (item 2b).** Exactly one pre-existing test changed after `study2-freeze`:
+`tests/study2/test_seal.py` (two assertions of one seal test relaxed because the human-authorized EWJ
+unseal receipt, D-067/D-072/D-074, made them false by design). No gate, threshold, tolerance, hash
+or research assertion was weakened, so work continued; if you read this as "weakened", see
+`docs/study2/RESULTS.md` section 2.1 and decide. The forecaster `dirty:true` manifest is recorded
+there as a known limitation (affects provenance of the optional forecast sub-result only).
+
+**What is final.**
+- Study 1 (v1.0/v1.1): frozen, `results/final/`, report `notebooks/report.html`.
+- Study 2: A1a (label: hard stop 4 triggered; pre-registered leak checks passed; released under
+  D-067), K = EWC under D-072, forecaster sub-result (HAR-RV fallback stands), A1b/A1c withdrawn.
+  Registered evaluation `docs/study2/RESULTS.md`, tag `study2-results`.
+- Post-hoc (labelled): `docs/study2/POSTHOC.md`. Synthesis: `docs/synthesis.md`. Governance:
+  `docs/governance/agentic-research.md`. Reviews: `docs/review/` (incl. `codex-final.md`).
+- **Grader entry point: `docs/FINAL.md`** (numbers checked by `tests/integration/test_final_claims.py`,
+  registry `docs/final_claims.json`), README "Start here".
+
+**Where things are.** Branch `final` = `study45` + `study3` docs, merged into `main`, tag `v2.0`
+(v1.0 and v1.1 untouched). Branches `study2`, `study3`, `study45` kept as they are.
+
+**Future work (not executed).** Study 3 `docs/study3/`, Study 4 `docs/study4/` (revision 2, round-2 fixes
+unreviewed), Study 5 `docs/study5/` (revision 1, round-2 review not run). Stage-1 data audits and
+parameter estimates exist for Studies 4-5; no model was trained.
+
+**Human to-do.**
+1. Fill in the team names and the "Team verification" text in the LLM disclosure
+   (`docs/LLM_USE.md`, `llm_use.md`, report notebook section).
+2. Review the `[auto]` decisions (`docs/DECISIONS.md`, `docs/study2/DECISIONS.md`,
+   `docs/study45/DECISIONS.md`, `docs/study3/DECISIONS.md`); confirm or object.
+3. Decide whether the `test_seal.py` relaxation (above) is acceptable.
+4. Rehearse the presentation (`docs/presentation/slides_outline.md`, `qa_prep.md`).
+
 ## Studies 4-5 stage 1: human review needed
 
 Branch `study45`. Stage 1 only: protocol drafts, data audits and analytic runtime estimates; **no model
