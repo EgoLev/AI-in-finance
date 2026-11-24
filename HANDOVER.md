@@ -21,6 +21,12 @@ there as a known limitation (affects provenance of the optional forecast sub-res
 - **Grader entry point: `docs/FINAL.md`** (numbers checked by `tests/integration/test_final_claims.py`,
   registry `docs/final_claims.json`), README "Start here".
 
+**Push status (2026-11-24).** Branches `main`, `final`, `study2`, `study3`, `study45` are on `origin`.
+Tag `v2.0` exists locally (on merge commit c8a569b) but is NOT on `origin`: the push guard pushes
+branches only. Existing tags (`study2-freeze`, `study2-results`, `v1.0`, `v1.1`) are already on `origin`.
+Push it yourself: `git push origin v2.0`. Known lint debt, not touched: `ruff check .` reports 76 findings in
+`scripts/audit_claude_full/` and `ruff format --check` flags code inside some `.md` plans.
+
 **Where things are.** Branch `final` = `study45` + `study3` docs, merged into `main`, tag `v2.0`
 (v1.0 and v1.1 untouched). Branches `study2`, `study3`, `study45` kept as they are.
 
