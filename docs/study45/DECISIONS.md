@@ -107,3 +107,13 @@ including every simulated timing cutoff and a leaky canary (findings 10, 11).
 Revision 1 LLM disclosure. Codex / GPT-6 revised the three draft documents, checked the
 arithmetic and independent pricing references, and inspected the document diffs. Stage 1
 leaves the implementation, tests and runtime pilot for approval.
+
+**D-095 · 2026-11-24 · [human] Project frozen for presentation.** No training, evaluation runs,
+downloads or other compute on this laptop; only fast unit tests, lint and type checks (seconds).
+Ongoing stage work stopped after saving what was written. Studies 3 (A2), 4 and 5 are recorded as
+"registered design drafts, not executed (human decision, project frozen)"; their protocols and
+plans stay unchanged as future work and their open questions are not answered. Integrity items
+resolved without new runs: forecaster manifest `dirty:true` recorded as a known limitation, and
+`tests/study2` post-freeze changes diffed against `study2-freeze` (result in
+`docs/study2/RESULTS.md` section 2.1). Deliverables: `docs/FINAL.md` with a claims test, README
+pointers, Codex review `docs/review/codex-final.md`, branch `final`, tag `v2.0`.
