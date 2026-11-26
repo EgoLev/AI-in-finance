@@ -1,0 +1,12 @@
+{
+  "selection_sha256": "277e01d379968363a29621f401c0d50812f8549a19d02bc78cd1aa1b86d82e0d",
+  "protocol_sha256": "f185880f943fedd5fd583e6ded6407b745af73a7ac963a1000f7b790615133f9",
+  "snapshot_manifest_sha256": "a33f6b9a20eb764dc9eafe281177819b87132be0382fc5e0de767a0dee745ebc",
+  "torch": "2.15.0",
+  "python": "3.12.16",
+  "cpu": "arm64",
+  "periods": 722,
+  "calibration_end": "2012-12-31",
+  "date_first_test_decision": "2013-01-04",
+  "date_last_test_exit": "2026-11-09"
+}

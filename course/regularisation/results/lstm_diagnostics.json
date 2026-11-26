@@ -1,0 +1,491 @@
+[
+  {
+    "case": "tiny_last",
+    "lr": 0.001,
+    "centered_anchor": false,
+    "archived_anchor": [
+      4.0932965647079206e-05,
+      0.999933502202253,
+      2.5564832099918263e-05
+    ],
+    "lag_10_to_last_hidden_gradient_ratio": 0.005820341448632447,
+    "checkpoints": [
+      {
+        "epoch": 0,
+        "train_loss": -0.004177423331877113,
+        "allocation_std": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "vertex_share": 0.0,
+        "step_1_recurrent_gradient_norm": 0.0,
+        "step_1_head_gradient_norm": 0.0008227932196724106
+      },
+      {
+        "epoch": 1,
+        "train_loss": -0.004177698780951675,
+        "allocation_std": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "vertex_share": 1.0,
+        "step_2_recurrent_gradient_norm": 0.0,
+        "step_2_head_gradient_norm": 0.0
+      },
+      {
+        "epoch": 30,
+        "train_loss": -0.004177698780951675,
+        "allocation_std": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "vertex_share": 1.0
+      },
+      {
+        "epoch": 100,
+        "train_loss": -0.004177698780951675,
+        "allocation_std": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "vertex_share": 1.0
+      },
+      {
+        "epoch": 300,
+        "train_loss": -0.004177698780951675,
+        "allocation_std": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "vertex_share": 1.0
+      }
+    ]
+  },
+  {
+    "case": "tiny_last",
+    "lr": 0.01,
+    "centered_anchor": false,
+    "archived_anchor": [
+      4.0932965647079206e-05,
+      0.999933502202253,
+      2.5564832099918263e-05
+    ],
+    "lag_10_to_last_hidden_gradient_ratio": 0.005820341448632447,
+    "checkpoints": [
+      {
+        "epoch": 0,
+        "train_loss": -0.004177423331877113,
+        "allocation_std": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "vertex_share": 0.0,
+        "step_1_recurrent_gradient_norm": 0.0,
+        "step_1_head_gradient_norm": 0.0008227932196724106
+      },
+      {
+        "epoch": 1,
+        "train_loss": -0.004177698780951675,
+        "allocation_std": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "vertex_share": 1.0,
+        "step_2_recurrent_gradient_norm": 0.0,
+        "step_2_head_gradient_norm": 0.0
+      },
+      {
+        "epoch": 30,
+        "train_loss": -0.004177698780951675,
+        "allocation_std": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "vertex_share": 1.0
+      },
+      {
+        "epoch": 100,
+        "train_loss": -0.004177698780951675,
+        "allocation_std": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "vertex_share": 1.0
+      },
+      {
+        "epoch": 300,
+        "train_loss": -0.004177698780951675,
+        "allocation_std": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "vertex_share": 1.0
+      }
+    ]
+  },
+  {
+    "case": "tiny_last",
+    "lr": 0.001,
+    "centered_anchor": true,
+    "archived_anchor": [
+      4.0932965647079206e-05,
+      0.999933502202253,
+      2.5564832099918263e-05
+    ],
+    "lag_10_to_last_hidden_gradient_ratio": 0.005820341448632447,
+    "checkpoints": [
+      {
+        "epoch": 0,
+        "train_loss": -0.001220949118177923,
+        "allocation_std": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "vertex_share": 0.0,
+        "step_1_recurrent_gradient_norm": 0.0,
+        "step_1_head_gradient_norm": 0.0008860648910271212
+      },
+      {
+        "epoch": 1,
+        "train_loss": -0.001226575786557033,
+        "allocation_std": [
+          6.445719945375242e-05,
+          4.710149741445013e-05,
+          1.8878440022084336e-05
+        ],
+        "vertex_share": 0.0,
+        "step_2_recurrent_gradient_norm": 9.873854544211438e-06,
+        "step_2_head_gradient_norm": 0.0009875806539766576
+      },
+      {
+        "epoch": 30,
+        "train_loss": -0.001848699276863028,
+        "allocation_std": [
+          0.007833932615139044,
+          0.009888077431267753,
+          0.002063848723321469
+        ],
+        "vertex_share": 0.0
+      },
+      {
+        "epoch": 100,
+        "train_loss": -0.024168179870957505,
+        "allocation_std": [
+          0.47000504404622845,
+          0.4863491301141916,
+          0.01784583344516908
+        ],
+        "vertex_share": 0.0
+      },
+      {
+        "epoch": 300,
+        "train_loss": -0.02536503760505704,
+        "allocation_std": [
+          0.5069573625981378,
+          0.5072435099665223,
+          0.0003287414847539879
+        ],
+        "vertex_share": 0.0
+      }
+    ]
+  },
+  {
+    "case": "lag_10",
+    "lr": 0.001,
+    "centered_anchor": false,
+    "archived_anchor": [
+      0.9999113642145661,
+      3.853235879223235e-05,
+      5.010342664167602e-05
+    ],
+    "lag_10_to_last_hidden_gradient_ratio": 0.005870600024898757,
+    "checkpoints": [
+      {
+        "epoch": 0,
+        "train_loss": -0.002280190041801606,
+        "allocation_std": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "vertex_share": 0.0,
+        "held_out_delta_sharpe_vs_archived_static": 0.0,
+        "step_1_recurrent_gradient_norm": 0.0,
+        "step_1_head_gradient_norm": 0.00041153444962831274
+      },
+      {
+        "epoch": 1,
+        "train_loss": -0.00228027646891862,
+        "allocation_std": [
+          2.5260306348759e-06,
+          0.0,
+          2.5260306348985914e-06
+        ],
+        "vertex_share": 0.0,
+        "held_out_delta_sharpe_vs_archived_static": 1.860791433072606e-05,
+        "step_2_recurrent_gradient_norm": 7.584496666315604e-08,
+        "step_2_head_gradient_norm": 0.00011287863007450792
+      },
+      {
+        "epoch": 30,
+        "train_loss": -0.0022803588566846123,
+        "allocation_std": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "vertex_share": 1.0,
+        "held_out_delta_sharpe_vs_archived_static": -2.4052067797042387e-05
+      },
+      {
+        "epoch": 100,
+        "train_loss": -0.0022803588566846123,
+        "allocation_std": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "vertex_share": 1.0,
+        "held_out_delta_sharpe_vs_archived_static": -2.4052067797042387e-05
+      },
+      {
+        "epoch": 300,
+        "train_loss": -0.0022803588566846123,
+        "allocation_std": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "vertex_share": 1.0,
+        "held_out_delta_sharpe_vs_archived_static": -2.4052067797042387e-05
+      }
+    ]
+  },
+  {
+    "case": "lag_10",
+    "lr": 0.01,
+    "centered_anchor": false,
+    "archived_anchor": [
+      0.9999113642145661,
+      3.853235879223235e-05,
+      5.010342664167602e-05
+    ],
+    "lag_10_to_last_hidden_gradient_ratio": 0.005870600024898757,
+    "checkpoints": [
+      {
+        "epoch": 0,
+        "train_loss": -0.002280190041801606,
+        "allocation_std": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "vertex_share": 0.0,
+        "held_out_delta_sharpe_vs_archived_static": 0.0,
+        "step_1_recurrent_gradient_norm": 0.0,
+        "step_1_head_gradient_norm": 0.00041153444962831274
+      },
+      {
+        "epoch": 1,
+        "train_loss": -0.0022799708456570037,
+        "allocation_std": [
+          2.564663846335229e-05,
+          0.0,
+          2.564663846333571e-05
+        ],
+        "vertex_share": 0.0,
+        "held_out_delta_sharpe_vs_archived_static": 0.00016623741975346773,
+        "step_2_recurrent_gradient_norm": 7.730744094096599e-07,
+        "step_2_head_gradient_norm": 0.00011455679597095091
+      },
+      {
+        "epoch": 30,
+        "train_loss": -0.0022803588566846123,
+        "allocation_std": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "vertex_share": 1.0,
+        "held_out_delta_sharpe_vs_archived_static": -2.4052067797042387e-05
+      },
+      {
+        "epoch": 100,
+        "train_loss": -0.0022803588566846123,
+        "allocation_std": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "vertex_share": 1.0,
+        "held_out_delta_sharpe_vs_archived_static": -2.4052067797042387e-05
+      },
+      {
+        "epoch": 300,
+        "train_loss": -0.0022803588566846123,
+        "allocation_std": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "vertex_share": 1.0,
+        "held_out_delta_sharpe_vs_archived_static": -2.4052067797042387e-05
+      }
+    ]
+  },
+  {
+    "case": "lag_10",
+    "lr": 0.001,
+    "centered_anchor": true,
+    "archived_anchor": [
+      0.9999113642145661,
+      3.853235879223235e-05,
+      5.010342664167602e-05
+    ],
+    "lag_10_to_last_hidden_gradient_ratio": 0.005870600024898757,
+    "checkpoints": [
+      {
+        "epoch": 0,
+        "train_loss": -0.0005393454910128695,
+        "allocation_std": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "vertex_share": 0.0,
+        "held_out_delta_sharpe_vs_archived_static": 0.8796583036182806,
+        "step_1_recurrent_gradient_norm": 0.0,
+        "step_1_head_gradient_norm": 0.0005426197204609008
+      },
+      {
+        "epoch": 1,
+        "train_loss": -0.0005440008733639245,
+        "allocation_std": [
+          5.947465142567368e-06,
+          1.1892224461684595e-05,
+          5.944760738429743e-06
+        ],
+        "vertex_share": 0.0,
+        "held_out_delta_sharpe_vs_archived_static": 0.8782246241240165,
+        "step_2_recurrent_gradient_norm": 3.185276931736307e-07,
+        "step_2_head_gradient_norm": 0.0005528685380277234
+      },
+      {
+        "epoch": 30,
+        "train_loss": -0.0009036232641341656,
+        "allocation_std": [
+          0.000761495265220863,
+          0.0014251494158353578,
+          0.0006637075790596577
+        ],
+        "vertex_share": 0.0,
+        "held_out_delta_sharpe_vs_archived_static": 0.7147484097431209
+      },
+      {
+        "epoch": 100,
+        "train_loss": -0.0022763833899548855,
+        "allocation_std": [
+          2.0427706342452243e-05,
+          1.1584123431636008e-06,
+          1.9269336218208383e-05
+        ],
+        "vertex_share": 0.0,
+        "held_out_delta_sharpe_vs_archived_static": 0.0019030659159420676
+      },
+      {
+        "epoch": 300,
+        "train_loss": -0.0022799660677043413,
+        "allocation_std": [
+          2.1148647111803522e-06,
+          1.3084513256081809e-07,
+          1.984021813988498e-06
+        ],
+        "vertex_share": 0.0,
+        "held_out_delta_sharpe_vs_archived_static": 0.00015989503650094827
+      }
+    ]
+  },
+  {
+    "case": "lag_1",
+    "lr": 0.001,
+    "centered_anchor": true,
+    "archived_anchor": [
+      0.9999113642145661,
+      3.853235879223235e-05,
+      5.010342664167602e-05
+    ],
+    "lag_10_to_last_hidden_gradient_ratio": 0.005836078451698621,
+    "checkpoints": [
+      {
+        "epoch": 0,
+        "train_loss": -0.0005393454910128695,
+        "allocation_std": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "vertex_share": 0.0,
+        "held_out_delta_sharpe_vs_archived_static": 0.8796583036182806,
+        "step_1_recurrent_gradient_norm": 0.0,
+        "step_1_head_gradient_norm": 0.0007835683455156808
+      },
+      {
+        "epoch": 1,
+        "train_loss": -0.0005454580075366593,
+        "allocation_std": [
+          2.0518057027214947e-05,
+          4.0372467807940544e-05,
+          1.9992840055410546e-05
+        ],
+        "vertex_share": 0.0,
+        "held_out_delta_sharpe_vs_archived_static": 0.880035957247653,
+        "step_2_recurrent_gradient_norm": 5.093191294578276e-06,
+        "step_2_head_gradient_norm": 0.0008084192656265842
+      },
+      {
+        "epoch": 30,
+        "train_loss": -0.0010967026474600293,
+        "allocation_std": [
+          0.004497274627193897,
+          0.006421244750685416,
+          0.001925332422772867
+        ],
+        "vertex_share": 0.0,
+        "held_out_delta_sharpe_vs_archived_static": 0.969030413847156
+      },
+      {
+        "epoch": 100,
+        "train_loss": -0.01270550256004784,
+        "allocation_std": [
+          0.29795273026333335,
+          0.15710462522378538,
+          0.14107615492284942
+        ],
+        "vertex_share": 0.0,
+        "held_out_delta_sharpe_vs_archived_static": 4.426580263390281
+      },
+      {
+        "epoch": 300,
+        "train_loss": -0.02527238146496908,
+        "allocation_std": [
+          0.4974709990250305,
+          0.4973288354182672,
+          0.00014612322552598364
+        ],
+        "vertex_share": 0.0,
+        "held_out_delta_sharpe_vs_archived_static": 15.08782709775162
+      }
+    ]
+  }
+]

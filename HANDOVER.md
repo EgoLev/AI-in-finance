@@ -685,6 +685,19 @@ change; no research setting was changed to gain admission.
 
 ## Session log (append-only, newest first)
 
+
+### 2026-11-26 · Course regularisation follow-up · Codex / GPT-6
+
+- Reconstructed the local `course/foundation` branch from the full `main` archive
+  and the team's foundation patch. Corrected the January 2013 validation boundary
+  in the notebook and executed it in a fresh Python 3.12 kernel.
+- Checked the archived development and annual walk-forward splits, ran the
+  validation-only regularisation comparison and synthetic LSTM diagnosis, and
+  implemented the chronological comparison runner. The [course research log](docs/COURSE_REGULARISATION.md)
+  carries the experimental settings, verification, results and course LLM disclosure.
+- Original review decisions, protocol locks and published Study 1 outputs remain
+  the records for the frozen studies.
+
 ### 2026-11-23 — D-072 human K eligibility substitution/preparation · Codex / GPT-6
 
 - Inspected the original failed preflight, manifest, alias/schema source and only EWJ's

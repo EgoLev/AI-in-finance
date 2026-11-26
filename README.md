@@ -192,3 +192,10 @@ uv run mypy src
 The full suite includes frozen accounting/leakage judges, synthetic mini worker equivalence and
 registered controls. Known failed optional candidates remain exclusions; tests do not repair them.
 Optional universe changes, neural weekday retraining and feature permutation were not performed.
+
+## Course regularisation follow-up
+
+The [course research log](docs/COURSE_REGULARISATION.md) records the corrected
+validation boundary, epoch curves, LSTM control diagnosis and the historical
+comparison. See the [study plan](docs/plans/course-regularisation.md) for the
+validation-only selection rule.
