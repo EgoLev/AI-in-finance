@@ -686,6 +686,16 @@ change; no research setting was changed to gain admission.
 ## Session log (append-only, newest first)
 
 
+### 2026-11-26 · Course branch sharing audit · Codex / GPT-6
+
+- Consolidated the methodology, provenance, negative results and lecture
+  mapping. Added a read-only accounting and chronology verifier, portable
+  saved reference allocations and the classmate handover.
+- Exercised locked setup and diagnosed the six inherited legacy failures on
+  the unmodified import. See the [audit and reproduction record](docs/COURSE_SHARE_AUDIT.md).
+- Original code, protocols and outputs were preserved. Work remained local.
+
+
 ### 2026-11-26 · Economic development experiments · Codex / GPT-6
 
 - Audited archived regime, forecasting and overlay work. Ran the three

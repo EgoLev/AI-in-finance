@@ -40,6 +40,7 @@ from aatc.walkforward import t10_lock
 
 PLAN = Path("docs/plans/course-economic-experiments.md")
 REFERENCE = Path("course/regularisation/expanded_results/screening.json")
+REFERENCE_ALLOCATIONS = Path("course/regularisation/economic_results/reference_allocations.json")
 
 
 def classification_metrics(p: np.ndarray, y: np.ndarray) -> dict:
@@ -102,34 +103,49 @@ def score(
 
 def replay_reference(run: Path, year: int, data, rf, vrf, config, columns, expected):
     path = run / f"{year}_transformer.json"
+    checkpoint = path.with_suffix(".pt")
     if path.exists():
         saved = json.loads(path.read_text())
-        return tuple(
+        fitted, alloc = (
             torch.tensor(saved[key], dtype=torch.float64) for key in ("train", "validation")
         )
-    checkpoint = path.with_suffix(".pt")
-    epoch = expected["restored_epoch"]
-    if epoch:
-        model, _ = fit_policy(
-            "reference",
-            data.b_star,
-            data.train,
-            None,
-            columns,
-            rf,
-            vrf,
-            config,
-            checkpoint,
-            epoch,
-            0,
+    elif REFERENCE_ALLOCATIONS.exists():
+        archive = json.loads(REFERENCE_ALLOCATIONS.read_text())
+        expected_snapshot = sha256((Path(config.data.snapshot_dir) / "manifest.json").read_bytes())
+        if (
+            archive["reference_sha256"] != sha256(REFERENCE.read_bytes()).hexdigest()
+            or archive["snapshot_manifest_sha256"] != expected_snapshot.hexdigest()
+        ):
+            raise ValueError("Archived Transformer allocation provenance differs")
+        saved = archive["folds"][str(year)]
+        fitted, alloc = (
+            torch.tensor(saved[key], dtype=torch.float64) for key in ("train", "validation")
         )
-        model.eval()
-        with torch.no_grad():
-            alloc = forward_chunks(model, data.validation[0], 64)
-            fitted = forward_chunks(model, data.train[0], 64)
     else:
-        alloc = data.b_star.softmax(-1).expand(len(vrf), -1)
-        fitted = data.b_star.softmax(-1).expand(len(rf), -1)
+        epoch = expected["restored_epoch"]
+        if epoch:
+            model, _ = fit_policy(
+                "reference",
+                data.b_star,
+                data.train,
+                None,
+                columns,
+                rf,
+                vrf,
+                config,
+                checkpoint,
+                epoch,
+                0,
+            )
+            model.eval()
+            with torch.no_grad():
+                alloc = forward_chunks(model, data.validation[0], 64)
+                fitted = forward_chunks(model, data.train[0], 64)
+        else:
+            alloc = data.b_star.softmax(-1).expand(len(vrf), -1)
+            fitted = data.b_star.softmax(-1).expand(len(rf), -1)
+    if (fitted.shape, alloc.shape) != ((len(rf), 3), (len(vrf), 3)):
+        raise ValueError("Transformer allocations do not match the development fold")
     path_returns = simulate(
         combine(alloc, data.validation[1]),
         data.validation[2],
@@ -139,7 +155,8 @@ def replay_reference(run: Path, year: int, data, rf, vrf, config, columns, expec
 
     if abs(float(net_sharpe(path_returns, vrf, config)) - expected["net_sharpe"]) > 1e-11:
         raise ValueError("Reference did not reproduce the archived validation checkpoint")
-    write_json(path, {"train": fitted.tolist(), "validation": alloc.tolist()})
+    if not path.exists():
+        write_json(path, {"train": fitted.tolist(), "validation": alloc.tolist()})
     checkpoint.unlink(missing_ok=True)
     return fitted, alloc
 

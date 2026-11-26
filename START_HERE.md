@@ -1,3 +1,10 @@
+# Start here for the course branch
+
+Use the [classmate handover](docs/COURSE_HANDOFF.md), [research record](docs/COURSE_RESEARCH.md)
+and [README](README.md) for the current course workflow.
+
+The original archive guide follows.
+
 # START HERE — AATC kit v2 (plný autopilot)
 
 Codex prejde celý projekt sám: dáta → simulátor → stratégie → modely → zmrazenie protokolu →
