@@ -1,0 +1,63 @@
+{
+  "provenance": {
+    "protocol_sha256": "f185880f943fedd5fd583e6ded6407b745af73a7ac963a1000f7b790615133f9",
+    "snapshot_manifest_sha256": "a33f6b9a20eb764dc9eafe281177819b87132be0382fc5e0de767a0dee745ebc",
+    "torch": "2.15.0",
+    "cpu": "arm64",
+    "runner": "sequential-v1",
+    "system": "macOS-27.0.1-arm64-arm-64bit",
+    "execution": {
+      "threads": 2,
+      "chunk_size": 64,
+      "save_every": 10
+    },
+    "warmup_epochs": 2,
+    "timed_epochs": 10,
+    "late_fold_rows": 1029
+  },
+  "model": {
+    "name": "smaller",
+    "model": "transformer",
+    "lr": 0.001,
+    "decay": 0.0001,
+    "small": true,
+    "dropout": 0.1
+  },
+  "snapshot_seconds": 0.1649645830038935,
+  "timings": [
+    {
+      "case": "2011 validation",
+      "training_rows": 246,
+      "validation_rows": 50,
+      "timed_seconds": 1.0412806660169736,
+      "seconds_per_epoch": 0.10412806660169735,
+      "preparation_seconds": 2.098876249976456,
+      "train_last_exit": "2010-12-27",
+      "validation_last_exit": "2011-12-27"
+    },
+    {
+      "case": "2012 validation",
+      "training_rows": 298,
+      "validation_rows": 51,
+      "timed_seconds": 1.2634561249869876,
+      "seconds_per_epoch": 0.12634561249869874,
+      "preparation_seconds": 1.401611374982167,
+      "train_last_exit": "2011-12-27",
+      "validation_last_exit": "2012-12-31"
+    },
+    {
+      "case": "annual-refit kernel, real development rows",
+      "training_rows": 298,
+      "validation_rows": 0,
+      "timed_seconds": 1.0541003749822266,
+      "seconds_per_epoch": 0.10541003749822267
+    },
+    {
+      "case": "annual-refit kernel, repeated development rows",
+      "training_rows": 1029,
+      "validation_rows": 0,
+      "timed_seconds": 3.839171207975596,
+      "seconds_per_epoch": 0.38391712079755963
+    }
+  ]
+}

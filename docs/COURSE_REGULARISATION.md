@@ -300,6 +300,10 @@ activations and process overhead. The previous unchunked call would use about
 checkpoint-resume tests verified the new path. The archived outcome files
 were reused.
 
+For the next experiments, see the [real-fold timing benchmark and two-stage
+budget](plans/course-two-stage.md). The measured times there apply to the
+bounded smaller-Transformer experiment.
+
 **LLM use.** Codex drafted and executed the follow-up, patched the notebook,
 implemented the monitored trainer and comparative replay, and checked the
 splits, checkpoint restoration and archived returns. Team verification can use
