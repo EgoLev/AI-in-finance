@@ -14,7 +14,7 @@ including an archived release receipt ignored by the ZIP import. The
 course commits retain their original author records and subjects, with
 new hashes because they have authentic upstream parents. Later
 transfer-only commits record provenance and archive the earlier standalone
-presentation notebook. Upstream history at the base has 80 commits.
+[presentation export](../course/presentation_export/README.md). Upstream history at the base has 80 commits.
 
 The transfer used a blobless partial clone and a sparse working preview.
 The committed tree still contains everything inherited from upstream.

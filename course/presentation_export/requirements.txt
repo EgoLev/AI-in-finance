@@ -1,0 +1,8 @@
+numpy==2.3.5
+pandas==2.2.3
+pyarrow==26.0.1
+ipython==9.19.1
+ipykernel==7.4.0
+matplotlib==3.10.8
+autograd==1.8.0
+scipy==1.17.1

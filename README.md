@@ -55,6 +55,7 @@ outputs and gives distinct instructions for recomputing each study.
 | `data/snapshot/` | Core ETF and IRX snapshot with a manifest |
 | `results/final/`, `notebooks/report.*`, `docs/FINAL.md` | Frozen group results and the presentation record |
 | `course/regularisation/` | Course code, tests, benchmark timings and follow-up artifacts |
+| [Earlier presentation export](course/presentation_export/README.md) | Saved exploratory notebook and research log, with the original split caveat |
 | `docs/COURSE_RESEARCH.md` and `docs/plans/` | Research history, methodology, attribution and experiment plans |
 | `results/cache/`, `results/runs/`, `.venv/` | Ignored working files and local environment |
 
