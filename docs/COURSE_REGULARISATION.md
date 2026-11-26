@@ -350,6 +350,11 @@ uv run python course/regularisation/course_candidate_screen.py --confirm
 [Stage 1 result](../course/regularisation/priority_results/screening.json) ·
 [Three-seed confirmation](../course/regularisation/priority_results/confirmation.json)
 
+The [expanded allocation screen](COURSE_EXPANDED_RESULTS.md) records the
+eight independent candidates, timed probes, prespecified multi-metric
+gates and three-seed confirmation. No candidate qualified for a new
+walk-forward comparison.
+
 **LLM use.** Codex drafted and executed the follow-up, patched the notebook,
 implemented the monitored trainer and comparative replay, and checked the
 splits, checkpoint restoration and archived returns. Team verification can use

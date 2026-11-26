@@ -85,7 +85,12 @@ def reduced_policy(anchor: torch.Tensor, config: Protocol, columns: list[int]) -
 
 
 def ridge_allocations(
-    train: Batch, validation: Batch, anchor: torch.Tensor, columns: list[int]
+    train: Batch,
+    validation: Batch,
+    anchor: torch.Tensor,
+    columns: list[int],
+    *,
+    ridge: bool = True,
 ) -> torch.Tensor:
     """Train ridge on relative gross sleeve outcomes, then form long-only allocations."""
     train_x = train[0][:, -1, columns]
@@ -94,9 +99,14 @@ def ridge_allocations(
     relative_returns = sleeve_returns - sleeve_returns.mean(dim=1, keepdim=True)
     x_mean, y_mean = train_x.mean(0), relative_returns.mean(0)
     x = train_x - x_mean
-    covariance = x.T @ x / len(x)
-    cross = x.T @ (relative_returns - y_mean) / len(x)
-    beta = torch.linalg.solve(covariance + torch.eye(len(columns), dtype=x.dtype), cross)
+    y = relative_returns - y_mean
+    if ridge:
+        covariance = x.T @ x / len(x)
+        beta = torch.linalg.solve(
+            covariance + torch.eye(len(columns), dtype=x.dtype), x.T @ y / len(x)
+        )
+    else:
+        beta = torch.linalg.lstsq(x, y, driver="gelsd").solution
     forecasts = (val_x - x_mean) @ beta + y_mean
     return residual_allocation(anchor.softmax(-1), forecasts / 0.01, 1.0)
 

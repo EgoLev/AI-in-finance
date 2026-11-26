@@ -62,6 +62,7 @@ def fit_monitored(
     resume_path: Path | None = None,
     training_objective: TrainingObjective | None = None,
     model_factory: Callable[[], ResidualPolicy] | None = None,
+    validation_objective: TrainingObjective | None = None,
 ) -> tuple[ResidualPolicy, EpochMonitor]:
     """Score complete past-only batches, then restore the best validation checkpoint."""
     if epochs <= 0 or (patience is not None and patience <= 0):
@@ -76,11 +77,15 @@ def fit_monitored(
     model = ResidualPolicy(name, anchor, config) if model_factory is None else model_factory()
     optimizer = make_optimizer(model, config, lr=lr, weight_decay=weight_decay)
 
-    def score(batch: Batch) -> float:
+    def score(batch: Batch, objective: TrainingObjective | None = None) -> float:
         x, sleeves, returns = batch
         with torch.no_grad():
             predictions = forward_chunks(model, x, chunk_size)
-            value = allocation_loss(predictions, sleeves, returns, config, lambda_, training=False)
+            value = (
+                allocation_loss(predictions, sleeves, returns, config, lambda_, training=False)
+                if objective is None
+                else objective(predictions, sleeves, returns)
+            )
         if not torch.isfinite(value):
             raise ValueError("non-finite diagnostic loss")
         return float(value)
@@ -100,7 +105,7 @@ def fit_monitored(
         best_epoch, best_weights = saved["best_epoch"], saved["best_weights"]
         first_epoch = saved["epoch"] + 1
     elif validation is not None:
-        history.append(Checkpoint(0, score(train), score(validation)))
+        history.append(Checkpoint(0, score(train), score(validation, validation_objective)))
         best_weights = deepcopy(model.state_dict())
 
     for epoch in range(first_epoch, epochs + 1):
@@ -121,7 +126,7 @@ def fit_monitored(
         optimizer.step()
         model.eval()
         if validation is not None:
-            point = Checkpoint(epoch, score(train), score(validation))
+            point = Checkpoint(epoch, score(train), score(validation, validation_objective))
             history.append(point)
             if point.val_loss < history[best_epoch].val_loss:
                 best_epoch = epoch

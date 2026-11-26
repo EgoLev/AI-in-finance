@@ -686,6 +686,16 @@ change; no research setting was changed to gain admission.
 ## Session log (append-only, newest first)
 
 
+### 2026-11-26 · Expanded course screen · Codex / GPT-6
+
+- Screened eight independent alternatives on three development folds under
+  the prespecified multi-metric rules. Timed and resumed the neural fits
+  sequentially with two CPU threads. Negative-Sharpe training advanced to
+  three-seed confirmation and fell short of the promotion thresholds.
+- Verified the failed gate prevents historical evaluation and ran 195 focused
+  tests. See the [results and reproduction commands](docs/COURSE_EXPANDED_RESULTS.md).
+
+
 ### 2026-11-26 · MacBook execution · Codex / GPT-6
 
 - Changed the course runner to sequential CPU fits, synthetic smoke runs,

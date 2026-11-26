@@ -151,3 +151,30 @@ def test_ridge_predictions_ignore_validation_outcomes():
     torch.testing.assert_close(actual, expected, rtol=0, atol=0)
     torch.testing.assert_close(actual.sum(-1), torch.ones(4, dtype=torch.float64))
     assert (actual >= 0).all()
+
+
+def test_expanded_sharpe_route_allows_a_bounded_mean_variance_tradeoff():
+    from course_expanded import compare
+
+    baseline = {"net_sharpe": 1.0, "weekly_mv": 0.002, "turnover": 0.10, "instability": 0.12}
+    challenger = {**baseline, "net_sharpe": 1.15, "weekly_mv": 0.0019}
+    rows = {
+        str(year): {"reference": {"0": baseline}, "candidate": {"0": challenger}}
+        for year in (2010, 2011, 2012)
+    }
+    result = compare(rows, "candidate")
+    assert set(result["qualifying_routes"]) == {"sharpe"}
+
+
+def test_expanded_turnover_route_requires_stable_sleeve_weights():
+    from course_expanded import compare
+
+    baseline = {"net_sharpe": 1.0, "weekly_mv": 0.002, "turnover": 0.10, "instability": 0.12}
+    challenger = {**baseline, "turnover": 0.07}
+    rows = {
+        str(year): {"reference": {"0": baseline}, "candidate": {"0": challenger}}
+        for year in (2010, 2011, 2012)
+    }
+    assert set(compare(rows, "candidate")["qualifying_routes"]) == {"turnover"}
+    challenger["instability"] = 0.13
+    assert not compare(rows, "candidate")["qualifying_routes"]
