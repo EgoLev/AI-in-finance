@@ -18,28 +18,31 @@ from aatc.training.loss import allocation_loss
 from aatc.training.trainer import make_optimizer, predict, seed_everything
 
 
-def lstm_diagnostics(root: Path) -> None:
+def lstm_diagnostics(root: Path, threads: int = 2) -> None:
     config = load_protocol()
     lambda_ = config.training.lambda_
     assert lambda_ is not None
     fixture = runpy.run_path("tests/integration/test_controls.py")["control_data"]
     output = root / "lstm_diagnostics.json"
     diagnostics = json.loads(output.read_text()) if output.exists() else []
+    root.mkdir(parents=True, exist_ok=True)
     cases = (("tiny_last", 7, 30, 30), ("lag_10", 19, 256, 160), ("lag_1", 19, 256, 160))
     for case, seed, count, ntrain in cases:
+        settings = ((0.001, False), (0.01, False), (0.001, True))
+        if case == "lag_1":
+            settings = settings[-1:]
+        completed = {(item["case"], item["lr"], item["centered_anchor"]) for item in diagnostics}
+        pending = [(lr, center) for lr, center in settings if (case, lr, center) not in completed]
+        if not pending:
+            continue
         x, q, r = fixture(seed, periods=count, signal="last" if count == 30 else "sequence")
         if case == "lag_1":
             x[:, [-11, -2], 0] = x[:, [-2, -11], 0]
         tx, tq, tr = x[:ntrain], q[:ntrain], r[:ntrain]
         anchor = fit_static(tq, tr, config, lambda_)
-        settings = ((0.001, False), (0.01, False), (0.001, True))
-        for lr, center in settings[-1:] if case == "lag_1" else settings:
-            if any(
-                (item["case"], item["lr"], item["centered_anchor"]) == (case, lr, center)
-                for item in diagnostics
-            ):
-                continue
+        for lr, center in pending:
             seed_everything(0)
+            torch.set_num_threads(threads)
             model = ResidualPolicy("lstm", torch.zeros_like(anchor) if center else anchor, config)
             model.eval()
             with torch.no_grad():
@@ -96,6 +99,6 @@ def lstm_diagnostics(root: Path) -> None:
                     "checkpoints": checkpoints,
                 }
             )
+            write_json(output, diagnostics)
             print(f"LSTM synthetic probe: {case}, lr={lr}, centered anchor={center}", flush=True)
-    root.mkdir(parents=True, exist_ok=True)
-    write_json(output, diagnostics)
+    print(f"{len(diagnostics)} completed synthetic probes in {output}.")

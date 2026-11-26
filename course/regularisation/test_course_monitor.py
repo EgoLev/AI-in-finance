@@ -47,3 +47,56 @@ def test_recording_daily_epochs_preserves_the_archived_stochastic_training_path(
     assert [point.epochs for point in monitor.history] == list(range(6))
     actual = allocation_loss(predict(reference, x), q, r, config, 0.5, training=False)
     assert float(actual) == monitor.history[-1].train_loss
+
+
+@pytest.mark.parametrize("with_validation", [False, True])
+def test_cpu_checkpoint_restores_the_chunked_dropout_trajectory(tmp_path, with_validation):
+    from course_monitor import Execution
+
+    config = load_protocol()
+    generator = torch.Generator().manual_seed(29)
+    x = torch.randn((12, 5, feature_dimension(config)), generator=generator, dtype=torch.float64)
+    q = torch.eye(4, dtype=torch.float64)[:3].expand(len(x), -1, -1)
+    r = torch.randn((len(x), 4), generator=generator, dtype=torch.float64) * 0.01
+    validation = (x, q, r) if with_validation else None
+    anchor = torch.zeros(3, dtype=torch.float64)
+    params = {
+        "lambda_": 0.5,
+        "seed": 5,
+        "lr": 0.001,
+        "weight_decay": 0.0001,
+        "execution": Execution(threads=2, chunk_size=4, save_every=1),
+    }
+    expected, full = fit_monitored(
+        "transformer", anchor, (x, q, r), validation, config, epochs=4, **params
+    )
+    path = tmp_path / "resume.pt"
+    fit_monitored(
+        "transformer", anchor, (x, q, r), validation, config, epochs=2, resume_path=path, **params
+    )
+    resumed, partial = fit_monitored(
+        "transformer", anchor, (x, q, r), validation, config, epochs=4, resume_path=path, **params
+    )
+    assert partial == full
+    torch.testing.assert_close(predict(resumed, x), predict(expected, x), rtol=0, atol=0)
+    assert torch.get_num_threads() == 2
+
+
+def test_bootstrap_smaller_chunks_keep_the_archived_intervals():
+    import numpy as np
+    from course_evaluation import bootstrap_scores
+
+    from aatc.config import BOOTSTRAP_CI_QUANTILES
+    from aatc.evaluation.inference import bootstrap_pair, stationary_indices
+
+    config = load_protocol()
+    settings = config.evaluation.bootstrap
+    rng = np.random.default_rng(31)
+    model, benchmark, rf = rng.normal(0.001, 0.02, size=(3, 24))
+    indices = stationary_indices(24, settings.draws, settings.mean_block, settings.seed)
+    delta = bootstrap_scores(model, rf, indices, config) - bootstrap_scores(
+        benchmark, rf, indices, config
+    )
+    expected, raw = bootstrap_pair(model, benchmark, rf, config, settings.mean_block)
+    np.testing.assert_array_equal(delta, raw)
+    np.testing.assert_array_equal(np.quantile(delta, BOOTSTRAP_CI_QUANTILES, axis=0), expected)

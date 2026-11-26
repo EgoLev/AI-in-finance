@@ -245,23 +245,60 @@ tests, archived results, data and configuration remain byte-identical to
 the local main import. The follow-up code, tests and results live under
 `course/regularisation/`.
 
-## Reproduction
+## Running on a MacBook
 
-Run the following from the branch root with the locked Python 3.12 environment.
+Run from the branch root in the locked Python 3.12 environment. The default is
+a three-epoch synthetic smoke run. It processes one fit at a time on CPU with
+two PyTorch threads. Choose `--threads 3` or `--threads 4` for a measured comparison.
+`estimate` uses the smoke timings and known fold sizes to estimate a fresh run.
 
 ```bash
 uv sync --locked --all-extras
-uv run python course/regularisation/course_regularisation.py dev --output course/regularisation/results --jobs 5
-uv run python course/regularisation/course_regularisation.py lstm --output course/regularisation/results
-uv run python course/regularisation/course_regularisation.py test --output course/regularisation/results --jobs 5
+uv run python course/regularisation/course_regularisation.py
+uv run python course/regularisation/course_regularisation.py estimate
 uv run pytest --no-cov course/regularisation/test_course_monitor.py
 ```
 
-The dev stage checks the development dates against the archived calibration and
-writes the epoch-level curves and frozen selection. The LSTM synthetic probes
-do not affect historical settings. The historical evaluation stage requires
-the frozen selection, replays the archived comparison portfolios on the same
-test clock, and writes new results alongside the diagnostics.
+The completed development, annual comparison and LSTM probes in
+`course/regularisation/results/` are reused. For a deliberately new development
+experiment, first estimate the work and select a separate output directory.
+
+```bash
+uv run python course/regularisation/course_regularisation.py estimate --output results/cache/new-course-run
+uv run python course/regularisation/course_regularisation.py dev --output results/cache/new-course-run
+uv run python course/regularisation/course_regularisation.py test --output results/cache/new-course-run
+```
+
+Fresh development defaults to a 300-epoch cap and stops after 50 epochs without
+validation improvement. It restores the best weights during the same fit.
+Annual refits use the resulting fixed epoch horizons. A course session lock
+keeps fits sequential even when two course commands are launched.
+Partial neural fits checkpoint model weights, optimizer, RNG and development
+losses every ten epochs and at completion. Run the same command with the same
+output directory and settings to resume. Completed trajectories, annual seed
+fits and synthetic probes are reused. Save frequency can be changed with
+`--save-every`.
+
+The encoder processes up to 64 windows per chunk by default and recomputes
+activations during the backward pass to reduce peak memory. The optimizer still
+updates once per epoch using a single chronological portfolio loss across all
+allocations, preserving cross-week turnover and the return variance. Chunking
+changes floating-point and dropout trajectories, so new experimental settings
+are recorded separately from the archived 1,000-epoch study. The paired
+bootstrap reuses one index matrix across comparisons and scores 128 draws at
+a time.
+
+On the 8 GiB MacBook, Metal was visible outside the sandbox. A float32 forward
+and backward pass succeeded, and Metal rejected float64. This study's models
+and simulator use deterministic CPU float64. The smoke estimate was about
+14 minutes for a fresh 300-epoch development cap and 57 minutes for fresh
+annual fits at the archived frozen horizons, before early stopping and
+cache reuse. These are coarse estimates from small sequence fits. At 64
+windows, a float64 attention-score matrix is about 7 MiB before other
+activations and process overhead. The previous unchunked call would use about
+113 MiB per matrix at the largest fold. A two-epoch development pilot and
+checkpoint-resume tests verified the new path. The archived outcome files
+were reused.
 
 **LLM use.** Codex drafted and executed the follow-up, patched the notebook,
 implemented the monitored trainer and comparative replay, and checked the

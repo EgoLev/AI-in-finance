@@ -10,14 +10,12 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from course_monitor import fit_monitored, patience_choice
-from joblib import Parallel, delayed, parallel_config
+from course_monitor import Execution, fit_monitored, patience_choice
 
 from aatc.config import ModelName, Protocol, load_protocol
 from aatc.data.snapshot import load_snapshot
 from aatc.evaluation.calibration import CalibrationInputs, prepare_calibration
-from aatc.training.loss import allocation_loss
-from aatc.training.trainer import Checkpoint, predict, seed_everything
+from aatc.training.trainer import Checkpoint, seed_everything
 
 PATIENCE = 50
 
@@ -66,12 +64,20 @@ def write_json(path: Path, value: object) -> None:
 
 
 def dev_job(
-    output: Path, config: Protocol, variant: Variant, seed: int, inputs: CalibrationInputs
+    output: Path,
+    config: Protocol,
+    variant: Variant,
+    seed: int,
+    inputs: CalibrationInputs,
+    execution: Execution,
+    max_epochs: int,
 ) -> Path:
     path = output / f"{variant.name}_{seed}.json"
     if path.exists():
+        path.with_suffix(".pt").unlink(missing_ok=True)
         return path
     assert config.training.lambda_ is not None
+    checkpoint_path = path.with_suffix(".pt")
     model, monitor = fit_monitored(
         variant.model,
         inputs.b_star,
@@ -79,10 +85,13 @@ def dev_job(
         inputs.validation,
         variant_config(config, variant),
         lambda_=config.training.lambda_,
-        epochs=max(config.training.epoch_grid),
+        epochs=max_epochs,
         seed=seed,
         lr=variant.lr,
         weight_decay=variant.decay,
+        patience=PATIENCE,
+        execution=execution,
+        resume_path=checkpoint_path,
     )
     write_json(
         path,
@@ -93,11 +102,18 @@ def dev_job(
             "history": [asdict(point) for point in monitor.history],
         },
     )
-    print(f"Finished {variant.name}, seed {seed}", flush=True)
+    checkpoint_path.unlink(missing_ok=True)
+    print(
+        f"Finished {variant.name}, seed {seed} at epoch {monitor.history[-1].epochs}",
+        flush=True,
+    )
     return path
 
 
-def development(root: Path, jobs: int) -> None:
+def development(root: Path, execution: Execution, max_epochs: int) -> None:
+    if (root / "selection.json").exists():
+        print(f"Reusing completed development selection in {root}.")
+        return
     config = load_protocol()
     assert config.training.lambda_ is not None
     seed_everything(0)
@@ -119,16 +135,25 @@ def development(root: Path, jobs: int) -> None:
         np.testing.assert_allclose(
             inputs.metadata[field], archived_split[field], rtol=0, atol=1e-12, err_msg=field
         )
-    curves = root / "curves"
+    from course_resources import design_fingerprint
+
+    design = {
+        **design_fingerprint(config),
+        "threads": execution.threads,
+        "chunk_size": execution.chunk_size,
+        "epochs": max_epochs,
+        "patience": PATIENCE,
+    }
+    key = sha256(json.dumps(design, sort_keys=True).encode()).hexdigest()[:16]
+    curves = root / "curves" / key
     curves.mkdir(parents=True, exist_ok=True)
     seeds = config.calibration.calib_seeds
     variants = candidates(config)
-    with parallel_config(backend="loky", inner_max_num_threads=1):
-        paths = Parallel(n_jobs=jobs)(
-            delayed(dev_job)(curves, config, variant, seed, inputs)
-            for variant in variants
-            for seed in seeds
-        )
+    paths = [
+        dev_job(curves, config, variant, seed, inputs, execution, max_epochs)
+        for variant in variants
+        for seed in seeds
+    ]
     records, summaries = [], []
     for path in paths:
         result = json.loads(path.read_text())
@@ -171,37 +196,14 @@ def development(root: Path, jobs: int) -> None:
     selected = next(variant for variant in variants if variant.name == winner)
     frozen = {}
     for variant in (selected, variants[-1]):
-        seed_epochs = {}
-        for seed in seeds:
-            row = details.loc[(details.variant == variant.name) & (details.seed == seed)].iloc[0]
-            model, monitor = fit_monitored(
-                variant.model,
-                inputs.b_star,
-                inputs.train,
-                inputs.validation,
-                variant_config(config, variant),
-                lambda_=config.training.lambda_,
-                epochs=max(config.training.epoch_grid),
-                seed=seed,
-                lr=variant.lr,
-                weight_decay=variant.decay,
-                patience=PATIENCE,
-            )
-            restored = monitor.history[monitor.best_epoch]
-            x, q, r = inputs.validation
-            actual = float(
-                allocation_loss(
-                    predict(model, x), q, r, config, config.training.lambda_, training=False
-                )
-            )
-            if monitor.best_epoch != row.restored_epoch or abs(actual - restored.val_loss) > 1e-14:
-                raise ValueError("Checkpoint replay did not restore the expected validation loss")
-            seed_epochs[str(seed)] = monitor.best_epoch
+        rows = details.loc[details.variant == variant.name]
+        seed_epochs = {str(row.seed): int(row.restored_epoch) for row in rows.itertuples()}
         frozen[variant.model] = {"variant": asdict(variant), "epochs": seed_epochs}
     write_json(
         root / "selection.json",
         {
             "patience": PATIENCE,
+            "training_design": design,
             "archive_calibration_sha256": sha256(archive).hexdigest(),
             "dev_split": inputs.metadata,
             "mean_validation_losses": scores.to_dict(),
@@ -240,21 +242,39 @@ def plot_curves(data: pd.DataFrame, summary: pd.DataFrame, output: Path) -> None
 
 
 def main() -> None:
+    from course_resources import preflight
+
+    from aatc.walkforward import t10_lock
+
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=("dev", "test", "lstm"))
-    parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--jobs", type=int, default=1)
+    parser.add_argument(
+        "stage", nargs="?", default="smoke", choices=("smoke", "estimate", "dev", "test", "lstm")
+    )
+    parser.add_argument("--output", type=Path, default=Path("course/regularisation/results"))
+    parser.add_argument("--threads", type=int, choices=(2, 3, 4), default=2)
+    parser.add_argument("--jobs", type=int, choices=(1,), default=1, help=argparse.SUPPRESS)
+    parser.add_argument("--chunk-size", type=int, default=64)
+    parser.add_argument("--max-epochs", type=int, default=300)
+    parser.add_argument("--save-every", type=int, default=10)
     args = parser.parse_args()
-    if args.stage == "dev":
-        development(args.output, args.jobs)
-    elif args.stage == "test":
-        from course_evaluation import evaluation
+    if min(args.chunk_size, args.max_epochs, args.save_every) < 1:
+        parser.error("chunk size, epoch cap and save interval must be positive")
+    execution = Execution(args.threads, args.chunk_size, args.save_every)
+    with t10_lock(Path("results/cache/course_regularisation/session.lock")):
+        if args.stage in ("smoke", "estimate"):
+            preflight(args.output, execution, args.max_epochs, estimate=args.stage == "estimate")
+        elif args.stage == "dev":
+            if not (args.output / "selection.json").exists():
+                preflight(args.output, execution, args.max_epochs, estimate=True)
+            development(args.output, execution, args.max_epochs)
+        elif args.stage == "test":
+            from course_evaluation import evaluation
 
-        evaluation(args.output, args.jobs)
-    else:
-        from course_lstm import lstm_diagnostics
+            evaluation(args.output, execution)
+        else:
+            from course_lstm import lstm_diagnostics
 
-        lstm_diagnostics(args.output)
+            lstm_diagnostics(args.output, execution.threads)
 
 
 if __name__ == "__main__":

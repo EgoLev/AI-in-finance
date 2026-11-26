@@ -686,6 +686,15 @@ change; no research setting was changed to gain admission.
 ## Session log (append-only, newest first)
 
 
+### 2026-11-26 · MacBook execution · Codex / GPT-6
+
+- Changed the course runner to sequential CPU fits, synthetic smoke runs,
+  preflight estimates, bounded encoder chunks and resumable checkpoints.
+  Verified Metal float32 availability and the float64 incompatibility on
+  this Mac. Archived studies and completed course results are unchanged.
+- See the [MacBook commands and estimates](docs/COURSE_REGULARISATION.md#running-on-a-macbook).
+
+
 ### 2026-11-26 · Course regularisation follow-up · Codex / GPT-6
 
 - Reconstructed the local `course/foundation` branch from the full `main` archive

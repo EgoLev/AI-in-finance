@@ -11,17 +11,18 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import torch
+from course_monitor import Execution, fit_monitored, forward_chunks
 from course_regularisation import Variant, variant_config, write_json
-from joblib import Parallel, delayed, parallel_config
+from course_resources import design_fingerprint, preflight
 
-from aatc.config import Protocol, load_protocol
+from aatc.config import BOOTSTRAP_CI_QUANTILES, Protocol, load_protocol
 from aatc.data.snapshot import load_snapshot
-from aatc.evaluation.inference import bootstrap_pair
-from aatc.evaluation.metrics import path_metrics
+from aatc.evaluation.inference import stationary_indices
+from aatc.evaluation.metrics import paired_estimands, path_metrics
 from aatc.evaluation.primary import risk_free
 from aatc.models.static import equal_weight, fit_static, passive_weights
 from aatc.portfolio.simulator import combine, simulate
-from aatc.training.trainer import predict, seed_ensemble, seed_everything, train_model
+from aatc.training.trainer import seed_ensemble, seed_everything
 from aatc.walkforward import FoldData, prepare_fold, prepare_market
 
 
@@ -33,26 +34,31 @@ def evaluate_seed(
     fold: FoldData,
     anchor: torch.Tensor,
     config: Protocol,
+    execution: Execution,
 ) -> Path:
     if not path.exists():
         assert config.training.lambda_ is not None
         x, q, r = fold.train
+        checkpoint_path = path.with_suffix(".pt")
         if epochs:
-            model = train_model(
+            model, _ = fit_monitored(
                 variant.model,
                 anchor,
-                x,
-                q,
-                r,
+                (x, q, r),
+                None,
                 variant_config(config, variant),
                 lambda_=config.training.lambda_,
                 epochs=epochs,
                 seed=seed,
                 lr=variant.lr,
                 weight_decay=variant.decay,
+                execution=execution,
+                resume_path=checkpoint_path,
             )
-            allocation = predict(model, fold.test[0])
-            average = predict(model, x).mean(0)
+            model.eval()
+            with torch.no_grad():
+                allocation = forward_chunks(model, fold.test[0], execution.chunk_size)
+                average = forward_chunks(model, x, execution.chunk_size).mean(0)
         else:
             average = anchor.softmax(-1)
             allocation = average.expand(len(fold.test[0]), -1)
@@ -60,6 +66,7 @@ def evaluate_seed(
         with staging.open("wb") as handle:
             np.savez_compressed(handle, allocations=allocation.numpy(), average=average.numpy())
         os.replace(staging, path)
+        checkpoint_path.unlink(missing_ok=True)
         print(f"Test fit: {variant.name}, {fold.year}, seed {seed}, {epochs} epochs", flush=True)
     return path
 
@@ -97,21 +104,63 @@ def timing_record(fold: FoldData, daily: pd.DataFrame, config: Protocol) -> dict
     }
 
 
-def test_design(config: Protocol) -> dict[str, str]:
-    return {
-        "protocol_sha256": sha256(Path("configs/protocol.yaml").read_bytes()).hexdigest(),
-        "snapshot_manifest_sha256": sha256(
-            (Path(config.data.snapshot_dir) / "manifest.json").read_bytes()
-        ).hexdigest(),
-        "torch": torch.__version__,
-    }
+def bootstrap_scores(
+    returns: np.ndarray, rf: np.ndarray, indices: np.ndarray, config: Protocol
+) -> np.ndarray:
+    """Score common resamples in bounded chunks, keeping the archived resampling scheme."""
+    assert config.training.lambda_ is not None
+    scores = []
+    for start in range(0, len(indices), 128):
+        batch = indices[start : start + 128]
+        scores.append(
+            paired_estimands(
+                returns[batch], rf[batch], config.evaluation.annualization, config.training.lambda_
+            )
+        )
+    result = np.concatenate(scores)
+    if not np.isfinite(result).all():
+        raise ValueError("bootstrap metric undefined in at least one resample")
+    return result
 
 
-def evaluation(root: Path, jobs: int) -> None:
+def evaluation(root: Path, execution: Execution) -> None:
     selection_path = root / "selection.json"
-    frozen = json.loads(selection_path.read_text())["frozen"]
+    selection = json.loads(selection_path.read_text())
     locked_hash = sha256(selection_path.read_bytes()).hexdigest()
+    manifest_path = root / "test_manifest.json"
     config = load_protocol()
+    design = design_fingerprint(config)
+    if manifest_path.exists():
+        manifest = json.loads(manifest_path.read_text())
+        if (
+            manifest["selection_sha256"] == locked_hash
+            and all(
+                manifest[key] == design[key]
+                for key in ("protocol_sha256", "snapshot_manifest_sha256")
+            )
+            and all(
+                (root / name).exists()
+                for name in (
+                    "test_metrics.csv",
+                    "test_paired_comparisons.csv",
+                    "test_allocations.csv",
+                    "test_weekly_returns.csv",
+                    "walkforward_splits.csv",
+                )
+            )
+        ):
+            print(f"Reusing completed historical comparison in {root}.")
+            return
+        raise ValueError("Historical output has different settings or is incomplete")
+    frozen = selection["frozen"]
+    training = selection.get("training_design")
+    if training is None:
+        raise ValueError("The archived selection belongs with its completed historical results.")
+    expected = {**design, "threads": execution.threads, "chunk_size": execution.chunk_size}
+    if any(training.get(key) != value for key, value in expected.items()):
+        raise ValueError("Match the development environment, CPU threads and feature chunk size.")
+    design = expected
+    preflight(root, execution, training["epochs"], estimate=True)
     assert config.training.lambda_ is not None
     seed_everything(0)
     prepared = prepare_market(load_snapshot(), config)
@@ -121,47 +170,42 @@ def evaluation(root: Path, jobs: int) -> None:
     paths: dict[tuple[str, int], list[Path]] = {}
     archive_rows = pd.read_csv("results/final/weekly_returns.csv", parse_dates=[0, 1, 2])
     archived_alloc = pd.read_csv("results/final/allocations.csv", parse_dates=["execution"])
-    design = test_design(config)
     design_key = sha256(json.dumps(design, sort_keys=True).encode()).hexdigest()
     root_cache = Path("results/cache/course_regularisation") / locked_hash / design_key
     root_cache.mkdir(parents=True, exist_ok=True)
-    with parallel_config(backend="loky", inner_max_num_threads=1):
-        pool = Parallel(n_jobs=jobs, max_nbytes=None, return_as="generator_unordered")
-        for year in years:
-            fold = prepare_fold(prepared, config, year)
-            timing.append(timing_record(fold, prepared.daily, config))
-            tables.append(fold.test_schedule[["decision", "execution", "exit"]])
-            anchor_path = root_cache / f"{year}_anchor.npy"
-            if not anchor_path.exists():
-                anchor = fit_static(fold.train[1], fold.train[2], config, config.training.lambda_)
-                np.save(anchor_path, anchor.numpy())
-            else:
-                anchor = torch.from_numpy(np.load(anchor_path, allow_pickle=False))
-            prior = archived_alloc.loc[
-                (archived_alloc.policy == "static_optimal")
-                & (archived_alloc.execution.dt.year == year),
-                ["A", "B", "C"],
-            ].to_numpy()
-            np.testing.assert_allclose(
-                anchor.softmax(-1).expand(len(fold.test[0]), -1).numpy(),
-                prior,
-                rtol=0,
-                atol=1e-10,
-            )
-            tasks = []
-            for name, settings in frozen.items():
-                variant = Variant(**settings["variant"])
-                seed_paths = []
-                for seed, epochs in settings["epochs"].items():
-                    path = root_cache / f"{year}_{name}_{seed}.npz"
-                    tasks.append(
-                        delayed(evaluate_seed)(
-                            path, variant, epochs, int(seed), fold, anchor, config
-                        )
-                    )
-                    seed_paths.append(path)
-                paths[name, year] = seed_paths
-            list(pool(tasks))
+    for year in years:
+        fold = prepare_fold(prepared, config, year)
+        timing.append(timing_record(fold, prepared.daily, config))
+        tables.append(fold.test_schedule[["decision", "execution", "exit"]])
+        anchor_path = root_cache / f"{year}_anchor.npy"
+        if not anchor_path.exists():
+            anchor = fit_static(fold.train[1], fold.train[2], config, config.training.lambda_)
+            staging = anchor_path.with_suffix(".tmp")
+            with staging.open("wb") as handle:
+                np.save(handle, anchor.numpy(), allow_pickle=False)
+            staging.replace(anchor_path)
+        else:
+            anchor = torch.from_numpy(np.load(anchor_path, allow_pickle=False))
+        prior = archived_alloc.loc[
+            (archived_alloc.policy == "static_optimal")
+            & (archived_alloc.execution.dt.year == year),
+            ["A", "B", "C"],
+        ].to_numpy()
+        np.testing.assert_allclose(
+            anchor.softmax(-1).expand(len(fold.test[0]), -1).numpy(),
+            prior,
+            rtol=0,
+            atol=1e-10,
+        )
+        for name, settings in frozen.items():
+            variant = Variant(**settings["variant"])
+            seed_paths = []
+            for seed, epochs in settings["epochs"].items():
+                path = root_cache / f"{year}_{name}_{seed}.npz"
+                seed_paths.append(
+                    evaluate_seed(path, variant, epochs, int(seed), fold, anchor, config, execution)
+                )
+            paths[name, year] = seed_paths
     schedule = pd.concat(tables, ignore_index=False)
     pd.testing.assert_frame_equal(
         schedule.reset_index(drop=True),
@@ -284,16 +328,14 @@ def evaluation(root: Path, jobs: int) -> None:
     metrics = pd.DataFrame(scores).set_index("policy")
     compare = []
     model = "regularised_transformer"
+    bootstrap = config.evaluation.bootstrap
+    draws = stationary_indices(len(schedule), bootstrap.draws, bootstrap.mean_block, bootstrap.seed)
+    model_scores = bootstrap_scores(returns[model].to_numpy(), rf, draws, config)
     for label in positions:
         if label == model:
             continue
-        interval, _ = bootstrap_pair(
-            returns[model].to_numpy(),
-            returns[label].to_numpy(),
-            rf,
-            config,
-            config.evaluation.bootstrap.mean_block,
-        )
+        benchmark_scores = bootstrap_scores(returns[label].to_numpy(), rf, draws, config)
+        interval = np.quantile(model_scores - benchmark_scores, BOOTSTRAP_CI_QUANTILES, axis=0)
         compare.append(
             {
                 "benchmark": label,
