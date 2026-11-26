@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from copy import deepcopy
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -16,6 +17,7 @@ from aatc.training.loss import allocation_loss
 from aatc.training.trainer import Checkpoint, make_optimizer, seed_everything
 
 Batch = tuple[torch.Tensor, torch.Tensor, torch.Tensor]
+TrainingObjective = Callable[[torch.Tensor, torch.Tensor, torch.Tensor], torch.Tensor]
 
 
 @dataclass(frozen=True)
@@ -58,6 +60,8 @@ def fit_monitored(
     patience: int | None = None,
     execution: Execution | None = None,
     resume_path: Path | None = None,
+    training_objective: TrainingObjective | None = None,
+    model_factory: Callable[[], ResidualPolicy] | None = None,
 ) -> tuple[ResidualPolicy, EpochMonitor]:
     """Score complete past-only batches, then restore the best validation checkpoint."""
     if epochs <= 0 or (patience is not None and patience <= 0):
@@ -69,7 +73,7 @@ def fit_monitored(
         torch.set_num_threads(execution.threads)
     chunk_size = execution.chunk_size if execution is not None else len(train[0])
     save_every = execution.save_every if execution is not None else 10
-    model = ResidualPolicy(name, anchor, config)
+    model = ResidualPolicy(name, anchor, config) if model_factory is None else model_factory()
     optimizer = make_optimizer(model, config, lr=lr, weight_decay=weight_decay)
 
     def score(batch: Batch) -> float:
@@ -105,7 +109,11 @@ def fit_monitored(
         model.train()
         optimizer.zero_grad()
         predictions = forward_chunks(model, x, chunk_size, training=True)
-        loss = allocation_loss(predictions, sleeves, returns, config, lambda_)
+        loss = (
+            allocation_loss(predictions, sleeves, returns, config, lambda_)
+            if training_objective is None
+            else training_objective(predictions, sleeves, returns)
+        )
         if not torch.isfinite(loss):
             raise ValueError("non-finite optimization loss")
         loss.backward()  # type: ignore[no-untyped-call]

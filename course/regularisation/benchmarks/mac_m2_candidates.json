@@ -1,0 +1,56 @@
+{
+  "provenance": {
+    "protocol_sha256": "f185880f943fedd5fd583e6ded6407b745af73a7ac963a1000f7b790615133f9",
+    "snapshot_manifest_sha256": "a33f6b9a20eb764dc9eafe281177819b87132be0382fc5e0de767a0dee745ebc",
+    "torch": "2.15.0",
+    "cpu": "arm64",
+    "runner": "sequential-v1",
+    "benchmark": "priorities-v1"
+  },
+  "cpu_threads": 2,
+  "chunk_size": 64,
+  "retained_features": [
+    "SPY_mom63",
+    "SPY_mom126",
+    "SPY_vol63",
+    "IEF_mom63",
+    "IEF_mom126",
+    "IEF_vol63",
+    "GLD_mom63",
+    "GLD_mom126",
+    "GLD_vol63",
+    "SHY_mom63",
+    "SHY_mom126",
+    "SHY_vol63"
+  ],
+  "timings": [
+    {
+      "validation_year": 2011,
+      "train_weeks": 246,
+      "validation_weeks": 50,
+      "last_validation_exit": "2011-12-27",
+      "preparation_seconds": 2.0055373329669237,
+      "neural_seconds_per_epoch": {
+        "restricted": 0.10246470000129193,
+        "turnover_penalty": 0.10251237089978531,
+        "negative_sharpe": 0.10214937920100056,
+        "reduced_features": 0.10199468749924563
+      },
+      "ridge_fit_and_prediction_seconds": 0.006548750039655715
+    },
+    {
+      "validation_year": 2012,
+      "train_weeks": 298,
+      "validation_weeks": 51,
+      "last_validation_exit": "2012-12-31",
+      "preparation_seconds": 1.573663916962687,
+      "neural_seconds_per_epoch": {
+        "restricted": 0.13023859589593484,
+        "turnover_penalty": 0.12803595419973135,
+        "negative_sharpe": 0.12879173340043054,
+        "reduced_features": 0.1344695041014347
+      },
+      "ridge_fit_and_prediction_seconds": 0.0002727920073084533
+    }
+  ]
+}
