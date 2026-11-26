@@ -1,0 +1,34 @@
+{
+  "design": {
+    "protocol_sha256": "f185880f943fedd5fd583e6ded6407b745af73a7ac963a1000f7b790615133f9",
+    "snapshot_manifest_sha256": "a33f6b9a20eb764dc9eafe281177819b87132be0382fc5e0de767a0dee745ebc",
+    "torch": "2.15.0",
+    "cpu": "arm64",
+    "runner": "sequential-v1",
+    "plan_sha256": "2f7b868ce3bd61260d97fbee5c6ea8ea93e61d77ebf3f5c07f051f78d71979ea",
+    "reference_sha256": "7c9930b434ce35a1817ca94eeaff970402fe09b280996f1ed703407bbfcdc6ae"
+  },
+  "folds": {
+    "2011": {
+      "train_weeks": 246,
+      "validation_weeks": 50,
+      "last_validation_exit": "2011-12-27",
+      "seconds": 4.202786625013687
+    },
+    "2010": {
+      "train_weeks": 194,
+      "validation_weeks": 50,
+      "last_validation_exit": "2010-12-27",
+      "seconds": 3.483863375033252
+    },
+    "2012": {
+      "train_weeks": 298,
+      "validation_weeks": 51,
+      "last_validation_exit": "2012-12-31",
+      "seconds": 5.0294877090491354
+    }
+  },
+  "mlp_confirmation": false,
+  "regime_neural_gate": false,
+  "seconds": 17.657080375007354
+}

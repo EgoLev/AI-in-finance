@@ -686,6 +686,17 @@ change; no research setting was changed to gain admission.
 ## Session log (append-only, newest first)
 
 
+### 2026-11-26 · Economic development experiments · Codex / GPT-6
+
+- Audited archived regime, forecasting and overlay work. Ran the three
+  economic experiments on the common development calendar and reproduced
+  the smaller Transformer's validation checkpoint scores. The regime
+  network and additional classifier seeds failed their predefined gates.
+- Verified 199 focused tests and the 151 matched decision dates. All
+  previously committed research code and result files are preserved.
+  See the [economic experiment report](docs/COURSE_ECONOMIC_RESULTS.md).
+
+
 ### 2026-11-26 · Expanded course screen · Codex / GPT-6
 
 - Screened eight independent alternatives on three development folds under

@@ -355,6 +355,10 @@ eight independent candidates, timed probes, prespecified multi-metric
 gates and three-seed confirmation. No candidate qualified for a new
 walk-forward comparison.
 
+The [final economic experiments](COURSE_ECONOMIC_RESULTS.md) compare a
+train-only regime rule, 10% cash overlays and direct momentum prediction
+on the same three development folds.
+
 **LLM use.** Codex drafted and executed the follow-up, patched the notebook,
 implemented the monitored trainer and comparative replay, and checked the
 splits, checkpoint restoration and archived returns. Team verification can use
