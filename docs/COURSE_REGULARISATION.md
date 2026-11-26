@@ -304,6 +304,52 @@ For the next experiments, see the [real-fold timing benchmark and two-stage
 budget](plans/course-two-stage.md). The measured times there apply to the
 bounded smaller-Transformer experiment.
 
+## M2 priority screen
+
+The [priorities plan](plans/course-priority-screen.md) predeclared two expanding
+validation folds, the common exact-cost mean–variance loss and a 0.5 bp
+promotion threshold with improvement required in both folds. Short timing
+probes estimated 18–19 seconds per neural policy across the two folds and
+under 0.01 seconds for both ridge fits and predictions. The actual screen
+took 92 seconds of sequential fit and scoring time. Fold preparation was
+shared. Limiting the inputs to 12 features preserved the 60-session
+attention calculation and showed no meaningful timing gain.
+
+| Candidate | Stage 1 mean weekly loss improvement (bp) |
+| --- | ---: |
+| Restricted residual allocation | −4.02 |
+| Extra turnover penalty | −0.26 |
+| Negative net Sharpe training | +1.40 |
+| Reduced features | −7.43 |
+| Ridge | −8.82 |
+
+Positive values indicate a lower validation loss than the matched reference.
+The restricted policy reduced mean turnover from 8.87% to 5.98% in 2011
+and from 15.07% to 10.48% in 2012, alongside higher validation loss.
+
+Only the negative-Sharpe configuration passed Stage 1. The two extra seeds
+took 74 additional seconds and reused the Stage 1 seed. Averaging over three
+seeds, its score improved by 2.12 bp in 2012 and worsened by 1.96 bp in 2011.
+The mean improvement was 0.08 bp, below the predeclared 0.5 bp threshold.
+Mean per-seed validation Sharpe increased from 1.60 to 1.69 in 2011 and from
+1.10 to 1.25 in 2012. The two objectives therefore gave different evidence
+for the same policy. The candidate failed development confirmation. The
+runner froze no annual epoch counts and performed no historical refits.
+The 2013–2026 historical outcomes were outside both stages.
+
+Run from the repository root. The commands reuse completed local fits and
+continue partial neural fits from their last checkpoint.
+
+```bash
+uv run python course/regularisation/course_candidate_benchmark.py
+uv run python course/regularisation/course_candidate_screen.py
+uv run python course/regularisation/course_candidate_screen.py --confirm
+```
+
+[Candidate timings](../course/regularisation/benchmarks/mac_m2_candidates.json) ·
+[Stage 1 result](../course/regularisation/priority_results/screening.json) ·
+[Three-seed confirmation](../course/regularisation/priority_results/confirmation.json)
+
 **LLM use.** Codex drafted and executed the follow-up, patched the notebook,
 implemented the monitored trainer and comparative replay, and checked the
 splits, checkpoint restoration and archived returns. Team verification can use

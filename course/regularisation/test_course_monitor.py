@@ -100,3 +100,54 @@ def test_bootstrap_smaller_chunks_keep_the_archived_intervals():
     expected, raw = bootstrap_pair(model, benchmark, rf, config, settings.mean_block)
     np.testing.assert_array_equal(delta, raw)
     np.testing.assert_array_equal(np.quantile(delta, BOOTSTRAP_CI_QUANTILES, axis=0), expected)
+
+
+def test_negative_sharpe_uses_net_excess_returns_and_has_finite_gradients():
+    from course_candidate_benchmark import objective
+
+    from aatc.portfolio.simulator import combine, simulate
+
+    config = load_protocol()
+    alloc = torch.tensor(
+        [[0.40, 0.30, 0.30], [0.50, 0.30, 0.20], [0.35, 0.25, 0.40]],
+        dtype=torch.float64,
+        requires_grad=True,
+    )
+    q = torch.eye(4, dtype=torch.float64)[:3].expand(3, -1, -1)
+    r = torch.tensor(
+        [[0.02, 0.03, -0.01, 0.01], [-0.04, 0.0, 0.02, 0.0], [0.03, -0.01, 0.03, 0.0]],
+        dtype=torch.float64,
+    )
+    rf = torch.tensor([0.0002, 0.0007, 0.0003], dtype=torch.float64)
+    actual = objective(config, "negative_sharpe", rf)(alloc, q, r)
+    simulated = simulate(
+        combine(alloc, q),
+        r,
+        config.costs.kappa_bps_primary / 10000,
+        smooth_eps=config.training.smooth_abs_eps,
+    )
+    excess = simulated.net_returns - rf
+    expected = (
+        -(config.evaluation.annualization**0.5) * excess.mean() / (excess.var() + 1e-12).sqrt()
+    )
+    torch.testing.assert_close(actual, expected)
+    actual.backward()
+    assert alloc.grad is not None and torch.isfinite(alloc.grad).all()
+
+
+def test_ridge_predictions_ignore_validation_outcomes():
+    from course_candidate_benchmark import ridge_allocations
+
+    generator = torch.Generator().manual_seed(4)
+    x = torch.randn(12, 4, 3, generator=generator, dtype=torch.float64)
+    q = torch.eye(4, dtype=torch.float64)[:3].expand(12, -1, -1)
+    r = torch.randn(12, 4, generator=generator, dtype=torch.float64) * 0.01
+    anchor = torch.zeros(3, dtype=torch.float64)
+    train = (x[:8], q[:8], r[:8])
+    validation = (x[8:], q[8:], r[8:])
+    poisoned = (x[8:], 2 * q[8:], 100 * r[8:])
+    expected = ridge_allocations(train, validation, anchor, [0, 1, 2])
+    actual = ridge_allocations(train, poisoned, anchor, [0, 1, 2])
+    torch.testing.assert_close(actual, expected, rtol=0, atol=0)
+    torch.testing.assert_close(actual.sum(-1), torch.ones(4, dtype=torch.float64))
+    assert (actual >= 0).all()

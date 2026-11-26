@@ -111,6 +111,7 @@ def fit_candidate(
     config: Protocol,
     checkpoint: Path,
     epochs: int,
+    seed: int = 0,
 ) -> tuple[ResidualPolicy, EpochMonitor, Batch]:
     variant = next(item for item in candidates(config) if item.name == "smaller")
     config = variant_config(config, variant)
@@ -133,7 +134,7 @@ def fit_candidate(
     assert config.training.lambda_ is not None
     options = {
         "lambda_": config.training.lambda_,
-        "seed": 0,
+        "seed": seed,
         "lr": variant.lr,
         "weight_decay": variant.decay,
         "patience": PATIENCE,
