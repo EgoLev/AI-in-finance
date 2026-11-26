@@ -54,11 +54,11 @@ many-hour experiment.
 
 Run the verifier on your computer and record the date, platform and
 checks that you independently reviewed. Agree on individual attribution
-and complete the team-verification and LLM disclosure fields. The local
-branch imports a ZIP snapshot without upstream ancestry and raw-run
-directories. If these are needed for legacy provenance, obtain them from
-the original checkout. See the audit for the six inherited fast-test
-failures. Review any conditions on distributing the data snapshot before
+and complete the team-verification and LLM disclosure fields. This branch
+preserves upstream Git ancestry after replaying our ZIP-based course commits.
+Original raw-run directories are still needed for some legacy provenance
+checks. See the [transfer record](COURSE_TRANSFER.md) and the audit of
+the earlier ZIP-only checkout. Review any conditions on distributing the data snapshot before
 wider publication.
 
 ## Presentation structure

@@ -85,11 +85,13 @@ The archived expanded benchmark table is labelled **Post-hoc exploratory (not pr
 
 The [original report and Study 2 summary](docs/FINAL.md) retain the
 registered, supplementary and draft studies with their original evidence
-labels. The current branch was reconstructed from the upstream source ZIP.
-The ZIP contained the complete tree and committed results. Upstream Git tags
-and study-run caches are absent. As a result, the full fast suite has six
-documented legacy failures on both this branch and the unmodified import.
-The focused command above runs the portable course checks.
+labels. Course development started from a source ZIP. This review branch
+replays the course commits on the verified original Git commit, preserving
+upstream history. The [transfer record](docs/COURSE_TRANSFER.md) describes
+the checks and the small local checkout. The six legacy failures in the
+audit describe the earlier ZIP-only checkout. Exact raw-run reproduction
+still requires the original study caches. The focused command above runs
+the portable course checks.
 
 In a disposable checkout, `uv run --locked python scripts/reproduce.py --report-only`
 re-executes the archived report and regenerates its exports. This can rewrite

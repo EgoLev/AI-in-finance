@@ -6,9 +6,10 @@
 handover entry points use committed data and saved outputs. The audit found
 no new critical implementation error in the exercised course workflows
 or the rechecked Study 1 accounting. The verified historical validation
-boundary defect was corrected earlier on this branch. The release remains
-limited by reconstructed Git history, missing raw run archives and the
-reuse of previously examined research periods.
+boundary defect was corrected earlier in the course work. This audit was
+performed on the ZIP-based checkout. The [subsequent transfer](COURSE_TRANSFER.md)
+restored upstream Git ancestry. Missing raw run archives and the reuse of
+previously examined research periods remain limitations.
 
 Scope covers the active course branch and the committed Study 1 results.
 Study 2 provenance failures were investigated from the archive and tests.
@@ -41,7 +42,7 @@ requiring a newly fitted Transformer to match another CPU build's learned
 weights at a strict tolerance. No experiment design, gate, result or frozen
 protocol was changed.
 
-## Reproduction and remaining legacy failures
+## Reproduction and ZIP-checkout legacy failures
 
 The software uses locked Python 3.12 packages. A new local checkout installed
 the complete frozen environment from the existing uv package cache. Fresh
@@ -75,9 +76,10 @@ operating systems were not independently exercised.
 
 The frozen archive's old exploratory audit scripts also carry Ruff debt.
 Run lint on `course/regularisation` and `scripts/check_course_share.py`
-for the maintained layer. Upstream history and the original run directories
-would be required for a stronger legacy provenance audit. Neither was
-reconstructed or substituted.
+for the maintained layer. The original run directories would still be
+needed for a stronger legacy provenance audit. The transferred work uses
+the original upstream history and leaves historical test definitions and
+reference hashes intact.
 
 ### Observed run results
 
@@ -124,7 +126,7 @@ before wider publication.
   interpretability.
 - **Reproducibility.** The shipped evidence is inspectable and key economic
   paths are replayable offline. Exact reproduction of historical training
-  states, legacy ancestry checks, and an independent teammate verification
+  states, raw-run provenance checks, and an independent teammate verification
   remain open.
 - **Suitability.** Strong for a university presentation framed around
   discipline, comparison to simple alternatives and the economic limits

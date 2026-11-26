@@ -7,15 +7,16 @@ allocating among time-series momentum, inverse volatility and passive equity,
 relative to equal sleeve weights and a static mix fitted only on prior data?
 
 The original group research is the tree imported at local commit `31a18a4`
-from the upstream `main` ZIP, whose recorded commit was
-`906d2748c6ac66bb5cd68fd1128a7bbc948b9faa`. ZIP contents and archived
-manifests establish what was present before the foundation work. They provide
-no upstream Git ancestry or file-by-file human authorship. The original
-architecture and results below are therefore attributed to the **archived
-group project**. The team should confirm individual credit and the course
+from the upstream `main` ZIP at
+`906d2748c6ac66bb5cd68fd1128a7bbc948b9faa`. This review branch restores
+the upstream ancestry and replays the course commits on that verified
+revision. EgoLev is the recorded Git author of the original commit sequence.
+File-by-file individual contributions cannot be established from commit
+metadata alone. The original architecture and results below are attributed
+to the **archived group project**. The team should confirm individual credit and the course
 disclosure. The archived LLM log records separately relayed Claude and Codex
-contributions and outstanding human verification. The local foundation patch
-is `f0aa593`. The subsequent course changes are visible on this branch.
+contributions and outstanding human verification. The original ZIP-based foundation patch
+was `f0aa593`. The subsequent course changes are visible on this branch.
 See [original disclosure](LLM_USE.md) and [session history](../HANDOVER.md).
 
 ## Original method
