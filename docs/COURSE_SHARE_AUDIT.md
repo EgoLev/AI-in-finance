@@ -79,6 +79,20 @@ for the maintained layer. Upstream history and the original run directories
 would be required for a stronger legacy provenance audit. Neither was
 reconstructed or substituted.
 
+### Observed run results
+
+The clean course checkout at `27a2657` used the locked package cache on
+Apple Silicon. The new verifier passed. The documented focused command
+reported **202 passed and one platform skip**. The smoke fit completed
+with the two-thread CPU budget. A new Jupyter kernel executed the teaching
+notebook with identical printed results. In the earlier disposable
+baseline checkout, `--report-only` completed using a local Jupyter
+kernel. A separate fresh course economic run matched all five published
+CSVs within 1e-12 using the portable reference weights. The full fast
+test suite in the fresh course checkout reported **381 passed, six
+inherited failures and one platform skip**. Maintained-layer Ruff and the
+Windows-targeted mypy check passed. Disposable checkouts were removed.
+
 ## Repository and sharing assessment
 
 The main notebook and verifier are now prominent. The supplementary index
