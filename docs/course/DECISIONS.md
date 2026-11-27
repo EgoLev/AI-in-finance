@@ -1,7 +1,7 @@
 # Decisions of the branch `egor/continue`
 
-Numbering continues after D-095 (`docs/study45/DECISIONS.md`). D-096 (archive of the old Study 5)
-and D-097 (local runs allowed on this branch) are reserved for phase C and will be written there.
+Numbering continues after D-095 (`docs/study45/DECISIONS.md`); D-096 and D-097 are at the end of this file
+(written in phase C, after D-100).
 `main`, tag `v2.0`, `origin/course/foundation` and `origin/Matt_1.0` stay untouched backups.
 
 **D-098 · 2026-11-27 · [human] Guard tests compare against the content at tag v1.1.** Two inherited
@@ -65,3 +65,25 @@ is expected. The original stays available as `git show v2.0:docs/study2/freeze.j
 seal rule, result or other frozen hash changed. `data/snapshot/manifest.json` was re-saved as LF on the
 author's machine (`git ls-files --eol` now shows `w/lf`). Open item: Codex review of this amendment and of
 the D-098 guard changes, required before the Study 5 protocol freeze (HANDOVER.md).
+
+**D-096 · 2026-11-27 · [human] The old Study 5 (deep hedging) is archived.** `docs/study5/PLAN.md`,
+`PROTOCOL.md`, `data-audit-spy-vix.md` and `docs/review/codex-study5.md` moved with `git mv` to
+`docs/archive/study5-deep-hedging/`; nothing was deleted and no content changed. `results/study5/estimation.json`,
+`scripts/study45_data/estimate_sim_params.py` and `tests/study2/test_s45_estimation.py` stay where they are
+(they belong to the archived design). `docs/final_claims.json` now reads its "30-session" claim from the archived
+protocol and `docs/FINAL.md` links to the archive. The name Study 5 now refers to the new pooled-industry study
+(`docs/study5/PROTOCOL.md`, `configs/study5.yaml`).
+
+**D-097 · 2026-11-27 · [human] Local runs are allowed again on the branch `egor/continue`.** D-095 (no compute,
+project frozen for presentation) applies to `main` and tag `v2.0`, which stay the frozen snapshot. On this branch
+Study 5 may be implemented, tuned and run locally under its own protocol and the human-launch pattern of the
+launchers. `main`, `v2.0`, `origin/course/foundation` and `origin/Matt_1.0` are never modified.
+
+**D-101 · 2026-11-27 · [human] Study 5 pre-registered amendments.** Chosen by the human when approving the plan:
+(A2) the macro series end in 2025-12, so the test ends 2025-12-31 and nothing is forward-filled beyond the
+publication lag; a FRED rebuild of `tms`/`dfy` is not used; (A3) unbalanced panel: an industry is active only after
+a full valid lookback, 1/N and the network use only active industries, and the active count per year is reported;
+(A4) timing is close-to-close with execution on the next trading day, a deviation from Study 1 (decision at the
+Friday close, trade at the Monday open) because the French data have no open prices; (A5) learning curve: "all"
+means the actual number of available years in each fold for the log2 slope, and a positive slope is a reportable
+result (non-stationarity), not a failure. Details: `docs/study5/PROTOCOL.md` sections 3.2, 3.3, 4 and 9.3.

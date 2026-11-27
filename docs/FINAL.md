@@ -171,7 +171,9 @@ fixes, and their open questions are unanswered.
 - **Study 4:** cross-sectional allocation across 49 US industries with a conditional autoencoder.
   [`docs/study4/PROTOCOL.md`](study4/PROTOCOL.md), [`PLAN`](study4/PLAN.md).
 - **Study 5:** deep hedging of a short 30-session at-the-money call on an SPY-like underlying.
-  [`docs/study5/PROTOCOL.md`](study5/PROTOCOL.md), [`PLAN`](study5/PLAN.md).
+  [`docs/archive/study5-deep-hedging/PROTOCOL.md`](archive/study5-deep-hedging/PROTOCOL.md),
+  [`PLAN`](archive/study5-deep-hedging/PLAN.md). Archived on the branch `egor/continue` (D-096); a new
+  Study 5 replaces this design there (`docs/study5/PROTOCOL.md`).
 
 ## 9. Where to look
 

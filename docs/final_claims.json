@@ -1495,7 +1495,7 @@
     },
     {
       "line": 173,
-      "source": "docs/study5/PROTOCOL.md",
+      "source": "docs/archive/study5-deep-hedging/PROTOCOL.md",
       "selector": {
         "regex": "^.*The hedger is short one (\\d+)-session at-the-money call on an SPY-like$"
       },

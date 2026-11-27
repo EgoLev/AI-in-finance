@@ -1,0 +1,125 @@
+# Study 5 research parameters (docs/study5/PROTOCOL.md). Every number in the protocol and in
+# src/aatc/study5 comes from this file; the source scan test forbids research literals in code.
+# Freeze A (design) fixes everything except the `tuned` block; Freeze B fills `tuned` from the
+# pre-1990 tuning only. Both are hash-locked in configs/study5.lock before any run on 2000 onward.
+version: "5.0-draft-1"
+frozen: false
+
+data:
+  industries: data/study2/french/industry49.parquet # 49 value-weighted industries, daily, decimal
+  market: data/study2/french/market.parquet # Mkt-RF, SMB, HML, RF, daily, decimal
+  macro: data/study4/macro/goyal_monthly_derived.parquet # dp, ep, tms, dfy, monthly
+  etf_snapshot: data/snapshot # SPY, IEF, GLD, SHY (continuity check only)
+  industry_count: 49
+  data_end_french: "2026-09-30"
+
+calendar:
+  decision: last_trading_day_of_week # information set: data timestamped <= decision close
+  execution_lag_trading_days: 1 # trade at the close of the next trading day (deviation, D-101)
+  holding: execution_close_to_next_execution_close
+  annualization: 52
+
+panel:
+  # An industry is active in a week only if its last `valid_lookback_days` daily returns and the
+  # holding-period returns are all valid (not NaN). Inactive industries get weight 0 and are not
+  # part of 1/N or of the pooled network for that week.
+  valid_lookback_days: 252
+  min_active_assets: 20
+
+features:
+  return_windows: [5, 21, 63, 126] # trailing cumulative return, trading days
+  momentum_long: { window: 252, skip: 21 } # return from t-252 to t-21
+  volatility_windows: [21, 63] # std of daily returns
+  max_lookback_days: 252 # longest window; also the training embargo
+  cross_section: rank # per-week rank to [-0.5, 0.5] over active assets
+  rank_ties: average
+  market: { return_window: 63, volatility_window: 21 } # French market Mkt-RF + RF
+  har_windows: [1, 5, 22] # mean of squared daily returns over the last k days
+
+macro:
+  variables: [tms, dfy, dp]
+  publication_lag_months: { tms: 1, dfy: 1, dp: 4 }
+  standardize: fold_fixed_allowed_training_rows # mean/sd once per fit, also for market state and HAR terms
+  availability: truncate_test_end # no forward fill beyond the lag; see PROTOCOL section 3.3
+
+split:
+  first_train_year: 1927
+  tuning: { inner_train_last_year: 1979, validation_first_year: 1980, validation_last_year: 1989 }
+  pretest: { first_year: 1990, last_year: 1999 } # report-only gate, selects nothing
+  test: { first_year: 2000, last_year: 2025 } # annual refits, expanding window
+  embargo_trading_days: 252 # training exits must precede the first input of the evaluated block
+
+learning_curve:
+  sizes_years: [5, 10, 20, 40] # plus "all" = every allowed training week before the embargo
+  weeks_per_year: 52
+  seeds: [0, 1, 2, 3, 4]
+
+loss:
+  lambda: 0.5 # -mean + lambda * variance of net weekly returns (Study 1 objective)
+  kappa_bps: 5 # one-way cost per unit turnover
+  kappa_sensitivity_bps: [0, 5, 10, 25]
+
+network:
+  hidden: [16, 16]
+  activation: tanh
+  epsilon: 1.0 # allocator: a = (1 - epsilon)/N + epsilon * softmax(score); epsilon=1 is pure softmax
+
+training:
+  optimizer: adamw
+  grad_clip_norm: 1.0
+  dtype: float64
+  threads_per_worker: 1
+  deterministic: true
+  epochs_grid: [50, 100, 200, 400, 800]
+  lr_grid: [0.001, 0.003, 0.01]
+  weight_decay_grid: [0.0, 0.0001, 0.001]
+  tuning_seeds: [0, 1, 2]
+  ensemble_seeds: [0, 1, 2, 3, 4]
+  # Freeze B fills these from the pre-1990 tuning (mean validation loss over tuning_seeds).
+  tuned:
+    allocator: { lr: null, weight_decay: null, epochs: null }
+    forecaster: { lr: null, weight_decay: null, epochs: null }
+
+forecaster:
+  horizon_trading_days: 5
+  rv_normalise_to_days: 5 # holiday weeks: RV = (5 / n_days) * sum r^2
+  variance_floor: 1.0e-12
+  har_min_rows_intercept: 104 # industry intercept needs this many weekly rows, else pooled intercept
+  ewma_decay: 0.94 # secondary benchmark
+
+inference:
+  alpha: 0.05
+  holm_family: [H1, H2, H3]
+  bootstrap: { mean_block: 8, draws: 5000, seed: 12345 }
+  dm_lag: 4
+
+controls:
+  replicates: 20
+  seed_start: 100
+  assets: 20
+  weeks: 1560
+  train_weeks: 1040
+  test_weeks: 520
+  recipe: { lr: 0.003, weight_decay: 0.0001, epochs: 200, seeds: [0, 1, 2, 3, 4] } # fixed, not tuned
+  generator:
+    daily_vol: 0.01
+    planted_ic: 0.05 # weekly information coefficient between the 21-day-return rank and the next week
+    vol_persistence: 0.95 # latent log-variance AR(1), weekly
+    vol_innovation_sd: 0.25
+    planted_variance_share: 0.15 # share of the variance of log variance driven by the hidden series
+  noise_allocator_max_mean_delta_ceq_se: 2.0
+  noise_forecaster_max_rejections: 3
+  positive_min_pass_fraction: 0.8
+
+too_good:
+  delta_sharpe_vs_equal_weight: 0.5
+  r2_oos_log_variance_vs_har: 0.20
+
+etf_check:
+  first_year: 2013
+  last_year: 2025
+  assets: [SPY, IEF, GLD, SHY]
+
+runtime:
+  max_workers: 11
+  worker_peak_mib: 600 # per worker, measured in the pilot (Phase D replaces with the measurement)

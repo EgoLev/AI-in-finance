@@ -19,6 +19,19 @@ failures also fail on `main` (release README hash lock; v1.1 no-diff test sees `
 fails only on a fresh checkout (git-ignored `primary_complete.json`; CRLF hash of the data manifest) - fix in phase B.
 Course tests (`course/regularisation`, 13) pass but are not collected by default.
 
+**Phase C state (2026-11-27), waiting for the human at STOP 2.** New Study 5 designed, NOT frozen, nothing run:
+`docs/study5/PROTOCOL.md` (draft 1 after one independent Claude review: 6 major findings fixed) and
+`configs/study5.yaml` (`frozen: false`, `training.tuned` empty). Old deep-hedging Study 5 archived (D-096); local
+runs allowed on this branch (D-097); the human's amendments A2-A5 recorded as D-101. All decisions:
+`docs/course/DECISIONS.md`. Design in one line: 49 French industries daily 1926-2026, one pooled MLP per task,
+allocator = softmax around 1/N, forecaster = HAR x exp(net) with QLIKE, learning curve (5/10/20/40/all years),
+tune <= 1989, pre-test 1990-1999, test 2000-2025 (26 annual refits, 252-day embargo), controls on synthetic panels.
+Runtime estimate (pilot on random tensors): serial 5.7 h at 400 epochs, 11.4 h at 800; wall 0.9-2.0 h with 8-11
+workers. Open questions for the human: PROTOCOL section 15 (O1-O4). Frozen-source constraint: all of `src/aatc/*`,
+`pyproject.toml` are frozen (freeze.json); Study 5 code goes to NEW files `src/aatc/study5/*` (no bare 126/63/5e-4
+outside a file named config.py: tests/test_protocol_lock.py), launch with `python -m aatc.study5`, not `aatc`.
+Next: human answers O1-O4 -> Codex review of the protocol (REQUIRED before Freeze A) -> Freeze A -> implementation.
+
 **OPEN ITEM (human requirement): Codex review is REQUIRED, at the latest before the Study 5 protocol freeze,
 for (a) the guard-test changes of D-098 (`tests/study2/test_feasibility_and_preservation.py`,
 `tests/integration/test_polish_reproduction.py`) and (b) the `docs/study2/freeze.json` amendment of D-100
