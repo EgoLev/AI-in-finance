@@ -4,6 +4,7 @@ import ast
 import hashlib
 import importlib.util
 import json
+import os
 import shutil
 import stat
 import subprocess
@@ -116,7 +117,7 @@ def test_draft_and_runtime_sources_are_fixed_without_research_outputs():
 # A later edit needs a new decision entry and a new approved blob.
 POLISH_TEST = "tests/integration/test_polish_reproduction.py"
 DOCUMENTED_AFTER_V1_1: dict[str, Pin] = {
-    POLISH_TEST: ("D-098", DECISIONS, "16a21d1d1360aef8861c05d33a4517e13e3d6191"),
+    POLISH_TEST: ("D-098", DECISIONS, "256ba331b95147aabec8f0d9b3e68fe92dc748f8"),
 }
 
 
@@ -145,6 +146,7 @@ DOCUMENTED_ADDITIONS: dict[str, Pin] = {
         "fd66d8e073acab03e8b37a3616cd08fab4af28a4",
     ),
 }
+# Ignored runtime directories are exempt as a whole because they are never repository contents.
 # R8 runtime outputs. A trailing slash permits descendants; a filename permits only itself.
 IGNORED_RUNTIME_PREFIXES = (
     "results/study2/runs/",
@@ -187,7 +189,7 @@ def check_evidence_additions(repo: Path, base: str, dirs: tuple[str, ...]) -> No
     assert not undocumented, undocumented
     for name in added:
         pin = DOCUMENTED_ADDITIONS[name]
-        assert_documented_blob(repo, name, pin)
+        assert_documented_blob(repo, name, pin, repo / pin[1])
         # Only the regular, non-executable receipt is approved, including its tracked mode.
         expected = ("100644", pin[2])
         assert tree_entries(repo, "HEAD", (name,)).get(name) == expected, name
@@ -203,22 +205,51 @@ def test_no_new_files_in_study1_and_study2_evidence_directories():
 
 
 @pytest.fixture
-def scratch_repo(tmp_path: Path) -> Iterator[Path]:
+def scratch_repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Path]:
     """tmp_path for a throw-away git repo; git objects are read-only, so Windows needs a chmod."""
-    git(tmp_path, "init", "-q")
-    git(tmp_path, "config", "user.email", "test@example.invalid")
-    git(tmp_path, "config", "user.name", "test")
-    (tmp_path / "results/final").mkdir(parents=True)
-    (tmp_path / "results/final/old.csv").write_bytes(b"a\n")
-    git(tmp_path, "add", ".")
-    git(tmp_path, "commit", "-q", "-m", "base")
-    yield tmp_path
 
     def make_writable(function, path, _error):
         Path(path).chmod(stat.S_IWRITE)
         function(path)
 
-    shutil.rmtree(tmp_path / ".git", onexc=make_writable)
+    monkeypatch.setenv("GUARD_SCRATCH_REPO", str(tmp_path))
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
+    monkeypatch.setenv("GIT_CONFIG_SYSTEM", os.devnull)
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    try:
+        git(tmp_path, "init", "-q")
+        git(tmp_path, "config", "user.email", "test@example.invalid")
+        git(tmp_path, "config", "user.name", "test")
+        (tmp_path / "results/final").mkdir(parents=True)
+        (tmp_path / "results/final/old.csv").write_bytes(b"a\n")
+        git(tmp_path, "add", ".")
+        git(tmp_path, "commit", "-q", "-m", "base")
+        yield tmp_path
+    finally:
+        if (tmp_path / ".git").exists():
+            shutil.rmtree(tmp_path / ".git", onexc=make_writable)
+
+
+@pytest.mark.parametrize("case", ["mention", "deny", "exact", "duplicate", "wrong_blob"])
+def test_decision_authorization_line(scratch_repo: Path, case: str) -> None:
+    name = "results/final/old.csv"
+    oid = git(scratch_repo, "hash-object", name).strip().decode("ascii")
+    line = f"- authorizes `{name}` at blob `{oid}`"
+    content = {
+        "mention": f"Mentions `{name}`.",
+        "deny": f"- denies `{name}` at blob `{oid}`",
+        "exact": line,
+        "duplicate": line + "\n**D-098 Duplicate**\n" + line,
+        "wrong_blob": f"- authorizes `{name}` at blob `{'0' * 40}`",
+    }[case]
+    decision = scratch_repo / "decision.md"
+    decision.write_text(f"**D-098 Decision**\n{content}\n", encoding="utf-8")
+    pin = ("D-098", "decision.md", oid)
+    if case == "exact":
+        assert_documented_blob(scratch_repo, name, pin, decision)
+    else:
+        with pytest.raises(AssertionError):
+            assert_documented_blob(scratch_repo, name, pin, decision)
 
 
 def test_a_new_file_in_an_evidence_directory_is_detected(scratch_repo: Path):
@@ -278,7 +309,7 @@ def changed_existing_files(repo: Path, base: str) -> list[str]:
             continue
 
         pin = DOCUMENTED_AFTER_V1_1[name]
-        assert_documented_blob(repo, name, pin)
+        assert_documented_blob(repo, name, pin, repo / pin[1])
         allowed = {(entry[0], pin[2])}
         # A content exception never authorizes a deletion, a type change or an executable bit.
         raw = git_records(repo, "diff", "--raw", "-z", "--no-renames", base, "--", name)
