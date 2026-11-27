@@ -122,36 +122,49 @@ balanced control layout, verification repeats and timing units, and uses month b
 
 ```python
 import math
+
 N, n0, nv, m0, mv, R = 49, 22316, 8820, 516, 180, 37
-nk = [n0 + 588 * k for k in range(R)]; mk = [m0 + 12 * k for k in range(R)]
-nc, mc = 516 * 49, 516                      # balanced synthetic controls
-P, Pf = (2625, 2664), (897, 936)            # (MLP, CAE) central, macro / macro-free
+nk = [n0 + 588 * k for k in range(R)]
+mk = [m0 + 12 * k for k in range(R)]
+nc, mc = 516 * 49, 516  # balanced synthetic controls
+P, Pf = (2625, 2664), (897, 936)  # (MLP, CAE) central, macro / macro-free
+
+
 def run(E, g, cs, B, Bm, cr, Ec, I, gl, ratio, ram, anchor=False):
-    def net(Pm, n, m, rows):                # rows=True: MLP batches rows; False: CAE batches months
-        if anchor: return E * (n + nv / 3) * 0.14e-3
+    def net(Pm, n, m, rows):  # rows=True: MLP batches rows; False: CAE batches months
+        if anchor:
+            return E * (n + nv / 3) * 0.14e-3
         steps = math.ceil(n / B) if rows else math.ceil(m / Bm)
         return E * ((6 * Pm * n + 2 * Pm * nv) / g + (steps + 1) * cs)
+
     ctrl = lambda m: Ec * (m + mv / 3) * cr
     ipca = lambda m, L, K: I * (m * (2 * (L * K) ** 2 + 4 * N * L * K) + (L * K) ** 3 / 3) / gl
-    ols = lambda n, p=61: (2 * n * p * p + p ** 3) / gl
+    ols = lambda n, p=61: (2 * n * p * p + p**3) / gl
     trio = lambda p, n, m: net(p[0], n, m, True) + net(p[1], n, m, False) + ctrl(m)
     lin = lambda n, m: ols(n) + ipca(m, 61, 5)
-    s = {"search": 180 * trio(P, n0, m0) + 4 * ols(n0)
-                   + 4 * sum(ipca(m0, L, K) for L in (7, 61) for K in range(1, 6)),
-         "walkforward": sum(10 * trio(P, n, m) + lin(n, m) for n, m in zip(nk, mk)),
-         "ablation": sum(10 * trio(Pf, n, m) + ols(n, 7) + ipca(m, 7, 5) for n, m in zip(nk, mk)),
-         "all-data linear": sum(lin(n0 + nv + 588 * k, 696 + 12 * k) for k in range(R)),
-         "controls": 15 * (net(P[0], nc, mc, True) + net(P[1], nc, mc, False))
-                     + 20 * trio(P, nc, mc) + 25 * lin(nc, mc),
-         "repeats": 2 * (trio(P, nk[0], mk[0]) + lin(nk[0], mk[0])) + trio(P, nk[-1], mk[-1])
-                    + lin(nk[-1], mk[-1]),
-         "timing (serial)": trio(P, nk[-1], mk[-1]) + lin(nk[-1], mk[-1])}
+    s = {
+        "search": 180 * trio(P, n0, m0)
+        + 4 * ols(n0)
+        + 4 * sum(ipca(m0, L, K) for L in (7, 61) for K in range(1, 6)),
+        "walkforward": sum(10 * trio(P, n, m) + lin(n, m) for n, m in zip(nk, mk)),
+        "ablation": sum(10 * trio(Pf, n, m) + ols(n, 7) + ipca(m, 7, 5) for n, m in zip(nk, mk)),
+        "all-data linear": sum(lin(n0 + nv + 588 * k, 696 + 12 * k) for k in range(R)),
+        "controls": 15 * (net(P[0], nc, mc, True) + net(P[1], nc, mc, False))
+        + 20 * trio(P, nc, mc)
+        + 25 * lin(nc, mc),
+        "repeats": 2 * (trio(P, nk[0], mk[0]) + lin(nk[0], mk[0]))
+        + trio(P, nk[-1], mk[-1])
+        + lin(nk[-1], mk[-1]),
+        "timing (serial)": trio(P, nk[-1], mk[-1]) + lin(nk[-1], mk[-1]),
+    }
     for k, v in s.items():
         w = 1 if k.startswith("timing") else ratio * ram
-        print(f"{k:16s} serial {v/3600:7.2f} h  wall {v*w/3600:7.2f} h")
+        print(f"{k:16s} serial {v / 3600:7.2f} h  wall {v * w / 3600:7.2f} h")
     print("total serial %.2f h" % (sum(s.values()) / 3600))
-run(40, 4e9, 1e-3, 4096, 128, 0.14e-3, 100, 100, 4e9, 0.407, 1.0)              # A
-run(80, 1e9, 3e-3, 4096, 128, 0.49e-3, 250, 500, 1e9, 0.407, 1.0)              # B
+
+
+run(40, 4e9, 1e-3, 4096, 128, 0.14e-3, 100, 100, 4e9, 0.407, 1.0)  # A
+run(80, 1e9, 3e-3, 4096, 128, 0.49e-3, 250, 500, 1e9, 0.407, 1.0)  # B
 run(200, None, None, None, None, 1.715e-3, 500, 5000, 0.5e9, 0.551, 1.43, True)  # C
 ```
 

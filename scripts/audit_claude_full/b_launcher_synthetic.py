@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
+import shutil
 import subprocess
 import sys
 import time
@@ -28,7 +28,11 @@ def sha(p: Path) -> str:
 
 def unit_hashes(root: Path) -> dict[str, str]:
     base = root / "results/study2/runs" / STEP / "units"
-    return {d.name: sha(d / "arrays.npz") for d in sorted(base.glob("*")) if (d / "complete.json").exists()}
+    return {
+        d.name: sha(d / "arrays.npz")
+        for d in sorted(base.glob("*"))
+        if (d / "complete.json").exists()
+    }
 
 
 def fresh_root(name: str) -> Path:
@@ -41,8 +45,24 @@ def fresh_root(name: str) -> Path:
 
 def runner(root: Path, workers: int, extra=()):
     return subprocess.run(
-        [PY, "-B", "-m", "aatc.study2.runner", "--step", STEP, "--root", str(root), "--synthetic", "--workers", str(workers), *extra],
-        cwd=REPO, capture_output=True, text=True, timeout=600,
+        [
+            PY,
+            "-B",
+            "-m",
+            "aatc.study2.runner",
+            "--step",
+            STEP,
+            "--root",
+            str(root),
+            "--synthetic",
+            "--workers",
+            str(workers),
+            *extra,
+        ],
+        cwd=REPO,
+        capture_output=True,
+        text=True,
+        timeout=600,
     )
 
 
@@ -56,9 +76,10 @@ out["units_complete"] = len(h1)
 
 # 2. resume skips only complete units ---------------------------------------------------------
 base = r1 / "results/study2/runs" / STEP
-before = {p.name: (sha(p / "arrays.npz"), (p / "complete.json").stat().st_mtime_ns) for p in sorted((base / "units").glob("*"))}
-import shutil
-
+before = {
+    p.name: (sha(p / "arrays.npz"), (p / "complete.json").stat().st_mtime_ns)
+    for p in sorted((base / "units").glob("*"))
+}
 shutil.rmtree(base / "units/unit-2")
 (base / "DONE.json").unlink()
 # orphan partial staging (as left by a killed unit) must not count as complete
@@ -66,7 +87,10 @@ orphan = r1 / "results/study2/staging/orphan"
 orphan.mkdir(parents=True)
 (orphan / "arrays.npz").write_bytes(b"partial")
 c = runner(r1, 2)
-after = {p.name: (sha(p / "arrays.npz"), (p / "complete.json").stat().st_mtime_ns) for p in sorted((base / "units").glob("*"))}
+after = {
+    p.name: (sha(p / "arrays.npz"), (p / "complete.json").stat().st_mtime_ns)
+    for p in sorted((base / "units").glob("*"))
+}
 out["resume_exit"] = c.returncode
 out["resume_untouched_completed_units"] = all(before[k] == after[k] for k in ("unit-0", "unit-1"))
 out["resume_recreated_unit2_identical_arrays"] = after["unit-2"][0] == before["unit-2"][0]
@@ -87,7 +111,19 @@ r4 = fresh_root("sup")
 folder = r4 / "results/study2/runs" / STEP
 folder.mkdir(parents=True)
 (folder / "hold").write_text("x")
-sup = [PY, "-B", "-u", "scripts/study2_runtime.py", "--step", STEP, "--synthetic", "--root", str(r4), "--workers", "2"]
+sup = [
+    PY,
+    "-B",
+    "-u",
+    "scripts/study2_runtime.py",
+    "--step",
+    STEP,
+    "--synthetic",
+    "--root",
+    str(r4),
+    "--workers",
+    "2",
+]
 p1 = subprocess.Popen(sup, cwd=REPO, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
 t0 = time.time()
 while not (folder / "started.txt").exists() and time.time() - t0 < 120:
@@ -104,14 +140,40 @@ try:
 except subprocess.TimeoutExpired:
     out["supervisor_did_not_exit_after_stop"] = True
 time.sleep(1)
-out["stop_tree_alive_after"] = sum(1 for t in tree if psutil.pid_exists(t.pid) and psutil.Process(t.pid).create_time() == t.create_time())
+out["stop_tree_alive_after"] = sum(
+    1
+    for t in tree
+    if psutil.pid_exists(t.pid) and psutil.Process(t.pid).create_time() == t.create_time()
+)
 owner = json.loads((folder / "owner.json").read_text())
 out["owner_state_after_stop"] = owner["state"]
-out["units_after_stop"] = len(list((folder / "units").glob("*/complete.json"))) if (folder / "units").exists() else 0
+out["units_after_stop"] = (
+    len(list((folder / "units").glob("*/complete.json"))) if (folder / "units").exists() else 0
+)
 (folder / "hold").unlink()
-p3 = subprocess.run([PY, "-B", "-u", "scripts/study2_runtime.py", "--step", STEP, "--synthetic", "--root", str(r4), "--workers", "2"], cwd=REPO, capture_output=True, text=True, timeout=600)
+p3 = subprocess.run(
+    [
+        PY,
+        "-B",
+        "-u",
+        "scripts/study2_runtime.py",
+        "--step",
+        STEP,
+        "--synthetic",
+        "--root",
+        str(r4),
+        "--workers",
+        "2",
+    ],
+    cwd=REPO,
+    capture_output=True,
+    text=True,
+    timeout=600,
+)
 out["resume_after_stop_exit"] = p3.returncode
 h4 = unit_hashes(r4)
 out["resume_after_stop_identical_to_clean"] = h4 == h1
 print(json.dumps(out, indent=1))
-(REPO / "scripts/audit_claude_full/out_b_launcher_synthetic.json").write_text(json.dumps(out, indent=1))
+(REPO / "scripts/audit_claude_full/out_b_launcher_synthetic.json").write_text(
+    json.dumps(out, indent=1)
+)

@@ -83,7 +83,15 @@ def weekday_paths(k):
     dec, ex = dec[:-1], ex[:-1]  # evaluable
     keep = (ex.year >= 2013) & (cal.searchsorted(dec, side="right") > 126)
     dec, ex, exi = dec[keep], ex[keep], exi[keep]
-    R = np.array([[(opn[t].loc[x] + cumdiv[t].loc[x] - cumdiv[t].loc[s]) / opn[t].loc[s] - 1 for t in ASSETS] for s, x in zip(ex, exi)])
+    R = np.array(
+        [
+            [
+                (opn[t].loc[x] + cumdiv[t].loc[x] - cumdiv[t].loc[s]) / opn[t].loc[s] - 1
+                for t in ASSETS
+            ]
+            for s, x in zip(ex, exi, strict=False)
+        ]
+    )
     Q = np.stack([sleeve(cal.get_loc(d)) for d in dec])
     return dec, ex, exi, R, Q
 
@@ -97,15 +105,28 @@ res = {}
 for k in range(5):
     dec, ex, exi, R, Q = weekday_paths(k)
     rf = (1 + irx_a.reindex(dec).to_numpy() / 100) ** ((exi - ex).days.to_numpy() / 365) - 1
-    saved = pd.read_csv(FIN / f"weekday_{k}_returns.csv", parse_dates=["decision", "execution", "exit"]) if (FIN / f"weekday_{k}_returns.csv").exists() else None
+    saved = (
+        pd.read_csv(FIN / f"weekday_{k}_returns.csv", parse_dates=["decision", "execution", "exit"])
+        if (FIN / f"weekday_{k}_returns.csv").exists()
+        else None
+    )
     pol = {
         "ew": np.tile(np.array([1 / 3] * 3), (len(Q), 1)),
     }
-    P = {"ew": np.einsum("ts,tsa->ta", pol["ew"], Q), "sleeve_A": Q[:, 0], "sleeve_B": Q[:, 1], "sleeve_C": Q[:, 2], "spy": np.tile([1.0, 0, 0, 0], (len(Q), 1)), "60_40": np.tile([0.6, 0.4, 0, 0], (len(Q), 1))}
+    P = {
+        "ew": np.einsum("ts,tsa->ta", pol["ew"], Q),
+        "sleeve_A": Q[:, 0],
+        "sleeve_B": Q[:, 1],
+        "sleeve_C": Q[:, 2],
+        "spy": np.tile([1.0, 0, 0, 0], (len(Q), 1)),
+        "60_40": np.tile([0.6, 0.4, 0, 0], (len(Q), 1)),
+    }
     row = {"n": len(dec)}
     if saved is not None:
         row["saved_n"] = len(saved)
-        row["dates_match"] = bool((saved["execution"].values == ex.values).all()) if len(saved) == len(ex) else False
+        row["dates_match"] = (
+            bool((saved["execution"].values == ex.values).all()) if len(saved) == len(ex) else False
+        )
     for n, p in P.items():
         net, _ = account(p, R, 5e-4)
         row[n + "_sharpe"] = float(sharpe(net, rf))
@@ -136,13 +157,49 @@ out["cost_sensitivity"] = cmp
 folds = [np.load(RUN / f"folds/{y}/allocations.npz") for y in range(2013, 2027)]
 l1 = np.concatenate([np.abs(f["transformer_ensemble"] - f["static_optimal"]).sum(1) for f in folds])
 out["transformer_mean_L1_vs_static"] = float(l1.mean())
-l1s = {m: float(np.concatenate([np.abs(f[f"{m}_ensemble"] - f["static_optimal"]).sum(1) for f in folds]).mean()) for m in ("linear", "mlp", "transformer", "linear_flat")}
+l1s = {
+    m: float(
+        np.concatenate(
+            [np.abs(f[f"{m}_ensemble"] - f["static_optimal"]).sum(1) for f in folds]
+        ).mean()
+    )
+    for m in ("linear", "mlp", "transformer", "linear_flat")
+}
 out["ensemble_L1_by_model"] = l1s
 # vertex share and seed std for linear
-out["linear_seed_spread_maxabs"] = float(max(np.abs(np.concatenate([f["linear_seed_0"] for f in folds]) - np.concatenate([f[f"linear_seed_{s}"] for f in folds])).max() for s in range(10)))
-out["transformer_seed_spread_maxabs"] = float(max(np.abs(np.concatenate([f["transformer_seed_0"] for f in folds]) - np.concatenate([f[f"transformer_seed_{s}"] for f in folds])).max() for s in range(10)))
-out["mlp_seed_spread_maxabs"] = float(max(np.abs(np.concatenate([f["mlp_seed_0"] for f in folds]) - np.concatenate([f[f"mlp_seed_{s}"] for f in folds])).max() for s in range(10)))
+out["linear_seed_spread_maxabs"] = float(
+    max(
+        np.abs(
+            np.concatenate([f["linear_seed_0"] for f in folds])
+            - np.concatenate([f[f"linear_seed_{s}"] for f in folds])
+        ).max()
+        for s in range(10)
+    )
+)
+out["transformer_seed_spread_maxabs"] = float(
+    max(
+        np.abs(
+            np.concatenate([f["transformer_seed_0"] for f in folds])
+            - np.concatenate([f[f"transformer_seed_{s}"] for f in folds])
+        ).max()
+        for s in range(10)
+    )
+)
+out["mlp_seed_spread_maxabs"] = float(
+    max(
+        np.abs(
+            np.concatenate([f["mlp_seed_0"] for f in folds])
+            - np.concatenate([f[f"mlp_seed_{s}"] for f in folds])
+        ).max()
+        for s in range(10)
+    )
+)
 # static-optimal weights per fold
-out["static_alloc_by_fold"] = {str(y): np.round(f["static_optimal"][0], 4).tolist() for y, f in zip(range(2013, 2027), folds)}
+out["static_alloc_by_fold"] = {
+    str(y): np.round(f["static_optimal"][0], 4).tolist()
+    for y, f in zip(range(2013, 2027), folds, strict=False)
+}
 print(json.dumps(out, indent=1, default=str))
-(ROOT / "scripts/audit_claude_full/out_a_robustness.json").write_text(json.dumps(out, indent=1, default=str))
+(ROOT / "scripts/audit_claude_full/out_a_robustness.json").write_text(
+    json.dumps(out, indent=1, default=str)
+)

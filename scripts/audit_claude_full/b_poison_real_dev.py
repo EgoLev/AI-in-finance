@@ -34,11 +34,14 @@ def make_loader(poison: bool, seed: int):
         frames = cut_loader(root, until)
         if poison:
             rng = np.random.default_rng(seed)
-            for name, f in frames.items():
+            for _name, f in frames.items():
                 mask = f.index > END
                 for col in f.select_dtypes("float").columns:
-                    f.loc[mask, col] = f.loc[mask, col].to_numpy() * rng.uniform(0.5, 1.8, int(mask.sum()))
+                    f.loc[mask, col] = f.loc[mask, col].to_numpy() * rng.uniform(
+                        0.5, 1.8, int(mask.sum())
+                    )
         return frames
+
     return loader
 
 
@@ -52,16 +55,27 @@ def confirmation(poison: bool, seed: int):
             rng = np.random.default_rng(seed + 1)
             mask = proxy.index > END
             for col in proxy.select_dtypes("float").columns:
-                proxy.loc[mask, col] = proxy.loc[mask, col].to_numpy() * rng.uniform(0.5, 1.8, int(mask.sum()))
+                proxy.loc[mask, col] = proxy.loc[mask, col].to_numpy() * rng.uniform(
+                    0.5, 1.8, int(mask.sum())
+                )
         frames["EWJ"] = proxy
         return frames
+
     return loader
 
 
 for variant in ("A1a", "K"):
     for name in spec["runtime"]["models"]:
         s = spec["calibration"]["selected_A1a"][name]
-        unit = dict(year=2011, variant=variant, model=name, seed=0, epochs=min(s["epochs"], 100), lr=s["lr"], decay=s["decay"])
+        unit = dict(
+            year=2011,
+            variant=variant,
+            model=name,
+            seed=0,
+            epochs=min(s["epochs"], 100),
+            lr=s["lr"],
+            decay=s["decay"],
+        )
         res = {}
         for tag, poison in (("clean", False), ("poison", True)):
             loader = make_loader(poison, 5) if variant == "A1a" else confirmation(poison, 5)
@@ -77,7 +91,10 @@ for variant in ("A1a", "K"):
             "train_rows": res["clean"][1]["train_rows"],
             "n_state_and_normalizer_arrays": len(keys),
             "all_bit_identical": all(same.values()),
-            "test_allocations_differ_after_poison": a["allocations"].tobytes() != b["allocations"].tobytes(),
+            "test_allocations_differ_after_poison": a["allocations"].tobytes()
+            != b["allocations"].tobytes(),
         }
         print(variant, name, out[f"{variant}-{name}"], flush=True)
-(ROOT / "scripts/audit_claude_full/out_b_poison_real_dev.json").write_text(json.dumps(out, indent=1))
+(ROOT / "scripts/audit_claude_full/out_b_poison_real_dev.json").write_text(
+    json.dumps(out, indent=1)
+)
