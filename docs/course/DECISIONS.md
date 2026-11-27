@@ -116,3 +116,29 @@ pairing is kept, and H4 is defined on QLIKE against HAR of the same window; excl
 control generator is fully specified; the original frozen simulator is reused through `aatc.study2.accounting.engine`
 instead of a copy (R6); family M fidelity, data-size and attribution claims are corrected. Open for round 2: the
 `STOP 3` meaning and the runtime labels are clarified, not changed.
+
+**D-104 · 2026-11-27 · [auto] Study 5 protocol draft 4 after Codex review round 2.** Applied: the synthetic control generator is
+written as equations (calendar, shocks, latent variance, hidden series, planting, inputs, split and settlement); accounting
+wording (`prod(1 + r_d) - 1`, B1 without costs, the four-ETF check exempt from the 20-industry minimum, the 5-day normalisation
+target, which paths trigger S5-2); run order (tuning, controls, pre-test folds, and only then 2000 or later; the launcher dry run
+uses the first PRE-TEST fold 1990 in a scratch directory instead of the test fold 2000, so that no test fold is computed before
+the controls and pre-test have passed; fold 2000 is first computed in the real runs; this is a deliberate deviation from the
+human's step 5, made to keep R3); the measured memory per worker goes to the manifest; family M and attribution wording;
+the literal-scan description and the config version. This was the second and last Codex review round of the protocol.
+
+**D-105 · 2026-11-27 · [auto] Study 5 protocol draft 5 after the final Claude check of draft 4.** Applied: the synthetic calendar
+generates `warmup_weeks + weeks + 2` weeks (the last decision needed one more day); the forecaster noise control now uses
+constant volatility, a true null (an AR(1) volatility is not one, because F1 sees information that HAR does not); the draw
+order, seeds, the exact definition of `z` (raw 21-day return, ddof 0, week-by-week generation), zero-variance standardisation
+and the bypass of the publication lag in the controls are pinned; the pre-test becomes its own run (`pretest`) that must
+complete cleanly, with the controls, before any run with test folds starts (the previous run list let the forecaster test
+folds run before the allocator pre-test); S5-2 to S5-4 also apply to the pre-test; stale references are corrected. This
+completes the protocol review: two Codex rounds, three Claude checks.
+
+**D-106 · 2026-11-27 · [human] Freeze A of the Study 5 protocol.** `docs/study5/PROTOCOL.md` and `configs/study5.yaml` (config
+version `5.0-freeze-a`, `frozen: true`, `training.tuned` empty) are locked in `configs/study5.lock` by `scripts/study5_lock.py
+--freeze A` (SHA-256 after CRLF to LF normalisation, plus the hash of the config without the tuned block, which Freeze B must
+reproduce). The human ordered the freeze after the review rounds (two Codex rounds and three Claude checks, D-103 to D-105). From
+now on only `training.tuned` may change, at Freeze B, after the tuning on data up to 1989. `tests/study5/test_s5_lock.py` checks
+the lock. Tuning code, controls and the dry run may be run (data up to 1989 and synthetic data only); no fold of 1990 or later is
+evaluated before `controls` and `pretest` have passed.

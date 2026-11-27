@@ -1,9 +1,10 @@
 # Study 5 research parameters (docs/study5/PROTOCOL.md). Every number in the protocol and in
-# src/aatc/study5 comes from this file; the source scan test forbids research literals in code.
+# src/aatc/study5 comes from this file; tests/test_protocol_lock.py rejects the spellings 126, 63, 0.60 and 5e-4
+# in Python source outside files named config.py.
 # Freeze A (design) fixes everything except the `tuned` block; Freeze B fills `tuned` from the
 # pre-1990 tuning only. Both are hash-locked in configs/study5.lock before any run on 2000 onward.
-version: "5.0-draft-1"
-frozen: false
+version: "5.0-freeze-a"
+frozen: true
 
 data:
   industries: data/study2/french/industry49.parquet # 49 value-weighted industries, daily, decimal
@@ -116,7 +117,7 @@ controls:
   recipe: { lr: 0.003, weight_decay: 0.0001, epochs: 200, seeds: [0, 1, 2, 3, 4] } # fixed, not tuned
   generator:
     daily_vol: 0.01
-    planted_ic: 0.05 # weekly information coefficient between the 21-day-return rank and the next week
+    planted_ic: 0.05 # weekly information coefficient between the z-scored 21-day return and the next week
     vol_persistence: 0.95 # latent log-variance AR(1), weekly
     vol_innovation_sd: 0.25
     planted_variance_share: 0.15 # share of the variance of log variance driven by the hidden series
@@ -149,4 +150,4 @@ family_m: # Matthieu's course ideas as variants of A1 (PROTOCOL sections 2.1 and
 
 runtime:
   max_workers: 11
-  worker_peak_mib: 600 # per worker, measured in the pilot (Phase D replaces with the measurement)
+  worker_peak_mib: 600 # planning default per worker; the measured value goes to the run manifest, not here
