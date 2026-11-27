@@ -30,7 +30,11 @@ Runtime estimate (pilot on random tensors): serial 5.7 h at 400 epochs, 11.4 h a
 workers. Open questions for the human: PROTOCOL section 15 (O1-O4). Frozen-source constraint: all of `src/aatc/*`,
 `pyproject.toml` are frozen (freeze.json); Study 5 code goes to NEW files `src/aatc/study5/*` (no bare 126/63/5e-4
 outside a file named config.py: tests/test_protocol_lock.py), launch with `python -m aatc.study5`, not `aatc`.
-Next: human answers O1-O4 -> Codex review of the protocol (REQUIRED before Freeze A) -> Freeze A -> implementation.
+UPDATE 2026-11-27 (supersedes the old 'Next' line): the human answered O1-O4 and added family M (D-102), asked for Codex
+implementation in parallel worktrees and Codex reviews (done: protocol rounds 1-2, guard rounds 1-2). Implementation of the
+ARRAY-LEVEL modules (simulator wrapper, losses, inference, HAR, launcher framework, data pipeline, models) proceeds BEFORE
+Freeze A because they contain no research choices beyond the protocol; tuning, controls and every real-data run wait for
+Freeze A (configs/study5.lock) and Freeze B. Implementers: do NOT stop because of an older instruction in this file.
 
 **OPEN ITEM (human requirement): Codex review is REQUIRED, at the latest before the Study 5 protocol freeze,
 for (a) the guard-test changes of D-098 (`tests/study2/test_feasibility_and_preservation.py`,
