@@ -1,3 +1,32 @@
+## Branch `egor/continue` (started 2026-11-27): current state
+
+Base: `origin/course/foundation` (66c804f, 14 course commits on top of `main` 906d274). `main`, tag `v2.0`,
+`origin/course/foundation` and `origin/Matt_1.0` are read-only backups: never modify them, no merge, no tag.
+Plan (phases A-E, approved by the human with 5 amendments) is in the session plan file; summary:
+
+- **A** understand the course work (DONE, see below) -> STOP 1.
+- **B** audit and prune: size report, remove junk, fix fresh-clone seal test and ruff in `scripts/audit_claude_full/`.
+- **C** new Study 5 protocol (French 49 industries 1926-2026, pooled network, HAR-residual QLIKE forecaster,
+  learning curve, shrinkage to 1/N) -> STOP 2 with runtime estimate. Hard stop 6 is NOT touched.
+- **D** implement, dry-run, launcher; the human runs the long runs (STOP 3).
+- **E** polish, draft PR `egor/continue` -> `main` (no merge, no tag) -> STOP 4.
+
+**Phase A result.** `docs/course/WHAT_MATTHIEU_DID.md`. Buffered split exists only in notebooks and course
+scripts; `src/`, `tests/`, `configs/` are unchanged, so v2.0 Study 1/2 test numbers and `final_claims` do not change.
+Researcher leakage is high for the regularisation experiment (plan and test result in one commit), moderate for
+the screens (all gates failed, no test opened). Windows fast suite (full history): 2 failed, 373 passed. Both
+failures also fail on `main` (release README hash lock; v1.1 no-diff test sees `test_final_claims.py`). The seal test
+fails only on a fresh checkout (git-ignored `primary_complete.json`; CRLF hash of the data manifest) - fix in phase B.
+Course tests (`course/regularisation`, 13) pass but are not collected by default.
+
+**Pitfalls.** The push guard allows only the exact `push.py` command, alone; do not mention it in other commands.
+Upstream of `egor/continue` was unset on purpose (it pointed to Matthieu's branch). `.wt/` is in `.git/info/exclude`;
+the worktree `.wt/main-check` (detached at 906d274) is used for comparisons and is removed at the end of phase B.
+
+LLM use (this session): Claude Code (Opus 5.5) planned and wrote the note and ran the tests; Codex (gpt-6.1-terra)
+fact-checked it read-only (4 findings, all fixed; the review reported itself incomplete). Verified by me: key numbers
+in `test_metrics.csv`, `test_paired_comparisons.csv`, the split cell of `01_foundation.ipynb`.
+
 ## Project frozen for presentation (v2.0)
 
 Human decision D-095 (2026-11-24): no training, evaluation, download or other compute; only fast
