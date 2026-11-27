@@ -31,6 +31,8 @@ failures came from guards that were stricter than their purpose: `test_release_e
     and must append its commit to this entry.
   - `tests/integration/test_polish_reproduction.py`: edited by the commit that records this decision
     (the inventory test described above).
+- authorizes `README.md` at blob `1521d187d199e02dbfa5d9524ecb93a8db4348d0`
+- authorizes `tests/integration/test_polish_reproduction.py` at blob `256ba331b95147aabec8f0d9b3e68fe92dc748f8`
 
 **D-099 · 2026-11-27 · [auto] Study 2 seal inputs on a fresh clone.** On a clean clone four tests of
 `tests/study2/test_seal.py` failed. Two causes:
@@ -39,6 +41,7 @@ byte-identical to the tracked copy in `results/study2/releases/A1a-D067/`, so th
 removed and the file is tracked (`tests/study2/test_seal_fresh_clone.py` asserts both facts). It is the
 documented addition of D-098.
 (2) the line-ending hash in `docs/study2/freeze.json`; resolved by D-100.
+- authorizes `results/study2/primary_complete.json` at blob `fd66d8e073acab03e8b37a3616cd08fab4af28a4`
 
 **D-100 · 2026-11-27 · [human] One hash amended in `docs/study2/freeze.json` (line endings only).**
 `freeze.json` stored the hash of `data/snapshot/manifest.json` taken on a CRLF working copy, while
