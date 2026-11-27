@@ -3,6 +3,7 @@
 import hashlib
 import importlib.util
 import json
+import subprocess
 from pathlib import Path
 
 import nbformat
@@ -40,7 +41,28 @@ def test_archived_fresh_clone_completed_offline_and_was_removed():
     assert not Path(".repro_check").exists()
 
 
+# D-098: files of the v1.1 inventory that may differ from their v1.1 hash, with the decision that
+# names the file and lists the commits that changed it (docs/course/DECISIONS.md). The lock
+# hashes themselves are never edited; they must keep matching the content at tag v1.1.
+DOCUMENTED_AFTER_V1_1 = {"README.md": "D-098"}
+
+
+def _decision_paragraph(decision: str) -> str:
+    for path in Path("docs").rglob("DECISIONS.md"):
+        text = path.read_text("utf-8")
+        start = text.find(f"**{decision} ")
+        if start != -1:
+            end = text.find("\n\n**D-", start)
+            return text[start : end if end != -1 else None]
+    raise AssertionError(f"{decision} is not recorded in any DECISIONS.md")
+
+
 def test_release_export_inventory():
     inventory = json.loads(Path("docs/release_v1_1.json").read_text("utf-8"))
     for name, expected in inventory["sha256"].items():
-        assert hashlib.sha256(Path(name).read_bytes()).hexdigest() == expected, name
+        at_tag = subprocess.check_output(["git", "show", f"v1.1:{name}"])
+        assert hashlib.sha256(at_tag).hexdigest() == expected, f"lock differs from v1.1: {name}"
+        if hashlib.sha256(Path(name).read_bytes()).hexdigest() == expected:
+            continue
+        assert name in DOCUMENTED_AFTER_V1_1, f"{name} changed after v1.1 without a decision"
+        assert name in _decision_paragraph(DOCUMENTED_AFTER_V1_1[name]), name

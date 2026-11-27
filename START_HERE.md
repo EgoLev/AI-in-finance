@@ -3,6 +3,10 @@
 Use the [classmate handover](docs/COURSE_HANDOFF.md), [research record](docs/COURSE_RESEARCH.md)
 and [README](README.md) for the current course workflow.
 
+Tests: `uv run pytest -m "not slow"` runs the project suite (`tests/`). The course tests are not part
+of that default run, because `pyproject.toml` is a frozen Study 2 source (D-100) and `testpaths` must
+not change. Run them with `uv run pytest course/regularisation`.
+
 The original archive guide follows.
 
 # START HERE — AATC kit v2 (plný autopilot)

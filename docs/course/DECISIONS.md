@@ -1,0 +1,67 @@
+# Decisions of the branch `egor/continue`
+
+Numbering continues after D-095 (`docs/study45/DECISIONS.md`). D-096 (archive of the old Study 5)
+and D-097 (local runs allowed on this branch) are reserved for phase C and will be written there.
+`main`, tag `v2.0`, `origin/course/foundation` and `origin/Matt_1.0` stay untouched backups.
+
+**D-098 · 2026-11-27 · [human] Guard tests compare against the content at tag v1.1.** Two inherited
+failures came from guards that were stricter than their purpose: `test_release_export_inventory`
+(`tests/integration/test_polish_reproduction.py`) and
+`test_study1_protocol_results_sources_and_tests_have_no_diff`
+(`tests/study2/test_feasibility_and_preservation.py`). The v1.1 lock hashes in
+`docs/release_v1_1.json` are NOT edited and no test is skipped. New rule:
+- Every file that existed at v1.1 must still be byte-identical to its v1.1 content, or the change
+  must be named in a decision (list below). The inventory test also checks that each lock hash still
+  equals `git show v1.1:<path>`, so the lock keeps recording v1.1.
+- The no-diff test rejects modified, deleted, renamed or type-changed files against `v1.1` (same path
+  list as before). Files ADDED after v1.1 are allowed in general (Study 5 needs `src/aatc/study5` and
+  `results/study5`); the only one so far is `tests/integration/test_final_claims.py` (`65e8e47`, D-095).
+- Exception to that, human tightening of 2026-11-27: no new file may appear in the Study 1 / Study 2
+  evidence directories: `results/calibration`, `results/controls`, `results/dev`, `results/final`,
+  `results/study1*`, `notebooks`, `docs/presentation` (the folders of the files locked in
+  `docs/release_v1_1.json`), compared with commit `561e09c` (v1.1), and `results/study2`, compared with
+  commit `c8a569b` (v2.0). A documented addition must be named in a decision; the only one is
+  `results/study2/primary_complete.json` (D-099). `test_a_new_file_in_an_evidence_directory_is_detected`
+  proves the rule on a temporary git repository (untracked, staged and committed files).
+- Files that existed at v1.1 and changed later (checked on 2026-11-27; allow-lists
+  `DOCUMENTED_AFTER_V1_1` in both tests):
+  - `README.md`: changed in `65e8e47` and `dc325a0` (final polish, D-095, links to `docs/FINAL.md`) and
+    in the course commits `1e3a82a`, `0764a3f`, `3d436e7`, `419e9ce`, `66c804f` (teammate's rewrite,
+    directed by the teammate; the commits are authored "Codex"). Phase E rewrites `README.md` again
+    and must append its commit to this entry.
+  - `tests/integration/test_polish_reproduction.py`: edited by the commit that records this decision
+    (the inventory test described above).
+
+**D-099 · 2026-11-27 · [auto] Study 2 seal inputs on a fresh clone.** On a clean clone four tests of
+`tests/study2/test_seal.py` failed. Two causes:
+(1) the primary completion receipt `results/study2/primary_complete.json` was git-ignored; it is
+byte-identical to the tracked copy in `results/study2/releases/A1a-D067/`, so the ignore line was
+removed and the file is tracked (`tests/study2/test_seal_fresh_clone.py` asserts both facts). It is the
+documented addition of D-098.
+(2) the line-ending hash in `docs/study2/freeze.json`; resolved by D-100.
+
+**D-100 · 2026-11-27 · [human] One hash amended in `docs/study2/freeze.json` (line endings only).**
+`freeze.json` stored the hash of `data/snapshot/manifest.json` taken on a CRLF working copy, while
+`.gitattributes` stores and checks out LF, so `freeze_proof` raised "frozen data manifest differs" on
+every fresh clone (four seal tests). Code cannot fix this: `freeze.json` lists `src/aatc/study2/seal.py`
+and `pyproject.toml` among its 72 frozen sources, and `.gitattributes` must not change. The human chose
+to amend the one value. Same content, only line endings differ; proof, reproducible with
+`python -c "import hashlib,subprocess; b=subprocess.check_output(['git','show','253abc42725272fadc086d101b6cce03947b9515:data/snapshot/manifest.json']); print(hashlib.sha256(b).hexdigest()); print(hashlib.sha256(b.replace(b'\n', b'\r\n')).hexdigest())"`
+(run in the repository; `253abc4` is the freeze commit):
+- LF blob stored in git: `a33f6b9a20eb764dc9eafe281177819b87132be0382fc5e0de767a0dee745ebc` (new value);
+- the same blob converted to CRLF: `8dbb8a67aa5a720f266b6457368d6204d77eb0c2ce4fad5242602bdbfbb2ea74`
+  (old value, exactly the hash that was stored).
+`tests/study2/test_freeze_amendment_d100.py` asserts both facts, that the blob at HEAD equals the blob at
+the freeze commit, and that the current `freeze.json` equals the file at `v2.0` (`c8a569b`, sha256
+`1a54b0dfb4b99232b5bc6ee360c33a42cf18f8fc0169705f8908cf5f801fbd11`) with exactly that one string replaced.
+The amended file has sha256 `501b08eb024adf115ecbb3615d38f97b66251e6cdcba72b9bcc097cb25e6951b`.
+Side effect, accepted: five released provenance inventories quote the sha256 of the ORIGINAL `freeze.json`
+(`docs/study2/artifacts-D066.json`, `docs/study2/evidence/a1a-D067-diagnostics.json`,
+`results/study2/evaluation/integrity.json`, `results/study2/releases/A1a-D067/archive/D067-diagnostics.json`,
+`results/study2/releases/A1a-D067/raw-inventory.json`). They are historical records of the file the A1a run
+used and are NOT edited; no test reads them (only `scripts/study2_eval/integrity.py` and
+`scripts/study2_release_a1a.py` do). Re-running `integrity.py` would report that one input differs, and that
+is expected. The original stays available as `git show v2.0:docs/study2/freeze.json`. No gate, threshold,
+seal rule, result or other frozen hash changed. `data/snapshot/manifest.json` was re-saved as LF on the
+author's machine (`git ls-files --eol` now shows `w/lf`). Open item: Codex review of this amendment and of
+the D-098 guard changes, required before the Study 5 protocol freeze (HANDOVER.md).

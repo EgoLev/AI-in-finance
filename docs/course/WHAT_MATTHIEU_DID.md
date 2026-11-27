@@ -185,8 +185,12 @@ What the numbers show:
 - At the restored checkpoint the training loss is much lower than the validation loss (original
   Transformer, seed 0: -60 bp against -18 bp).
 
+**Wording we use (decision of 2026-11-27, for this note and the presentation):** moderate within-run
+overfitting, controlled by early stopping and dropout; the drop in Sharpe from validation to test is
+shared by all benchmarks and is a property of the period, not of one model.
+
 **How much weight this evidence can carry.** The teammate writes "overfitting appears within these
-runs", which is accurate. Three cautions apply:
+runs", which is accurate and fits that wording. Three cautions apply:
 
 1. The training weeks (2006-2010) and the validation weeks (2011-2012) are different periods, so a
    gap between the two curves mixes overfitting with a change in the market.
@@ -245,7 +249,9 @@ sleeve numbers do not use the validation split, so they would not be expected to
 test numbers in 4A, and indirectly the candidates in B-D. The v2.0 evidence is not affected by this
 branch.
 
-**Inherited and new failures.** Run on Windows, with full history, `uv run pytest -m "not slow"`:
+**Inherited and new failures.** Run on Windows, with full history, `uv run pytest -m "not slow"`
+(state at the start of phase B; the three failures were repaired in phase B, see D-098 and D-099 in
+`docs/course/DECISIONS.md`):
 
 | Test | `main` (906d274) | This branch | Class |
 |---|---|---|---|

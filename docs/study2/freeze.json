@@ -3,7 +3,7 @@
   "commit": "253abc42725272fadc086d101b6cce03947b9515",
   "config_sha256": "1835e20790116a92967208a4a3d3c247ad72fd5572c77aeba0c12424e7699d98",
   "data_manifest_sha256": {
-    "data/snapshot/manifest.json": "8dbb8a67aa5a720f266b6457368d6204d77eb0c2ce4fad5242602bdbfbb2ea74",
+    "data/snapshot/manifest.json": "a33f6b9a20eb764dc9eafe281177819b87132be0382fc5e0de767a0dee745ebc",
     "data/study2/breadth/manifest.json": "944258a985875a6498f166ff88af7d12f922f3b626ab56b0ae6e99cfbe537be3",
     "data/study2/french/manifest.json": "cb64fca15331f2da77b4256048e73cf662f17afc1a7e40cc4e2d08824e7ef98d",
     "data/study2/french10/manifest.json": "42737fd31e8755f55316f5513e749e3a1aadb75b3c34fd8782644220bed06b0a",

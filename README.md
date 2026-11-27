@@ -22,6 +22,10 @@ uv run --locked python scripts/check_course_share.py
 uv run --locked python -m pytest -m "not slow" -q --no-cov tests/unit tests/leakage tests/property tests/integration/test_final_claims.py course/regularisation
 ```
 
+The course tests are not collected by the default `uv run pytest -m "not slow"` (the frozen
+`pyproject.toml` keeps `testpaths = ["tests"]`); run them with
+`uv run pytest course/regularisation`.
+
 The verifier fits no models and writes no research artifacts. It checks the
 snapshot and protocol hashes, replays stored allocations and confirms the
 evaluation dates and portfolio metrics. If the packages have already been

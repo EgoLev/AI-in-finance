@@ -19,6 +19,38 @@ failures also fail on `main` (release README hash lock; v1.1 no-diff test sees `
 fails only on a fresh checkout (git-ignored `primary_complete.json`; CRLF hash of the data manifest) - fix in phase B.
 Course tests (`course/regularisation`, 13) pass but are not collected by default.
 
+**OPEN ITEM (human requirement): Codex review is REQUIRED, at the latest before the Study 5 protocol freeze,
+for (a) the guard-test changes of D-098 (`tests/study2/test_feasibility_and_preservation.py`,
+`tests/integration/test_polish_reproduction.py`) and (b) the `docs/study2/freeze.json` amendment of D-100
+(`tests/study2/test_freeze_amendment_d100.py`). Codex was unavailable (Luna daily limit; quota check shows no
+5h increase). Review adversarially: can a new file or a changed v1.1 file slip through? Does the D-100 proof
+really pin the original? Until reviewed, mark Study 5 freeze as blocked.**
+
+**Phase B state (2026-11-27): DONE after the human's answers (decisions D-098..D-100 in `docs/course/DECISIONS.md`).**
+Human answers applied: guard tightened (no new files in Study 1/2 evidence dirs; new-file test added); seal fix =
+option 1 (D-100: one hash in `freeze.json`, `data/snapshot/manifest.json` re-saved as LF); course tests stay outside
+`testpaths` and are documented in README/START_HERE. The older text below describes the state before these answers.
+- Done and merged: ruff/format clean for the whole repo (`style:` commit `4415331`, merge `e15c743`; notebook
+  outputs identical, only code-cell sources changed); prune report `docs/maintenance/prune-report.md` (nothing
+  deleted: repo is 31 MB, every large file is locked/used/cited; 3 "keep" items listed for the human).
+  Fast suite 376 passed, mypy and ruff green, course tests 13 passed (on this machine).
+- UNCOMMITTED, waiting for the human to see the diff (guard tests): `tests/study2/test_feasibility_and_preservation.py`,
+  `tests/integration/test_polish_reproduction.py` (compare against `git show v1.1:<path>`, allow-list + decision D-098),
+  `docs/course/DECISIONS.md` (D-098, D-099), `tests/study2/test_seal_fresh_clone.py`, `results/study2/.gitignore`,
+  note updates in `WHAT_MATTHIEU_DID.md`. The receipt `results/study2/primary_complete.json` was committed together
+  with the prune report by mistake (identical to the release copy, harmless).
+- OPEN, needs a human decision (D-099 part 2): a fresh clone fails 4 tests of `tests/study2/test_seal.py`
+  ("frozen data manifest differs"): `freeze.json` holds the CRLF hash of `data/snapshot/manifest.json`
+  (8dbb8a67...), git stores/checks out LF (a33f6b9a...). `src/aatc/study2/seal.py` and `pyproject.toml` are among
+  the 72 frozen sources in `freeze.json`, so they must NOT be edited (an edit makes the freeze proof fail; tried
+  and reverted). `.gitattributes` must not change either.
+- Constraint for later phases: do not edit frozen sources (`freeze.json` list: `pyproject.toml`, `src/aatc/cli.py`,
+  `src/aatc/__init__.py`, ...). Study 5 code goes into new modules; course tests are run with
+  `uv run pytest course/regularisation`, not via `testpaths`.
+- Leftovers: empty folder `.wt/b-ruff` (in use by a process, git-excluded); worktree `.wt/main-check` to remove at the end.
+- Codex: gpt-6-luna hit its daily limit (task did nothing); the `implementer` agent cannot create its isolation
+  worktree here; ruff cleanup was done by Claude directly. Codex review of the guard changes is pending the quota.
+
 **Pitfalls.** The push guard allows only the exact `push.py` command, alone; do not mention it in other commands.
 Upstream of `egor/continue` was unset on purpose (it pointed to Matthieu's branch). `.wt/` is in `.git/info/exclude`;
 the worktree `.wt/main-check` (detached at 906d274) is used for comparisons and is removed at the end of phase B.
