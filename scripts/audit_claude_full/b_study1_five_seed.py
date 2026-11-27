@@ -54,7 +54,9 @@ for m in ("linear", "mlp", "transformer", "linear_flat"):
         net = simulate(p, R)
         res[tag] = stats(net)
     # check ens10 reproduces committed weekly return exactly
-    chk = np.abs(simulate(np.einsum("ts,tsa->ta", ens10, Q), R) - wk[f"{m}_ensemble"].to_numpy()).max()
+    chk = np.abs(
+        simulate(np.einsum("ts,tsa->ta", ens10, Q), R) - wk[f"{m}_ensemble"].to_numpy()
+    ).max()
     res["ens10_vs_committed_maxdiff"] = float(chk)
     out[m] = res
     print(m, res, flush=True)
@@ -62,4 +64,6 @@ for m in ("linear", "mlp", "transformer", "linear_flat"):
 st = stats(wk["static_optimal"].to_numpy())
 out["static_optimal"] = st
 out["ew"] = stats(wk["ew"].to_numpy())
-(ROOT / "scripts/audit_claude_full/out_b_study1_five_seed.json").write_text(json.dumps(out, indent=1))
+(ROOT / "scripts/audit_claude_full/out_b_study1_five_seed.json").write_text(
+    json.dumps(out, indent=1)
+)

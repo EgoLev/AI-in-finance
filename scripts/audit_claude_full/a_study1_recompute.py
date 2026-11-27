@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import json
 import math
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -75,18 +74,27 @@ dec_all = []
 for _, g in wk[dow <= 4].groupby(wk[dow <= 4], sort=True):
     dec_all.append(g.index[-1])
 dec_all = pd.DatetimeIndex(dec_all)
-exec_all = pd.DatetimeIndex([cal[cal.searchsorted(d, side="right")] if cal.searchsorted(d, side="right") < len(cal) else pd.NaT for d in dec_all])
+exec_all = pd.DatetimeIndex(
+    [
+        cal[cal.searchsorted(d, side="right")]
+        if cal.searchsorted(d, side="right") < len(cal)
+        else pd.NaT
+        for d in dec_all
+    ]
+)
 exit_all = exec_all[1:].append(pd.DatetimeIndex([pd.NaT]))
 
 sd = npz(RUN / "stitched/data.npz")
 dec_s = pd.DatetimeIndex(sd["decision"])
 exe_s = pd.DatetimeIndex(sd["execution"])
 exi_s = pd.DatetimeIndex(sd["exit"])
-m = pd.DataFrame({"decision": dec_all, "execution": exec_all, "exit": exit_all}).set_index("decision")
+m = pd.DataFrame({"decision": dec_all, "execution": exec_all, "exit": exit_all}).set_index(
+    "decision"
+)
 mm = m.loc[dec_s]
 out["schedule_exec_match"] = bool((mm["execution"].values == exe_s.values).all())
 out["schedule_exit_match"] = bool((mm["exit"].values == exi_s.values).all())
-out["n_oos_periods"] = int(len(dec_s))
+out["n_oos_periods"] = len(dec_s)
 out["first_exec"] = str(exe_s[0].date())
 out["last_exit"] = str(exi_s[-1].date())
 out["decision_weekdays"] = sorted(set(dec_s.dayofweek.tolist()))
@@ -95,16 +103,17 @@ out["n_decisions_not_friday"] = int((dec_s.dayofweek != 4).sum())
 out["stitched_contiguous"] = bool((exi_s[:-1] == exe_s[1:]).all())
 # any evaluable decision skipped inside the OOS stretch?
 inside = m.loc[(m.index >= dec_s[0]) & (m.index <= dec_s[-1])]
-out["decisions_in_oos_stretch_vs_used"] = [int(len(inside)), int(len(dec_s))]
+out["decisions_in_oos_stretch_vs_used"] = [len(inside), len(dec_s)]
 
 # open-to-open R
 cumdiv = div.cumsum()
 R = np.zeros((len(dec_s), 4))
-for i, (e, x) in enumerate(zip(exe_s, exi_s)):
+for i, (e, x) in enumerate(zip(exe_s, exi_s, strict=False)):
     for j, t in enumerate(ASSETS):
         d = cumdiv[t].loc[x] - cumdiv[t].loc[e]
         R[i, j] = (opn[t].loc[x] + d) / opn[t].loc[e] - 1
 out["R_max_abs_diff_vs_saved"] = float(np.abs(R - sd["R"]).max())
+
 
 # ---------------------------------------------------------------- sleeves (independent)
 def sleeves(i: int) -> np.ndarray:
@@ -142,18 +151,20 @@ Qm = np.stack([sleeves(cal.get_loc(d)) for d in dec_s])
 out["Q_max_abs_diff_vs_saved"] = float(np.abs(Qm - sd["Q"]).max())
 out["sleeve_A_eq_B_share"] = float((np.abs(Qm[:, 0] - Qm[:, 1]).max(1) < 1e-12).mean())
 
+
 # ---------------------------------------------------------------- accounting
 def account(p: np.ndarray, R: np.ndarray, kappa: float):
     T = len(p)
     net = np.zeros(T)
     turn = np.zeros(T)
     prev = None
+    Rprev = None
     for t in range(T):
         if t == 0:
             pre = p[0]
         else:
-            g = prev @ Rprev  # noqa: F821
-            pre = prev * (1 + Rprev) / (1 + g)  # noqa: F821
+            g = prev @ Rprev
+            pre = prev * (1 + Rprev) / (1 + g)
         turn[t] = 0.0 if t == 0 else np.abs(p[t] - pre).sum()
         gross = p[t] @ R[t]
         net[t] = (1 - kappa * turn[t]) * (1 + gross) - 1
@@ -193,7 +204,7 @@ for model in ("linear", "mlp", "transformer", "linear_flat"):
 out["ensemble_is_mean_of_10_seeds_maxdiff"] = mx
 # static allocation constant within fold, equal to anchor.json
 mxd = 0.0
-for y, f in zip(range(2013, 2027), folds):
+for y, f in zip(range(2013, 2027), folds, strict=False):
     anc = np.array(json.loads((RUN / f"folds/{y}/anchor.json").read_text())["allocation"])
     mxd = max(mxd, float(np.abs(f["static_optimal"] - anc).max()))
 out["static_equals_anchor_maxdiff"] = mxd
@@ -218,14 +229,40 @@ def metrics(r: np.ndarray) -> dict[str, float]:
     }
 
 
-ret = {n: npz(RUN / f"stitched/returns/{n}.npz")["net_returns"] for n in alloc.keys() | {"spy", "60_40", "sleeve_A", "sleeve_B", "sleeve_C", "risk_matched"}}
+ret = {
+    n: npz(RUN / f"stitched/returns/{n}.npz")["net_returns"]
+    for n in alloc.keys() | {"spy", "60_40", "sleeve_A", "sleeve_B", "sleeve_C", "risk_matched"}
+}
 lad = pd.read_csv(ROOT / "results/final/ladder.csv").set_index("policy")
 cmp = {}
-for n in ("ew", "static_optimal", "linear_ensemble", "mlp_ensemble", "transformer_ensemble", "linear_flat_ensemble", "spy", "60_40", "sleeve_A", "sleeve_B", "sleeve_C", "risk_matched"):
+for n in (
+    "ew",
+    "static_optimal",
+    "linear_ensemble",
+    "mlp_ensemble",
+    "transformer_ensemble",
+    "linear_flat_ensemble",
+    "spy",
+    "60_40",
+    "sleeve_A",
+    "sleeve_B",
+    "sleeve_C",
+    "risk_matched",
+):
     mt = metrics(ret[n])
-    cmp[n] = {k: float(abs(mt[k] - lad.loc[n, kk])) for k, kk in (("sharpe", "sharpe"), ("ceq", "ceq"), ("cagr", "cagr"), ("vol", "volatility"), ("mdd", "max_drawdown"))}
+    cmp[n] = {
+        k: float(abs(mt[k] - lad.loc[n, kk]))
+        for k, kk in (
+            ("sharpe", "sharpe"),
+            ("ceq", "ceq"),
+            ("cagr", "cagr"),
+            ("vol", "volatility"),
+            ("mdd", "max_drawdown"),
+        )
+    }
     cmp[n]["_values"] = {k: round(v, 6) for k, v in mt.items()}
 out["metrics_vs_ladder_abs_diff"] = cmp
+
 
 # ---------------------------------------------------------------- bootstrap
 def stat(r: np.ndarray, rf_: np.ndarray) -> np.ndarray:  # last axis
@@ -246,7 +283,7 @@ def sb_idx_code_style(T, draws, mb, seed):
 
 
 def sb_idx_pr(T, draws, mb, seed):
-    """Textbook Politis-Romano: geometric block lengths with mean mb, circular, built block by block."""
+    """Textbook Politis-Romano: geometric block lengths (mean mb), circular, built block-wise."""
     rng = np.random.default_rng(seed)
     idx = np.empty((draws, T), dtype=np.int64)
     for b in range(draws):
@@ -272,20 +309,26 @@ pt = stat(a_, rf) - stat(b_, rf)
 out["primary_point"] = pt.tolist()
 c_code = ci(a_, b_, sb_idx_code_style(T, 5000, 8, 12345))
 prim = json.loads((ROOT / "results/final/primary.json").read_text())
-sh = [r for r in prim["primary_cis"] if r["block"] == 8 and r["metric"] == "delta_sharpe"][0]
-ce = [r for r in prim["primary_cis"] if r["block"] == 8 and r["metric"] == "delta_ceq"][0]
-out["bootstrap_code_style_seed12345"] = {"mine": c_code.T.tolist(), "published": [[sh["lower"], sh["upper"]], [ce["lower"], ce["upper"]]]}
+sh = next(r for r in prim["primary_cis"] if r["block"] == 8 and r["metric"] == "delta_sharpe")
+ce = next(r for r in prim["primary_cis"] if r["block"] == 8 and r["metric"] == "delta_ceq")
+out["bootstrap_code_style_seed12345"] = {
+    "mine": c_code.T.tolist(),
+    "published": [[sh["lower"], sh["upper"]], [ce["lower"], ce["upper"]]],
+}
 c_pr = ci(a_, b_, sb_idx_pr(T, 5000, 8, 777))
 c_pr2 = ci(a_, b_, sb_idx_pr(T, 20000, 8, 778))
 out["bootstrap_textbook_PR_seed777_5000"] = c_pr.T.tolist()
 out["bootstrap_textbook_PR_seed778_20000"] = c_pr2.T.tolist()
 # block-length stats of the code-style generator
 idc = sb_idx_code_style(T, 2000, 8, 5)
-brk = ((idc[:, 1:] != (idc[:, :-1] + 1) % T)).mean()
+brk = (idc[:, 1:] != (idc[:, :-1] + 1) % T).mean()
 out["code_style_effective_restart_rate"] = float(brk)  # expect ~ (1/8)*(1-1/T) ~ 0.125
 
-# ---------------------------------------------------------------- placebo (independent, different seed)
-anchors = [np.array(json.loads((RUN / f"folds/{y}/anchor.json").read_text())["allocation"]) for y in range(2013, 2027)]
+# ------------------------------------------------ placebo (independent, different seed)
+anchors = [
+    np.array(json.loads((RUN / f"folds/{y}/anchor.json").read_text())["allocation"])
+    for y in range(2013, 2027)
+]
 tests = [npz(RUN / f"folds/{y}/test.npz") for y in range(2013, 2027)]
 
 
@@ -304,7 +347,7 @@ def placebo(n, seed):
     phi, sd_ = 0.9, 0.5
     sig = sd_ * math.sqrt(1 - phi**2)
     parts = []
-    for a, te in zip(anchors, tests):
+    for a, te in zip(anchors, tests, strict=False):
         Tn = len(te["Q"])
         u = np.empty((n, Tn, 3))
         u[:, 0] = rng.normal(0, sd_, (n, 3))
@@ -332,4 +375,6 @@ out["placebo_published_null_mean_sd"] = [pub.mean().tolist(), pub.std().tolist()
 out["placebo_mine_null_mean_sd"] = [null.mean(0).tolist(), null.std(0, ddof=1).tolist()]
 
 print(json.dumps(out, indent=1, default=str))
-(ROOT / "scripts/audit_claude_full/out_a_study1.json").write_text(json.dumps(out, indent=1, default=str))
+(ROOT / "scripts/audit_claude_full/out_a_study1.json").write_text(
+    json.dumps(out, indent=1, default=str)
+)
