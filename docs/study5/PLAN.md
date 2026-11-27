@@ -44,9 +44,10 @@ independent tasks can be written in parallel and merged. Everything lives in NEW
   `forecaster_inputs(panel, rows, stats) -> Tensor[len(rows), N, 15]`; `mask(panel, rows) -> Tensor[len(rows), N] bool`.
 
 `simulator.py`
-- `simulate(p: Tensor[T,N], R: Tensor[T,N], kappa: float, smooth_eps: float | None = None) -> SimResult` with the formulas of
-  `src/aatc/portfolio/simulator.py` but any N and exact zero weights allowed for inactive assets (`SimResult` has net_returns,
-  gross_returns, turnover, costs, pre_trade_weights, wealth). Independent reference: `tests/reference/loop_simulator.py`.
+- `get_simulator(n_assets) -> Callable`: the ORIGINAL `aatc.portfolio.simulator.simulate` rebound to `n_assets` through
+  `aatc.study2.accounting.engine(n_assets, 1)[1]` (R6; no copy of the formulas). Signature of the bound function:
+  `simulate(p[T,N], R[T,N], kappa, smooth_eps=None) -> SimResult` (net_returns, gross_returns, turnover, costs,
+  pre_trade_weights, wealth); zero weights allowed for inactive assets, R must be finite. Test against `tests/reference/loop_simulator.py`.
 
 `losses.py`
 - `mean_variance(net, lam) `, `neg_sharpe(net, rf, eps)`, `turnover_penalised(net, turnover, lam, gamma)`, `qlike(rv, h, floor)`,
@@ -90,7 +91,7 @@ independent tasks can be written in parallel and merged. Everything lives in NEW
 
 ## Work packages (parallel where possible)
 1. T0 data and config (Astra, high): `config.py`, `panel.py`, `folds.py` + leakage/lag/compounding/embargo tests.
-2. T1 simulator and losses and inference (Terra, medium): array-only, tested against the loop reference and by hand.
+2. T1 simulator wrapper, losses and inference (Terra, medium): array-only, tested against the loop reference and by hand.
 3. T2 HAR and EWMA (Terra, medium): array-only.
 4. T3 launcher and runner framework (Terra, medium): generic units, status, stop, resume, supervisor, ps1, tests with synthetic units.
 5. After T1 merges: T4 models and trainer (Astra or Terra high); after T0, T2, T4: T5 unit wiring and tuning, T6 evaluation, T7 controls.

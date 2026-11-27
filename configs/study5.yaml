@@ -20,9 +20,10 @@ calendar:
   annualization: 52
 
 panel:
-  # An industry is active in a week only if its last `valid_lookback_days` daily returns and the
-  # holding-period returns are all valid (not NaN). Inactive industries get weight 0 and are not
-  # part of 1/N or of the pooled network for that week.
+  # An industry is active at decision D_w only if its last `valid_lookback_days` daily returns up to and
+  # including D_w are valid (not NaN); nothing after D_w is used. A missing return inside the holding window is
+  # set to 0, counted, and is a hard stop in the test. Inactive industries get weight 0 and are not part of 1/N
+  # or of the pooled network for that week.
   valid_lookback_days: 252
   min_active_assets: 20
 
@@ -78,9 +79,16 @@ training:
   tuning_seeds: [0, 1, 2]
   ensemble_seeds: [0, 1, 2, 3, 4]
   # Freeze B fills these from the pre-1990 tuning (mean validation loss over tuning_seeds).
+  # Ties: fewer epochs, then smaller lr, then smaller weight decay. Best checkpoint 800 is frozen as 800.
   tuned:
-    allocator: { lr: null, weight_decay: null, epochs: null }
-    forecaster: { lr: null, weight_decay: null, epochs: null }
+    A1: { lr: null, weight_decay: null, epochs: null }
+    F1: { lr: null, weight_decay: null, epochs: null }
+    M1: { lr: null, weight_decay: null, epochs: null }
+    M2: { lr: null, weight_decay: null, epochs: null }
+    M3: { lr: null, weight_decay: null, epochs: null }
+    M4: { lr: null, weight_decay: null, epochs: null }
+    M5a: { lr: null, weight_decay: null, epochs: null }
+    M5b: { lr: null, weight_decay: null, epochs: null }
 
 forecaster:
   horizon_trading_days: 5
@@ -93,7 +101,8 @@ inference:
   alpha: 0.05
   holm_family: [H1, H2, H3]
   holm_family_m: [M1, M2, M3, M4, M5a, M5b]
-  bootstrap: { mean_block: 8, draws: 5000, seed: 12345 }
+  bootstrap: { mean_block: 8, draws: 5000, seed: 12345 } # H3: within each year, seed + year
+  untestable_p: 1.0 # excluded model or hypothesis, and zero standard error in the DM test
   dm_lag: 4
 
 controls:
@@ -111,6 +120,11 @@ controls:
     vol_persistence: 0.95 # latent log-variance AR(1), weekly
     vol_innovation_sd: 0.25
     planted_variance_share: 0.15 # share of the variance of log variance driven by the hidden series
+    innovation_law: gaussian
+    planting: constant_daily_drift_over_holding_window
+    warmup_weeks: 260
+    days_per_week: 5
+    macro_driver_persistence: 0.9 # hidden series u, AR(1) weekly, enters the macro dfy slot with lag 0
   noise_allocator_max_mean_delta_ceq_se: 2.0
   noise_forecaster_max_rejections: 3
   positive_min_pass_fraction: 0.8

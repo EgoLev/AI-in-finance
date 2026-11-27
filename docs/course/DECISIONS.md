@@ -4,7 +4,7 @@ Numbering continues after D-095 (`docs/study45/DECISIONS.md`); D-096 and D-097 a
 (written in phase C, after D-100).
 `main`, tag `v2.0`, `origin/course/foundation` and `origin/Matt_1.0` stay untouched backups.
 
-**D-098 Â· 2026-11-27 Â· [human] Guard tests compare against the content at tag v1.1.** Two inherited
+**D-098 · 2026-11-27 · [human] Guard tests compare against the content at tag v1.1.** Two inherited
 failures came from guards that were stricter than their purpose: `test_release_export_inventory`
 (`tests/integration/test_polish_reproduction.py`) and
 `test_study1_protocol_results_sources_and_tests_have_no_diff`
@@ -32,7 +32,7 @@ failures came from guards that were stricter than their purpose: `test_release_e
   - `tests/integration/test_polish_reproduction.py`: edited by the commit that records this decision
     (the inventory test described above).
 
-**D-099 Â· 2026-11-27 Â· [auto] Study 2 seal inputs on a fresh clone.** On a clean clone four tests of
+**D-099 · 2026-11-27 · [auto] Study 2 seal inputs on a fresh clone.** On a clean clone four tests of
 `tests/study2/test_seal.py` failed. Two causes:
 (1) the primary completion receipt `results/study2/primary_complete.json` was git-ignored; it is
 byte-identical to the tracked copy in `results/study2/releases/A1a-D067/`, so the ignore line was
@@ -40,7 +40,7 @@ removed and the file is tracked (`tests/study2/test_seal_fresh_clone.py` asserts
 documented addition of D-098.
 (2) the line-ending hash in `docs/study2/freeze.json`; resolved by D-100.
 
-**D-100 Â· 2026-11-27 Â· [human] One hash amended in `docs/study2/freeze.json` (line endings only).**
+**D-100 · 2026-11-27 · [human] One hash amended in `docs/study2/freeze.json` (line endings only).**
 `freeze.json` stored the hash of `data/snapshot/manifest.json` taken on a CRLF working copy, while
 `.gitattributes` stores and checks out LF, so `freeze_proof` raised "frozen data manifest differs" on
 every fresh clone (four seal tests). Code cannot fix this: `freeze.json` lists `src/aatc/study2/seal.py`
@@ -66,7 +66,7 @@ seal rule, result or other frozen hash changed. `data/snapshot/manifest.json` wa
 author's machine (`git ls-files --eol` now shows `w/lf`). Open item: Codex review of this amendment and of
 the D-098 guard changes, required before the Study 5 protocol freeze (HANDOVER.md).
 
-**D-096 Â· 2026-11-27 Â· [human] The old Study 5 (deep hedging) is archived.** `docs/study5/PLAN.md`,
+**D-096 · 2026-11-27 · [human] The old Study 5 (deep hedging) is archived.** `docs/study5/PLAN.md`,
 `PROTOCOL.md`, `data-audit-spy-vix.md` and `docs/review/codex-study5.md` moved with `git mv` to
 `docs/archive/study5-deep-hedging/`; nothing was deleted and no content changed. `results/study5/estimation.json`,
 `scripts/study45_data/estimate_sim_params.py` and `tests/study2/test_s45_estimation.py` stay where they are
@@ -74,12 +74,12 @@ the D-098 guard changes, required before the Study 5 protocol freeze (HANDOVER.m
 protocol and `docs/FINAL.md` links to the archive. The name Study 5 now refers to the new pooled-industry study
 (`docs/study5/PROTOCOL.md`, `configs/study5.yaml`).
 
-**D-097 Â· 2026-11-27 Â· [human] Local runs are allowed again on the branch `egor/continue`.** D-095 (no compute,
+**D-097 · 2026-11-27 · [human] Local runs are allowed again on the branch `egor/continue`.** D-095 (no compute,
 project frozen for presentation) applies to `main` and tag `v2.0`, which stay the frozen snapshot. On this branch
 Study 5 may be implemented, tuned and run locally under its own protocol and the human-launch pattern of the
 launchers. `main`, `v2.0`, `origin/course/foundation` and `origin/Matt_1.0` are never modified.
 
-**D-101 Â· 2026-11-27 Â· [human] Study 5 pre-registered amendments.** Chosen by the human when approving the plan:
+**D-101 · 2026-11-27 · [human] Study 5 pre-registered amendments.** Chosen by the human when approving the plan:
 (A2) the macro series end in 2025-12, so the test ends 2025-12-31 and nothing is forward-filled beyond the
 publication lag; a FRED rebuild of `tms`/`dfy` is not used; (A3) unbalanced panel: an industry is active only after
 a full valid lookback, 1/N and the network use only active industries, and the active count per year is reported;
@@ -88,7 +88,7 @@ Friday close, trade at the Monday open) because the French data have no open pri
 means the actual number of available years in each fold for the log2 slope, and a positive slope is a reportable
 result (non-stationarity), not a failure. Details: `docs/study5/PROTOCOL.md` sections 3.2, 3.3, 4 and 9.3.
 
-**D-102 Â· 2026-11-27 Â· [human] Answers to the Study 5 protocol questions; family M added.** (O1) The runtime basis is
+**D-102 · 2026-11-27 · [human] Answers to the Study 5 protocol questions; family M added.** (O1) The runtime basis is
 wall time; epoch cap 800 with early stopping, read as: the epoch count is chosen by validation early stopping among
 the checkpoints up to 800 in the pre-1990 tuning and then frozen (the walk-forward fits do not stop on test data);
 serial CPU time above eight hours is accepted as long as the wall time of a run stays below eight hours, and a larger
@@ -103,3 +103,13 @@ that must pass the positive and noise controls (`docs/study5/PROTOCOL.md` sectio
 Working rule for the implementation: Codex writes the code (parallel worktrees for independent modules), Claude Code
 reviews every Codex task before merging, Claude writes the documents and Codex reviews them read-only; Codex is not
 skipped because of the quota line; if Codex hits a real limit the task pauses and the human is told.
+
+**D-103 · 2026-11-27 · [auto] Study 5 protocol draft 3 after Codex review round 1.** Findings applied (all in
+`docs/study5/PROTOCOL.md` and `configs/study5.yaml`): the active set uses data up to the decision close only (a missing
+holding return is set to 0, counted, hard stop S5-4 in the test); tuning and pre-test evaluation use only weeks whose holding
+window settled by 1989-12-31 and 1999-12-31; the learning-curve bootstrap resamples within each year so that the size
+pairing is kept, and H4 is defined on QLIKE against HAR of the same window; excluded models and zero-SE DM tests give
+`p = 1` inside their Holm family; Freeze B has slots for all eight tasks and a deterministic tie order; the synthetic
+control generator is fully specified; the original frozen simulator is reused through `aatc.study2.accounting.engine`
+instead of a copy (R6); family M fidelity, data-size and attribution claims are corrected. Open for round 2: the
+`STOP 3` meaning and the runtime labels are clarified, not changed.

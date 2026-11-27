@@ -1,4 +1,4 @@
-# Study 5 protocol: more data, a clearer target (DRAFT 2, not frozen)
+# Study 5 protocol: more data, a clearer target (DRAFT 3, not frozen)
 
 Status: draft for review. Nothing in this study has been trained or evaluated. Parameters live in
 `configs/study5.yaml` (key names are quoted as `section.key`). The decisions behind this design are
@@ -20,7 +20,8 @@ study changes exactly those two things and nothing else about the loss or the co
 
 1. **More data.** 49 US industry portfolios, daily, 1926-2026, instead of 4 ETFs from 2006. One
    network is shared by all industries (it scores one industry at a time from that industry's own
-   features), so each fit sees at least 49 x 3,700 asset-weeks instead of 350 weeks.
+   features), so the first test fold already has about 3,700 training weeks and about 170,000 active industry-weeks instead of
+   about 350 weeks (the industries share their weekly market outcomes, so the industry-weeks are not independent).
 2. **A less noisy target.** Next-week return variance is far more predictable than the next-week
    return. A volatility forecaster that starts as the standard HAR model and learns only a correction
    is a fair test of whether a network can add anything beyond a strong baseline.
@@ -31,8 +32,9 @@ not duplication. The source of family M is the work of **Matthieu** (`docs/cours
 `docs/plans/course-*.md`): the turnover penalty, the negative-Sharpe loss, regime conditioning, direct momentum
 prediction, and the size/dropout ablation. On the four ETFs none of them passed confirmation; the course also tested a
 10% volatility cap (nearly neutral for the portfolio) and a ridge volatility forecast (lower forecast error, no
-portfolio effect), which motivates the forecaster here. The questions are whether the data change alone matters,
-whether Matthieu's ideas matter with more data, and whether a network can improve a strong volatility baseline.
+portfolio effect), which motivates the forecaster here. The questions are whether this larger panel (which also changes the universe, the timing and the architecture,
+section 4) changes the answer, whether Matthieu's ideas matter with more data, and whether a network can improve a
+strong volatility baseline. A result cannot be attributed to the amount of data alone.
 
 ## 2. Hypotheses and decision rules
 
@@ -65,13 +67,17 @@ failure of the study.
 ### 2.1 Secondary family M (credit: Matthieu)
 
 Five variants of the frozen allocator A1, each with its own pre-registered hypothesis, from Matthieu's course work
-(definitions in section 6.1; strengths and formulas are his, written down before his ETF results). This family is
+(definitions in section 6.1; the turnover coefficient and the Sharpe-loss formula are his, written down before his ETF
+results; the regime, momentum mapping and size variants are adaptations to industries and are marked as such). This family is
 secondary: it does not change H1-H3, and it has its own Holm adjustment over its six tests (`inference.holm_family_m`).
 
 Common rules. Same data, splits, embargo, 5 seeds, ensemble, costs, controls and metrics as A1. Each variant is tuned once
 on data up to 1989 from the same grid as A1 (no other search; the epoch count is chosen by validation early stopping among
-the checkpoints up to 800 epochs). **Every variant must pass its positive and its noise control (section 10) or it is
-excluded** (excluded variants stay in the Holm family and are reported as excluded). Test statistic for each variant
+the checkpoints up to 800 epochs). Freeze B records one recipe per task (`training.tuned`: A1, F1 and the six variants).
+Ties in the validation loss are broken by fewer epochs, then the smaller learning rate, then the smaller weight decay.
+If the best checkpoint is 800, 800 is frozen and the boundary is reported. **Every variant must pass its positive and its noise control (section 10) or it is
+excluded** (excluded variants stay in the Holm family with `p = 1` and are reported as excluded; an excluded A1 makes
+H1, H3 and all six contrasts with A1 untestable, so their `p = 1`; an excluded F1 gives H2 `p = 1`). Test statistic for each variant
 `V`: `Delta_V = CEQ(V ensemble) - CEQ(A1 ensemble)` over all test weeks, net of costs; one-sided paired stationary bootstrap
 (section 9.6), `p = (1 + #{Delta_V* <= 0}) / (B + 1)`. Descriptive for every variant: `Delta` against 1/N, Sharpe,
 turnover, and the one-sided "worse" p `(1 + #{Delta_V* >= 0}) / (B + 1)` (not Holm-adjusted).
@@ -82,8 +88,8 @@ turnover, and the one-sided "worse" p `(1 + #{Delta_V* >= 0}) / (B + 1)` (not Ho
 | M2 | Training on the negative annualised Sharpe improves CEQ. | `Delta` Sharpe, `Delta` CEQ. | Rejected: Sharpe training helps with more data. Not rejected: no evidence. Higher Sharpe with lower CEQ: the loss changes the risk-return trade-off, not the quality. |
 | M3 | Conditioning on a discrete regime built from Goyal-Welch inputs improves CEQ. | CEQ by regime (4 states), share of weeks per state. | Rejected: discrete regimes add information over the continuous inputs of A1. Not rejected: the continuous macro inputs of A1 already carry it, or there is none. `Delta < 0`: the information loss of discretising hurts. |
 | M4 | Predicting each industry's direction directly (cross-sectional momentum) improves CEQ. | Out-of-sample Brier score, accuracy and AUC against the prevalence forecast. | Rejected: direct prediction beats allocating by the portfolio loss. Not rejected with AUC near 0.5: no predictable direction. Better AUC but no better CEQ: predictability exists but is not tradable after costs. |
-| M5a | A smaller network (hidden 8-8) with dropout improves CEQ. | Gap between training loss and validation loss at the chosen epoch. | Rejected: A1 overfits at 16-16. Not rejected: no evidence of overfitting at this size. `Delta < 0`: capacity is limiting. |
-| M5b | A larger network (hidden 32-32) with dropout improves CEQ. | Same gap. | Rejected: A1 underfits, more capacity helps with more data. Not rejected: no evidence that capacity is limiting. `Delta < 0`: larger networks overfit. M5a and M5b are read together as the capacity direction. |
+| M5a | A smaller network (hidden 8-8) with dropout improves CEQ. | Gap between training loss and validation loss at the chosen epoch. | Rejected: a smaller regularised network does better, which suggests A1 overfits (width and dropout change together, so the cause is not separated). Not rejected: no evidence of overfitting at this size. `Delta < 0`: capacity is limiting. |
+| M5b | A larger network (hidden 32-32) with dropout improves CEQ. | Same gap. | Rejected: more capacity with dropout helps with more data (width and dropout change together). Not rejected: no evidence that capacity is limiting. `Delta < 0`: larger networks overfit. M5a and M5b are read together as the capacity direction. |
 
 Family M never changes the reading of H1-H3 and is never used to choose a model for the primary results.
 
@@ -125,7 +131,7 @@ month `M - k_v` or earlier (`macro.publication_lag_months`: `tms` 1, `dfy` 1, `d
 The Goyal-Welch file ends in 2025-12, so lag-1 variables are available for decisions through 2026-01.
 
 - **Pre-registered rule: the test ends at 2025-12-31** (`split.test.last_year`). No value is
-  forward-filled or imputed beyond its lag. French data after 2025 are not used in the primary study.
+  forward-filled or imputed beyond its lag. No decision after 2025-12-31 is made; the holding window of the last decision may settle in January 2026 (section 4).
 - The FRED rebuild of `tms`/`dfy` was considered (the series are in the repository) and rejected for
   the primary study: it would splice two sources for at most one year. It is not run.
 - The macro series are final revised values, not real-time vintages. The publication lag only
@@ -135,7 +141,7 @@ The Goyal-Welch file ends in 2025-12, so lag-1 variables are available for decis
 
 | Data | Earlier use |
 |---|---|
-| 49 industries, daily, 1926-2026 | Study 2: format, unit and missing-code checks. Study 4 stage 1: counts, missing codes and a monthly-versus-compounded-daily comparison over the whole file. This session: valid counts per year and first valid dates. No means, Sharpe ratios or models. |
+| 49 industries, daily, 1926-2026 | Study 2: format, unit and missing-code checks. Study 4 stage 1: counts, missing codes and a monthly-versus-compounded-daily comparison over the whole file. This session: valid counts per year and first valid dates. No mean returns, Sharpe ratios or models; the monthly-versus-compounded-daily comparison compared return levels of the same series, not performance. |
 | 10 industries + market, daily, to 2025 | Study 2 forecaster: training inputs of the annual cold fits (scored on the ETFs only). |
 | Goyal-Welch monthly | Study 4 acquisition and derivation; this session: first and last valid month. |
 | ETFs 2006-2026 | Studies 1 and 2 (v2.0 results) and all course experiments. |
@@ -228,10 +234,10 @@ last layer zero-initialised, so F1 equals HAR at initialisation (tested). Traine
 first squared return of the industry's valid history and used only after `panel.valid_lookback_days` days;
 the weekly forecast is `5 * s2_{D_w}`. Descriptive benchmark for the forecaster.
 
-Simulator. `src/aatc/portfolio/simulator.py` is frozen and fixed to four assets, so Study 5 has its own
-`aatc.study5.simulator` with the same formulas for any number of assets and a zero-weight mask. It is
-tested against the independent loop reference `tests/reference/loop_simulator.py` and a masked
-reference (R6 is kept: every Study 5 path, loss and evaluation uses this one simulator).
+Simulator (R6). Study 5 uses the original `aatc.portfolio.simulator.simulate`, rebound to 49 assets without changing
+it, through `aatc.study2.accounting.engine(49, 1)` (the mechanism Study 2 used for other asset counts). Inactive
+industries have weight exactly 0 and return 0 before the call. It is tested against the independent loop reference
+`tests/reference/loop_simulator.py` with random weights and masks. Every Study 5 path, loss and evaluation uses it.
 
 ### 6.1 Family M variants
 
@@ -281,11 +287,13 @@ not re-tuned per size (limitation).
   `split.embargo_trading_days` (252, the longest feature window) before `D`. This drops about one year
   before each block so that no input window overlaps the training period. It is applied to tuning,
   the pre-test and every test fold.
-- **Tuning (data up to 1989 only).** Inner training: first usable week to 1979. Validation: 1980-1989
-  with the embargo. Grid: `training.lr_grid` x `training.weight_decay_grid`, with checkpoints along each
+- **Tuning (data up to 1989 only).** Inner training: first usable week to 1979. Validation: decisions of 1980-1989
+  with the embargo, and **only weeks whose holding window settled by 1989-12-31** (a decision of late December 1989
+  settles in January 1990 and is dropped, so no 1990 outcome can influence a checkpoint choice). The same exit
+  cutoff applies to the pre-test evaluation (settled by 1999-12-31). Grid: `training.lr_grid` x `training.weight_decay_grid`, with checkpoints along each
   trajectory at `training.epochs_grid`, seeds `training.tuning_seeds`. Choice: smallest mean validation
   loss over seeds, separately for allocator and forecaster. Nothing else is searched. The result is
-  written to `training.tuned` (Freeze B).
+  written to `training.tuned` (Freeze B). Ties: section 2.1.
 - **Pre-test (1990-1999), report only.** Ten annual refits with the frozen recipe, the same procedure as the
   test (expanding window, embargo, five seeds, all tasks including family M), evaluated on 1990-1999. It selects and
   tunes nothing and is not part of any test. It must run without data errors and without a hard stop (section 11).
@@ -306,7 +314,8 @@ B0, B1, B2. All paths net of costs.
 QLIKE per industry-week with the floored realised weekly RV as proxy; weekly loss = mean over active
 industries. The Diebold-Mariano statistic is `t = mean(d) / SE` with `d_w = QLIKE_HAR - QLIKE_net` and a
 Newey-West (Bartlett) standard error with lag `inference.dm_lag`, taken from `aatc.study2.forecast_evaluation.dm_test`
-(`mean_loss_difference`, `HAC_SE`); its two-sided p is not used, the one-sided p is `Phi(-t)`. F1 starts as HAR, so
+(`mean_loss_difference`, `HAC_SE`); its two-sided p is not used, the one-sided p is `Phi(-t)`; if the standard error is zero (identical forecasts) there is no
+evidence and `p = 1`. F1 starts as HAR, so
 the normal approximation for nested models can be conservative; this is stated, not corrected. Report mean QLIKE for HAR, F1, EWMA, the DM statistic and one-sided p, and the OOS
 R-squared of log variance `1 - SSE(F1) / SSE(HAR)` with a bootstrap interval.
 
@@ -315,12 +324,15 @@ For each test year `Y` and each size in {5, 10, 20, 40 years, all}, train the al
 for H4, the forecaster) with the same recipe on the last `s * 52` allowed training weeks before the
 embargoed cut (`learning_curve.weeks_per_year`). "All" is
 the actual number of years available in fold `Y` (about 72 in 2000 to about 97 in 2025, after the embargo). Per year `Y` and size `s`
-compute `dL(Y, s) = L(M1_s, weeks of Y) - L(B0, weeks of Y)`. The year's slope is the OLS slope of
+compute `dL(Y, s) = L(A1_s, weeks of Y) - L(B0, weeks of Y)`. The year's slope is the OLS slope of
 `dL(Y, .)` on `log2(years_s)`, using the true number of years for "all" (allowed training weeks / 52). The statistic is the mean of
-the 26 yearly slopes. Bootstrap: draw the stationary indices of H1 (same seed), assign the resampled
-weeks to the original week positions (so each year keeps its week count), recompute all yearly slopes
-and their mean, 5,000 draws; H3 one-sided p = `(1 + #{slope* >= 0}) / (B + 1)` (section 9.6). The statistic is
-negative when more data helps. **A positive slope is reported as non-stationarity, not as a failure.**
+the 26 yearly slopes. Bootstrap: within each test year `Y` draw stationary indices over that year's weeks only
+(`stationary_indices` with the year's week count, seed `inference.bootstrap.seed + Y`); the same indices are used for
+every size and for B0, so the pairing across sizes and the year's own training-history lengths are preserved. Recompute
+all yearly slopes and their mean, 5,000 draws; H3 one-sided p = `(1 + #{slope* >= 0}) / (B + 1)` (section 9.6). The statistic is
+negative when more data helps. **A positive slope is reported as a finding (possible non-stationarity or a fixed recipe that overfits larger
+windows; the study does not diagnose which), not as a failure.** H4 uses the same slope statistic on
+`dQ(Y, s) = QLIKE(F1_s) - QLIKE(HAR_s)` with the HAR of the same window.
 
 ### 9.4 Reporting
 Full distributions per seed and per fold are saved. Never select a seed, fold, size or cost level
@@ -355,15 +367,21 @@ forecaster). The controls are smaller than the real study (20 industries, 20 tra
 limitation of their power, not a change of the pass rules. The generator and its effect sizes are fixed in
 `controls.generator`:
 
-- daily returns have constant volatility `daily_vol`, independent across days and industries (noise
-  allocator control);
-- planted allocator signal: the weekly holding return is `sqrt(1 - ic^2) * noise + ic * z * weekly_sd`,
-  with `ic = planted_ic` and `z` the standardised cross-sectional rank of the 21-day return feature at the
-  decision close, so the signal is learnable from the real feature set and uses no future data;
-- volatility: a persistent latent log variance (`vol_persistence`, `vol_innovation_sd`) that HAR describes
-  (noise forecaster control: the data are exactly HAR-like); the planted forecaster signal adds a hidden driver,
-  an AR(1) series supplied through the macro input slots, explaining `planted_variance_share` of the variance
-  of log variance.
+- calendar: `controls.generator.days_per_week` = 5, no holidays, decision on the last day of the week, execution on the
+  next day; the first `warmup_weeks` weeks are discarded; daily shocks are independent Gaussian
+  (`innovation_law`) across days and industries;
+- daily returns have constant volatility `daily_vol` (noise allocator control);
+- planted allocator signal: a constant daily drift over the holding window (`planting`) with weekly total
+  `ic * z * weekly_sd`, `ic = planted_ic`, and `z` the standardised cross-sectional rank of the 21-day return feature
+  at the decision close, so the signal is learnable from the real feature set and uses no future data;
+- volatility: a stationary latent weekly log variance per industry, AR(1) with `vol_persistence` and innovation
+  sd `vol_innovation_sd`; the noise forecaster control uses only this process (HAR is a good, not a proven exact,
+  forecaster for it, which is why the pass rule is an empirical rejection rate); the planted forecaster signal adds
+  a hidden series `u` (AR(1), `macro_driver_persistence`, known at the decision close and supplied in the `dfy`
+  macro slot with lag 0) that moves the log variance of the holding week, explaining `planted_variance_share` of the
+  variance of log variance;
+- label settlement at the synthetic split: training rows are those whose holding window settles before the first
+  test decision minus the embargo (section 8), the test weeks are the last `test_weeks`.
 
 Criteria:
 
@@ -392,7 +410,7 @@ S5-1 a control criterion of section 10 fails for both A1 and F1 (stop); for one 
 S5-2 a result is too good: the annualised `Delta Sharpe` over B0 above `too_good.delta_sharpe_vs_equal_weight`, or
 OOS R-squared above `too_good.r2_oos_log_variance_vs_har`. Stop and audit for look-ahead before any
 reporting. S5-3 a data hash differs from its manifest. S5-4 the number of active industries in a test
-week differs from 49. S5-5 the same acceptance check fails after three genuine fix attempts. Hard stop 6
+week differs from 49, or an active industry has a missing holding-window return in a test week. S5-5 the same acceptance check fails after three genuine fix attempts. Hard stop 6
 of `AGENTS.md` (eight-hour runtime) is not changed by this protocol; the estimate is in section 12.
 
 ## 12. Runtime and launcher
@@ -413,9 +431,10 @@ The basis for the eight-hour limit is wall time per run (human decision D-102).
 | **All runs** | | **35.0 h** | **6.3 h** | **5.3 h** |
 
 With the cap of 400 epochs the serial total is 19.2 h and the wall total 3.4 h (8 workers) or 2.9 h (11 workers). No run
-exceeds eight hours of wall time, nor does the sum of all runs. The wall times follow the project's worker rule
-(`aatc.execution.choose_workers`, RAM bound). The actual epochs are known only after tuning, so the table is replaced
-by a measurement (first-fold dry run) before STOP 3. If that measurement puts the wall time of any run above eight
+exceeds eight hours of wall time, nor does the sum of all runs. Assumptions: cost linear in training weeks; the controls scale with 20/49 of the assets; tuning always runs the 800-epoch
+trajectory (so the 400 row only reduces the other runs). The wall times follow the project's worker rule
+(`aatc.execution.choose_workers`, RAM bound; the code passes bytes, the config states MiB). The actual epochs are known only after tuning, so the table is replaced
+by a measurement (first-fold dry run) before the human handover (STOP 3: the exact start, stop, resume and status commands). If that measurement puts the wall time of any run above eight
 hours, it is reported to the human before launch.
 
 Runs, in order: `tuning`, `controls`, `forecaster`, `walkforward`, `learning_curve`. Launcher
@@ -452,7 +471,8 @@ byte for byte. GPU: not used; the pilot shows that CPU suffices.
   real-time vintages; the synthetic controls are smaller than the real panel.
 - Study 1 comparability is lost by the timing deviation (section 4).
 - Family M repeats Matthieu's ideas with the fixed A1 recipe and the grid of A1, not with his ETF settings (his
-  classifier learning rate and weight decay are outside the grid); M3 is an analogue, not his rule.
+  classifier used learning rate 0.01, inside the grid, and weight decay 0.01, outside it); M3, M4's normalised mapping and
+  M5 are adaptations, not his rule.
 - Six family M tests share the data of A1; their p-values are Holm-adjusted among themselves only.
 
 ## 15. Human decisions (D-102)
