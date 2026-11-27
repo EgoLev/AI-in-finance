@@ -19,6 +19,17 @@ failures also fail on `main` (release README hash lock; v1.1 no-diff test sees `
 fails only on a fresh checkout (git-ignored `primary_complete.json`; CRLF hash of the data manifest) - fix in phase B.
 Course tests (`course/regularisation`, 13) pass but are not collected by default.
 
+**Phase D state (2026-11-27, later): Freeze A done, implementation in progress.** Protocol FROZEN (`configs/study5.lock`, D-106; two Codex
+review rounds + three Claude checks, D-103..D-105; guard tests hardened in two Codex rounds, D-098..D-100). Human answers O1-O4 and family M
+applied (D-102). Merged into `egor/continue`: `src/aatc/study5/{simulator,losses,inference,har}.py` (+ tests), `scripts/study5_lock.py`.
+In worktrees (Codex): T0 config/panel/folds (Astra high), T4 models/trainer, T3 launcher (runner, cli, supervisor, ps1). NEXT: review and merge
+them, then T5 (unit wiring, tuning, forecaster/walk-forward units), T6 (evaluate), T7 (controls/synthetic), then tuning (<= 1989) -> Freeze B ->
+`controls` -> `pretest` -> dry run on the 1990 pre-test fold (NOT 2000, D-104) -> STOP 3 with the exact commands.
+Deviations from the human's instructions to flag at STOP 3: dry run on the pre-test fold 1990 instead of test year 2000 (R3, D-104);
+the pre-test is its own run (`pretest`) that must pass before any run with test folds.
+Codex pitfalls seen: a stale 'stop' line in this file stopped an implementer (fixed above); scripts must write UTF-8 explicitly
+(a script saved DECISIONS.md in the Windows code page; repaired in `fcb6db0`).
+
 **Phase C state (2026-11-27), waiting for the human at STOP 2.** New Study 5 designed, NOT frozen, nothing run:
 `docs/study5/PROTOCOL.md` (draft 1 after one independent Claude review: 6 major findings fixed) and
 `configs/study5.yaml` (`frozen: false`, `training.tuned` empty). Old deep-hedging Study 5 archived (D-096); local
