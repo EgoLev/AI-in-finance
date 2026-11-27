@@ -142,3 +142,11 @@ reproduce). The human ordered the freeze after the review rounds (two Codex roun
 now on only `training.tuned` may change, at Freeze B, after the tuning on data up to 1989. `tests/study5/test_s5_lock.py` checks
 the lock. Tuning code, controls and the dry run may be run (data up to 1989 and synthetic data only); no fold of 1990 or later is
 evaluated before `controls` and `pretest` have passed.
+
+**D-107 · 2026-11-27 · [human] Remaining Study 5 implementation by Sonnet sub-agents.** Codex reached its usage limit
+(reset 2026-11-28 02:23) while writing the data pipeline (T0, which had already written all its files and 20 passing tests; Claude
+reviewed and merged it). The human instructed: use Sonnet sub-agents to finish the Codex work. Work packages T5 (run wiring, tuning,
+prerequisites; plus the macro-file hash check and one missing-return test), T6 (evaluation) and T7 (synthetic data and controls) are
+written by Sonnet general-purpose agents in worktrees (the `implementer` agent cannot create its isolation worktree in this repository),
+reviewed by Claude, and must receive a Codex review after the reset, before the real runs. Merged so far and Codex-written: T1-T4,
+the guard hardening. Code written by Claude/Sonnet is disclosed in `docs/LLM_USE.md` (phase E).
