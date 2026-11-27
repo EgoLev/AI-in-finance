@@ -3,6 +3,7 @@
 import hashlib
 import importlib.util
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -41,28 +42,95 @@ def test_archived_fresh_clone_completed_offline_and_was_removed():
     assert not Path(".repro_check").exists()
 
 
-# D-098: files of the v1.1 inventory that may differ from their v1.1 hash, with the decision that
-# names the file and lists the commits that changed it (docs/course/DECISIONS.md). The lock
-# hashes themselves are never edited; they must keep matching the content at tag v1.1.
-DOCUMENTED_AFTER_V1_1 = {"README.md": "D-098"}
+DECISIONS = "docs/course/DECISIONS.md"
+INVENTORY = "docs/release_v1_1.json"
+type Pin = tuple[str, str, str]  # decision, canonical decision file, approved blob
+type Entry = tuple[str, str]  # mode, object id
+
+# A later edit needs a new decision entry and a new approved blob.
+DOCUMENTED_AFTER_V1_1: dict[str, Pin] = {
+    "README.md": ("D-098", DECISIONS, "1521d187d199e02dbfa5d9524ecb93a8db4348d0"),
+}
 
 
-def _decision_paragraph(decision: str) -> str:
-    for path in Path("docs").rglob("DECISIONS.md"):
-        text = path.read_text("utf-8")
-        start = text.find(f"**{decision} ")
-        if start != -1:
-            end = text.find("\n\n**D-", start)
-            return text[start : end if end != -1 else None]
-    raise AssertionError(f"{decision} is not recorded in any DECISIONS.md")
+def git(repo: Path, *args: str) -> bytes:
+    return subprocess.check_output(["git", *args], cwd=repo)
+
+
+def git_records(repo: Path, *args: str) -> list[str]:
+    raw = git(repo, *args)
+    if not raw:
+        return []
+    assert raw.endswith(b"\0")
+    return raw[:-1].decode("utf-8", errors="surrogateescape").split("\0")
+
+
+def tree_entries(repo: Path, revision: str, paths: tuple[str, ...]) -> dict[str, Entry]:
+    entries = {}
+    for record in git_records(repo, "ls-tree", "-r", "-z", revision, "--", *paths):
+        metadata, name = record.split("\t", 1)
+        mode, _, oid = metadata.split(" ", 2)
+        entries[name] = (mode, oid)
+    return entries
+
+
+def index_entries(repo: Path, paths: tuple[str, ...]) -> dict[str, Entry]:
+    entries = {}
+    for record in git_records(repo, "ls-files", "-s", "-z", "--", *paths):
+        metadata, name = record.split("\t", 1)
+        mode, oid, stage = metadata.split(" ", 2)
+        # A conflicted path has no stage-zero entry and cannot match any release entry.
+        entries[name] = (mode, oid) if stage == "0" else (mode, "unmerged")
+    return entries
+
+
+def assert_documented_blob(repo: Path, name: str, pin: Pin) -> None:
+    decision, decision_file, oid = pin
+    text = (repo / decision_file).read_text("utf-8")
+    sections = re.split(r"(?=^\*\*D-\d+ )", text, flags=re.MULTILINE)
+    matches = [section for section in sections if section.startswith(f"**{decision} ")]
+    assert len(matches) == 1, f"expected one {decision} heading in {decision_file}"
+    assert f"`{name}`" in matches[0], f"{decision} does not name {name}"
+    assert (repo / name).is_file() and not (repo / name).is_symlink(), name
+    assert git(repo, "hash-object", "--", name).rstrip(b"\n") == oid.encode("ascii"), name
+
+
+def check_release_inventory(repo: Path, base: str) -> None:
+    tagged = git(repo, "show", f"{base}:{INVENTORY}")
+    assert (repo / INVENTORY).read_bytes().replace(b"\r\n", b"\n") == tagged.replace(
+        b"\r\n", b"\n"
+    ), INVENTORY
+    inventory = json.loads(tagged)
+    paths = (INVENTORY, *inventory["sha256"])
+    baseline = tree_entries(repo, base, paths)
+    head = tree_entries(repo, "HEAD", paths)
+    index = index_entries(repo, paths)
+    changed = set(
+        git_records(repo, "diff", "--name-only", "-z", "--no-renames", base, "--", *paths)
+    )
+    changed.difference_update(DOCUMENTED_AFTER_V1_1)
+    for name in paths:
+        mode, oid = baseline[name]
+        if name in DOCUMENTED_AFTER_V1_1:
+            pin = DOCUMENTED_AFTER_V1_1[name]
+            assert_documented_blob(repo, name, pin)
+            oid = pin[2]
+            # The approved blob may differ from base. Still detect a working-tree mode change.
+            changed.update(git_records(repo, "diff", "--name-only", "-z", "--", name))
+        if head.get(name) != (mode, oid) or index.get(name) != (mode, oid):
+            changed.add(name)
+        if (repo / name).is_symlink():
+            changed.add(name)
+    for name, expected in inventory["sha256"].items():
+        at_tag = git(repo, "show", f"{base}:{name}")
+        assert hashlib.sha256(at_tag).hexdigest() == expected, f"lock differs from {base}: {name}"
+        if name not in DOCUMENTED_AFTER_V1_1 and (
+            not (repo / name).is_file()
+            or hashlib.sha256((repo / name).read_bytes()).hexdigest() != expected
+        ):
+            changed.add(name)
+    assert not changed, sorted(changed)
 
 
 def test_release_export_inventory():
-    inventory = json.loads(Path("docs/release_v1_1.json").read_text("utf-8"))
-    for name, expected in inventory["sha256"].items():
-        at_tag = subprocess.check_output(["git", "show", f"v1.1:{name}"])
-        assert hashlib.sha256(at_tag).hexdigest() == expected, f"lock differs from v1.1: {name}"
-        if hashlib.sha256(Path(name).read_bytes()).hexdigest() == expected:
-            continue
-        assert name in DOCUMENTED_AFTER_V1_1, f"{name} changed after v1.1 without a decision"
-        assert name in _decision_paragraph(DOCUMENTED_AFTER_V1_1[name]), name
+    check_release_inventory(Path.cwd(), "v1.1")

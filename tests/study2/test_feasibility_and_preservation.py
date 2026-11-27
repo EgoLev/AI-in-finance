@@ -7,10 +7,22 @@ import json
 import shutil
 import stat
 import subprocess
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
 import yaml
+from integration.test_polish_reproduction import (
+    DECISIONS,
+    INVENTORY,
+    Pin,
+    assert_documented_blob,
+    check_release_inventory,
+    git,
+    git_records,
+    index_entries,
+    tree_entries,
+)
 
 from aatc.study2.seal import digest
 
@@ -42,7 +54,7 @@ def test_runtime_hand_scheduling_and_architecture_counts():
 def test_draft_and_runtime_sources_are_fixed_without_research_outputs():
     draft = yaml.safe_load(Path("configs/study2/protocol.yaml").read_text("utf-8"))
     historical = yaml.safe_load(
-        subprocess.check_output(["git", "show", "19d0556:configs/study2/protocol.yaml"], text=True)
+        subprocess.check_output(["git", "show", "19d0556:configs/study2/protocol.yaml"])
     )
     assert historical["frozen"] is False
     assert draft["frozen"] == (draft["status"] == "frozen-D066")
@@ -101,19 +113,11 @@ def test_draft_and_runtime_sources_are_fixed_without_research_outputs():
         assert phrase in protocol
 
 
-# D-098 (docs/course/DECISIONS.md): Study 1 files that existed at v1.1 and were changed later, each
-# with the decision that names the file. The v1.1 test of the release inventory is the only one.
-DOCUMENTED_AFTER_V1_1 = {"tests/integration/test_polish_reproduction.py": "D-098"}
-
-
-def decision_paragraph(decision: str) -> str:
-    for path in Path("docs").rglob("DECISIONS.md"):
-        text = path.read_text("utf-8")
-        start = text.find(f"**{decision} ")
-        if start != -1:
-            end = text.find("\n\n**D-", start)
-            return text[start : end if end != -1 else None]
-    raise AssertionError(f"{decision} is not recorded in any DECISIONS.md")
+# A later edit needs a new decision entry and a new approved blob.
+POLISH_TEST = "tests/integration/test_polish_reproduction.py"
+DOCUMENTED_AFTER_V1_1: dict[str, Pin] = {
+    POLISH_TEST: ("D-098", DECISIONS, "16a21d1d1360aef8861c05d33a4517e13e3d6191"),
+}
 
 
 # D-098: the Study 1 and Study 2 evidence directories take no NEW files either. Each directory is
@@ -127,42 +131,87 @@ EVIDENCE_DIRS = {
         "results/controls",
         "results/dev",
         "results/final",
-        "results/study1*",
+        "results/study1",
+        "data/snapshot",
         "notebooks",
         "docs/presentation",
     ),
     V2_0_COMMIT: ("results/study2",),
 }
-DOCUMENTED_ADDITIONS = {"results/study2/primary_complete.json": "D-099"}
+DOCUMENTED_ADDITIONS: dict[str, Pin] = {
+    "results/study2/primary_complete.json": (
+        "D-099",
+        DECISIONS,
+        "fd66d8e073acab03e8b37a3616cd08fab4af28a4",
+    ),
+}
+# R8 runtime outputs. A trailing slash permits descendants; a filename permits only itself.
+IGNORED_RUNTIME_PREFIXES = (
+    "results/study2/runs/",
+    "results/study2/staging/",
+    "results/study2/evaluation/.uv-cache/",
+    "results/study2/runtime-D066.json",
+    "results/study2/K-data-check.json",
+)
 
 
-def added_to_evidence(base: str, dirs: tuple[str, ...], cwd: Path | None = None) -> list[str]:
-    """Files added (staged, committed or untracked) under `dirs` relative to commit `base`."""
-
-    def names(*args: str) -> set[str]:
-        out = subprocess.check_output(["git", *args], cwd=cwd, text=True)
-        return {name for name in out.split("\0") if name}
-
-    tracked = names(
-        "diff", "-z", "--name-only", "--no-renames", "--diff-filter=A", base, "--", *dirs
+def added_to_evidence(base: str, dirs: tuple[str, ...], cwd: Path) -> list[str]:
+    """Collect additions independently in HEAD, the index and the working tree."""
+    added = set()
+    diff = (
+        "diff",
+        "-z",
+        "--name-only",
+        "--no-renames",
+        "--ignore-submodules=none",
+        "--diff-filter=A",
     )
-    untracked = names("ls-files", "-z", "--others", "--exclude-standard", "--", *dirs)
-    return sorted(tracked | untracked)
+    for revisions in ((base, "HEAD"), ("--cached", base), (base,)):
+        added.update(git_records(cwd, *diff, *revisions, "--", *dirs))
+    others = ("ls-files", "-z", "-o", "--exclude-standard")
+    added.update(git_records(cwd, *others, "--", *dirs))
+    for name in git_records(cwd, *others, "-i", "--", *dirs):
+        allowed = any(
+            name.startswith(prefix) if prefix.endswith("/") else name == prefix
+            for prefix in IGNORED_RUNTIME_PREFIXES
+        )
+        path = cwd / name
+        if not allowed or path.is_symlink() or not path.is_file():
+            added.add(name)
+    return sorted(added)
+
+
+def check_evidence_additions(repo: Path, base: str, dirs: tuple[str, ...]) -> None:
+    added = added_to_evidence(base, dirs, cwd=repo)
+    undocumented = [name for name in added if name not in DOCUMENTED_ADDITIONS]
+    assert not undocumented, undocumented
+    for name in added:
+        pin = DOCUMENTED_ADDITIONS[name]
+        assert_documented_blob(repo, name, pin)
+        # Only the regular, non-executable receipt is approved, including its tracked mode.
+        expected = ("100644", pin[2])
+        assert tree_entries(repo, "HEAD", (name,)).get(name) == expected, name
+        assert index_entries(repo, (name,)).get(name) == expected, name
+        assert not git_records(repo, "diff", "--name-only", "-z", "--", name), name
 
 
 def test_no_new_files_in_study1_and_study2_evidence_directories():
+    repo = Path.cwd()
     for base, dirs in EVIDENCE_DIRS.items():
-        subprocess.run(["git", "merge-base", "--is-ancestor", base, "HEAD"], check=True)
-        added = added_to_evidence(base, dirs)
-        undocumented = [name for name in added if name not in DOCUMENTED_ADDITIONS]
-        assert not undocumented, undocumented
-        for name in added:
-            assert name in decision_paragraph(DOCUMENTED_ADDITIONS[name]), name
+        git(repo, "merge-base", "--is-ancestor", base, "HEAD")
+        check_evidence_additions(repo, base, dirs)
 
 
 @pytest.fixture
-def scratch_repo(tmp_path):
+def scratch_repo(tmp_path: Path) -> Iterator[Path]:
     """tmp_path for a throw-away git repo; git objects are read-only, so Windows needs a chmod."""
+    git(tmp_path, "init", "-q")
+    git(tmp_path, "config", "user.email", "test@example.invalid")
+    git(tmp_path, "config", "user.name", "test")
+    (tmp_path / "results/final").mkdir(parents=True)
+    (tmp_path / "results/final/old.csv").write_bytes(b"a\n")
+    git(tmp_path, "add", ".")
+    git(tmp_path, "commit", "-q", "-m", "base")
     yield tmp_path
 
     def make_writable(function, path, _error):
@@ -172,29 +221,17 @@ def scratch_repo(tmp_path):
     shutil.rmtree(tmp_path / ".git", onexc=make_writable)
 
 
-def test_a_new_file_in_an_evidence_directory_is_detected(scratch_repo):
+def test_a_new_file_in_an_evidence_directory_is_detected(scratch_repo: Path):
     tmp_path = scratch_repo
 
-    def git(*args: str) -> None:
-        subprocess.run(["git", "-C", str(tmp_path), *args], check=True, capture_output=True)
-
-    git("init", "-q")
-    git("config", "user.email", "test@example.invalid")
-    git("config", "user.name", "test")
-    (tmp_path / "results/final").mkdir(parents=True)
-    (tmp_path / "results/final/old.csv").write_text("a\n", "utf-8")
-    git("add", ".")
-    git("commit", "-q", "-m", "base")
-    base = subprocess.check_output(
-        ["git", "-C", str(tmp_path), "rev-parse", "HEAD"], text=True
-    ).strip()
+    base = git(tmp_path, "rev-parse", "HEAD").strip().decode("ascii")
     dirs = EVIDENCE_DIRS[V1_1_COMMIT]
     assert added_to_evidence(base, dirs, cwd=tmp_path) == []
     (tmp_path / "results/final/new.csv").write_text("b\n", "utf-8")  # untracked
     assert added_to_evidence(base, dirs, cwd=tmp_path) == ["results/final/new.csv"]
-    git("add", "results/final/new.csv")  # staged
+    git(tmp_path, "add", "results/final/new.csv")  # staged
     assert added_to_evidence(base, dirs, cwd=tmp_path) == ["results/final/new.csv"]
-    git("commit", "-q", "-m", "add")  # committed
+    git(tmp_path, "commit", "-q", "-m", "add")  # committed
     assert added_to_evidence(base, dirs, cwd=tmp_path) == ["results/final/new.csv"]
     # Study 5 may add files elsewhere; they are not evidence directories.
     (tmp_path / "results/study5").mkdir()
@@ -210,30 +247,121 @@ def test_a_new_file_in_an_evidence_directory_is_detected(scratch_repo):
     ]
 
 
+STUDY1_PATHS = (
+    "configs/protocol.yaml",
+    "configs/protocol.lock",
+    "docs/PROTOCOL.md",
+    "data/snapshot",
+    "results",
+    "src",
+    "tests",
+)
+EXCLUDED_DIRS = ("results/study2", "results/study5", "src/aatc/study2", "tests/study2")
+
+
+def changed_existing_files(repo: Path, base: str) -> list[str]:
+    # ls-tree has no exclude pathspec. Filter its baseline by the same exact directories.
+    paths = (*STUDY1_PATHS, *(f":!{directory}" for directory in EXCLUDED_DIRS))
+    baseline = {
+        name: entry
+        for name, entry in tree_entries(repo, base, STUDY1_PATHS).items()
+        if not any(name == d or name.startswith(d + "/") for d in EXCLUDED_DIRS)
+    }
+    head = tree_entries(repo, "HEAD", STUDY1_PATHS)
+    index = index_entries(repo, paths)
+    diff = ("diff", "--name-only", "-z", "--no-renames", base, "--", *paths)
+    changed = baseline.keys() & set(git_records(repo, *diff))
+    for name, entry in baseline.items():
+        if name not in DOCUMENTED_AFTER_V1_1:
+            if head.get(name) != entry or index.get(name) != entry:
+                changed.add(name)
+            continue
+
+        pin = DOCUMENTED_AFTER_V1_1[name]
+        assert_documented_blob(repo, name, pin)
+        allowed = {(entry[0], pin[2])}
+        # A content exception never authorizes a deletion, a type change or an executable bit.
+        raw = git_records(repo, "diff", "--raw", "-z", "--no-renames", base, "--", name)
+        if (not raw or raw[0].split(" ", 2)[1] == entry[0]) and (
+            head.get(name) in allowed and index.get(name) in allowed
+        ):
+            changed.discard(name)
+        else:
+            changed.add(name)
+    return sorted(changed)
+
+
 def test_study1_protocol_results_sources_and_tests_have_no_diff():
-    paths = [
-        "configs/protocol.yaml",
-        "configs/protocol.lock",
-        "docs/PROTOCOL.md",
-        "data/snapshot",
-        "results",
-        ":!results/study2",
-        ":!results/study5",
-        "src",
-        ":!src/aatc/study2",
-        "tests",
-        ":!tests/study2",
+    repo = Path.cwd()
+    assert git(repo, "rev-parse", "v1.1").strip().decode("ascii") == V1_1_COMMIT
+    assert changed_existing_files(repo, "v1.1") == []
+
+
+def test_staged_addition_removed_from_disk_is_detected(scratch_repo: Path) -> None:
+    name = "results/final/staged only.csv"
+    path = scratch_repo / name
+    path.write_bytes(b"b\n")
+    git(scratch_repo, "add", "--", name)
+    path.unlink()
+    assert added_to_evidence("HEAD", EVIDENCE_DIRS[V1_1_COMMIT], scratch_repo) == [name]
+
+
+@pytest.mark.parametrize(
+    ("mode", "source"), [("120000", "HEAD:results/final/old.csv"), ("160000", "HEAD")]
+)
+def test_link_addition_in_evidence_is_detected(scratch_repo: Path, mode: str, source: str) -> None:
+    # Construct the index entry directly, including on Windows without symlink privileges.
+    name = "results/final/link"
+    oid = git(scratch_repo, "rev-parse", source).strip().decode("ascii")
+    git(scratch_repo, "update-index", "--add", "--cacheinfo", f"{mode},{oid},{name}")
+    assert added_to_evidence("HEAD", EVIDENCE_DIRS[V1_1_COMMIT], scratch_repo) == [name]
+
+
+@pytest.mark.parametrize("commit", [False, True], ids=["index", "HEAD"])
+def test_change_restored_only_on_disk_is_detected(scratch_repo: Path, commit: bool) -> None:
+    name = "results/final/old.csv"
+    path = scratch_repo / name
+    path.write_bytes(b"changed\n")
+    git(scratch_repo, "add", "--", name)
+    base = "HEAD"
+    if commit:
+        git(scratch_repo, "commit", "-qm", "change")
+        base = "HEAD^"
+        # Restore the index as well, so only HEAD contains the change.
+        git(scratch_repo, "restore", "--source", base, "--staged", "--", name)
+    git(scratch_repo, "restore", "--source", base, "--worktree", "--", name)
+    assert changed_existing_files(scratch_repo, base) == [name]
+
+
+def test_ignored_evidence_requires_a_runtime_prefix(scratch_repo: Path) -> None:
+    (scratch_repo / ".gitignore").write_bytes(b"*.json\n")
+    study2 = scratch_repo / "results/study2"
+    (study2 / "runs").mkdir(parents=True)
+    for name in (
+        "extra.json",
+        "runs/output.json",
+        "runtime-D066.json",
+        "runtime-D066.json.copy.json",
+    ):
+        (study2 / name).write_bytes(b"{}")
+    assert added_to_evidence("HEAD", EVIDENCE_DIRS[V2_0_COMMIT], scratch_repo) == [
+        "results/study2/extra.json",
+        "results/study2/runtime-D066.json.copy.json",
     ]
-    # D-098: every file that existed at v1.1 must be unchanged (no modify, delete, rename or type
-    # change) unless a decision names it (DOCUMENTED_AFTER_V1_1); files ADDED after v1.1 (A) are
-    # allowed, e.g. tests/integration/test_final_claims.py.
-    diff = ["git", "diff", "--name-only", "--no-renames", "--diff-filter=MDTUXB", "v1.1"]
-    changed = subprocess.check_output([*diff, "--", *paths], text=True).split()
-    undocumented = [name for name in changed if name not in DOCUMENTED_AFTER_V1_1]
-    assert not undocumented, undocumented
-    for name in changed:
-        assert name in decision_paragraph(DOCUMENTED_AFTER_V1_1[name]), name
-    assert subprocess.check_output(["git", "rev-parse", "v1.1"], text=True).strip() == (V1_1_COMMIT)
+
+
+def test_removed_release_inventory_entry_is_detected(scratch_repo: Path) -> None:
+    name = "results/final/old.csv"
+    expected = hashlib.sha256((scratch_repo / name).read_bytes()).hexdigest()
+    inventory = scratch_repo / INVENTORY
+    inventory.parent.mkdir()
+    inventory.write_bytes(json.dumps({"sha256": {name: expected}}).encode())
+    git(scratch_repo, "add", "--", INVENTORY)
+    git(scratch_repo, "commit", "-qm", "inventory")
+    check_release_inventory(scratch_repo, "HEAD")
+    inventory.write_bytes(b'{"sha256": {}}')
+    with pytest.raises(AssertionError, match="docs/release_v1_1"):
+        check_release_inventory(scratch_repo, "HEAD")
 
 
 def test_acquisition_hashes_without_loading_observations():
