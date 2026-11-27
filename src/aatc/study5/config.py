@@ -1,0 +1,277 @@
+"""Typed Study 5 configuration and verification of the frozen design."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from datetime import date
+from pathlib import Path
+from typing import Literal
+
+import yaml
+from pydantic import Field, NonNegativeFloat, NonNegativeInt, PositiveFloat, PositiveInt
+
+from aatc.config import FrozenModel
+
+__all__ = ["StudyConfig", "load_config", "require_frozen", "verify_freeze"]
+
+
+class Data(FrozenModel):
+    industries: str
+    market: str
+    macro: str
+    etf_snapshot: str
+    industry_count: PositiveInt
+    data_end_french: date
+
+
+class Calendar(FrozenModel):
+    decision: Literal["last_trading_day_of_week"]
+    execution_lag_trading_days: Literal[1]
+    holding: Literal["execution_close_to_next_execution_close"]
+    annualization: PositiveInt
+
+
+class PanelConfig(FrozenModel):
+    valid_lookback_days: PositiveInt
+    min_active_assets: PositiveInt
+
+
+class Momentum(FrozenModel):
+    window: PositiveInt
+    skip: NonNegativeInt
+
+
+class MarketFeatures(FrozenModel):
+    return_window: PositiveInt
+    volatility_window: PositiveInt
+
+
+class Features(FrozenModel):
+    return_windows: tuple[PositiveInt, PositiveInt, PositiveInt, PositiveInt]
+    momentum_long: Momentum
+    volatility_windows: tuple[PositiveInt, PositiveInt]
+    max_lookback_days: PositiveInt
+    cross_section: Literal["rank"]
+    rank_ties: Literal["average"]
+    market: MarketFeatures
+    har_windows: tuple[PositiveInt, PositiveInt, PositiveInt]
+
+
+class PublicationLags(FrozenModel):
+    tms: PositiveInt
+    dfy: PositiveInt
+    dp: PositiveInt
+
+
+class Macro(FrozenModel):
+    variables: tuple[Literal["tms"], Literal["dfy"], Literal["dp"]]
+    publication_lag_months: PublicationLags
+    standardize: Literal["fold_fixed_allowed_training_rows"]
+    availability: Literal["truncate_test_end"]
+
+
+class Tuning(FrozenModel):
+    inner_train_last_year: int
+    validation_first_year: int
+    validation_last_year: int
+
+
+class Years(FrozenModel):
+    first_year: int
+    last_year: int
+
+
+class Pretest(Years):
+    annual_refits: bool
+
+
+class Split(FrozenModel):
+    first_train_year: int
+    tuning: Tuning
+    pretest: Pretest
+    test: Years
+    embargo_trading_days: NonNegativeInt
+
+
+class LearningCurve(FrozenModel):
+    sizes_years: tuple[PositiveInt, ...]
+    weeks_per_year: PositiveInt
+    seeds: tuple[int, ...]
+
+
+class Loss(FrozenModel):
+    lambda_: NonNegativeFloat = Field(alias="lambda")
+    kappa_bps: NonNegativeFloat
+    kappa_sensitivity_bps: tuple[NonNegativeFloat, ...]
+
+
+class Network(FrozenModel):
+    hidden: tuple[PositiveInt, ...]
+    activation: Literal["tanh"]
+    epsilon: float
+
+
+class TunedRecipe(FrozenModel):
+    lr: PositiveFloat | None
+    weight_decay: NonNegativeFloat | None
+    epochs: PositiveInt | None
+
+
+class Tuned(FrozenModel):
+    A1: TunedRecipe
+    F1: TunedRecipe
+    M1: TunedRecipe
+    M2: TunedRecipe
+    M3: TunedRecipe
+    M4: TunedRecipe
+    M5a: TunedRecipe
+    M5b: TunedRecipe
+
+
+class Training(FrozenModel):
+    optimizer: Literal["adamw"]
+    grad_clip_norm: PositiveFloat
+    smooth_abs_eps: PositiveFloat
+    early_stopping: Literal["validation_checkpoint"]
+    dtype: Literal["float64"]
+    threads_per_worker: PositiveInt
+    deterministic: bool
+    epochs_grid: tuple[PositiveInt, ...]
+    lr_grid: tuple[PositiveFloat, ...]
+    weight_decay_grid: tuple[NonNegativeFloat, ...]
+    tuning_seeds: tuple[int, ...]
+    ensemble_seeds: tuple[int, ...]
+    tuned: Tuned
+
+
+class Forecaster(FrozenModel):
+    horizon_trading_days: PositiveInt
+    rv_normalise_to_days: PositiveInt
+    variance_floor: PositiveFloat
+    har_min_rows_intercept: PositiveInt
+    ewma_decay: float
+
+
+class Bootstrap(FrozenModel):
+    mean_block: PositiveInt
+    draws: PositiveInt
+    seed: int
+
+
+class Inference(FrozenModel):
+    alpha: float
+    holm_family: tuple[str, ...]
+    holm_family_m: tuple[str, ...]
+    bootstrap: Bootstrap
+    untestable_p: float
+    dm_lag: NonNegativeInt
+
+
+class ControlRecipe(FrozenModel):
+    lr: PositiveFloat
+    weight_decay: NonNegativeFloat
+    epochs: PositiveInt
+    seeds: tuple[int, ...]
+
+
+class Generator(FrozenModel):
+    daily_vol: PositiveFloat
+    planted_ic: float
+    vol_persistence: float
+    vol_innovation_sd: PositiveFloat
+    planted_variance_share: float
+    innovation_law: Literal["gaussian"]
+    planting: Literal["constant_daily_drift_over_holding_window"]
+    warmup_weeks: PositiveInt
+    days_per_week: PositiveInt
+    macro_driver_persistence: float
+
+
+class Controls(FrozenModel):
+    variants: tuple[str, ...]
+    replicates: PositiveInt
+    seed_start: int
+    assets: PositiveInt
+    weeks: PositiveInt
+    train_weeks: PositiveInt
+    test_weeks: PositiveInt
+    recipe: ControlRecipe
+    generator: Generator
+    noise_allocator_max_mean_delta_ceq_se: float
+    noise_forecaster_max_rejections: NonNegativeInt
+    positive_min_pass_fraction: float
+
+
+class TooGood(FrozenModel):
+    delta_sharpe_vs_equal_weight: float
+    r2_oos_log_variance_vs_har: float
+
+
+class ETFCheck(Years):
+    assets: tuple[str, ...]
+
+
+class Regime(FrozenModel):
+    indicators: tuple[str, str]
+    threshold: Literal["training_median"]
+
+
+class FamilyM(FrozenModel):
+    turnover_penalty: NonNegativeFloat
+    sharpe_epsilon: PositiveFloat
+    momentum_mapping_c: float
+    m5a_hidden: tuple[PositiveInt, ...]
+    m5b_hidden: tuple[PositiveInt, ...]
+    dropout: float
+    regime: Regime
+
+
+class Runtime(FrozenModel):
+    max_workers: PositiveInt
+    worker_peak_mib: PositiveInt
+
+
+class StudyConfig(FrozenModel):
+    version: str
+    frozen: bool
+    data: Data
+    calendar: Calendar
+    panel: PanelConfig
+    features: Features
+    macro: Macro
+    split: Split
+    learning_curve: LearningCurve
+    loss: Loss
+    network: Network
+    training: Training
+    forecaster: Forecaster
+    inference: Inference
+    controls: Controls
+    too_good: TooGood
+    etf_check: ETFCheck
+    family_m: FamilyM
+    runtime: Runtime
+
+
+def load_config(path: str | Path = "configs/study5.yaml") -> StudyConfig:
+    """Parse the complete design, including empty Freeze A recipe slots."""
+    return StudyConfig.model_validate(yaml.safe_load(Path(path).read_bytes()))
+
+
+def require_frozen(config: StudyConfig) -> None:
+    """Guard a real run before reading its research inputs."""
+    if not config.frozen:
+        raise ValueError("Study 5 real runs require a frozen configuration")
+
+
+def verify_freeze(
+    config_path: str | Path, protocol_path: str | Path, lock_path: str | Path
+) -> dict[str, object]:
+    """Verify both frozen files before a run, independent of checkout line endings."""
+    lock: dict[str, object] = json.loads(Path(lock_path).read_bytes())
+    for key, path in (("protocol_sha256", protocol_path), ("config_sha256", config_path)):
+        digest = hashlib.sha256(Path(path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+        if lock.get(key) != digest:
+            raise ValueError(f"lock mismatch: {key}")
+    return lock
