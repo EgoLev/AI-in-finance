@@ -87,3 +87,19 @@ a full valid lookback, 1/N and the network use only active industries, and the a
 Friday close, trade at the Monday open) because the French data have no open prices; (A5) learning curve: "all"
 means the actual number of available years in each fold for the log2 slope, and a positive slope is a reportable
 result (non-stationarity), not a failure. Details: `docs/study5/PROTOCOL.md` sections 3.2, 3.3, 4 and 9.3.
+
+**D-102 · 2026-11-27 · [human] Answers to the Study 5 protocol questions; family M added.** (O1) The runtime basis is
+wall time; epoch cap 800 with early stopping, read as: the epoch count is chosen by validation early stopping among
+the checkpoints up to 800 in the pre-1990 tuning and then frozen (the walk-forward fits do not stop on test data);
+serial CPU time above eight hours is accepted as long as the wall time of a run stays below eight hours, and a larger
+estimate must be reported to the human before launch. (O2) The static-optimal benchmark B2 (does the estimation-error
+finding of Study 1 replicate with 49 assets, DeMiguel et al.) and the ETF continuity check (label "continuity check,
+period previously observed") stay. (O3) The test ends 2025-12-31. (O4) The 1990-1999 pre-test uses annual refits like
+the test; it is report only. CHANGE: Matthieu's ideas are not dropped but repeated on the new data as a pre-registered
+secondary family M with its own Holm adjustment (turnover penalty, negative-Sharpe loss, regime conditioning from the
+Goyal-Welch inputs, direct cross-sectional prediction, size/dropout ablation), each a variant of the frozen allocator
+that must pass the positive and noise controls (`docs/study5/PROTOCOL.md` sections 2.1 and 6.1, `family_m` in
+`configs/study5.yaml`). The allocator and forecaster are named A1 and F1 so that M1-M5 denote his variants.
+Working rule for the implementation: Codex writes the code (parallel worktrees for independent modules), Claude Code
+reviews every Codex task before merging, Claude writes the documents and Codex reviews them read-only; Codex is not
+skipped because of the quota line; if Codex hits a real limit the task pauses and the human is told.

@@ -45,7 +45,7 @@ macro:
 split:
   first_train_year: 1927
   tuning: { inner_train_last_year: 1979, validation_first_year: 1980, validation_last_year: 1989 }
-  pretest: { first_year: 1990, last_year: 1999 } # report-only gate, selects nothing
+  pretest: { first_year: 1990, last_year: 1999, annual_refits: true } # report only, selects nothing
   test: { first_year: 2000, last_year: 2025 } # annual refits, expanding window
   embargo_trading_days: 252 # training exits must precede the first input of the evaluated block
 
@@ -67,6 +67,8 @@ network:
 training:
   optimizer: adamw
   grad_clip_norm: 1.0
+  smooth_abs_eps: 1.0e-12 # smoothed |x| in the turnover of training losses only
+  early_stopping: validation_checkpoint # best checkpoint <= 800 chosen in tuning, then frozen
   dtype: float64
   threads_per_worker: 1
   deterministic: true
@@ -90,10 +92,12 @@ forecaster:
 inference:
   alpha: 0.05
   holm_family: [H1, H2, H3]
+  holm_family_m: [M1, M2, M3, M4, M5a, M5b]
   bootstrap: { mean_block: 8, draws: 5000, seed: 12345 }
   dm_lag: 4
 
 controls:
+  variants: [A1, F1, M1, M2, M3, M4, M5a, M5b]
   replicates: 20
   seed_start: 100
   assets: 20
@@ -119,6 +123,15 @@ etf_check:
   first_year: 2013
   last_year: 2025
   assets: [SPY, IEF, GLD, SHY]
+
+family_m: # Matthieu's course ideas as variants of A1 (PROTOCOL sections 2.1 and 6.1)
+  turnover_penalty: 0.0001 # M1, his pre-registered coefficient
+  sharpe_epsilon: 1.0e-12 # M2
+  momentum_mapping_c: 0.75 # M4, a = (1 + c s) / sum, s = 2p - 1
+  m5a_hidden: [8, 8]
+  m5b_hidden: [32, 32]
+  dropout: 0.1
+  regime: { indicators: [dfy, tms], threshold: training_median } # M3, 2 x 2 = 4 states
 
 runtime:
   max_workers: 11
