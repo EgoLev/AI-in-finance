@@ -3,6 +3,7 @@
 import hashlib
 import importlib.util
 import json
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -54,7 +55,10 @@ DOCUMENTED_AFTER_V1_1: dict[str, Pin] = {
 
 
 def git(repo: Path, *args: str) -> bytes:
-    return subprocess.check_output(["git", *args], cwd=repo)
+    options = []
+    if os.environ.get("GUARD_SCRATCH_REPO") == str(repo):
+        options = ["-c", "commit.gpgsign=false", "-c", f"core.hooksPath={os.devnull}"]
+    return subprocess.check_output(["git", *options, *args], cwd=repo)
 
 
 def git_records(repo: Path, *args: str) -> list[str]:
@@ -84,19 +88,20 @@ def index_entries(repo: Path, paths: tuple[str, ...]) -> dict[str, Entry]:
     return entries
 
 
-def assert_documented_blob(repo: Path, name: str, pin: Pin) -> None:
+def assert_documented_blob(repo: Path, name: str, pin: Pin, decision_path: Path) -> None:
     decision, decision_file, oid = pin
-    text = (repo / decision_file).read_text("utf-8")
+    text = decision_path.read_text("utf-8")
     sections = re.split(r"(?=^\*\*D-\d+ )", text, flags=re.MULTILINE)
     matches = [section for section in sections if section.startswith(f"**{decision} ")]
     assert len(matches) == 1, f"expected one {decision} heading in {decision_file}"
-    assert f"`{name}`" in matches[0], f"{decision} does not name {name}"
+    assert f"- authorizes `{name}` at blob `{oid}`" in matches[0].splitlines(), name
     assert (repo / name).is_file() and not (repo / name).is_symlink(), name
     assert git(repo, "hash-object", "--", name).rstrip(b"\n") == oid.encode("ascii"), name
 
 
 def check_release_inventory(repo: Path, base: str) -> None:
     tagged = git(repo, "show", f"{base}:{INVENTORY}")
+    # Working copies may use CRLF, so compare inventory text with LF normalization.
     assert (repo / INVENTORY).read_bytes().replace(b"\r\n", b"\n") == tagged.replace(
         b"\r\n", b"\n"
     ), INVENTORY
@@ -113,7 +118,7 @@ def check_release_inventory(repo: Path, base: str) -> None:
         mode, oid = baseline[name]
         if name in DOCUMENTED_AFTER_V1_1:
             pin = DOCUMENTED_AFTER_V1_1[name]
-            assert_documented_blob(repo, name, pin)
+            assert_documented_blob(repo, name, pin, repo / pin[1])
             oid = pin[2]
             # The approved blob may differ from base. Still detect a working-tree mode change.
             changed.update(git_records(repo, "diff", "--name-only", "-z", "--", name))
