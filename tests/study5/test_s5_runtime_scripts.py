@@ -1,5 +1,6 @@
 """Tests for the Study 5 launcher entry points."""
 
+import os
 import shutil
 import subprocess
 import sys
@@ -8,6 +9,19 @@ from pathlib import Path
 import pytest
 
 pytestmark = pytest.mark.unit
+
+
+def test_fresh_process_registers_controls():
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(Path("src").resolve())
+    result = subprocess.run(
+        [sys.executable, "-m", "aatc.study5", "status", "controls"],
+        env=env,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stderr
+    assert '"total"' in result.stdout
 
 
 def test_supervisor_dry(tmp_path):

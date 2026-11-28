@@ -36,6 +36,10 @@ public static class Study5ExecutionState {
     }
     & "$root\.venv\Scripts\python.exe" @argsList
     $code = $LASTEXITCODE
+    if ($code -eq 0 -and $Run -eq "pretest" -and -not $Scratch -and -not $FirstFoldOnly -and -not $Stop -and -not $Status) {
+        & "$root\.venv\Scripts\python.exe" -m aatc.study5 pretest-receipt
+        $code = $LASTEXITCODE
+    }
 } finally {
     if ($held) { [void][Study5ExecutionState]::SetThreadExecutionState([uint32]2147483648) }
     if (-not $Status) {

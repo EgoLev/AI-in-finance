@@ -20,7 +20,7 @@ from t10_runtime import WindowsJob, kernel, owner_alive
 
 import aatc.study5.runs  # noqa: F401  (registers all runs, controls included)
 from aatc.study5.cli import RUN_ROOT, RUNS
-from aatc.study5.runner import request_stop, run_lock, status
+from aatc.study5.runner import request_stop, status
 
 
 def main() -> int:
@@ -65,37 +65,36 @@ def main() -> int:
         raise RuntimeError("Windows supervisor requires Windows")
     import _winapi
 
-    with run_lock(folder):
-        (folder / "STOP").unlink(missing_ok=True)
-        owner = {
-            "pid": os.getpid(),
-            "create_time": psutil.Process().create_time(),
-            "host": platform.node(),
-        }
-        temporary = folder / f"owner-{uuid.uuid4().hex}.tmp"
-        try:
-            with temporary.open("x", encoding="utf-8", newline="\n") as handle:
-                json.dump(owner, handle)
-                handle.flush()
-                os.fsync(handle.fileno())
-            os.replace(temporary, owner_path)
-        finally:
-            temporary.unlink(missing_ok=True)
-        job = WindowsJob()
-        api = kernel()
-        previous = signal.signal(signal.SIGINT, lambda *_: request_stop(folder))
-        process = None
-        try:
-            process, _ = job.spawn(command, Path.cwd())
-            while api.WaitForSingleObject(process, 200) == 258:
-                pass
-            return int(_winapi.GetExitCodeProcess(process))
-        finally:
-            signal.signal(signal.SIGINT, previous)
-            if process is not None:
-                _winapi.CloseHandle(process)
-            job.close()
-            owner_path.unlink(missing_ok=True)
+    folder.mkdir(parents=True, exist_ok=True)
+    owner = {
+        "pid": os.getpid(),
+        "create_time": psutil.Process().create_time(),
+        "host": platform.node(),
+    }
+    temporary = folder / f"owner-{uuid.uuid4().hex}.tmp"
+    try:
+        with temporary.open("x", encoding="utf-8", newline="\n") as handle:
+            json.dump(owner, handle)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary, owner_path)
+    finally:
+        temporary.unlink(missing_ok=True)
+    job = WindowsJob()
+    api = kernel()
+    previous = signal.signal(signal.SIGINT, lambda *_: request_stop(folder))
+    process = None
+    try:
+        process, _ = job.spawn(command, Path.cwd())
+        while api.WaitForSingleObject(process, 200) == 258:
+            pass
+        return int(_winapi.GetExitCodeProcess(process))
+    finally:
+        signal.signal(signal.SIGINT, previous)
+        if process is not None:
+            _winapi.CloseHandle(process)
+        job.close()
+        owner_path.unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

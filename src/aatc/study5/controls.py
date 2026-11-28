@@ -304,7 +304,12 @@ def controls_run(config: StudyConfig | None = None) -> RunSpec:
         config_hash,
         protocol_hash,
         cfg.controls.recipe.seeds,
+        on_complete=partial(_finish_controls, config=cfg),
     )
+
+
+def _finish_controls(run_dir: Path, config: StudyConfig) -> None:
+    write_verdict(run_dir, verdict(run_dir, config))
 
 
 if "controls" not in RUNS:
