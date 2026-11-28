@@ -166,6 +166,16 @@ def build_panel_from_frames(
     Execution is the first trading close after the decision. Filtering out a decision never
     extends its predecessor's holding period. Daily history stays on the original calendar.
     """
+    if phase in ("tuning", "pretest"):
+        last_year = (
+            config.split.tuning.validation_last_year
+            if phase == "tuning"
+            else config.split.pretest.last_year
+        )
+        cutoff = pd.Timestamp(year=last_year, month=12, day=31)
+        industries = industries.loc[industries.index <= cutoff]
+        market = market.loc[market.index <= cutoff]
+        macro = macro.loc[macro.index <= cutoff]
     dates = _dates(industries)
     if not dates.equals(_dates(market)):
         raise ValueError("industries and market must share a trading calendar")
@@ -201,7 +211,7 @@ def build_panel_from_frames(
                 continue
             if period is config.split.pretest:
                 scheduled &= dates[exit_day].year <= period.last_year
-            dropped = scheduled & (active.sum(axis=1) < config.panel.min_active_assets)
+            dropped = scheduled & (active.sum(axis=1) != config.data.industry_count)
             if dropped.any():
                 day = dates[decision[np.flatnonzero(dropped)[0]]].date()
                 raise ValueError(f"S5-4: scheduled week {day} has too few active industries")
@@ -243,6 +253,24 @@ def build_panel_from_frames(
         weekly_rf[row] = np.prod(1 + rf[holding]) - 1
         weekly_mkt[row] = np.prod(1 + mkt[holding]) - 1
 
+    for period in (config.split.pretest, config.split.test):
+        if phase == "tuning" or (phase == "pretest" and period is config.split.test):
+            continue
+        scheduled = np.asarray(
+            (years[keep] >= period.first_year) & (years[keep] <= period.last_year)
+        )
+        if period is config.split.pretest:
+            scheduled &= dates[exit_day].year <= period.last_year
+        bad_missing = (
+            scheduled[:, None]
+            & active
+            & (missing_count > 0)
+            & (len(industries.columns) == config.data.industry_count)
+        )
+        if bad_missing.any():
+            row = np.nonzero(bad_missing)[0][0]
+            raise ValueError(f"S5-4: missing holding return for {dates[decision[row]].date()}")
+
     if phase is not None:
         bad = active & (~np.isfinite(ret) | ~np.isfinite(rv))
         if bad.any():
@@ -273,6 +301,11 @@ def build_panel_from_frames(
     )
 
 
-def build_panel(config: StudyConfig, root: str | Path) -> Panel:
+def build_panel(
+    config: StudyConfig,
+    root: str | Path,
+    *,
+    phase: Literal["tuning", "pretest", "test"] | None = None,
+) -> Panel:
     """Build decision-close inputs and subsequent holding outcomes from the frozen snapshot."""
-    return build_panel_from_frames(*load_inputs(config, root), config)
+    return build_panel_from_frames(*load_inputs(config, root), config, phase=phase)

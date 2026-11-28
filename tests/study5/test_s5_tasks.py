@@ -81,7 +81,7 @@ def synthetic_frames() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
         columns=[f"I{i}" for i in range(N_ASSETS)],
     )
     industry.iloc[:300, 5] = np.nan  # I5 joins the panel late
-    industry.iloc[900:905, 3] = np.nan  # gap inside the 2003 fold
+    industry.iloc[400:405, 3] = np.nan  # gap in the training history
     market = pd.DataFrame(
         {"Mkt-RF": rng.normal(0.0003, 0.008, len(dates)), "RF": 0.0001}, index=dates
     )
@@ -96,9 +96,6 @@ def synthetic_frames() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
 def ctx() -> Context:
     config = small_config()
     panel = build_panel_from_frames(*synthetic_frames(), config)
-    config = config.model_copy(
-        update={"panel": config.panel.model_copy(update={"min_active_assets": N_ASSETS})}
-    )
     return make_context(config, panel)
 
 
@@ -128,7 +125,7 @@ def test_recipe_for_uses_a1_for_b2_and_refuses_unfilled(ctx: Context) -> None:
 
 
 def test_synthetic_panel_covers_late_and_missing_industries(ctx: Context) -> None:
-    active = ctx.panel.active[fold_of(ctx, "pretest").eval_rows]
+    active = ctx.panel.active[fold_of(ctx, "pretest").train_rows]
     assert (~active).any() and active.any(axis=1).all()
     assert ctx.panel.active[fold_of(ctx, "test").eval_rows].all()
     assert len(ctx.folds["tuning"]) == 1
@@ -180,7 +177,8 @@ def test_allocator_fold_unit_contract(ctx: Context, task: str, phase: str) -> No
     fold = fold_of(ctx, phase)
     arrays, meta = fold_unit(Unit(task, fold.year, "all", 0), phase, ctx)
     state = {key for key in arrays if key.startswith("state__")}
-    assert set(arrays) - state == {"rows", "weights", "train_value"}
+    expected = {"rows", "weights", "train_value"} | ({"prob"} if task == "M4" else set())
+    assert set(arrays) - state == expected
     assert bool(state) == (task == "A1" and phase == "test")
     np.testing.assert_array_equal(arrays["rows"], fold.eval_rows)
     assert arrays["rows"].dtype == np.int64
