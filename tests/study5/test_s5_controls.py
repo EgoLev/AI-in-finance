@@ -255,7 +255,13 @@ def test_mini_control_runs_and_writes_a_verdict(tmp_path: Path) -> None:
     store = UnitStore(run_dir)
     arrays, meta = store.read(Unit("A1", 1, "planted_alloc", 0))
     assert set(arrays) == {"delta_ceq", "p"} and arrays["p"].shape == (1,)
-    assert meta == {"task": "A1", "dataset": "planted_alloc", "replicate": 1}
+    stamps = {"git_sha", "lock_sha256"}  # provenance stamps added by the launcher
+    assert {k: v for k, v in meta.items() if k not in stamps} == {
+        "task": "A1",
+        "dataset": "planted_alloc",
+        "replicate": 1,
+    }
+    assert stamps <= meta.keys()
     arrays, _ = store.read(Unit("F1", 0, "planted_var", 0))
     assert set(arrays) == {"mean_diff", "p"} and 0 < arrays["p"][0] <= 1
     # Units are pure functions of the unit and the configuration.

@@ -30,8 +30,11 @@ def test_resume_stamps_and_rejects_changes(tmp_path, monkeypatch):
     execute(spec, tmp_path, 1)
     assert calls == units
     calls.clear()
-    for changed_sha, changed_spec in [("b" * 40, spec), ("a" * 40, replace(spec, lock_hash="other"))]:
-        monkeypatch.setattr(provenance, "current_git_sha", lambda: changed_sha)
+    for changed_sha, changed_spec in [
+        ("b" * 40, spec),
+        ("a" * 40, replace(spec, lock_hash="other")),
+    ]:
+        monkeypatch.setattr(provenance, "current_git_sha", lambda sha=changed_sha: sha)
         with pytest.raises(provenance.ProvenanceError) as error:
             execute(changed_spec, tmp_path, 1)
         assert units[0].unit_id in str(error.value)

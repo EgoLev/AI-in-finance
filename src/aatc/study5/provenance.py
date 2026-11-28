@@ -29,6 +29,7 @@ def check_finished_units(store: UnitStore, run_dir: Path, git_sha: str, lock_has
         _, meta = store.read(unit)
         stored_sha, stored_lock = meta.get("git_sha"), meta.get("lock_sha256")
         if stored_sha != git_sha or stored_lock != lock_hash:
+
             def short(value: object) -> str:
                 return "none" if value is None else str(value)[:12]
 
