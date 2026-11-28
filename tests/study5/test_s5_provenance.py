@@ -6,10 +6,16 @@ import numpy as np
 import pytest
 
 from aatc.study5 import provenance
+from aatc.study5 import runner as runner_mod
 from aatc.study5.runner import RunSpec, execute
 from aatc.study5.units import Unit, UnitStore
 
 pytestmark = pytest.mark.unit
+
+
+@pytest.fixture(autouse=True)
+def _clean_repo_state(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(runner_mod, "repository_state", lambda: ("a" * 40, False))
 
 
 def test_resume_stamps_and_rejects_changes(tmp_path, monkeypatch):

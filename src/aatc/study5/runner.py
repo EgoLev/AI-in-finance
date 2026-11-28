@@ -52,7 +52,7 @@ class RunSpec:
     input_hashes: dict[str, str] = field(default_factory=dict)
     on_complete: Callable[[Path], None] | None = None
     lock_hash: str = ""
-    allow_dirty: bool = True
+    allow_dirty: bool = False
 
 
 @dataclass(frozen=True)

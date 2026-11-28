@@ -261,7 +261,12 @@ def test_units_and_registered_run() -> None:
 # ----- the real pipeline on a tiny design ----------------------------------------------------
 
 
-def test_mini_control_runs_and_writes_a_verdict(tmp_path: Path) -> None:
+def test_mini_control_runs_and_writes_a_verdict(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from aatc.study5 import runner as runner_mod
+
+    monkeypatch.setattr(runner_mod, "repository_state", lambda: ("a" * 40, False))
     cfg = tiny_config(replicates=2)
     spec = controls_run(cfg)
     assert len(spec.units) == 2 * (8 * 2 + 2)
@@ -299,7 +304,12 @@ def test_mini_control_runs_and_writes_a_verdict(tmp_path: Path) -> None:
     assert set(excluded_tasks(result)) <= {*cfg.controls.variants, "A1S"}
 
 
-def test_tiny_real_controls_workers_match_bytes(tmp_path: Path) -> None:
+def test_tiny_real_controls_workers_match_bytes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from aatc.study5 import runner as runner_mod
+
+    monkeypatch.setattr(runner_mod, "repository_state", lambda: ("a" * 40, False))
     cfg = tiny_config(replicates=2)
     spec = controls_run(cfg)
     execute(spec, tmp_path / "one", workers=1)

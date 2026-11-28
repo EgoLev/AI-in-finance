@@ -7,10 +7,16 @@ import pytest
 from typer.testing import CliRunner
 
 from aatc.study5 import cli
+from aatc.study5 import runner as runner_mod
 from aatc.study5.runner import RunSpec, execute, request_stop, run_lock, status
 from aatc.study5.units import Unit, UnitStore
 
 pytestmark = pytest.mark.unit
+
+
+@pytest.fixture(autouse=True)
+def _clean_repo_state(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(runner_mod, "repository_state", lambda: ("a" * 40, False))
 
 
 def test_unit_store(tmp_path):
@@ -179,13 +185,13 @@ def test_manifest_session_completion_and_lock_hash_binding(tmp_path):
 
 
 def test_dirty_tree_guard_blocks_non_scratch_and_allows_scratch(tmp_path, monkeypatch):
-    from aatc.study5 import runner as runner_mod
-
     monkeypatch.setattr(runner_mod, "repository_state", lambda: ("a" * 40, True))
     monkeypatch.setattr(cli, "RUN_ROOT", tmp_path / "official")
     monkeypatch.setitem(cli.RUNS, "dummy", spec)
+    assert spec().allow_dirty is False
     with pytest.raises(ValueError, match="dirty git working tree"):
-        execute(replace(spec(), allow_dirty=False), tmp_path / "direct", 1)
+        execute(spec(), tmp_path / "direct", 1)
+    assert execute(replace(spec(), allow_dirty=True), tmp_path / "explicit_scratch", 1).done == 3
     runner = CliRunner()
     blocked = runner.invoke(cli.app, ["run", "dummy", "--workers", "1"])
     assert blocked.exit_code != 0
