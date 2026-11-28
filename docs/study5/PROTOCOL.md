@@ -493,7 +493,11 @@ by a measurement (the dry run on the 1990 pre-test fold, which has about 14% les
 the human handover (the exact start, stop, resume and status commands). If that measurement puts the wall time of any run above eight
 hours, it is reported to the human before launch.
 
-Runs, in order: `tuning`, `controls`, `pretest`, `forecaster`, `walkforward`, `learning_curve`. The launcher refuses to start any
+Calibration (D-110): the real `tuning` run took 2894 s wall with 9 workers, 3.2 times faster than the pilot's serial figure, not
+the 5.6 to 6.6 times assumed in the wall columns above; those columns are superseded by `docs/study5/RUNTIME.md`, which is
+refreshed with every measurement and is not part of the lock.
+
+Runs, in order: `tuning`, `tuning_ext` (only for `training.extension_tasks`, section 8.1), `controls`, `pretest`, `forecaster`, `walkforward`, `learning_curve`. The launcher refuses to start any
 run with test folds (2000 and later) unless `controls` and `pretest` have completed without error or hard stop. Launcher
 (`scripts/run_study5.ps1`, `python -m aatc.study5 ...`): start, stop, resume and status like
 `scripts/run_t10.ps1`; each unit is an atomic file (staging, fsync, `os.link`, never overwritten); a
