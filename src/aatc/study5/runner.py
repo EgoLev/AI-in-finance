@@ -104,6 +104,27 @@ def _package_versions() -> dict[str, str | None]:
     return versions
 
 
+def validate_l_environment(manifest: dict[str, Any], env_lock: str | None) -> None:
+    """Require the complete environment identity before accepting Family L artifacts."""
+    packages = manifest.get("packages")
+    if (
+        not isinstance(env_lock, str)
+        or len(env_lock) != 64
+        or not isinstance(packages, dict)
+        or any(
+            not isinstance(packages.get(key), str) or not packages[key]
+            for key in ("python", *_PACKAGE_NAMES)
+        )
+        or not isinstance(manifest.get("family_l_env_lock_sha256"), str)
+    ):
+        raise ValueError("incomplete Family L environment provenance")
+    if manifest["family_l_env_lock_sha256"] != env_lock:
+        raise ValueError("run manifest mismatch: family_l_env_lock_sha256 differs")
+    for name, version in _package_versions().items():
+        if packages[name] != version:
+            raise ValueError(f"run manifest mismatch: package {name} version differs")
+
+
 def _process_rss_mib() -> float:
     return round(psutil.Process().memory_info().rss / _MIB, 2)
 
@@ -172,6 +193,11 @@ def execute(
     current_env_lock = (
         spec.env_lock_sha256 if spec.env_lock_sha256 is not None else family_l_env_lock_sha256()
     )
+    l_bearing = (
+        spec.name in ("tuning_l", "controls_l")
+        or "family_l_lock_sha256" in spec.extra_binding
+        or any(unit.task in ("L1", "L2", "L3") for unit in spec.units)
+    )
     existing: dict[str, Any] | None = None
     if manifest_path.exists():
         try:
@@ -184,6 +210,8 @@ def execute(
                 )
         except (OSError, json.JSONDecodeError, AttributeError) as exc:
             raise ValueError("invalid run manifest") from exc
+        if l_bearing:
+            validate_l_environment(existing, current_env_lock)
         if (
             "family_l_env_lock_sha256" in existing
             and existing.get("family_l_env_lock_sha256") != current_env_lock

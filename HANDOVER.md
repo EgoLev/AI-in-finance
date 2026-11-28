@@ -573,6 +573,14 @@ Do not launch real T10 or continue evaluation during the preparation session.
 
 # HANDOVER
 
+## Implementation after second review (Codex / GPT-6)
+
+Worktree `egor/family-l` only. Finding 5 confirmed with three failing synthetic
+resume tests, then fixed: L-bearing manifests require the complete package schema
+and environment-lock digest; historical core manifests retain narrow compatibility.
+No research run launched or outcome artifact opened. Checks recorded in the session
+report; remaining second-review findings are in progress.
+
 Living status document. The agent reads it at the start of every session and updates it after
 every task. A fresh thread must be able to resume from this file alone.
 If the agent hits a hard stop, it puts a `## ⛔ BLOCKED` section at the very top of this file.

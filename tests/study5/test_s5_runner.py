@@ -256,3 +256,34 @@ def test_resume_checks_family_l_packages_and_env_lock(tmp_path, monkeypatch):
         monkeypatch.setattr(runner_mod, "_package_versions", lambda v=altered: v)
         with pytest.raises(ValueError, match=f"package {pkg} version differs"):
             execute(run, tmp_path, 1)
+
+
+@pytest.mark.parametrize("missing", ["packages", "scipy", "family_l_env_lock_sha256"])
+def test_l_resume_requires_complete_environment_schema(tmp_path, missing):
+    import json
+
+    run = replace(spec(), name="tuning_l")
+    execute(run, tmp_path, 1)
+    path = tmp_path / "manifest.json"
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    if missing == "scipy":
+        manifest["packages"].pop(missing)
+    else:
+        manifest.pop(missing)
+    path.write_bytes(json.dumps(manifest).encode("utf-8"))
+    with pytest.raises(ValueError, match="incomplete Family L environment"):
+        execute(run, tmp_path, 1)
+
+
+def test_historical_core_resume_accepts_old_environment_schema(tmp_path):
+    import json
+
+    run = spec()
+    execute(run, tmp_path, 1)
+    path = tmp_path / "manifest.json"
+    manifest = json.loads(path.read_text(encoding="utf-8"))
+    manifest.pop("family_l_env_lock_sha256")
+    for package in ("scikit-learn", "scipy", "threadpoolctl"):
+        manifest["packages"].pop(package)
+    path.write_bytes(json.dumps(manifest).encode("utf-8"))
+    assert execute(run, tmp_path, 1).done == 0
