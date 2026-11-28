@@ -237,3 +237,12 @@ leads in 9-10 % of the weeks; the average weights tilt to Gold, Smoke, Fun, Soda
 SE 0.056 (ratio 1.42, not significant at two SE), Sharpe 0.68 against 0.48, maximum drawdown 0.41 against 0.34. The seed-to-seed spread of the CEQ is as large as
 the gap to 1/N. Reading: the unpenalised pooled network sharpens to winner-take-all on the training weeks, which the rho grid of D-111 is designed to test; whether it helps is decided by the
 validation rule only. The runs of D-111 (`tuning_ext`, 135 units) are the next step; nothing was changed in the rule after seeing these numbers.
+
+**D-113 · 2026-11-28 · [human] Third Freeze A amendment: the rho grid is set from the training-loss scale (rule fixed BEFORE the measurement).** The human pointed out that with the
+scale of D-111 (penalty about 0.95 * rho for a one-industry portfolio, loss in weekly-return units with typical weekly means of 0.002-0.005) rho = 0.001 is already strong, 0.01 is about
+1/N and 0.1 is wasted. Measurement (`scripts/study5_rho_scale.py`, inner TRAINING weeks only, data <= 1979; no validation number is read): for A1 at the selected rho = 0 recipe
+(lr 0.003, weight decay 0.001, 800 epochs, seeds 0-2) the training objective `L = mean_variance_loss` of the exact simulated net returns (smoothing as in training) of the fitted
+weights and of 1/N over the active industries, the mean penalty `P = mean_t sum_i m (a - 1/N_t)^2` of the fit, and `rho0 = (L(1/N) - L(A1 fit)) / P` (seed mean), the rho at which the
+penalised training loss of the fit equals that of 1/N. Rule for the grid: `training.rho_grid` = 0 plus every value of the 1-3 sequence (1e-k, 3e-k) that lies in `[0.1 * rho0, 10 * rho0]`
+(log-spaced at half-decade steps, up to the unit's rounding). Selection rule, tie-breaks, the unpenalised validation loss, the 800-epoch grid and everything else of D-111 are unchanged.
+`tuning_ext` is rebuilt with the new grid (the M1/M2 1600-epoch units are unchanged); it has not been run, so no unit is discarded.
