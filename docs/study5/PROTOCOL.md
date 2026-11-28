@@ -273,7 +273,9 @@ Model selection for every variant uses the same criterion as A1: the mean valida
 ## 7. Loss and training
 
 Loss `-mean(r_net) + 0.5 * var(r_net, ddof=1)` over the training weeks (`loss.lambda`), no turnover
-penalty. Full-batch AdamW, gradient clip `training.grad_clip_norm`, float64, CPU, one thread per
+penalty. **Shrinkage (D-111, A1 only):** the training loss of A1 adds `rho * mean_t sum_i m_ti (a_ti - 1/N_t)^2` (`m` the active mask, `N_t` the number of
+active industries); `rho` is chosen in the tuning from `training.rho_grid` (0 = no penalty) by the unpenalised validation loss and frozen in `training.tuned.A1.rho`. Family M,
+B2, F1 and the synthetic controls use no penalty. Full-batch AdamW, gradient clip `training.grad_clip_norm`, float64, CPU, one thread per
 worker, deterministic algorithms, seeds for Python, NumPy and torch. The learning rate, weight decay
 and number of epochs are tuned once (section 8) and then frozen for every fold, size and seed.
 The epoch cap is 800 (`training.epochs_grid`), and 1600 for the tasks in `training.extension_tasks` (section 8.1). **Early stopping** is applied in the tuning: along every trajectory the
@@ -294,7 +296,7 @@ not re-tuned per size (limitation).
 - **Tuning (data up to 1989 only).** Inner training: first usable week to 1979. Validation: decisions of 1980-1989
   with the embargo, and **only weeks whose holding window settled by 1989-12-31** (a decision of late December 1989
   settles in January 1990 and is dropped, so no 1990 outcome can influence a checkpoint choice). The same exit
-  cutoff applies to the pre-test evaluation (settled by 1999-12-31). Grid: `training.lr_grid` x `training.weight_decay_grid`, with checkpoints along each
+  cutoff applies to the pre-test evaluation (settled by 1999-12-31). Grid: `training.lr_grid` x `training.weight_decay_grid` (for A1 also x `training.rho_grid`, section 8.1), with checkpoints along each
   trajectory at `training.epochs_grid`, seeds `training.tuning_seeds`. Choice: smallest mean validation
   loss over seeds, separately for allocator and forecaster. Nothing else is searched. The result is
   written to `training.tuned` (Freeze B). Ties: section 2.1.
@@ -322,6 +324,12 @@ best checkpoint of 1600 is frozen as 1600 and documented as a known limitation.
 | M2 | -0.156741 | -0.184586 | -0.178362 | -0.199256 | 0.020894 | 0.020199 | 1.03 | extend | 1.558 / 1.757 |
 | M4 | -0.156741 | -0.157484 | -0.157502 | -0.157502 | 2.4e-07 | 3.0e-07 | 0.79 | plateau, 800 | 0.030 / 0.030 |
 | M5b | -0.156741 | -0.212599 | -0.204577 | -0.215625 | 0.011048 | 0.012150 | 0.91 | plateau, 800 | 1.921 / 1.931 |
+
+Shrinkage (D-111). The same table shows near-concentrated portfolios, so A1 gets the penalty of section 7 with `rho` in {0, 0.001, 0.01, 0.1} as one more tuning
+dimension (`rho = 0` is the finished `tuning` run). The 81 units with `rho > 0` (3 x 9 grid pairs x 3 seeds, 800-epoch grid, no extension) belong to the run `tuning_ext`
+beside the 54 extension units of M1 and M2 (135 units). Selection: smallest mean validation loss (without the penalty) over seeds; ties: fewer epochs, then smaller
+`rho`, `lr`, weight decay. B2 uses the A1 slot's lr, weight decay and epochs without a penalty. The contrasts of family M against A1 now compare the variant with a
+shrunken A1; the variants themselves have no penalty (replication of the course ideas as specified).
 
 Consequences. `training.extension_tasks` is `[M1, M2]` and `training.epochs_extension` is 1600 (Freeze A amendment, `configs/study5.lock`
 keeps the superseded hashes). The extra units form their own run, `tuning_ext` (M1 and M2, 9 grid pairs x 3 seeds, every trajectory trained
@@ -539,6 +547,8 @@ scratch run and compared byte for byte. GPU: not used; the pilot shows that CPU 
   M5 are adaptations, not his rule.
 - Six family M tests share the data of A1; their p-values are Holm-adjusted among themselves only.
 
+- Shrinkage (section 8.1, D-111): only A1 is shrunk; the controls and family M run without it, so a positive control may be less sensitive for a shrunken A1 and the
+  family M contrasts mix the idea with the shrinkage. rho is selected on the same 1980-1989 validation weeks as everything else (three more grid dimensions for one task).
 - Epoch boundary (section 8.1): A1, M4 and M5b are frozen at the 800 boundary because their 400-to-800 gain is below one bootstrap
   SE, and M1, M2 (if 1600 is again their best checkpoint) at 1600; they may be undertrained. F1's best checkpoint 50 is the lowest of the grid.
 
