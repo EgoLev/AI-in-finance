@@ -167,6 +167,15 @@ def family_l_lock_sha256(root: str | Path = ".") -> str:
     return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
+def combined_lock_sha256(root: str | Path = ".") -> str:
+    """Single SHA-256 binding `configs/study5.lock` and `configs/study5_family_l.lock`."""
+    from aatc.study5 import provenance
+
+    core_sha = provenance.lock_sha256(root)
+    l_sha = family_l_lock_sha256(root)
+    return hashlib.sha256(f"{core_sha}:{l_sha}".encode("ascii")).hexdigest()
+
+
 def verify_family_l_freeze(
     config_path: str | Path = FAMILY_L_CONFIG_PATH,
     protocol_path: str | Path = FAMILY_L_PROTOCOL_PATH,

@@ -25,7 +25,7 @@ from numpy.typing import NDArray
 
 from aatc.execution import MIB
 from aatc.models.allocation import project_simplex
-from aatc.study5 import controls, folds, inference
+from aatc.study5 import controls, folds, inference, provenance
 from aatc.study5.config import StudyConfig, load_config, require_frozen, verify_freeze
 from aatc.study5.family_l_config import (
     FAMILY_L_CONFIG_PATH,
@@ -33,6 +33,7 @@ from aatc.study5.family_l_config import (
     FAMILY_L_PROTOCOL_PATH,
     FAMILY_L_TASKS,
     FamilyLConfig,
+    combined_lock_sha256,
     family_l_lock_sha256,
     family_l_tuned_complete,
     load_family_l_config,
@@ -591,11 +592,12 @@ def verdict_l(
 def write_verdict_l(
     run_dir: Path, verdict_: dict[str, dict[str, Any]], root: str | Path = "."
 ) -> Path:
-    """Write `controls_l/verdict.json` + `verdict_meta.json` bound to `study5_family_l.lock`."""
+    """Write `controls_l/verdict.json` and dual-lock `verdict_meta.json`."""
     base = Path(root)
     path = Path(run_dir) / VERDICT_FILE
     data = (json.dumps(verdict_, sort_keys=True, indent=2, allow_nan=False) + "\n").encode("utf-8")
-    lock = verify_family_l_freeze(
+    core_lock = verify_freeze(base / CONFIG_PATH, base / PROTOCOL_PATH, base / LOCK_PATH)
+    l_lock = verify_family_l_freeze(
         base / FAMILY_L_CONFIG_PATH,
         base / FAMILY_L_PROTOCOL_PATH,
         base / FAMILY_L_LOCK_PATH,
@@ -603,8 +605,13 @@ def write_verdict_l(
     meta = (
         json.dumps(
             {
-                "config_hash": str(lock["config_sha256"]),
-                "protocol_hash": str(lock["protocol_sha256"]),
+                "combined_lock_sha256": combined_lock_sha256(base),
+                "config_hash": str(l_lock["config_sha256"]),
+                "core_config_hash": str(core_lock["config_sha256"]),
+                "core_lock_sha256": provenance.lock_sha256(base),
+                "core_protocol_hash": str(core_lock["protocol_sha256"]),
+                "family_l_lock_sha256": family_l_lock_sha256(base),
+                "protocol_hash": str(l_lock["protocol_sha256"]),
             },
             sort_keys=True,
             indent=2,
@@ -639,8 +646,9 @@ def controls_l_run(
     l_config: FamilyLConfig | None = None,
     root: str | Path = ".",
 ) -> RunSpec:
-    """The `controls_l` run; default configuration requires core Freeze B and Family L Freeze LB."""
+    """The `controls_l` run; binds BOTH core Freeze B and Family L Freeze LB by default."""
     base = Path(root)
+    extra_binding: dict[str, Any] = {}
     if core_config is None or l_config is None:
         core_cfg, l_cfg = _default_configs(str(base))
         core_lock = verify_freeze(base / CONFIG_PATH, base / PROTOCOL_PATH, base / LOCK_PATH)
@@ -655,7 +663,14 @@ def controls_l_run(
             raise RuntimeError("controls_l: Family L Freeze LB is required (L1, L2, L3 filled)")
         config_hash = str(l_lock["config_sha256"])
         protocol_hash = str(l_lock["protocol_sha256"])
-        lock_hash = family_l_lock_sha256(base)
+        lock_hash = combined_lock_sha256(base)
+        extra_binding = {
+            "combined_lock_sha256": lock_hash,
+            "core_config_hash": str(core_lock["config_sha256"]),
+            "core_lock_sha256": provenance.lock_sha256(base),
+            "core_protocol_hash": str(core_lock["protocol_sha256"]),
+            "family_l_lock_sha256": family_l_lock_sha256(base),
+        }
         function = partial(controls_l_unit, root=str(base))
     else:
         core_cfg, l_cfg = core_config, l_config
@@ -677,6 +692,7 @@ def controls_l_run(
             _finish_controls_l, core_config=core_cfg, l_config=l_cfg, root=str(base)
         ),
         lock_hash=lock_hash,
+        extra_binding=extra_binding,
     )
 
 

@@ -53,6 +53,7 @@ class RunSpec:
     on_complete: Callable[[Path], None] | None = None
     lock_hash: str = ""
     allow_dirty: bool = False
+    extra_binding: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -140,10 +141,11 @@ def execute(
     session_id = uuid.uuid4().hex
     session = f"sessions/{session_id}"
     manifest_path = run_dir / "manifest.json"
-    binding = {
+    binding: dict[str, Any] = {
         "config_hash": spec.config_hash,
         "protocol_hash": spec.protocol_hash,
         "input_hashes": spec.input_hashes,
+        **spec.extra_binding,
     }
     existing: dict[str, Any] | None = None
     if manifest_path.exists():
@@ -152,7 +154,9 @@ def execute(
             if not isinstance(existing, dict) or any(
                 existing.get(key) != value for key, value in binding.items()
             ):
-                raise ValueError("run manifest mismatch: config, protocol or input hashes differ")
+                raise ValueError(
+                    "run manifest mismatch: config, protocol, lock or input hashes differ"
+                )
         except (OSError, json.JSONDecodeError, AttributeError) as exc:
             raise ValueError("invalid run manifest") from exc
     elif store.completed():
@@ -185,6 +189,7 @@ def execute(
                 "dtype": "float64",
                 "device": "cpu",
                 "seeds": list(spec.seeds),
+                **spec.extra_binding,
             },
         )
     store.store.json(

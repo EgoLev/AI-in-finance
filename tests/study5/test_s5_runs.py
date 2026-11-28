@@ -11,7 +11,7 @@ import pytest
 import yaml
 from typer.testing import CliRunner
 
-from aatc.study5 import cli, runs, tuning
+from aatc.study5 import cli, provenance, runs, tuning
 from aatc.study5.config import load_config
 from aatc.study5.runner import RunSpec
 from aatc.study5.tasks import TUNED_TASKS, tuning_size
@@ -181,8 +181,9 @@ def write_verdict(root: Path, passed: dict[str, bool] | None = None) -> None:
 def write_pretest(root: Path, config, skip: int = 0, session: str = "completed") -> None:
     run_dir = root / "results/study5/runs/pretest"
     store = UnitStore(run_dir)
+    lock_sha = provenance.lock_sha256(root)
     for unit in runs.pretest_units(config)[skip:]:
-        store.write(unit, {"rows": np.zeros(1, dtype=np.int64)}, valid_meta(config))
+        store.write(unit, {"rows": np.zeros(1, dtype=np.int64)}, valid_meta(config, lock_sha))
     (run_dir / "manifest.json").write_text("{}", encoding="utf-8")
     end = run_dir / "sessions" / "s1" / "end.json"
     end.parent.mkdir(parents=True)
@@ -196,15 +197,20 @@ def write_pretest(root: Path, config, skip: int = 0, session: str = "completed")
                 "input_hashes": {},
                 "config_hash": lock["config_sha256"],
                 "protocol_hash": lock["protocol_sha256"],
+                "lock_sha256": lock_sha,
             }
         ),
         encoding="utf-8",
     )
 
 
-def valid_meta(config):
+def valid_meta(config, lock_sha: str | None = None):
     n = config.data.industry_count
-    return {"eval_missing": 0, "eval_active_min": n, "eval_active_max": n}
+    meta: dict[str, object] = {"eval_missing": 0, "eval_active_min": n, "eval_active_max": n}
+    if lock_sha is not None:
+        meta["git_sha"] = "a" * 40
+        meta["lock_sha256"] = lock_sha
+    return meta
 
 
 def test_freeze_a_suffices_for_tuning_only_and_controls_needs_freeze_b(tmp_path: Path) -> None:
@@ -273,7 +279,9 @@ def test_later_runs_need_a_complete_error_free_pretest(tmp_path: Path, monkeypat
         runs.prerequisites("walkforward", root)
     store = UnitStore(root / "results/study5/runs/pretest")
     store.write(
-        runs.pretest_units(config)[0], {"rows": np.zeros(1, dtype=np.int64)}, valid_meta(config)
+        runs.pretest_units(config)[0],
+        {"rows": np.zeros(1, dtype=np.int64)},
+        valid_meta(config, provenance.lock_sha256(root)),
     )
     assert runs.prerequisites("walkforward", root).config.version == config.version
     failed = root / "results/study5/runs/pretest/sessions/s1/end.json"
@@ -313,6 +321,27 @@ def test_later_runs_reject_failed_receipt_and_stale_verdict(tmp_path: Path, monk
     meta.unlink()
     with pytest.raises(RuntimeError, match="verdict_meta"):
         runs.prerequisites("pretest", root)
+
+
+def test_later_runs_reject_stale_pretest_unit_stamp(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(runs, "input_hashes", lambda config, root: {})
+    root = make_root(tmp_path)
+    freeze_b(root)
+    write_verdict(root)
+    config = load_config(root / "configs/study5.yaml")
+    write_pretest(root, config)
+    assert runs.prerequisites("walkforward", root).config == config
+    # Tamper a single completed pretest unit stamp while leaving receipt.json valid.
+    unit = runs.pretest_units(config)[0]
+    run_dir = root / "results/study5/runs/pretest"
+    (run_dir / unit.relative_path).unlink()
+    UnitStore(run_dir).write(
+        unit,
+        {"rows": np.zeros(1, dtype=np.int64)},
+        valid_meta(config, "0" * 64),
+    )
+    with pytest.raises(RuntimeError, match="provenance stamp mismatch"):
+        runs.prerequisites("walkforward", root)
 
 
 def test_write_pretest_receipt_calls_evaluator(

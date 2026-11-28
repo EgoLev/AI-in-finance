@@ -16,14 +16,16 @@ from test_s5_controls import FAIL_P, NOISE_P, PASS_P, SPREAD, tiny_config
 from test_s5_evaluate import build_runs, make_config, make_panel, put, tilt
 from test_s5_runs import freeze_b, make_root, write_verdict
 
-from aatc.study5 import cli, controls, evaluate, family_l, folds, runs, tables
+from aatc.study5 import cli, controls, evaluate, family_l, folds, provenance, runs, tables
 from aatc.study5 import runner as runner_mod
-from aatc.study5.config import load_config
+from aatc.study5.config import load_config, verify_freeze
 from aatc.study5.family_l_config import (
     FAMILY_L_CONFIG_PATH,
     FAMILY_L_LOCK_PATH,
     FAMILY_L_PROTOCOL_PATH,
     FamilyLConfig,
+    combined_lock_sha256,
+    family_l_lock_sha256,
     load_family_l_config,
     verify_family_l_freeze,
 )
@@ -210,10 +212,18 @@ def test_controls_l_workers_match_bytes_and_writes_verdict(tmp_path: Path) -> No
     assert set(v) == {"L1", "L2", "L3"}
     assert (tmp_path / "one" / "verdict.json").exists()
     assert (tmp_path / "one" / "verdict_meta.json").exists()
+    core_lock = verify_freeze(
+        "configs/study5.yaml", "docs/study5/PROTOCOL.md", "configs/study5.lock"
+    )
     l_lock = verify_family_l_freeze()
     meta = json.loads((tmp_path / "one" / "verdict_meta.json").read_text(encoding="utf-8"))
     assert meta == {
+        "combined_lock_sha256": combined_lock_sha256(),
         "config_hash": str(l_lock["config_sha256"]),
+        "core_config_hash": str(core_lock["config_sha256"]),
+        "core_lock_sha256": provenance.lock_sha256(),
+        "core_protocol_hash": str(core_lock["protocol_sha256"]),
+        "family_l_lock_sha256": family_l_lock_sha256(),
         "protocol_hash": str(l_lock["protocol_sha256"]),
     }
 
@@ -366,12 +376,17 @@ def test_dual_lock_prerequisites_and_exclusions(tmp_path: Path) -> None:
         "L3": {"passed": True, "positive_rate": 1.0, "noise_mean": 0.0, "noise_se": 0.1},
     }
     (cl_dir / "verdict.json").write_text(json.dumps(verdict_l_doc), encoding="utf-8")
-    (cl_dir / "verdict_meta.json").write_text(
-        json.dumps(
-            {"config_hash": l_lock["config_sha256"], "protocol_hash": l_lock["protocol_sha256"]}
-        ),
-        encoding="utf-8",
-    )
+    core_lock_doc = json.loads((root / "configs/study5.lock").read_bytes())
+    valid_cl_meta = {
+        "combined_lock_sha256": combined_lock_sha256(root),
+        "config_hash": l_lock["config_sha256"],
+        "core_config_hash": core_lock_doc["config_sha256"],
+        "core_lock_sha256": provenance.lock_sha256(root),
+        "core_protocol_hash": core_lock_doc["protocol_sha256"],
+        "family_l_lock_sha256": family_l_lock_sha256(root),
+        "protocol_hash": l_lock["protocol_sha256"],
+    }
+    (cl_dir / "verdict_meta.json").write_text(json.dumps(valid_cl_meta), encoding="utf-8")
     checked = runs.prerequisites("pretest", root)
     assert checked.excluded == {"L2"}
     l_cfg = load_family_l_config(cfg_path)
@@ -392,13 +407,290 @@ def test_dual_lock_prerequisites_and_exclusions(tmp_path: Path) -> None:
         "L3",
     }
 
-    # Tampering verdict_meta hash is refused
+    # Core controls/verdict_meta.json contains ONLY core keys and remains valid independently.
+    core_meta_keys = set(
+        json.loads(
+            (root / "results/study5/runs/controls/verdict_meta.json").read_text(encoding="utf-8")
+        )
+    )
+    assert core_meta_keys == {"config_hash", "protocol_hash"}
+    assert tables.load_excluded(root / "results/study5/runs", checked.lock) == frozenset()
+
+    # Tampering ANY Family L OR core hash in controls_l/verdict_meta.json is refused by both
+    # runs.prerequisites and tables.load_excluded.
+    for tamper_key in (
+        "config_hash",
+        "protocol_hash",
+        "family_l_lock_sha256",
+        "core_config_hash",
+        "core_protocol_hash",
+        "core_lock_sha256",
+        "combined_lock_sha256",
+    ):
+        tampered = dict(valid_cl_meta)
+        tampered[tamper_key] = "0" * 64
+        (cl_dir / "verdict_meta.json").write_text(json.dumps(tampered), encoding="utf-8")
+        with pytest.raises(RuntimeError, match="receipt"):
+            runs.prerequisites("pretest", root)
+        with pytest.raises(ValueError, match="verdict metadata"):
+            tables.load_excluded(root / "results/study5/runs", checked.lock, l_lock=l_lock)
+    # Restore valid metadata
+    (cl_dir / "verdict_meta.json").write_text(json.dumps(valid_cl_meta), encoding="utf-8")
+    assert runs.prerequisites("pretest", root).excluded == {"L1", "L2", "L3"}
+
+
+def _setup_dual_lock_checkout(tmp_path: Path) -> tuple[Path, dict[str, object], dict[str, object]]:
+    """Build a checkout with core Freeze B, Family L Freeze LB, and passing controls/controls_l."""
+    root = make_root(tmp_path)
+    freeze_b(root)
+    write_verdict(root)
+    for rel in (
+        "scripts/study5_family_l_lock.py",
+        FAMILY_L_CONFIG_PATH,
+        FAMILY_L_PROTOCOL_PATH,
+        FAMILY_L_LOCK_PATH,
+    ):
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(rel, root / rel)
+    cfg_path = root / FAMILY_L_CONFIG_PATH
+    raw = yaml.safe_load(cfg_path.read_bytes().decode("utf-8"))
+    raw["version"] = "5.0-family-l-b"
+    raw["tuned"] = {
+        "L1": {"alpha_per_obs": 0.1},
+        "L2": {"max_iter": 100, "learning_rate": 0.03, "max_leaf_nodes": 7},
+        "L3": {"max_depth": 5, "max_features": 0.33},
+    }
+    cfg_path.write_bytes(yaml.safe_dump(raw, sort_keys=False).encode("utf-8"))
+    spec_l = importlib.util.spec_from_file_location(
+        "l_lock_dual", root / "scripts/study5_family_l_lock.py"
+    )
+    assert spec_l is not None and spec_l.loader is not None
+    l_lock_mod = importlib.util.module_from_spec(spec_l)
+    spec_l.loader.exec_module(l_lock_mod)
+    l_lock = l_lock_mod.write_lock(
+        "LB", root / FAMILY_L_PROTOCOL_PATH, cfg_path, root / FAMILY_L_LOCK_PATH
+    )
+    core_lock = json.loads((root / "configs/study5.lock").read_bytes())
+    cl_dir = root / "results/study5/runs/controls_l"
+    cl_dir.mkdir(parents=True)
+    verdict_l_doc = {
+        t: {"passed": True, "positive_rate": 1.0, "noise_mean": 0.0, "noise_se": 0.1}
+        for t in ("L1", "L2", "L3")
+    }
+    (cl_dir / "verdict.json").write_text(json.dumps(verdict_l_doc), encoding="utf-8")
     (cl_dir / "verdict_meta.json").write_text(
-        json.dumps({"config_hash": "0" * 64, "protocol_hash": l_lock["protocol_sha256"]}),
+        json.dumps(
+            {
+                "combined_lock_sha256": combined_lock_sha256(root),
+                "config_hash": l_lock["config_sha256"],
+                "core_config_hash": core_lock["config_sha256"],
+                "core_lock_sha256": provenance.lock_sha256(root),
+                "core_protocol_hash": core_lock["protocol_sha256"],
+                "family_l_lock_sha256": family_l_lock_sha256(root),
+                "protocol_hash": l_lock["protocol_sha256"],
+            }
+        ),
         encoding="utf-8",
     )
-    with pytest.raises(RuntimeError, match="receipt"):
-        runs.prerequisites("pretest", root)
+    return root, core_lock, l_lock
+
+
+def test_controls_l_manifest_binds_both_locks_and_checks_on_resume(tmp_path: Path) -> None:
+    root, core_lock, _l_lock = _setup_dual_lock_checkout(tmp_path)
+    spec = family_l.controls_l_run(root=root)
+    comb = combined_lock_sha256(root)
+    assert spec.lock_hash == comb
+    assert spec.extra_binding == {
+        "combined_lock_sha256": comb,
+        "core_config_hash": str(core_lock["config_sha256"]),
+        "core_lock_sha256": provenance.lock_sha256(root),
+        "core_protocol_hash": str(core_lock["protocol_sha256"]),
+        "family_l_lock_sha256": family_l_lock_sha256(root),
+    }
+
+    # Run a tiny subset using the same dual-lock spec bindings and verify resume mismatch checks.
+    mini_spec = replace(
+        spec,
+        units=spec.units[:1],
+        function=lambda u: ({"delta_ceq": np.array([0.0]), "p": np.array([0.5])}, {}),
+        on_complete=None,
+    )
+    run_dir = tmp_path / "cl_resume"
+    assert execute(mini_spec, run_dir, workers=1).reason == "completed"
+    manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["lock_sha256"] == comb
+    assert manifest["core_lock_sha256"] == provenance.lock_sha256(root)
+    assert manifest["family_l_lock_sha256"] == family_l_lock_sha256(root)
+    assert manifest["combined_lock_sha256"] == comb
+
+    # Changing core lock hash OR Family L lock hash on resume must be refused.
+    for key in ("core_lock_sha256", "family_l_lock_sha256", "core_config_hash"):
+        bad_extra = dict(mini_spec.extra_binding)
+        bad_extra[key] = "f" * 64
+        with pytest.raises(ValueError, match="run manifest mismatch"):
+            execute(replace(mini_spec, extra_binding=bad_extra), run_dir, workers=1)
+    with pytest.raises(ValueError, match="lock"):
+        execute(replace(mini_spec, lock_hash="f" * 64), run_dir, workers=1)
+
+
+def test_dual_lock_pretest_receipt_and_unit_stamps_verified_by_walkforward(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(runs, "input_hashes", lambda config, root: {})
+    root, core_lock, l_lock = _setup_dual_lock_checkout(tmp_path)
+    config = load_config(root / "configs/study5.yaml")
+    l_cfg = load_family_l_config(root / FAMILY_L_CONFIG_PATH)
+    comb = combined_lock_sha256(root)
+    n = config.data.industry_count
+
+    # Verify pretest_run and walkforward_run bind the combined lock.
+    pre_spec = runs.pretest_run(root)
+    assert pre_spec.lock_hash == comb
+    assert pre_spec.extra_binding["core_lock_sha256"] == provenance.lock_sha256(root)
+    assert pre_spec.extra_binding["family_l_lock_sha256"] == family_l_lock_sha256(root)
+    assert pre_spec.extra_binding["combined_lock_sha256"] == comb
+
+    # Write a complete dual-lock pretest run with combined-lock stamps and dual-lock receipt.
+    pre_dir = root / "results/study5/runs/pretest"
+    store = UnitStore(pre_dir)
+    plan = runs.pretest_units(config, l_config=l_cfg)
+    stamp_meta = {
+        "eval_missing": 0,
+        "eval_active_min": n,
+        "eval_active_max": n,
+        "git_sha": "a" * 40,
+        "lock_sha256": comb,
+    }
+    for unit in plan:
+        store.write(unit, {"rows": np.zeros(1, dtype=np.int64)}, stamp_meta)
+    (pre_dir / "manifest.json").write_text("{}", encoding="utf-8")
+    sess = pre_dir / "sessions/s1"
+    sess.mkdir(parents=True)
+    (sess / "start.json").write_text(json.dumps({"time": "2026-01-01"}), encoding="utf-8")
+    (sess / "end.json").write_text(json.dumps({"reason": "completed"}), encoding="utf-8")
+    valid_receipt = {
+        "passed": True,
+        "input_hashes": {},
+        "config_hash": core_lock["config_sha256"],
+        "protocol_hash": core_lock["protocol_sha256"],
+        "core_lock_sha256": provenance.lock_sha256(root),
+        "family_l_config_hash": l_lock["config_sha256"],
+        "family_l_protocol_hash": l_lock["protocol_sha256"],
+        "family_l_lock_sha256": family_l_lock_sha256(root),
+        "combined_lock_sha256": comb,
+        "lock_sha256": comb,
+    }
+    (pre_dir / "receipt.json").write_text(json.dumps(valid_receipt), encoding="utf-8")
+
+    # Valid dual-lock pretest passes walkforward prerequisites and walkforward_run binds both locks.
+    assert runs.prerequisites("walkforward", root).excluded == frozenset()
+    wf_spec = runs.walkforward_run(root)
+    assert wf_spec.lock_hash == comb
+    assert wf_spec.extra_binding["combined_lock_sha256"] == comb
+
+    # Tampering any dual-lock key in pretest/receipt.json is refused by walkforward prerequisites.
+    for key in (
+        "lock_sha256",
+        "combined_lock_sha256",
+        "core_lock_sha256",
+        "family_l_lock_sha256",
+        "family_l_config_hash",
+        "family_l_protocol_hash",
+    ):
+        bad = dict(valid_receipt)
+        bad[key] = "0" * 64
+        (pre_dir / "receipt.json").write_text(json.dumps(bad), encoding="utf-8")
+        with pytest.raises(RuntimeError, match="receipt"):
+            runs.prerequisites("walkforward", root)
+    (pre_dir / "receipt.json").write_text(json.dumps(valid_receipt), encoding="utf-8")
+
+    # Tampering a completed pretest unit stamp (both core A1 and Family L L1) is refused
+    # by walkforward prerequisites even though receipt.json is valid!
+    for target_task in ("A1", "L1"):
+        target_unit = next(u for u in plan if u.task == target_task)
+        (pre_dir / target_unit.relative_path).unlink()
+        store.write(
+            target_unit,
+            {"rows": np.zeros(1, dtype=np.int64)},
+            {**stamp_meta, "lock_sha256": provenance.lock_sha256(root)},  # core-only, not combined!
+        )
+        with pytest.raises(RuntimeError, match="provenance stamp mismatch"):
+            runs.prerequisites("walkforward", root)
+        # Restore valid combined stamp
+        (pre_dir / target_unit.relative_path).unlink()
+        store.write(target_unit, {"rows": np.zeros(1, dtype=np.int64)}, stamp_meta)
+    assert runs.prerequisites("walkforward", root).excluded == frozenset()
+
+
+def test_pretest_check_records_combined_lock_and_checks_unit_stamps(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root, core_lock, l_lock = _setup_dual_lock_checkout(tmp_path)
+    config = make_config()
+    panel = make_panel(config)
+    l_cfg = _small_l_config(filled=True)
+    comb = combined_lock_sha256(root)
+
+    # Patch only data loading and config to run synthetic pretest_check against real dual locks.
+    monkeypatch.setattr(evaluate, "load_config", lambda *args: config)
+    monkeypatch.setattr(evaluate, "load_inputs", lambda *args: (None, None, None))
+    monkeypatch.setattr(evaluate, "build_panel_from_frames", lambda *args, **kwargs: panel)
+    monkeypatch.setattr(
+        evaluate,
+        "verify_freeze",
+        lambda *args: {
+            "config_sha256": core_lock["config_sha256"],
+            "protocol_sha256": core_lock["protocol_sha256"],
+        },
+    )
+    from aatc.study5 import family_l_config as fl_cfg_mod
+
+    monkeypatch.setattr(fl_cfg_mod, "load_family_l_config", lambda *args: l_cfg)
+    monkeypatch.setattr(
+        tables,
+        "load_excluded",
+        lambda *args, **kwargs: frozenset({*evaluate.FAMILY_M, "A1S", "F1", "L2", "L3"}),
+    )
+
+    rows = evaluate.make_folds(panel, config, "pretest")[0].eval_rows
+    b0 = evaluate.b0_weights(panel, rows)
+    n = config.data.industry_count
+    good_meta = {
+        "eval_missing": 0,
+        "eval_active_min": n,
+        "eval_active_max": n,
+        "git_sha": "a" * 40,
+        "lock_sha256": comb,
+    }
+    pre_dir = root / "results/study5/runs/pretest"
+    store = UnitStore(pre_dir)
+    for unit in runs.pretest_units(
+        config, frozenset({*evaluate.FAMILY_M, "A1S", "F1", "L2", "L3"}), l_config=l_cfg
+    ):
+        store.write(unit, {"rows": rows, "weights": b0}, good_meta)
+
+    res = evaluate.pretest_check(root)
+    assert res["passed"] is True, res
+    assert res["lock_sha256"] == comb
+    assert res["combined_lock_sha256"] == comb
+    assert res["core_lock_sha256"] == provenance.lock_sha256(root)
+    assert res["family_l_lock_sha256"] == family_l_lock_sha256(root)
+    assert res["family_l_config_hash"] == l_lock["config_sha256"]
+    assert res["family_l_protocol_hash"] == l_lock["protocol_sha256"]
+
+    # Stamp a single L1 pretest unit with a stale lock hash -> pretest_check must fail!
+    l1_unit = next(
+        u
+        for u in runs.pretest_units(
+            config, frozenset({*evaluate.FAMILY_M, "A1S", "F1", "L2", "L3"}), l_config=l_cfg
+        )
+        if u.task == "L1"
+    )
+    (pre_dir / l1_unit.relative_path).unlink()
+    store.write(l1_unit, {"rows": rows, "weights": b0}, {**good_meta, "lock_sha256": "0" * 64})
+    bad_res = evaluate.pretest_check(root)
+    assert bad_res["passed"] is False
+    assert any("stamp mismatch" in s for s in bad_res["hard_stops"])
 
 
 # ---------------------------------------------------------------------------------------------

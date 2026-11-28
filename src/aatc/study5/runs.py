@@ -33,6 +33,7 @@ from aatc.study5.family_l_config import (
     FAMILY_L_PROTOCOL_PATH,
     FAMILY_L_TASKS,
     FamilyLConfig,
+    combined_lock_sha256,
     family_l_lock_sha256,
     family_l_tuned_complete,
     load_family_l_config,
@@ -120,11 +121,50 @@ def _family_l_present(base: Path) -> bool:
 
 
 def _combined_lock_hash(base: Path) -> str:
-    core_sha = provenance.lock_sha256(base)
     if not _family_l_present(base):
-        return core_sha
-    l_sha = family_l_lock_sha256(base)
-    return hashlib.sha256(f"{core_sha}:{l_sha}".encode("ascii")).hexdigest()
+        return provenance.lock_sha256(base)
+    return combined_lock_sha256(base)
+
+
+def _dual_lock_binding(
+    base: Path, core_lock: dict[str, Any], l_lock: dict[str, Any]
+) -> dict[str, str]:
+    comb = combined_lock_sha256(base)
+    return {
+        "combined_lock_sha256": comb,
+        "core_config_hash": str(core_lock["config_sha256"]),
+        "core_lock_sha256": provenance.lock_sha256(base),
+        "core_protocol_hash": str(core_lock["protocol_sha256"]),
+        "family_l_config_hash": str(l_lock["config_sha256"]),
+        "family_l_lock_sha256": family_l_lock_sha256(base),
+        "family_l_protocol_hash": str(l_lock["protocol_sha256"]),
+    }
+
+
+def _controls_l_expected_extra(base: Path, core_lock: dict[str, Any]) -> dict[str, str]:
+    return {
+        "combined_lock_sha256": combined_lock_sha256(base),
+        "core_config_hash": str(core_lock["config_sha256"]),
+        "core_lock_sha256": provenance.lock_sha256(base),
+        "core_protocol_hash": str(core_lock["protocol_sha256"]),
+        "family_l_lock_sha256": family_l_lock_sha256(base),
+    }
+
+
+def _verify_pretest_unit_stamps(
+    run_name: str, run_dir: Path, units: Iterable[Unit], expected_lock_hash: str
+) -> None:
+    """Require every completed pretest unit stamp to match the current lock hash."""
+    store = UnitStore(run_dir)
+    for unit in units:
+        _, meta = store.read(unit)
+        git_sha = meta.get("git_sha")
+        lock_sha = meta.get("lock_sha256")
+        if not isinstance(git_sha, str) or not git_sha or lock_sha != expected_lock_hash:
+            raise RuntimeError(
+                f"{run_name}: pretest unit {unit.unit_id} provenance stamp mismatch "
+                f"(lock_sha256={lock_sha!r}, expected={expected_lock_hash!r})"
+            )
 
 
 def _verdict(run_root: Path) -> dict[str, bool]:
@@ -186,6 +226,7 @@ def _matching_receipt(
     lock: dict[str, Any],
     require_pass: bool = False,
     expected_inputs: dict[str, str] | None = None,
+    expected_extra: dict[str, Any] | None = None,
 ) -> None:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -195,6 +236,10 @@ def _matching_receipt(
             or data.get("protocol_hash") != lock["protocol_sha256"]
             or (require_pass and data.get("passed") is not True)
             or (expected_inputs is not None and data.get("input_hashes") != expected_inputs)
+            or (
+                expected_extra is not None
+                and any(data.get(k) != v for k, v in expected_extra.items())
+            )
         ):
             raise ValueError("failed or hashes differ")
     except (OSError, ValueError, KeyError, TypeError) as error:
@@ -282,32 +327,51 @@ def prerequisites(
     excluded_core = frozenset(task for task, passed in flags.items() if not passed)
     excluded_l: frozenset[str] = frozenset()
     l_cfg_opt: FamilyLConfig | None = None
+    l_lock_opt: dict[str, Any] | None = None
     if _family_l_present(base):
         try:
             l_cfg_opt = load_family_l_config(base / FAMILY_L_CONFIG_PATH)
             require_family_l_frozen(l_cfg_opt)
-            l_lock = verify_family_l_freeze(
+            l_lock_opt = verify_family_l_freeze(
                 base / FAMILY_L_CONFIG_PATH,
                 base / FAMILY_L_PROTOCOL_PATH,
                 base / FAMILY_L_LOCK_PATH,
             )
         except (ValueError, OSError, KeyError) as error:
             raise RuntimeError(f"{run_name}: Family L freeze check failed: {error}") from error
-        if l_lock.get("freeze") != "LB" or not family_l_tuned_complete(l_cfg_opt):
+        if l_lock_opt.get("freeze") != "LB" or not family_l_tuned_complete(l_cfg_opt):
             raise RuntimeError(f"{run_name}: Family L Freeze LB is required (L1, L2, L3 filled)")
         l_flags = _verdict_l(runs)
-        _matching_receipt(runs / "controls_l" / "verdict_meta.json", l_lock)
+        _matching_receipt(
+            runs / "controls_l" / "verdict_meta.json",
+            l_lock_opt,
+            expected_extra=_controls_l_expected_extra(base, lock),
+        )
         excluded_l = frozenset(task for task, passed in l_flags.items() if not passed)
     excluded = excluded_core | excluded_l
     if run_name in LATER_RUNS:
         plan = pretest_units(config, excluded, l_config=l_cfg_opt)
         if not _plan_complete(runs / "pretest", plan, config.data.industry_count):
             raise RuntimeError(f"{run_name}: pretest is not complete and error-free")
+        expected_pretest_lock = _combined_lock_hash(base)
+        _verify_pretest_unit_stamps(run_name, runs / "pretest", plan, expected_pretest_lock)
+        pretest_extra: dict[str, Any] = {"lock_sha256": expected_pretest_lock}
+        if l_lock_opt is not None:
+            pretest_extra.update(
+                {
+                    "combined_lock_sha256": expected_pretest_lock,
+                    "core_lock_sha256": provenance.lock_sha256(base),
+                    "family_l_config_hash": str(l_lock_opt["config_sha256"]),
+                    "family_l_lock_sha256": family_l_lock_sha256(base),
+                    "family_l_protocol_hash": str(l_lock_opt["protocol_sha256"]),
+                }
+            )
         _matching_receipt(
             runs / "pretest" / "receipt.json",
             lock,
             require_pass=True,
             expected_inputs=input_hashes(config, base),
+            expected_extra=pretest_extra,
         )
     return Checked(config, lock, excluded)
 
@@ -446,6 +510,7 @@ def _spec(
     root: str | Path,
     *,
     lock_hash: str | None = None,
+    extra_binding: dict[str, Any] | None = None,
 ) -> RunSpec:
     if not units:
         raise ValueError(f"{name}: nothing to run")
@@ -462,6 +527,7 @@ def _spec(
         seeds=seeds,
         input_hashes=input_hashes(config, root),
         lock_hash=lock_hash if lock_hash is not None else provenance.lock_sha256(root),
+        extra_binding=dict(extra_binding) if extra_binding is not None else {},
     )
 
 
@@ -481,6 +547,9 @@ def tuning_l_run(root: str | Path = ".") -> RunSpec:
     """Family L grid on data up to 1989: 59 units (core Freeze B + Family L Freeze L-A)."""
     base = Path(root)
     checked = prerequisites("tuning_l", base)
+    core_lock = _lock_tool(base).check_lock(
+        base / PROTOCOL_PATH, base / CONFIG_PATH, base / LOCK_PATH
+    )
     l_cfg = load_family_l_config(base / FAMILY_L_CONFIG_PATH)
     return _spec(
         "tuning_l",
@@ -488,7 +557,8 @@ def tuning_l_run(root: str | Path = ".") -> RunSpec:
         tuning_l_units(l_cfg, checked.config),
         checked,
         base,
-        lock_hash=family_l_lock_sha256(base),
+        lock_hash=_combined_lock_hash(base),
+        extra_binding=_dual_lock_binding(base, core_lock, checked.lock),
     )
 
 
@@ -496,8 +566,29 @@ def pretest_run(root: str | Path = ".") -> RunSpec:
     base = Path(root)
     checked = prerequisites("pretest", base)
     l_cfg = load_family_l_config(base / FAMILY_L_CONFIG_PATH) if _family_l_present(base) else None
+    extra = (
+        _dual_lock_binding(
+            base,
+            checked.lock,
+            verify_family_l_freeze(
+                base / FAMILY_L_CONFIG_PATH,
+                base / FAMILY_L_PROTOCOL_PATH,
+                base / FAMILY_L_LOCK_PATH,
+            ),
+        )
+        if _family_l_present(base)
+        else {}
+    )
     units = pretest_units(checked.config, checked.excluded, l_config=l_cfg)
-    return _spec("pretest", "pretest", units, checked, base, lock_hash=_combined_lock_hash(base))
+    return _spec(
+        "pretest",
+        "pretest",
+        units,
+        checked,
+        base,
+        lock_hash=_combined_lock_hash(base),
+        extra_binding=extra,
+    )
 
 
 def forecaster_run(root: str | Path = ".") -> RunSpec:
@@ -510,8 +601,29 @@ def walkforward_run(root: str | Path = ".") -> RunSpec:
     base = Path(root)
     checked = prerequisites("walkforward", base)
     l_cfg = load_family_l_config(base / FAMILY_L_CONFIG_PATH) if _family_l_present(base) else None
+    extra = (
+        _dual_lock_binding(
+            base,
+            checked.lock,
+            verify_family_l_freeze(
+                base / FAMILY_L_CONFIG_PATH,
+                base / FAMILY_L_PROTOCOL_PATH,
+                base / FAMILY_L_LOCK_PATH,
+            ),
+        )
+        if _family_l_present(base)
+        else {}
+    )
     units = walkforward_units(checked.config, checked.excluded, l_config=l_cfg)
-    return _spec("walkforward", "test", units, checked, base, lock_hash=_combined_lock_hash(base))
+    return _spec(
+        "walkforward",
+        "test",
+        units,
+        checked,
+        base,
+        lock_hash=_combined_lock_hash(base),
+        extra_binding=extra,
+    )
 
 
 def learning_curve_run(root: str | Path = ".") -> RunSpec:

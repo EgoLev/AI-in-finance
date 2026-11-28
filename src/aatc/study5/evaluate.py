@@ -1001,16 +1001,23 @@ def pretest_check(root: str | Path = ".") -> dict[str, Any]:
     runs = base / "results/study5/runs"
     l_lock = None
     l_config = None
+    from aatc.study5 import provenance
     from aatc.study5.family_l import seeds_for_family_l
     from aatc.study5.family_l_config import (
         FAMILY_L_CONFIG_PATH,
         FAMILY_L_LOCK_PATH,
         FAMILY_L_PROTOCOL_PATH,
+        combined_lock_sha256,
+        family_l_lock_sha256,
         load_family_l_config,
         require_family_l_frozen,
         verify_family_l_freeze,
     )
 
+    core_lock_sha = provenance.lock_sha256(base) if (base / "configs/study5.lock").exists() else ""
+    if core_lock_sha:
+        result["core_lock_sha256"] = core_lock_sha
+        result["lock_sha256"] = core_lock_sha
     if (base / FAMILY_L_LOCK_PATH).exists() and (base / FAMILY_L_CONFIG_PATH).exists():
         l_lock = verify_family_l_freeze(
             base / FAMILY_L_CONFIG_PATH,
@@ -1019,6 +1026,13 @@ def pretest_check(root: str | Path = ".") -> dict[str, Any]:
         )
         l_config = load_family_l_config(base / FAMILY_L_CONFIG_PATH)
         require_family_l_frozen(l_config)
+        l_lock_sha = family_l_lock_sha256(base)
+        comb_sha = combined_lock_sha256(base) if core_lock_sha else l_lock_sha
+        result["family_l_config_hash"] = str(l_lock["config_sha256"])
+        result["family_l_protocol_hash"] = str(l_lock["protocol_sha256"])
+        result["family_l_lock_sha256"] = l_lock_sha
+        result["combined_lock_sha256"] = comb_sha
+        result["lock_sha256"] = comb_sha
     excluded = (
         load_excluded(runs, lock, l_lock=l_lock)
         if l_lock is not None
@@ -1068,6 +1082,23 @@ def pretest_check(root: str | Path = ".") -> dict[str, Any]:
     check = too_good(config, delta, r2)
     if not check["ok"]:
         result["hard_stops"].append(f"S5-2: too-good results: {', '.join(check['violations'])}")
+    expected_lock = result.get("lock_sha256")
+    if isinstance(expected_lock, str) and expected_lock:
+        from aatc.study5 import runs as runs_mod
+
+        pretest_store = UnitStore(runs / "pretest")
+        for unit in runs_mod.pretest_units(config, excluded, l_config=l_config):
+            if not pretest_store.done(unit):
+                result["hard_stops"].append(f"provenance: missing pretest unit {unit.unit_id}")
+                continue
+            _, unit_meta = pretest_store.read(unit)
+            git_sha = unit_meta.get("git_sha")
+            lock_sha = unit_meta.get("lock_sha256")
+            if not isinstance(git_sha, str) or not git_sha or lock_sha != expected_lock:
+                result["hard_stops"].append(
+                    f"provenance: pretest unit {unit.unit_id} stamp mismatch"
+                )
+                break
     result["passed"] = not result["hard_stops"]
     return result
 

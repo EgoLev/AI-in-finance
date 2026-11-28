@@ -17,6 +17,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from aatc.study5 import provenance
 from aatc.study5.config import load_config, require_frozen, verify_freeze
 from aatc.study5.evaluate import evaluate_all, run_etf_continuity
 from aatc.study5.family_l_config import (
@@ -24,6 +25,8 @@ from aatc.study5.family_l_config import (
     FAMILY_L_LOCK_PATH,
     FAMILY_L_PROTOCOL_PATH,
     FAMILY_L_TASKS,
+    combined_lock_sha256,
+    family_l_lock_sha256,
     load_family_l_config,
     require_family_l_frozen,
     verify_family_l_freeze,
@@ -138,7 +141,12 @@ def write_tables(results: Mapping[str, Any], out_dir: str | Path = FINAL_DIRS["t
     return sorted(written)
 
 
-def _check_verdict_meta(path: Path, lock: Mapping[str, Any], label: str) -> None:
+def _check_verdict_meta(
+    path: Path,
+    lock: Mapping[str, Any],
+    label: str,
+    expected_extra: Mapping[str, Any] | None = None,
+) -> None:
     meta_path = path.with_name("verdict_meta.json")
     try:
         meta = json.loads(meta_path.read_text(encoding="utf-8"))
@@ -152,6 +160,8 @@ def _check_verdict_meta(path: Path, lock: Mapping[str, Any], label: str) -> None
         )
     ):
         raise ValueError(f"{label} verdict metadata hashes differ from current lock")
+    if expected_extra is not None and any(meta.get(k) != v for k, v in expected_extra.items()):
+        raise ValueError(f"{label} verdict metadata dual-lock hashes differ from current locks")
 
 
 def load_excluded(
@@ -164,8 +174,8 @@ def load_excluded(
     path = Path(run_root) / "controls" / "verdict.json"
     if not path.exists():
         raise FileNotFoundError(f"controls verdict missing: {path}")
+    base = Path(run_root).parents[2] if len(Path(run_root).parents) >= 3 else Path(".")
     if lock is None:
-        base = Path(run_root).parents[2]
         lock = verify_freeze(
             base / "configs/study5.yaml",
             base / "docs/study5/PROTOCOL.md",
@@ -183,7 +193,19 @@ def load_excluded(
     l_path = Path(run_root) / "controls_l" / "verdict.json"
     if not l_path.exists():
         raise FileNotFoundError(f"controls_l verdict missing: {l_path}")
-    _check_verdict_meta(l_path, l_lock, "controls_l")
+    extra: dict[str, Any] = {
+        "core_config_hash": str(lock["config_sha256"]),
+        "core_protocol_hash": str(lock["protocol_sha256"]),
+    }
+    if (base / "configs/study5.lock").exists() and (base / FAMILY_L_LOCK_PATH).exists():
+        extra.update(
+            {
+                "combined_lock_sha256": combined_lock_sha256(base),
+                "core_lock_sha256": provenance.lock_sha256(base),
+                "family_l_lock_sha256": family_l_lock_sha256(base),
+            }
+        )
+    _check_verdict_meta(l_path, l_lock, "controls_l", expected_extra=extra)
     l_verdict = json.loads(l_path.read_text(encoding="utf-8"))
     excluded_l = frozenset(
         task for task in FAMILY_L_TASKS if l_verdict.get(task, {}).get("passed") is not True
