@@ -33,7 +33,14 @@ from aatc.study5.folds import (
     make_folds,
 )
 from aatc.study5.losses import qlike_loss
-from aatc.study5.models import VARIANTS, ForecasterNet, StaticLogits, VariantSpec, make_variant
+from aatc.study5.models import (
+    VARIANTS,
+    Allocator,
+    ForecasterNet,
+    StaticLogits,
+    VariantSpec,
+    make_variant,
+)
 from aatc.study5.panel import Panel, build_panel
 from aatc.study5.simulator import get_simulator
 from aatc.study5.trainer import (
@@ -97,13 +104,21 @@ def make_context(config: StudyConfig, panel: Panel) -> Context:
 
 
 @functools.cache
-def context(root: str = ".") -> Context:
-    """Load the frozen design, check the lock and build the panel once per process."""
+def context(root: str = ".", phase: str = "test") -> Context:
+    """Build and cache only the requested phase's settled panel and folds."""
+    if phase not in ("tuning", *PHASES):
+        raise ValueError(f"unknown phase: {phase}")
     base = Path(root)
     config = load_config(base / CONFIG_PATH)
     require_frozen(config)
     verify_freeze(base / CONFIG_PATH, base / PROTOCOL_PATH, base / LOCK_PATH)
-    return make_context(config, build_panel(config, base))
+    panel = build_panel(config, base, phase=phase)  # type: ignore[arg-type]
+    return Context(
+        config,
+        panel,
+        {phase: make_folds(panel, config, phase)},
+        get_simulator(len(panel.industries)),
+    )
 
 
 # ---------------------------------------------------------------------------------------------
@@ -329,7 +344,7 @@ def tuning_unit(unit: Unit, ctx: Context | None = None) -> tuple[Arrays, dict[st
     Validation rows are the settled decisions of 1980-1989 (PROTOCOL section 8). Arrays:
     `epochs`, `validation` and `train_value` at each checkpoint of `training.epochs_grid`.
     """
-    ctx = ctx or context()
+    ctx = ctx or context(phase="tuning")
     config = ctx.config
     lr, weight_decay = parse_tuning_size(unit.size)
     training = config.training
@@ -440,6 +455,13 @@ def _compute(
         state = af.states[recipe.epochs]
         weights = predict_weights(af.spec, state, af.evaluation.x, af.evaluation.mask)
         arrays["weights"] = weights.numpy().copy()
+        if unit.task == "M4":
+            classifier = Allocator(af.spec)
+            classifier.load_state_dict(state)
+            classifier.eval()
+            with torch.no_grad():
+                prob = classifier.scores(af.evaluation.x).sigmoid()
+                arrays["prob"] = torch.where(af.evaluation.mask, prob, 0.5).numpy().copy()
         train_weights = predict_weights(af.spec, state, af.train.x, af.train.mask)
         arrays["train_value"] = np.asarray([_allocator_value(ctx, train_weights, af.train.ret)])
         if store_state:
@@ -476,6 +498,14 @@ def _fold_of(ctx: Context, phase: str, year: int) -> Fold:
     raise ValueError(f"no {phase} fold for {year}")
 
 
+def _check_eval(ctx: Context, fold: Fold) -> None:
+    active = ctx.panel.active[fold.eval_rows]
+    if (active.sum(axis=1) != ctx.config.data.industry_count).any() or (
+        ctx.panel.missing_count[fold.eval_rows][active] != 0
+    ).any():
+        raise ValueError("evaluation rows violate S5-4")
+
+
 def fold_unit(unit: Unit, phase: str, ctx: Context | None = None) -> tuple[Arrays, dict[str, Any]]:
     """Fit the frozen recipe on the fold's embargoed training rows; predict the fold's year.
 
@@ -483,19 +513,13 @@ def fold_unit(unit: Unit, phase: str, ctx: Context | None = None) -> tuple[Array
     `h_net` (F1), and `train_value`. The A1 units of the test phase also store the network state
     as `state__<key>` for the ETF continuity check. B2 is deterministic and uses seed 0 only.
     """
-    ctx = ctx or context()
+    ctx = ctx or context(phase=phase)
     config = ctx.config
     if unit.size != "all" or unit.task not in (*TUNED_TASKS, STATIC_TASK):
         raise ValueError(f"not a fold unit: {unit.unit_id}")
     _checked_seed(unit, (0,) if unit.task == STATIC_TASK else config.training.ensemble_seeds)
     fold = _fold_of(ctx, phase, unit.fold)
-    if phase == "test":
-        active = ctx.panel.active[fold.eval_rows].sum(axis=1)
-        if (
-            ctx.panel.missing_count[fold.eval_rows].sum() != 0
-            or not (active == config.panel.min_active_assets).all()
-        ):
-            raise ValueError("test evaluation rows violate S5-4")
+    _check_eval(ctx, fold)
     return _compute(
         ctx,
         unit,
@@ -508,7 +532,7 @@ def fold_unit(unit: Unit, phase: str, ctx: Context | None = None) -> tuple[Array
 
 def learning_curve_unit(unit: Unit, ctx: Context | None = None) -> tuple[Arrays, dict[str, Any]]:
     """Train on the last `years * weeks_per_year` allowed weeks before the embargoed cut."""
-    ctx = ctx or context()
+    ctx = ctx or context(phase="test")
     config = ctx.config
     curve = config.learning_curve
     if unit.task not in ("A1", FORECAST_TASK) or not unit.size.isdigit():
@@ -518,6 +542,7 @@ def learning_curve_unit(unit: Unit, ctx: Context | None = None) -> tuple[Arrays,
         raise ValueError(f"size not in learning_curve.sizes_years: {unit.size}")
     _checked_seed(unit, curve.seeds)
     fold = _fold_of(ctx, "test", unit.fold)
+    _check_eval(ctx, fold)
     rows = allowed_rows(
         ctx.panel,
         int(fold.eval_rows[0]),
@@ -532,7 +557,8 @@ def learning_curve_unit(unit: Unit, ctx: Context | None = None) -> tuple[Arrays,
 
 def dispatch(unit: Unit, kind: str, root: str = ".") -> tuple[Arrays, dict[str, Any]]:
     """Picklable entry point used by the run specifications (one panel per worker process)."""
-    ctx = context(root)
+    phase = "test" if kind == "learning_curve" else kind
+    ctx = context(root, phase)
     if kind == "tuning":
         return tuning_unit(unit, ctx)
     if kind == "learning_curve":
