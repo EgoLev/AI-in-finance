@@ -40,7 +40,7 @@ from aatc.study5.family_l_config import (
     require_family_l_frozen,
     verify_family_l_freeze,
 )
-from aatc.study5.runner import RunSpec
+from aatc.study5.runner import RunSpec, family_l_env_lock_sha256
 from aatc.study5.tasks import (
     ALLOCATOR_TASKS,
     CONFIG_PATH,
@@ -528,6 +528,7 @@ def _spec(
         input_hashes=input_hashes(config, root),
         lock_hash=lock_hash if lock_hash is not None else provenance.lock_sha256(root),
         extra_binding=dict(extra_binding) if extra_binding is not None else {},
+        env_lock_sha256=family_l_env_lock_sha256(root),
     )
 
 

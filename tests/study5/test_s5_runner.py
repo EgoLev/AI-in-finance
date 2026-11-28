@@ -165,9 +165,19 @@ def test_manifest_session_completion_and_lock_hash_binding(tmp_path):
     manifest = json.loads((tmp_path / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["lock_sha256"] == "abc123"
     assert manifest["peak_bytes"] == 1024
-    assert {"python", "numpy", "pandas", "torch", "pydantic", "joblib", "psutil"} <= set(
-        manifest["packages"]
-    )
+    assert {
+        "python",
+        "numpy",
+        "pandas",
+        "torch",
+        "pydantic",
+        "joblib",
+        "psutil",
+        "scikit-learn",
+        "scipy",
+        "threadpoolctl",
+    } <= set(manifest["packages"])
+    assert manifest["family_l_env_lock_sha256"] == runner_mod.family_l_env_lock_sha256()
     second = execute(run, tmp_path, 1)
     assert second.reason == "completed" and second.done == 2
     end = json.loads((tmp_path / "sessions" / second.session_id / "end.json").read_text("utf-8"))
@@ -217,3 +227,32 @@ def test_blas_threads_pinned_in_workers(tmp_path, monkeypatch):
     _, meta = UnitStore(tmp_path).read(run.units[0])
     for var in BLAS_THREAD_VARS:
         assert meta[var] == "1"
+
+
+def test_resume_checks_family_l_packages_and_env_lock(tmp_path, monkeypatch):
+    import json
+
+    run = spec()
+    execute(run, tmp_path, 1)
+    manifest = json.loads((tmp_path / "manifest.json").read_text(encoding="utf-8"))
+    env_lock = runner_mod.family_l_env_lock_sha256()
+    assert isinstance(env_lock, str) and len(env_lock) == 64
+    assert manifest["family_l_env_lock_sha256"] == env_lock
+    for pkg in ("scikit-learn", "scipy", "threadpoolctl"):
+        assert pkg in manifest["packages"]
+
+    # Matching environment resumes cleanly.
+    assert execute(run, tmp_path, 1).done == 0
+
+    # Changed Family L environment lock digest is refused on resume.
+    with pytest.raises(ValueError, match="family_l_env_lock_sha256"):
+        execute(replace(run, env_lock_sha256="0" * 64), tmp_path, 1)
+
+    # Changed scikit-learn / scipy / threadpoolctl version is refused on resume.
+    real_versions = runner_mod._package_versions()
+    for pkg in ("scikit-learn", "scipy", "threadpoolctl"):
+        altered = dict(real_versions)
+        altered[pkg] = "0.0.0-altered"
+        monkeypatch.setattr(runner_mod, "_package_versions", lambda v=altered: v)
+        with pytest.raises(ValueError, match=f"package {pkg} version differs"):
+            execute(run, tmp_path, 1)

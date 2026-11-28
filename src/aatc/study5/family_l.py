@@ -41,7 +41,7 @@ from aatc.study5.family_l_config import (
     verify_family_l_freeze,
 )
 from aatc.study5.panel import Panel
-from aatc.study5.runner import RunSpec
+from aatc.study5.runner import RunSpec, family_l_env_lock_sha256
 from aatc.study5.simulator import get_simulator
 from aatc.study5.synthetic import KINDS
 from aatc.study5.tasks import BASIS_POINTS, CONFIG_PATH, LOCK_PATH, PROTOCOL_PATH, Context
@@ -693,6 +693,7 @@ def controls_l_run(
         ),
         lock_hash=lock_hash,
         extra_binding=extra_binding,
+        env_lock_sha256=family_l_env_lock_sha256(base),
     )
 
 

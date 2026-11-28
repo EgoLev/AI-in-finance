@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import importlib.metadata
 import json
 import os
@@ -35,7 +36,18 @@ BLAS_THREAD_VARS: tuple[str, ...] = (
     "NUMEXPR_NUM_THREADS",
     "VECLIB_MAXIMUM_THREADS",
 )
-_PACKAGE_NAMES: tuple[str, ...] = ("numpy", "pandas", "torch", "pydantic", "joblib", "psutil")
+_PACKAGE_NAMES: tuple[str, ...] = (
+    "numpy",
+    "pandas",
+    "torch",
+    "pydantic",
+    "joblib",
+    "psutil",
+    "scikit-learn",
+    "scipy",
+    "threadpoolctl",
+)
+FAMILY_L_ENV_LOCK_PATH = Path("environments/study5-family-l/uv.lock")
 _MIB = 1024 * 1024
 
 
@@ -54,6 +66,7 @@ class RunSpec:
     lock_hash: str = ""
     allow_dirty: bool = False
     extra_binding: dict[str, Any] = field(default_factory=dict)
+    env_lock_sha256: str | None = None
 
 
 @dataclass(frozen=True)
@@ -71,6 +84,14 @@ def _now() -> str:
 def _pin_blas_threads() -> None:
     for var in BLAS_THREAD_VARS:
         os.environ[var] = "1"
+
+
+def family_l_env_lock_sha256(root: str | Path = ".") -> str | None:
+    """Return the LF-normalised SHA-256 of `environments/study5-family-l/uv.lock`, or `None`."""
+    path = Path(root) / FAMILY_L_ENV_LOCK_PATH
+    if not path.exists():
+        return None
+    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def _package_versions() -> dict[str, str | None]:
@@ -147,6 +168,10 @@ def execute(
         "input_hashes": spec.input_hashes,
         **spec.extra_binding,
     }
+    current_packages = _package_versions()
+    current_env_lock = (
+        spec.env_lock_sha256 if spec.env_lock_sha256 is not None else family_l_env_lock_sha256()
+    )
     existing: dict[str, Any] | None = None
     if manifest_path.exists():
         try:
@@ -159,6 +184,19 @@ def execute(
                 )
         except (OSError, json.JSONDecodeError, AttributeError) as exc:
             raise ValueError("invalid run manifest") from exc
+        if (
+            "family_l_env_lock_sha256" in existing
+            and existing.get("family_l_env_lock_sha256") != current_env_lock
+        ):
+            raise ValueError("run manifest mismatch: family_l_env_lock_sha256 differs")
+        recorded_pkgs = existing.get("packages")
+        if isinstance(recorded_pkgs, dict):
+            for pkg_name, recorded_ver in recorded_pkgs.items():
+                if pkg_name in current_packages and current_packages[pkg_name] != recorded_ver:
+                    raise ValueError(
+                        f"run manifest mismatch: package {pkg_name} version differs "
+                        f"({recorded_ver!r} != {current_packages[pkg_name]!r})"
+                    )
     elif store.completed():
         raise ValueError("run manifest missing for existing units")
     provenance.check_finished_units(store, run_dir, sha, spec.lock_hash)
@@ -170,7 +208,6 @@ def execute(
         raise ValueError("run manifest mismatch: lock_sha256 differs")
     pending = [unit for unit in spec.units if not store.done(unit)]
     if not manifest_path.exists():
-        packages = _package_versions()
         store.store.json(
             "manifest.json",
             {
@@ -178,8 +215,9 @@ def execute(
                 "dirty": dirty,
                 "python": platform.python_version(),
                 "numpy": np.__version__,
-                "torch": packages["torch"],
-                "packages": packages,
+                "torch": current_packages["torch"],
+                "packages": current_packages,
+                "family_l_env_lock_sha256": current_env_lock,
                 "config_hash": spec.config_hash,
                 "protocol_hash": spec.protocol_hash,
                 "lock_sha256": spec.lock_hash,
