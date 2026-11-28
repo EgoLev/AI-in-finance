@@ -1,7 +1,7 @@
 # Study 5 secondary classical ML family L (docs/study5/PROTOCOL_FAMILY_L.md, D-119).
 # Pre-registered before any pre-test (1990-1999) or test (2000-2025) run.
 # Freeze L-A locks everything except `tuned`; Freeze L-B fills `tuned` from `tuning_l` (<= 1989 only).
-version: "5.0-family-l-a"
+version: "5.0-family-l-b"
 frozen: true
 
 tasks: [L1, L2, L3]
@@ -45,6 +45,6 @@ models:
     max_features_grid: [0.33, 0.67]
 
 tuned:
-  L1: { alpha_per_obs: null }
-  L2: { max_iter: null, learning_rate: null, max_leaf_nodes: null }
-  L3: { max_depth: null, max_features: null }
+  L1: { alpha_per_obs: 10.0 }
+  L2: { max_iter: 200, learning_rate: 0.03, max_leaf_nodes: 15 }
+  L3: { max_depth: 5, max_features: 0.33 }
