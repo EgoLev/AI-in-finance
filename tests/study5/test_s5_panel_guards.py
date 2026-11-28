@@ -46,11 +46,13 @@ def test_missing_holding_return_in_scheduled_week_raises(phase: str, year: int) 
     )
     data["split"]["pretest"].update(first_year=1990, last_year=1991)
     data["split"]["test"].update(first_year=1992, last_year=2000)
-    # For the test case extend the calendar to 2000 while keeping all values complete.
+    # For the test case extend the calendar and macro series to 2000 while keeping values complete.
     if year == 2000:
         dates = pd.bdate_range("2000-01-03", "2000-02-04")
         industry = pd.concat([industry, pd.DataFrame(0.0, index=dates, columns=industry.columns)])
         market = pd.concat([market, pd.DataFrame(0.0, index=dates, columns=market.columns)])
+        extra_months = pd.date_range("1994-01-31", "2000-01-31", freq="ME")
+        macro = pd.concat([macro, pd.DataFrame(0.0, index=extra_months, columns=macro.columns)])
     date = pd.Timestamp(f"{year}-01-10")
     industry.loc[date, "I0"] = np.nan
     with pytest.raises(ValueError, match="S5-4"):

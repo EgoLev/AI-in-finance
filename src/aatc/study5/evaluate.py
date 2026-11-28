@@ -1013,9 +1013,8 @@ def run_etf_continuity(
         {asset: close_to_close(snapshot.frame(asset)) for asset in config.etf_check.assets}
     )
     _, market, macro = load_inputs(config, base)
-    cutoff = pd.Timestamp(year=config.split.test.last_year, month=12, day=31)
     start = max(daily.index.min(), market.index.min())
-    end = min(daily.index.max(), market.index.max(), cutoff)
+    end = min(daily.index.max(), market.index.max())
     full_dates = pd.DatetimeIndex(daily.index)
     daily = daily.loc[(daily.index >= start) & (daily.index <= end)]
     market = market.loc[(market.index >= start) & (market.index <= end)]
@@ -1079,7 +1078,7 @@ def evaluate_all(
 
     outputs: dict[str, TaskOutputs] = {}
     for task in ("A1", "B2", *FAMILY_M, "A1S"):
-        if task in excluded or (task == "B2" and "A1" in excluded):
+        if task in excluded:
             continue
         outputs[task] = load_task(root / wf_name, task, years, ens)
         _require_rows(outputs[task], rows)

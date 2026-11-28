@@ -89,23 +89,32 @@ def _dates(frame: pd.DataFrame) -> pd.DatetimeIndex:
 
 
 def _macro_at(macro: pd.DataFrame, dates: pd.DatetimeIndex, config: StudyConfig) -> _Floats:
-    """Match Study 4 lag_months on complete series: month M sees observations through M-k.
+    """Look up each macro variable at exact lagged month M - k_v without forward-fill.
 
-    For gaps, Study 5 takes the latest available observation through that month.
+    A decision in calendar month M observes variable v only when the exact month-end
+    row for M - k_v exists and is finite; missing months, gaps, and dates beyond the
+    last macro observation yield NaN.
     """
     index = _dates(macro)
     months = index.to_period("M")
     if not index.is_month_end.all() or not months.is_unique:
         raise ValueError("macro observations must have unique month-end dates")
+    month_ids = months.asi8
     decision_months = dates.to_period("M").asi8
     raw = np.full((len(dates), len(config.macro.variables)), np.nan)
+    if len(month_ids) == 0:
+        return raw
     lags = config.macro.publication_lag_months.model_dump()
     for col, name in enumerate(config.macro.variables):
         values = macro[name].to_numpy(dtype=np.float64)
-        valid = ~np.isnan(values)
-        pos = np.searchsorted(months.asi8[valid], decision_months - lags[name], side="right") - 1
-        available = pos >= 0
-        raw[available, col] = values[valid][pos[available]]
+        target = decision_months - lags[name]
+        pos = np.searchsorted(month_ids, target, side="left")
+        in_bounds = pos < len(month_ids)
+        matched = np.zeros(len(dates), dtype=np.bool_)
+        matched[in_bounds] = month_ids[pos[in_bounds]] == target[in_bounds]
+        if matched.any():
+            vals = values[pos[matched]]
+            raw[matched, col] = np.where(np.isfinite(vals), vals, np.nan)
     return raw
 
 

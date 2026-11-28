@@ -38,11 +38,20 @@ def paired_ceq_delta_draws(
     return ceq_np(r_a[indices], lam, annualization) - ceq_np(r_b[indices], lam, annualization)
 
 
+def _require_finite_draws(draws: Array) -> None:
+    if draws.size == 0:
+        raise ValueError("bootstrap draws must be non-empty")
+    if not np.all(np.isfinite(draws)):
+        raise ValueError("bootstrap draws contain non-finite values")
+
+
 def percentile_p_le(draws: Array) -> float:
+    _require_finite_draws(draws)
     return float((1 + np.count_nonzero(draws <= 0)) / (draws.size + 1))
 
 
 def percentile_p_ge(draws: Array) -> float:
+    _require_finite_draws(draws)
     return float((1 + np.count_nonzero(draws >= 0)) / (draws.size + 1))
 
 

@@ -33,6 +33,21 @@ def test_pvalues_holm_and_slope():
     assert inf.yearly_slope(3 * x + 2, x) == pytest.approx(3)
 
 
+@pytest.mark.parametrize("fn", [inf.percentile_p_le, inf.percentile_p_ge])
+@pytest.mark.parametrize(
+    "bad",
+    [
+        np.array([], dtype=np.float64),
+        np.array([1.0, np.nan]),
+        np.array([1.0, np.inf]),
+        np.array([-np.inf, 0.0]),
+    ],
+)
+def test_percentile_p_rejects_empty_or_non_finite_draws(fn, bad):
+    with pytest.raises(ValueError, match="bootstrap draws"):
+        fn(bad)
+
+
 def test_learning_curve_and_paired_year_bootstrap(monkeypatch):
     years = np.array([2000] * 4 + [2001] * 4)
     x = np.array([[1.0, 2.0, 3.0], [1.0, 2.0, 4.0]])

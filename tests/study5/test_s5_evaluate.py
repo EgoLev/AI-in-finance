@@ -582,12 +582,13 @@ def test_evaluate_all_end_to_end(world, tmp_path) -> None:
 
 def test_evaluate_all_a1_excluded_makes_h1_h3_and_family_untestable(world, tmp_path) -> None:
     config, panel = world
-    build_runs(tmp_path, config, panel, skip=("A1", "B2"))
+    build_runs(tmp_path, config, panel, skip=("A1",))
     res = ev.evaluate_all(config, panel, tmp_path, excluded={"A1"})
     assert res["h1"]["p"] == 1.0 and res["h3"]["p"] == 1.0
     assert not res["primary_holm"]["H1"]["testable"] and res["primary_holm"]["H2"]["testable"]
     assert all(t["p"] == 1.0 for t in res["family_m"]["tests"])
     assert all(not h["reject"] for h in res["family_m"]["holm"].values())
+    assert "B2" in {r["path"] for r in res["secondary"]["summary"]}
 
 
 def test_outputs_deterministic_and_independent_of_unit_order(world, tmp_path) -> None:

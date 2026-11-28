@@ -97,15 +97,31 @@ def test_active_entry_exit_and_minimum_do_not_extend_holding_window() -> None:
     assert base.ret[row, 0] == 0
 
 
-def test_macro_lags_missing_start_and_per_variable_asof() -> None:
+def test_macro_lags_exact_month_without_forward_fill() -> None:
     industry, market, macro = frames()
     p = build_panel_from_frames(industry, market, macro, small_config())
     np.testing.assert_array_equal(p.x_macro_raw[0], [3, 13, 20])
-    macro.iloc[0, macro.columns.get_loc("dp")] = np.nan
-    macro.iloc[4, macro.columns.get_loc("dfy")] = np.nan
-    p = build_panel_from_frames(industry, market, macro, small_config())
+    # Missing lagged dp for May (Jan value NaN) drops May; June uses exact May/Feb values.
+    missing_start = macro.copy()
+    missing_start.iloc[0, missing_start.columns.get_loc("dp")] = np.nan
+    p = build_panel_from_frames(industry, market, missing_start, small_config())
     assert p.decision_date[0] == np.datetime64("2024-06-07")
-    np.testing.assert_array_equal(p.x_macro_raw[0], [4, 13, 21])
+    np.testing.assert_array_equal(p.x_macro_raw[0], [4, 14, 21])
+    # An interior NaN in May dfy must NOT forward-fill April's value (13) into June.
+    missing_start.iloc[4, missing_start.columns.get_loc("dfy")] = np.nan
+    p_gap = build_panel_from_frames(industry, market, missing_start, small_config())
+    assert len(p_gap.decision_day) == 0
+    # A missing month row (2024-05-31) must NOT forward-fill April into June.
+    dropped_month = macro.drop(index=pd.Timestamp("2024-05-31"))
+    p_dropped = build_panel_from_frames(industry, market, dropped_month, small_config())
+    assert all(pd.DatetimeIndex(p_dropped.decision_date).month == 5)
+    # Decisions past the last macro observation must NOT forward-fill stale values.
+    truncated = macro.loc[: pd.Timestamp("2024-04-30")]
+    p_trunc = build_panel_from_frames(industry, market, truncated, small_config())
+    assert all(pd.DatetimeIndex(p_trunc.decision_date).month == 5)
+    # Empty macro frame produces zero decisions rather than failing.
+    p_empty = build_panel_from_frames(industry, market, macro.iloc[:0], small_config())
+    assert len(p_empty.decision_day) == 0
 
 
 @pytest.mark.parametrize("broken", ["industries", "market"])

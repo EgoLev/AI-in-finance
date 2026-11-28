@@ -140,3 +140,38 @@ def test_etf_common_calendar_clipped_and_gap_rejected(monkeypatch, tmp_path):
     market = market.drop(market.index[10])
     with pytest.raises(ValueError, match="interior gap"):
         evaluate.run_etf_continuity(tmp_path, config, object())
+
+
+def test_etf_continuity_keeps_december_week_settling_next_year(monkeypatch, tmp_path):
+    base_cfg = make_config()
+    config = base_cfg.model_copy(
+        update={
+            "etf_check": base_cfg.etf_check.model_copy(
+                update={"last_year": base_cfg.split.test.last_year}
+            )
+        }
+    )
+    dates = pd.bdate_range("2021-01-01", "2023-01-20")
+    market = pd.DataFrame({"RF": 0.0, "Mkt-RF": 0.0}, index=dates)
+    months = pd.date_range("2020-01-31", "2023-01-31", freq="ME")
+    macro = pd.DataFrame(0.0, index=months, columns=["tms", "dfy", "dp"])
+
+    class Snapshot:
+        def frame(self, asset):
+            return None
+
+    monkeypatch.setattr(evaluate, "load_snapshot", lambda path: Snapshot())
+    monkeypatch.setattr(evaluate, "close_to_close", lambda frame: pd.Series(0.0, index=dates))
+    monkeypatch.setattr(evaluate, "load_inputs", lambda *args: (None, market, macro))
+    seen_panels = []
+
+    def capture_continuity(_cfg, _ind, etf_panel, _wf):
+        seen_panels.append(etf_panel)
+        return [{"model": "A1"}]
+
+    monkeypatch.setattr(evaluate, "etf_continuity", capture_continuity)
+    result = evaluate.run_etf_continuity(tmp_path, config, object())
+    etf_panel = seen_panels[0]
+    assert result[0]["weeks_dropped_after_common_coverage"] == 0
+    assert int(etf_panel.year.max()) == config.etf_check.last_year
+    assert result[0]["last_holding_exit"] > f"{config.etf_check.last_year}-12-31"
