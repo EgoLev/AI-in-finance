@@ -38,7 +38,7 @@ def test_plan_sizes_follow_protocol_section_12() -> None:
     years_pre, years_test = 10, 26
     plans = {
         "tuning": (tuning.tuning_units(config), 8 * 9 * 3),
-        "tuning_ext": (tuning.ext_units(config), 5 * 9 * 3),
+        "tuning_ext": (tuning.ext_units(config), 7 * 9 * 3),
         "pretest": (runs.pretest_units(config), years_pre * (7 * 5 + 1 + 5)),
         "forecaster": (runs.forecaster_units(config), years_test * 5),
         "walkforward": (runs.walkforward_units(config), years_test * (7 * 5 + 1)),
@@ -335,7 +335,7 @@ def test_factories_build_specs_from_the_lock_and_config(
     lock = json.loads((root / "configs/study5.lock").read_bytes())
     assert spec.name == "tuning" and len(spec.units) == 216
     extended = runs.tuning_ext_run(root)
-    assert extended.name == "tuning_ext" and len(extended.units) == 54 + 81
+    assert extended.name == "tuning_ext" and len(extended.units) == 54 + 135
     assert runs.prerequisites("tuning_ext", root).lock == runs.prerequisites("tuning", root).lock
     assert extended.function.keywords["kind"] == "tuning_ext"
     config = load_config(root / "configs/study5.yaml")

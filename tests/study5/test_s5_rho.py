@@ -76,8 +76,8 @@ def test_allocator_rho() -> None:
 def test_config_sizes_and_selection() -> None:
     config = load_config()
     assert config.training.tuned.A1.rho is None
-    assert len(tuning.rho_units(config)) == 81
-    assert len(tuning.ext_units(config)) == 135
+    assert len(tuning.rho_units(config)) == 135
+    assert len(tuning.ext_units(config)) == 189
     for rho in config.training.rho_grid:
         size = tasks.tuning_size(0.003, 0.001, rho)
         assert tasks.parse_tuning_recipe(size) == (0.003, 0.001, rho)

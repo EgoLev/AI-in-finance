@@ -19,15 +19,15 @@ Assumed frozen epochs (Freeze B not yet written): A1 800, F1 50, M1 and M2 1600 
 | Run | Content | Worker-hours | Wall, 9 workers |
 |---|---|---:|---:|
 | `tuning` | done (measured) | 7.2 | 0.80 h |
-| `tuning_ext` | M1, M2 to 1600 epochs (54 units, 3.4 worker-h) and A1 rho units (81 units at 800 epochs, 2.5 worker-h) | 5.9 | 0.65 h (0.5 to 1.1) |
+| `tuning_ext` | M1, M2 to 1600 epochs (54 units, 3.4 worker-h) and A1 rho units (135 units at 800 epochs, 4.1 worker-h) | 7.5 | 0.83 h (0.65 to 1.4) |
 | `controls` | synthetic, 8 tasks | ~1.6 | ~0.2 h |
 | `pretest` | 1990-1999, A1, B2, M1-M5b, F1, 5 seeds | 17.9 | 2.0 h |
 | `forecaster` | F1 test folds, 5 seeds | 0.4 | 0.04 h |
 | `walkforward` | A1, B2, M1-M5b, 2000-2025 | 58.8 | **6.5 h** |
 | `learning_curve` | A1, F1, sizes 5-40 years | 6.1 | 0.7 h |
-| all runs after tuning | | ~91 | ~10.1 h |
+| all runs after tuning | | ~93 | ~10.3 h |
 
-Sensitivity: if M1 and M2 are frozen at 800 instead of 1600, `pretest` 1.5 h, `walkforward` 5.1 h, all about 8.2 h. At the cap of
+Sensitivity: if M1 and M2 are frozen at 800 instead of 1600, `pretest` 1.5 h, `walkforward` 5.1 h, all about 8.4 h. At the cap of
 800 for every task, `walkforward` is 5.6 h. The model reproduces the real tuning run (it is calibrated on it) and agrees with the pilot's
 serial figures within a constant factor of 2.5 to 2.8 across all runs. Uncertainty of about 30 %: the longest run, `walkforward`,
 could reach 8.5 h in a bad case, above the 8 h wall basis of D-102; it is resumable unit by unit, so it can be run in two sessions (a run

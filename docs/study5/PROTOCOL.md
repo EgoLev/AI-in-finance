@@ -325,9 +325,10 @@ best checkpoint of 1600 is frozen as 1600 and documented as a known limitation.
 | M4 | -0.156741 | -0.157484 | -0.157502 | -0.157502 | 2.4e-07 | 3.0e-07 | 0.79 | plateau, 800 | 0.030 / 0.030 |
 | M5b | -0.156741 | -0.212599 | -0.204577 | -0.215625 | 0.011048 | 0.012150 | 0.91 | plateau, 800 | 1.921 / 1.931 |
 
-Shrinkage (D-111). The same table shows near-concentrated portfolios, so A1 gets the penalty of section 7 with `rho` in {0, 0.001, 0.01, 0.1} as one more tuning
-dimension (`rho = 0` is the finished `tuning` run). The 81 units with `rho > 0` (3 x 9 grid pairs x 3 seeds, 800-epoch grid, no extension) belong to the run `tuning_ext`
-beside the 54 extension units of M1 and M2 (135 units). Selection: smallest mean validation loss (without the penalty) over seeds; ties: fewer epochs, then smaller
+Shrinkage (D-111). The same table shows near-concentrated portfolios, so A1 gets the penalty of section 7 with `rho` in `training.rho_grid` = {0, 0.001, 0.003, 0.01, 0.03, 0.1} (D-113: 0.1 to 10 times the break-even
+`rho0` = 0.0118 measured on the training weeks, section 8.1) as one more tuning
+dimension (`rho = 0` is the finished `tuning` run). The 135 units with `rho > 0` (5 x 9 grid pairs x 3 seeds, 800-epoch grid, no extension) belong to the run `tuning_ext`
+beside the 54 extension units of M1 and M2 (189 units). Selection: smallest mean validation loss (without the penalty) over seeds; ties: fewer epochs, then smaller
 `rho`, `lr`, weight decay. B2 uses the A1 slot's lr, weight decay and epochs without a penalty. The contrasts of family M against A1 now compare the variant with a
 shrunken A1; the variants themselves have no penalty (replication of the course ideas as specified).
 

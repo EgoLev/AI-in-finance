@@ -246,3 +246,13 @@ weights and of 1/N over the active industries, the mean penalty `P = mean_t sum_
 penalised training loss of the fit equals that of 1/N. Rule for the grid: `training.rho_grid` = 0 plus every value of the 1-3 sequence (1e-k, 3e-k) that lies in `[0.1 * rho0, 10 * rho0]`
 (log-spaced at half-decade steps, up to the unit's rounding). Selection rule, tie-breaks, the unpenalised validation loss, the 800-epoch grid and everything else of D-111 are unchanged.
 `tuning_ext` is rebuilt with the new grid (the M1/M2 1600-epoch units are unchanged); it has not been run, so no unit is discarded.
+
+**D-114 · 2026-11-28 · [auto] Result of D-113: rho scale measured on the training weeks; grid set.** `scripts/study5_rho_scale.py` (inner training weeks of 1927-1979 only, no
+validation week evaluated; output `results/study5/diagnostics/rho_scale/`): A1 at the rho = 0 recipe, seeds 0-2, 800 epochs: training loss of 1/N -0.00174, of the fit -0.01177,
+gap 0.0100 (the fit earns 1.3 % per week in sample, about 68 % a year: it is heavily overfitted), mean penalty of the fit P = 0.848, `rho0` = gap / P = 0.0118 (seeds 0.0123, 0.0116, 0.0116;
+along the trajectory 0.0066 at 100, 0.0066 at 200, 0.0095 at 400 epochs). The D-111 note compared the penalty with the typical weekly mean of 0.002-0.005; the fit's in-sample gain is
+about three times larger, so the break-even is rho of about 0.01, not 0.001, and 0.1 (8.5 x rho0) is inside the range, not wasted. By the D-113 rule the range 0.1-10 x rho0 is
+0.00118-0.118. The 1-3 sequence gives 0.003, 0.01, 0.03, 0.1; 0.001 is 0.085 x rho0 (and 0.15 x the 100-epoch break-even), which the "up to rounding" of the rule and the
+spread of rho0 along the trajectory include, so it stays. `training.rho_grid` = [0, 0.001, 0.003, 0.01, 0.03, 0.1]; 1e-4 and 3e-4 (0.01-0.03 x rho0, a penalty below 3 % of the
+gain) are not informative and are left out. This is the third Freeze A amendment (the lock keeps the superseded hashes). `tuning_ext` = 54 M1/M2 units (1600 epochs) + 135 A1 rho units
+(5 x 9 x 3, 800 epochs) = 189 units; wall about 0.83 h with 9 workers (7.5 worker-hours, RUNTIME.md). Selection rule, tie-breaks and the unpenalised validation loss are unchanged.

@@ -80,7 +80,7 @@ training:
   epochs_extension: 1600
   extension_tasks: [M1, M2] # diagnosis of 2026-11-28 (PROTOCOL 8.1): ratio 1.67 (M1) and 1.03 (M2)
   # D-111: shrinkage penalty rho * mean_t sum_i m (a - 1/N)^2 on the training loss, A1 only (rho 0 = no penalty); selected in tuning, never for M1-M5b, B2, F1.
-  rho_grid: [0.0, 0.001, 0.01, 0.1]
+  rho_grid: [0.0, 0.001, 0.003, 0.01, 0.03, 0.1] # D-113: 0.1 x to 10 x the break-even rho0 = 0.0118 measured on the training weeks
   lr_grid: [0.001, 0.003, 0.01]
   weight_decay_grid: [0.0, 0.0001, 0.001]
   tuning_seeds: [0, 1, 2]

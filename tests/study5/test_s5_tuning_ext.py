@@ -18,8 +18,8 @@ def test_extension_config_and_plan() -> None:
     assert config.training.extension_tasks == ("M1", "M2")
     assert config.training.epochs_extension == 1600
     units = tuning.ext_units(config)
-    assert len(units) == len({u.unit_id for u in units}) == 135
-    assert len(tuning.rho_units(config)) == 81
+    assert len(units) == len({u.unit_id for u in units}) == 189
+    assert len(tuning.rho_units(config)) == 135
     assert {u.task for u in units} == {"A1", "M1", "M2"}
     assert set(units[:54]) <= set(tuning.tuning_units(config))
     assert "tuning_ext" in runs.ALL_RUNS
