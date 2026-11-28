@@ -1,7 +1,5 @@
 """Hand-checked decision weeks, outcomes, ranks, lagged observations and file integrity."""
 
-import hashlib
-import json
 from pathlib import Path
 
 import numpy as np
@@ -112,16 +110,10 @@ def test_macro_lags_missing_start_and_per_variable_asof() -> None:
 
 @pytest.mark.parametrize("broken", ["industries", "market"])
 def test_load_inputs_checks_french_bytes_before_decoding(tmp_path: Path, broken: str) -> None:
+    from test_s5_panel_hash import _write_all
+
     cfg = small_config()
-    files = {}
-    for key, frame in zip(("industries", "market", "macro"), frames(), strict=True):
-        path = tmp_path / getattr(cfg.data, key)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        frame.to_parquet(path)
-        if key != "macro":
-            files[path.name] = {"sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
-    manifest = (tmp_path / cfg.data.industries).with_name("manifest.json")
-    manifest.write_bytes(json.dumps({"files": files}).encode())
+    _write_all(tmp_path)
     for loaded, expected in zip(load_inputs(cfg, tmp_path), frames(), strict=True):
         pd.testing.assert_frame_equal(loaded, expected, check_freq=False)
     (tmp_path / getattr(cfg.data, broken)).write_bytes(b"corrupt")
