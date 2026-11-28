@@ -6,7 +6,7 @@ and config-without-tuned hashes of Freeze L-A and adds the tuned L1-L3 recipes (
 Hashes normalise CRLF to LF (D-100).
 
     python scripts/study5_family_l_lock.py --freeze LA    write/amend Freeze L-A
-    python scripts/study5_family_l_lock.py --freeze LB    renew for Freeze L-B (L1-L3 filled)
+    python scripts/study5_family_l_lock.py --freeze LB    validate tuning_l and apply Freeze L-B
     python scripts/study5_family_l_lock.py --check        verify the lock against the files
 """
 
@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import sys
 from datetime import UTC, datetime
@@ -187,8 +188,17 @@ def main(argv: list[str] | None = None) -> int:
     group.add_argument("--check", action="store_true")
     args = parser.parse_args(argv)
     try:
-        record = check_lock() if args.check else write_lock(args.freeze)
-    except (ValueError, OSError, KeyError) as error:
+        if args.freeze == "LB":
+            path = Path(__file__).with_name("study5_freeze_l.py")
+            spec = importlib.util.spec_from_file_location("validated_freeze_l", path)
+            if spec is None or spec.loader is None:
+                raise ValueError(f"cannot load validated freezer: {path}")
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            record = module.apply_freeze_l(apply=True)["lock"]
+        else:
+            record = check_lock() if args.check else write_lock(args.freeze)
+    except (ValueError, OSError, KeyError, RuntimeError) as error:
         print(f"study5 family-l lock: {error}", file=sys.stderr)
         return 1
     print(json.dumps(record, indent=2, sort_keys=True))

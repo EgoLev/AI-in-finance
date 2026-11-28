@@ -28,6 +28,7 @@ def tuning_checkout(tmp_path, monkeypatch):
     for name in (
         "scripts/study5_lock.py",
         "scripts/study5_family_l_lock.py",
+        "scripts/study5_freeze_l.py",
         "configs/study5.yaml",
         "configs/study5.lock",
         "docs/study5/PROTOCOL.md",
@@ -126,3 +127,32 @@ def test_initial_freeze_accepts_complete_provenance_and_preserves_core(tmp_path,
     before = provenance.lock_sha256(root)
     assert freezer().apply_freeze_l(root, apply=True)["lock"]["freeze"] == "LB"
     assert provenance.lock_sha256(root) == before
+
+
+def test_low_level_cli_cannot_bypass_tuning_validation(tmp_path, monkeypatch):
+    root, folder, _, _ = tuning_checkout(tmp_path, monkeypatch)
+    config = root / "configs/study5_family_l.yaml"
+    summary = family_l.summarise_tuning_l(
+        folder, load_family_l_config(config), load_config(root / "configs/study5.yaml")
+    )
+    # A manually filled YAML used to let the alternate CLI skip the tuning artifact entirely.
+    config.write_bytes(
+        config.read_bytes().split(b"\ntuned:\n")[0]
+        + b"\n"
+        + family_l.render_family_l_tuned_yaml(summary["tuned"]).encode("utf-8")
+    )
+    (folder / "manifest.json").unlink()
+    lock = root / "configs/study5_family_l.lock"
+    before = config.read_bytes(), lock.read_bytes()
+    module = freezer()._lock_tool(root)
+    monkeypatch.chdir(root)
+    assert module.main(["--freeze", "LB"]) == 1
+    assert (config.read_bytes(), lock.read_bytes()) == before
+
+
+def test_alternate_freeze_cli_uses_the_validated_transition(tmp_path, monkeypatch):
+    root, _, _, _ = tuning_checkout(tmp_path, monkeypatch)
+    module = freezer()._lock_tool(root)
+    monkeypatch.chdir(root)
+    assert module.main(["--freeze", "LB"]) == 0
+    assert json.loads((root / "configs/study5_family_l.lock").read_bytes())["freeze"] == "LB"

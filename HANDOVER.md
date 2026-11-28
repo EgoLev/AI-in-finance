@@ -609,6 +609,12 @@ Second-review disposition: 1/2/3/4/5/6/7/9/13 confirmed + fixed with retained
 regressions; 8/10/11/12 documented only as requested. Core controls are reported
 by the owner as all nine passed, no exclusions; those artifacts were not opened
 or changed. Do not launch research runs as part of this implementation session.
+Runtime commit `13a9915` passed format/lint/mypy and 748 fast tests.
+Final bypass probes also reproduced (a) the alternate lock CLI skipping tuning
+provenance and (b) a top-level `results/study1-extra.json` addition escaping the
+directory glob. The alternate CLI now delegates to the validated freezer, and
+the guard covers both prefix files and descendants. Regressions cover both CLI
+success/refusal and untracked/index/HEAD preservation checks.
 No research run launched or outcome artifact opened. Remaining findings are in progress.
 
 Living status document. The agent reads it at the start of every session and updates it after

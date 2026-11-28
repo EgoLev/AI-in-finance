@@ -133,6 +133,7 @@ EVIDENCE_DIRS = {
         "results/dev",
         "results/final",
         ":(glob)results/study1*/**",
+        ":(glob)results/study1*",
         "data/snapshot",
         "notebooks",
         "docs/presentation",
@@ -286,6 +287,18 @@ def test_study1_prefix_additions_are_detected(scratch_repo: Path, directory: str
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(b"synthetic\n")
     dirs = EVIDENCE_DIRS[V1_1_COMMIT]
+    assert added_to_evidence(base, dirs, scratch_repo) == [name]
+    git(scratch_repo, "add", "--", name)
+    assert added_to_evidence(base, dirs, scratch_repo) == [name]
+    git(scratch_repo, "commit", "-q", "-m", "synthetic evidence addition")
+    assert added_to_evidence(base, dirs, scratch_repo) == [name]
+
+
+def test_study1_prefix_file_addition_is_detected(scratch_repo: Path):
+    base = git(scratch_repo, "rev-parse", "HEAD").strip().decode("ascii")
+    dirs = EVIDENCE_DIRS[V1_1_COMMIT]
+    name = "results/study1-extra.json"
+    (scratch_repo / name).write_bytes(b"{}\n")
     assert added_to_evidence(base, dirs, scratch_repo) == [name]
     git(scratch_repo, "add", "--", name)
     assert added_to_evidence(base, dirs, scratch_repo) == [name]
