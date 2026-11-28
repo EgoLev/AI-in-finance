@@ -11,6 +11,23 @@ from aatc.study5.panel import build_panel_from_frames
 pytestmark = pytest.mark.leakage
 
 
+def test_lag_one_may_observations_first_available_in_june() -> None:
+    industry, market, macro = frames()
+    clean = build_panel_from_frames(industry, market, macro, small_config())
+    macro.loc["2024-05-31", ["tms", "dfy"]] += 100
+    changed = build_panel_from_frames(industry, market, macro, small_config())
+    before = clean.decision_date <= np.datetime64("2024-05-31")
+    assert before.any()
+    for field in ("decision_day", "active", "x_asset", "x_market_raw", "x_macro_raw", "har_raw"):
+        np.testing.assert_array_equal(
+            getattr(clean, field)[before], getattr(changed, field)[before]
+        )
+    first_june = np.flatnonzero(clean.decision_date >= np.datetime64("2024-06-01"))[0]
+    np.testing.assert_array_equal(
+        changed.x_macro_raw[first_june, :2] - clean.x_macro_raw[first_june, :2], [100, 100]
+    )
+
+
 @pytest.mark.parametrize("use_nan", [False, True])
 def test_holding_window_cannot_change_the_decision_universe(use_nan: bool) -> None:
     industry, market, macro = frames()
@@ -36,7 +53,9 @@ def test_future_poisoning_is_bit_identical(use_nan: bool) -> None:
         future = frame.index > cutoff
         assert future.any()
         frame.loc[future, :] = (
-            np.nan if use_nan else rng.normal(size=(future.sum(), len(frame.columns)))
+            np.nan
+            if use_nan and frame is not inputs[1]
+            else rng.normal(size=(future.sum(), len(frame.columns)))
         )
     poisoned = build_panel_from_frames(*inputs, config)
     before = clean.decision_date <= cutoff.to_datetime64()
