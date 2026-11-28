@@ -20,12 +20,48 @@ from t10_runtime import WindowsJob, kernel, owner_alive
 
 import aatc.study5.runs  # noqa: F401  (registers all runs, controls included)
 from aatc.study5.cli import RUN_ROOT, RUNS
+from aatc.study5.config import StudyConfig, load_config
 from aatc.study5.runner import request_stop, status
+from aatc.study5.runs import pretest_units, walkforward_units
+
+
+def runtime_table(config: StudyConfig) -> str:
+    """Update the nine-worker estimates in docs/study5/RUNTIME.md for the D-115 folds."""
+    # Published worker-hours and wall hours before D-115 (rounded independently).
+    baseline = {
+        "tuning": (7.2, 0.80),
+        "tuning_ext": (7.5, 0.83),
+        "controls": (1.6, 0.2),
+        "pretest": (17.9, 2.0),
+        "forecaster": (0.4, 0.04),
+        "walkforward": (58.8, 6.5),
+        "learning_curve": (6.1, 0.7),
+    }
+    # A1 took 110 worker-seconds for 800 epochs on the 1927-1979 training window.
+    seconds_per_epoch_year = 110 / (800 * 53)
+    plans = {"pretest": pretest_units(config), "walkforward": walkforward_units(config)}
+    lines = [
+        "| Run | Added A1S fits | Worker-hours | Wall hours (9 workers) |",
+        "|---|---:|---:|---:|",
+    ]
+    total_hours = 0.0
+    for name, (worker_hours, wall_hours) in baseline.items():
+        fits = [unit for unit in plans.get(name, []) if unit.task == "A1S"]
+        years = sum(unit.fold - config.split.first_train_year for unit in fits)
+        extra = years * config.training.a1s.epochs * seconds_per_epoch_year / 3600
+        hours = worker_hours + extra
+        if name != "tuning":
+            total_hours += hours
+        lines.append(f"| {name} | {len(fits)} | {hours:.1f} | {wall_hours + extra / 9:.2f} |")
+    lines.append(f"| All runs after tuning | | {total_hours:.1f} | {total_hours / 9:.1f} |")
+    return "\n".join(lines)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--run", required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--run")
+    mode.add_argument("--estimate", action="store_true", help="print the calibrated runtime table")
     parser.add_argument("--workers", type=int)
     parser.add_argument("--first-fold-only", action="store_true")
     parser.add_argument("--scratch", type=Path)
@@ -33,6 +69,9 @@ def main() -> int:
     parser.add_argument("--status", action="store_true")
     parser.add_argument("--dry", action="store_true")
     args = parser.parse_args()
+    if args.estimate:
+        print(runtime_table(load_config()))
+        return 0
     if not args.run or not all(c.isalnum() or c in "-_" for c in args.run):
         parser.error("run must be a simple identifier")
     if args.workers is not None and args.workers < 1:

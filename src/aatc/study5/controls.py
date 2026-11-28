@@ -25,11 +25,12 @@ from aatc.execution import MIB
 from aatc.study5 import folds, har, inference, provenance
 from aatc.study5.cli import RUNS, register_run
 from aatc.study5.config import StudyConfig, load_config, require_frozen, verify_freeze
-from aatc.study5.models import ForecasterNet, make_variant
+from aatc.study5.models import ForecasterNet
 from aatc.study5.panel import Panel
 from aatc.study5.runner import RunSpec
 from aatc.study5.simulator import get_simulator
 from aatc.study5.synthetic import KINDS, build_synthetic_panel, make_dataset
+from aatc.study5.tasks import ALLOCATOR_TASKS, recipe_for, variant_spec
 from aatc.study5.trainer import (
     Recipe,
     ensemble_log_variance,
@@ -43,7 +44,7 @@ from aatc.study5.units import Unit, UnitStore
 
 _Floats = NDArray[np.float64]
 
-ALLOCATORS = ("A1", "M1", "M2", "M3", "M4", "M5a", "M5b")
+ALLOCATORS = ALLOCATOR_TASKS
 FORECASTER = "F1"
 VERDICT_FILE = "verdict.json"
 _BPS = 10_000.0
@@ -76,7 +77,9 @@ def split_rows(panel: Panel, config: StudyConfig) -> RowSplit:
     return RowSplit(train, np.arange(ctl.train_weeks, ctl.train_weeks + ctl.test_weeks))
 
 
-def control_recipe(config: StudyConfig) -> Recipe:
+def control_recipe(config: StudyConfig, task: str = FORECASTER) -> Recipe:
+    if task == "A1S":
+        return recipe_for(config, task)
     rec = config.controls.recipe
     return Recipe(rec.lr, rec.weight_decay, rec.epochs)
 
@@ -108,16 +111,7 @@ def allocator_weights(
     rf_train = torch.from_numpy(panel.rf[split.train_rows])
     labels = folds.direction_labels(panel, split.train_rows) if task == "M4" else None
     fm = config.family_m
-    small_big = task in ("M5a", "M5b")
-    hidden = {"M5a": fm.m5a_hidden, "M5b": fm.m5b_hidden}.get(task, config.network.hidden)
-    spec = make_variant(
-        task,
-        x_train.shape[-1],
-        hidden,
-        fm.dropout if small_big else 0.0,
-        config.network.epsilon,
-        fm.momentum_mapping_c,
-    )
+    spec = variant_spec(config, task, x_train.shape[-1])
     out = []
     for seed in seeds:
         states = train_allocator(
@@ -164,7 +158,7 @@ def allocator_control(
         panel,
         split,
         config,
-        recipe if recipe is not None else control_recipe(config),
+        recipe if recipe is not None else control_recipe(config, task),
         seeds if seeds is not None else config.controls.recipe.seeds,
     )
     mask = folds.active_mask(panel, split.test_rows)
@@ -280,7 +274,7 @@ def controls_units(config: StudyConfig) -> list[Unit]:
     """All control units, replicate by replicate so that a worker reuses its synthetic panels."""
     units: list[Unit] = []
     for replicate in range(config.controls.replicates):
-        for task in config.controls.variants:
+        for task in config.controls.tasks:
             units.extend(Unit(task, replicate, kind, 0) for kind in datasets_for(task))
     return units
 
@@ -366,7 +360,7 @@ def verdict(run_dir: Path, config: StudyConfig) -> dict[str, dict[str, Any]]:
     """
     store = UnitStore(Path(run_dir))
     result: dict[str, dict[str, Any]] = {}
-    for task in config.controls.variants:
+    for task in config.controls.tasks:
         noise, positive = datasets_for(task)
         stat = "mean_diff" if task == FORECASTER else "delta_ceq"
         result[task] = _task_verdict(

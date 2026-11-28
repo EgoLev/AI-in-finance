@@ -34,7 +34,7 @@ from aatc.study5.folds import (
 )
 from aatc.study5.panel import Panel, build_panel_from_frames, load_inputs
 from aatc.study5.simulator import get_simulator
-from aatc.study5.tasks import variant_spec
+from aatc.study5.tasks import ALLOCATOR_TASKS, variant_spec
 from aatc.study5.units import Unit, UnitStore
 
 Array = NDArray[np.float64]
@@ -43,6 +43,7 @@ Simulator = Callable[..., SimResult]
 
 BASIS_POINT = 1e-4
 FAMILY_M = ("M1", "M2", "M3", "M4", "M5a", "M5b")
+A1S_LABEL = "secondary (pre-registered, D-115)"
 RUN_NAMES = {
     "test": ("walkforward", "forecaster", "learning_curve"),
     "pretest": ("pretest", "pretest", None),
@@ -232,7 +233,7 @@ def sharpe_of(config: StudyConfig, net: Array, rf: Array) -> float:
 
 
 def bootstrap_for(config: StudyConfig, periods: int) -> IntArray:
-    """The one set of bootstrap indices used by H1 and by every family M contrast."""
+    """Common bootstrap indices for H1 and all family M and S comparisons."""
     b = config.inference.bootstrap
     return inference.bootstrap_indices(periods, b.draws, float(b.mean_block), b.seed)
 
@@ -247,9 +248,15 @@ def _interval(config: StudyConfig, draws: Array) -> tuple[float, float]:
 
 
 def h1(
-    config: StudyConfig, net_a: Array, net_b: Array, rf: Array, indices: IntArray
+    config: StudyConfig,
+    net_a: Array,
+    net_b: Array,
+    rf: Array,
+    indices: IntArray,
+    *,
+    arms: tuple[str, str] = ("a1", "b0"),
 ) -> dict[str, Any]:
-    """H1: CEQ(A1) - CEQ(B0) over all test weeks, paired bootstrap, one-sided percentile p."""
+    """Compare two net paths over the same weeks using H1's paired one-sided bootstrap."""
     lam, ann = _lam_ann(config)
     draws = inference.paired_ceq_delta_draws(net_a, net_b, indices, lam, ann)
     lo, hi = _interval(config, draws)
@@ -260,14 +267,14 @@ def h1(
     slo, shi = _interval(config, sharpe_draws)
     return {
         "weeks": len(net_a),
-        "ceq_a1": ceq_of(config, net_a),
-        "ceq_b0": ceq_of(config, net_b),
+        f"ceq_{arms[0]}": ceq_of(config, net_a),
+        f"ceq_{arms[1]}": ceq_of(config, net_b),
         "delta_ceq": ceq_of(config, net_a) - ceq_of(config, net_b),
         "p": inference.percentile_p_le(draws),
         "ci_low": lo,
         "ci_high": hi,
-        "sharpe_a1": sharpe_of(config, net_a, rf),
-        "sharpe_b0": sharpe_of(config, net_b, rf),
+        f"sharpe_{arms[0]}": sharpe_of(config, net_a, rf),
+        f"sharpe_{arms[1]}": sharpe_of(config, net_b, rf),
         "delta_sharpe": sharpe_of(config, net_a, rf) - sharpe_of(config, net_b, rf),
         "delta_sharpe_ci_low": slo,
         "delta_sharpe_ci_high": shi,
@@ -491,6 +498,38 @@ def primary_holm(
     return _holm_block(config, config.inference.holm_family, [p_h1, p_h2, p_h3], testable)
 
 
+def family_s(
+    config: StudyConfig, paths: Mapping[str, PathArrays], rf: Array, indices: IntArray
+) -> dict[str, dict[str, Any]]:
+    """Apply Holm to both registered comparisons, retaining excluded arms in the family."""
+    results: dict[str, dict[str, Any]] = {}
+    testable = []
+    for name, baseline in zip(config.inference.holm_family_s, ("B0", "A1"), strict=True):
+        missing = [arm for arm in ("A1S", baseline) if arm not in paths]
+        testable.append(not missing)
+        if missing:
+            comparison = {
+                "p": config.inference.untestable_p,
+                "note": f"{', '.join(missing)} excluded",
+            }
+        else:
+            comparison = h1(
+                config,
+                paths["A1S"].net,
+                paths[baseline].net,
+                rf,
+                indices,
+                arms=("a1s", baseline.lower()),
+            )
+        results[name] = {"arm": A1S_LABEL, "baseline": baseline, **comparison}
+    holm = _holm_block(
+        config, config.inference.holm_family_s, [r["p"] for r in results.values()], testable
+    )
+    for name, adjustment in holm.items():
+        results[name].update(adjustment)
+    return results
+
+
 def _metrics(
     config: StudyConfig, net: Array, rf: Array, turnover: Array, costs: Array
 ) -> dict[str, float]:
@@ -539,24 +578,30 @@ def secondary(
         (f"{split_year}-{test.last_year}", year >= split_year),
     ]
     base = build_paths(panel, config, rows, weights)
+    equal = b0_weights(panel, rows)
+    weight_paths = {"B0": equal, **weights}
+    labels = {name: {"path": name} for name in base}
+    if "A1S" in labels:
+        labels["A1S"]["arm"] = A1S_LABEL
     summary, subperiods, by_year, sensitivity = [], [], [], []
     for name, p in base.items():
-        summary.append({"path": name, **path_metrics_of(config, p, rf)})
+        info = labels[name]
+        metrics = path_metrics_of(config, p, rf)
+        if name in weight_paths:
+            metrics["mean_l1_from_equal"] = float(
+                np.abs(weight_paths[name] - equal).sum(axis=1).mean()
+            )
+        summary.append({**info, **metrics})
         for label, mask in periods[1:]:
-            subperiods.append(
-                {"path": name, "period": label, **path_metrics_of(config, p, rf, mask)}
-            )
+            subperiods.append({**info, "period": label, **path_metrics_of(config, p, rf, mask)})
         for y in np.unique(year):
-            by_year.append(
-                {"path": name, "year": int(y), **path_metrics_of(config, p, rf, year == y)}
-            )
-    weight_paths = {"B0": b0_weights(panel, rows), **weights}
+            by_year.append({**info, "year": int(y), **path_metrics_of(config, p, rf, year == y)})
     for bps in config.loss.kappa_sensitivity_bps:
         k = kappa_of(config, bps)
         for name, w in weight_paths.items():
             p = arrays_of(path(panel, w, rows, sim, k))
             sensitivity.append(
-                {"path": name, "kappa_bps": float(bps), **path_metrics_of(config, p, rf)}
+                {**labels[name], "kappa_bps": float(bps), **path_metrics_of(config, p, rf)}
             )
         sensitivity.append(
             {"path": "B1", "kappa_bps": float(bps), **path_metrics_of(config, base["B1"], rf)}
@@ -868,7 +913,7 @@ def pretest_check(root: str | Path = ".") -> dict[str, Any]:
     if not counts["ok"]:
         result["hard_stops"].append("S5-4: active industry counts or missing holding returns")
     weights = {}
-    for task in ("A1", *FAMILY_M):
+    for task in ALLOCATOR_TASKS:
         if task not in excluded:
             out = load_task(runs / "pretest", task, years, config.training.ensemble_seeds)
             _require_rows(out, rows)
@@ -1033,7 +1078,7 @@ def evaluate_all(
     idx = bootstrap_for(config, len(rows))
 
     outputs: dict[str, TaskOutputs] = {}
-    for task in ("A1", "B2", *FAMILY_M):
+    for task in ("A1", "B2", *FAMILY_M, "A1S"):
         if task in excluded or (task == "B2" and "A1" in excluded):
             continue
         outputs[task] = load_task(root / wf_name, task, years, ens)
@@ -1113,12 +1158,15 @@ def evaluate_all(
 
     delta_sharpe = {
         name: sharpe_of(config, paths[name].net, rf) - sharpe_of(config, paths["B0"].net, rf)
-        for name in ("A1", *FAMILY_M)
+        for name in ALLOCATOR_TASKS
         if name in paths
     }
     results["hard_stops"] = {
         "s5_2": too_good(config, delta_sharpe, r2.get("r2_oos_log_variance")),
         "s5_4": active_counts_by_year(panel, config, phase),
     }
-    results["secondary"] = secondary(panel, config, rows, weights)
+    results["secondary"] = {
+        **secondary(panel, config, rows, weights),
+        **family_s(config, paths, rf, idx),
+    }
     return results

@@ -18,8 +18,9 @@ import numpy as np
 import pandas as pd
 
 from aatc.study5.config import load_config, require_frozen, verify_freeze
-from aatc.study5.evaluate import FAMILY_M, evaluate_all, run_etf_continuity
+from aatc.study5.evaluate import evaluate_all, run_etf_continuity
 from aatc.study5.panel import build_panel
+from aatc.study5.tasks import ALLOCATOR_TASKS, FORECAST_TASK
 
 RUN_ROOT = Path("results/study5/runs")
 FINAL_DIRS = {"test": Path("results/study5/final"), "pretest": Path("results/study5/final_pretest")}
@@ -81,13 +82,14 @@ def _emit(out: Path, name: str, value: Any, written: list[str]) -> None:
 
 
 def summary_of(results: Mapping[str, Any]) -> dict[str, Any]:
-    """Primary and family M p-values and decisions, plus the hard-stop status."""
+    """Primary and secondary inference, family M decisions, and the hard-stop status."""
     stops = results["hard_stops"]
     return {
         "phase": results["phase"],
         "years": results["years"],
         "excluded": results["excluded"],
         "primary": results["primary_holm"],
+        "secondary": {key: results["secondary"][key] for key in ("HS1", "HS2")},
         "family_m": results["family_m"]["holm"],
         "h4": {key: results["h4"].get(key) for key in ("statistic", "p", "positive")},
         "hard_stops": {
@@ -151,7 +153,9 @@ def load_excluded(run_root: str | Path, lock: Mapping[str, Any] | None = None) -
         raise ValueError("controls verdict metadata hashes differ from current lock")
     verdict = json.loads(path.read_text(encoding="utf-8"))
     return frozenset(
-        task for task in ("A1", *FAMILY_M, "F1") if verdict.get(task, {}).get("passed") is not True
+        task
+        for task in (*ALLOCATOR_TASKS, FORECAST_TASK)
+        if verdict.get(task, {}).get("passed") is not True
     )
 
 

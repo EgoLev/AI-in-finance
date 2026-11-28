@@ -28,7 +28,6 @@ from aatc.study5.tasks import (
     LOCK_PATH,
     PROTOCOL_PATH,
     STATIC_TASK,
-    TUNED_TASKS,
     dispatch,
 )
 from aatc.study5.tuning import ext_units, tuning_units
@@ -84,7 +83,7 @@ def _verdict(run_root: Path) -> dict[str, bool]:
     if not isinstance(entries, dict):
         raise RuntimeError(f"invalid controls verdict: {path}")
     flags: dict[str, bool] = {}
-    for task in TUNED_TASKS:
+    for task in (*ALLOCATOR_TASKS, FORECAST_TASK):
         entry = entries.get(task)
         if entry is None and task not in entries:
             flags[task] = False
@@ -239,7 +238,7 @@ def _fold_units(
 
 
 def pretest_units(config: StudyConfig, excluded: Collection[str] = ()) -> list[Unit]:
-    """Ten annual refits of A1, B2, M1-M5b and F1 (five seeds; B2 once)."""
+    """Annual refits of A1, A1S, B2, M1-M5b and F1 (ensemble seeds; B2 once)."""
     period = config.split.pretest
     tasks = (*ALLOCATOR_TASKS[:1], STATIC_TASK, *ALLOCATOR_TASKS[1:], FORECAST_TASK)
     years = range(period.first_year, period.last_year + 1)

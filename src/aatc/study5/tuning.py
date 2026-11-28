@@ -29,6 +29,8 @@ def grid(config: StudyConfig) -> list[tuple[float, float]]:
 
 def tuning_units(config: StudyConfig, tasks: Sequence[str] = TUNED_TASKS) -> list[Unit]:
     """One unit per task, grid pair and tuning seed, keyed by the first validation year."""
+    if any(task not in TUNED_TASKS for task in tasks):
+        raise ValueError("only tuned tasks may have tuning units")
     year = config.split.tuning.validation_first_year
     return [
         Unit(task, year, tuning_size(lr, wd), seed)

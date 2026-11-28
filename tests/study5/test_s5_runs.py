@@ -39,9 +39,9 @@ def test_plan_sizes_follow_protocol_section_12() -> None:
     plans = {
         "tuning": (tuning.tuning_units(config), 8 * 9 * 3),
         "tuning_ext": (tuning.ext_units(config), 7 * 9 * 3),
-        "pretest": (runs.pretest_units(config), years_pre * (7 * 5 + 1 + 5)),
+        "pretest": (runs.pretest_units(config), years_pre * (8 * 5 + 1 + 5)),
         "forecaster": (runs.forecaster_units(config), years_test * 5),
-        "walkforward": (runs.walkforward_units(config), years_test * (7 * 5 + 1)),
+        "walkforward": (runs.walkforward_units(config), years_test * (8 * 5 + 1)),
         "learning_curve": (runs.learning_curve_units(config), years_test * 2 * 4 * 5),
     }
     for name, (units, count) in plans.items():
@@ -69,7 +69,7 @@ def test_excluded_tasks_are_not_planned_but_b2_is_kept() -> None:
     units = runs.walkforward_units(config, {"M4", "A1"})
     assert not {"M4", "A1"} & {u.task for u in units}
     assert "B2" in {u.task for u in units}
-    assert len(units) == 26 * (5 * 5 + 1)
+    assert len(units) == 26 * (6 * 5 + 1)
     assert {u.task for u in runs.learning_curve_units(config, {"F1"})} == {"A1"}
 
 
@@ -81,7 +81,7 @@ def test_first_fold_only_keeps_1990_for_pretest(monkeypatch: pytest.MonkeyPatch)
     result = CliRunner().invoke(cli.app, ["run", "pretest", "--first-fold-only"])
     assert result.exit_code == 0, result.output
     assert {u.fold for u in seen[0].units} == {1990}
-    assert len(seen[0].units) == 7 * 5 + 1 + 5
+    assert len(seen[0].units) == 8 * 5 + 1 + 5
 
 
 class _Report:
@@ -155,7 +155,7 @@ def freeze_b(root: Path) -> None:
 
 
 def write_verdict(root: Path, passed: dict[str, bool] | None = None) -> None:
-    flags = dict.fromkeys(TUNED_TASKS, True) | (passed or {})
+    flags = dict.fromkeys((*TUNED_TASKS, "A1S"), True) | (passed or {})
     entries = {
         task: {
             "passed": flag,
@@ -244,7 +244,7 @@ def test_controls_verdict_is_required_complete_and_not_a_double_failure(tmp_path
         ),
         encoding="utf-8",
     )
-    assert runs.prerequisites("pretest", root).excluded == set(TUNED_TASKS) - {"A1"}
+    assert runs.prerequisites("pretest", root).excluded == {*TUNED_TASKS, "A1S"} - {"A1"}
     path.write_text("{invalid", encoding="utf-8")
     with pytest.raises(RuntimeError, match="invalid controls verdict"):
         runs.prerequisites("pretest", root)
@@ -350,12 +350,12 @@ def test_factories_build_specs_from_the_lock_and_config(
     freeze_b(root)
     write_verdict(root, {"M4": False})
     pretest = runs.pretest_run(root)
-    assert pretest.name == "pretest" and len(pretest.units) == 10 * (6 * 5 + 1 + 5)
+    assert pretest.name == "pretest" and len(pretest.units) == 10 * (7 * 5 + 1 + 5)
     assert all(u.task != "M4" for u in pretest.units)
     config = load_config(root / "configs/study5.yaml")
     write_pretest(root, config)
     # The pretest above was written for the plan without exclusions; M4 ones are surplus files.
-    assert len(runs.walkforward_run(root).units) == 26 * (6 * 5 + 1)
+    assert len(runs.walkforward_run(root).units) == 26 * (7 * 5 + 1)
     assert len(runs.forecaster_run(root).units) == 26 * 5
     assert len(runs.learning_curve_run(root).units) == 26 * 2 * 4 * 5
     assert runs.walkforward_run(root).name == "walkforward"

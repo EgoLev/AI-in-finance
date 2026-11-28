@@ -103,6 +103,7 @@ def build_runs(
     years = list(TEST_YEARS)[::-1] if reverse else list(TEST_YEARS)
     seeds = [1, 0] if reverse else [0, 1]
     tilts = {"A1": 100.0, "M1": 90.0, "M2": 80.0, "M3": 70.0, "M4": 60.0, "M5a": 50.0, "M5b": 40.0}
+    tilts["A1S"] = 35.0
     for year in years:
         rows = rows_by_year[year]
         ret = panel.ret[rows]
@@ -573,6 +574,7 @@ def test_evaluate_all_end_to_end(world, tmp_path) -> None:
         "B1",
         "B2",
         "A1",
+        "A1S",
         *{v for v in ev.FAMILY_M if v != "M2"},
     }
     assert not res["hard_stops"]["s5_2"]["ok"]  # the planted look-ahead signal is too good
@@ -651,7 +653,7 @@ def test_load_excluded_flat_verdict(tmp_path) -> None:
     with pytest.raises(ValueError, match="hashes"):
         tables.load_excluded(tmp_path, lock)
     meta.write_text(json.dumps({"config_hash": "c", "protocol_hash": "p"}), encoding="utf-8")
-    assert tables.load_excluded(tmp_path, lock) == frozenset({*ev.FAMILY_M, "F1"})
+    assert tables.load_excluded(tmp_path, lock) == frozenset({*ev.FAMILY_M, "F1", "A1S"})
 
 
 def test_evaluate_all_shares_bootstrap_indices(world, tmp_path, monkeypatch) -> None:
@@ -660,9 +662,9 @@ def test_evaluate_all_shares_bootstrap_indices(world, tmp_path, monkeypatch) -> 
     seen = []
     original_h1, original_family = ev.h1, ev.family_m
 
-    def h1_spy(config, net_a, net_b, rf, indices):
+    def h1_spy(config, net_a, net_b, rf, indices, **kwargs):
         seen.append(indices)
-        return original_h1(config, net_a, net_b, rf, indices)
+        return original_h1(config, net_a, net_b, rf, indices, **kwargs)
 
     def family_spy(panel, config, rows, paths, outputs, excluded, indices, **kwargs):
         seen.append(indices)
@@ -671,7 +673,7 @@ def test_evaluate_all_shares_bootstrap_indices(world, tmp_path, monkeypatch) -> 
     monkeypatch.setattr(ev, "h1", h1_spy)
     monkeypatch.setattr(ev, "family_m", family_spy)
     ev.evaluate_all(config, panel, tmp_path)
-    assert len(seen) == 2 and seen[0] is seen[1]
+    assert len(seen) == 4 and all(idx is seen[0] for idx in seen)
 
 
 @pytest.mark.parametrize("stop", ["s5_2", "s5_4"])

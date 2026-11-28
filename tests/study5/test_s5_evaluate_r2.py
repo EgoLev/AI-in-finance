@@ -19,7 +19,8 @@ def world():
 
 
 @pytest.mark.parametrize("planted", [False, True])
-def test_pretest_gate(world, tmp_path, monkeypatch, planted):
+@pytest.mark.parametrize("task,other", [("A1", "A1S"), ("A1S", "A1")])
+def test_pretest_gate(world, tmp_path, monkeypatch, planted, task, other):
     config, panel = world
     lock = {"config_sha256": "config", "protocol_sha256": "protocol"}
     monkeypatch.setattr(ev, "verify_freeze", lambda *args: lock)
@@ -29,14 +30,16 @@ def test_pretest_gate(world, tmp_path, monkeypatch, planted):
     monkeypatch.setattr(ev, "build_panel_from_frames", lambda *args, **kwargs: panel)
     from aatc.study5 import tables
 
-    monkeypatch.setattr(tables, "load_excluded", lambda *args: frozenset({*ev.FAMILY_M, "F1"}))
+    monkeypatch.setattr(
+        tables, "load_excluded", lambda *args: frozenset({*ev.FAMILY_M, "F1", other})
+    )
     rows = ev.make_folds(panel, config, "pretest")[0].eval_rows
     weights = tilt(panel.ret[rows], 100.0) if planted else ev.b0_weights(panel, rows)
     for seed in config.training.ensemble_seeds:
         put(
             tmp_path / "results/study5/runs",
             "pretest",
-            "A1",
+            task,
             2020,
             "all",
             seed,

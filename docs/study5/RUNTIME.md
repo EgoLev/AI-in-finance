@@ -14,18 +14,19 @@ M5a 93, M5b 311, M3 and M4 together 110 for a pair (~55 each, not separable). Co
 
 ## Calibrated estimates (worker-hours / wall hours with 9 workers)
 
-Assumed frozen epochs (Freeze B not yet written): A1 800, F1 50, M1 and M2 1600 (worst case), M3 200, M4 800, M5a 400, M5b 800.
+Assumed frozen epochs (Freeze B not yet written): A1 800, F1 50, M1 and M2 1600 (worst case), M3 200, M4 800, M5a 400, M5b 800; A1S 100 (fixed, D-115). A1S costs 0.2 and 0.8 worker-hours in `pretest` and `walkforward`
+(`python scripts/study5_runtime.py --estimate`: 100 epochs against A1's 800, 50 and 130 fits).
 
 | Run | Content | Worker-hours | Wall, 9 workers |
 |---|---|---:|---:|
 | `tuning` | done (measured) | 7.2 | 0.80 h |
 | `tuning_ext` | M1, M2 to 1600 epochs (54 units, 3.4 worker-h) and A1 rho units (135 units at 800 epochs, 4.1 worker-h) | 7.5 | 0.83 h (0.65 to 1.4) |
-| `controls` | synthetic, 8 tasks | ~1.6 | ~0.2 h |
-| `pretest` | 1990-1999, A1, B2, M1-M5b, F1, 5 seeds | 17.9 | 2.0 h |
+| `controls` | synthetic, 8 tasks + A1S (D-115, about +0.1 worker-h, not in the figure) | ~1.6 | ~0.2 h |
+| `pretest` | 1990-1999, A1, A1S, B2, M1-M5b, F1, 5 seeds | 18.1 | 2.03 h |
 | `forecaster` | F1 test folds, 5 seeds | 0.4 | 0.04 h |
-| `walkforward` | A1, B2, M1-M5b, 2000-2025 | 58.8 | **6.5 h** |
+| `walkforward` | A1, A1S, B2, M1-M5b, 2000-2025 | 59.6 | **6.6 h** |
 | `learning_curve` | A1, F1, sizes 5-40 years | 6.1 | 0.7 h |
-| all runs after tuning | | ~93 | ~10.3 h |
+| all runs after tuning | | ~93.3 | ~10.4 h |
 
 Sensitivity: if M1 and M2 are frozen at 800 instead of 1600, `pretest` 1.5 h, `walkforward` 5.1 h, all about 8.4 h. At the cap of
 800 for every task, `walkforward` is 5.6 h. The model reproduces the real tuning run (it is calibrated on it) and agrees with the pilot's

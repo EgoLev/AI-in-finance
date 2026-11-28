@@ -85,6 +85,8 @@ training:
   weight_decay_grid: [0.0, 0.0001, 0.001]
   tuning_seeds: [0, 1, 2]
   ensemble_seeds: [0, 1, 2, 3, 4]
+  # D-115: pre-registered secondary arm, fixed recipe, not tuned.
+  a1s: { lr: 0.01, weight_decay: 0.0001, epochs: 100, rho: 0.01 }
   # Freeze B fills these from the pre-1990 tuning (mean validation loss over tuning_seeds).
   # Ties: fewer epochs, then smaller lr, then smaller weight decay. Best checkpoint 800 is frozen as 800.
   tuned:

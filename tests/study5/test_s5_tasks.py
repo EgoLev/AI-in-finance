@@ -68,6 +68,7 @@ def small_config() -> StudyConfig:
         tuning_seeds=[0, 1],
         ensemble_seeds=[0, 1],
     )
+    data["training"]["a1s"]["epochs"] = 2
     slot = {"lr": 0.03, "weight_decay": 0.001, "epochs": 3}
     data["training"]["tuned"] = dict.fromkeys(TUNED_TASKS, slot)
     data["training"]["tuned"]["A1"] = {**slot, "rho": 0.0}
@@ -294,7 +295,7 @@ def test_training_rows_respect_the_embargo_and_never_include_evaluation_rows(
     panel = ctx.panel
     for phase in ("pretest", "test"):
         fold = fold_of(ctx, phase)
-        for task in ("A1", "F1", "B2"):
+        for task in ("A1", "A1S", "F1", "B2"):
             _, meta = fold_unit(Unit(task, fold.year, "all", 0), phase, ctx)
             limit = panel.decision_day[fold.eval_rows[0]] - EMBARGO
             assert meta["train_last_exit_day"] < limit
@@ -389,7 +390,7 @@ def test_tuning_validation_is_independently_evaluated(ctx: Context) -> None:
     assert abs(result["train_value"][0] - expected) > 1e-9
 
 
-@pytest.mark.parametrize("task", ["A1", "M4", "F1"])
+@pytest.mark.parametrize("task", ["A1", "A1S", "M4", "F1"])
 def test_evaluation_poison_cannot_change_training(ctx: Context, task: str) -> None:
     fold = fold_of(ctx, "pretest")
     replacements = {}

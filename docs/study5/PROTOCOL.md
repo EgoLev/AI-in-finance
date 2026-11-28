@@ -95,6 +95,27 @@ turnover, and the one-sided "worse" p `(1 + #{Delta_V* >= 0}) / (B + 1)` (not Ho
 
 Family M never changes the reading of H1-H3 and is never used to choose a model for the primary results.
 
+### 2.2 Secondary arm A1-S (D-115, fixed rho = 0.01, pre-registered before Freeze B and before any test or pre-test data is read)
+
+A1-S is the allocator A1 (same inputs, network, loss, objective, folds, seeds and ensemble) trained with a FIXED shrinkage penalty and a FIXED recipe:
+`rho = 0.01`, `lr = 0.01`, `weight_decay = 0.0001`, `epochs = 100` (`training.a1s` in the config; it is not part of `training.tuned`, so it is locked by Freeze A, amendment 4).
+Why rho = 0.01: it is the break-even rho `rho0 = 0.0118` measured on the inner TRAINING weeks (data <= 1979, D-114), rounded to the grid value 0.01; it was **not** chosen from the validation
+ranking over rho (the primary model A1 keeps rho = 0 by that ranking, and the human confirmed no override). The other three values come from the validation ranking **within** rho = 0.01 in `tuning_ext`
+(smallest mean validation loss over seeds 0-2, data <= 1989: lr 0.01, weight decay 0.0001, 100 epochs, loss -0.1855); this is allowed because rho itself is fixed by D-113/D-114 and the ranking inside one rho is the
+same rule that fixes every other recipe. The recipe is therefore a validation-selected recipe at a training-fixed rho, and it is reported as such. Known limitation: its validation loss is worse than that of A1 (-0.2302) and
+the penalty was introduced after the unpenalised A1 had shown near-concentrated portfolios (D-111, D-112), so A1-S is a response to an observed property of A1 on tuning data (<= 1989), never on pre-test or test data.
+
+Secondary family S (own Holm adjustment over two tests, `inference.holm_family_s`; it never changes H1-H3, their Holm family or their numbers):
+
+| ID | Hypothesis (one-sided, level 0.05) | Statistic |
+|---|---|---|
+| HS1 | The shrunken allocator A1-S has a higher objective than 1/N. | `Delta = CEQ(A1-S ensemble) - CEQ(B0)`, same paired stationary bootstrap, indices and one-sided percentile p as H1. |
+| HS2 | A1-S has a higher objective than A1. | `Delta = CEQ(A1-S ensemble) - CEQ(A1 ensemble)`, same bootstrap and p. |
+
+Controls: A1-S runs the same positive, noise, initialisation and future-poisoning controls as A1 (section 10), with its own recipe. If it fails a control it is **excluded** (reported as excluded); this is never a hard stop
+(S5-1 counts A1 and F1 only). An excluded A1-S makes HS1 and HS2 untestable (`p = 1`, still in the family of two); an excluded A1 makes HS2 untestable and leaves HS1 testable. A1-S is trained for every pre-test and test
+fold and seed like A1 (no learning curve, no static-optimal anchor, no stored network state). It is never used to choose a model for the primary results, and it cannot rescue a primary non-rejection: the reading of results above refers to H1 and H2 only.
+
 ## 3. Data
 
 ### 3.1 Sources (all already in the repository, hash-locked by their manifests)
@@ -283,6 +304,7 @@ validation loss is evaluated at the checkpoints, and the chosen number of epochs
 selected (lr, weight decay) pair, so a configuration never trains beyond its best checkpoint. The walk-forward fits
 train for exactly that frozen number of epochs and do not look at any later data (no early stopping on test or
 pre-test folds). If the best checkpoint is the last checkpoint of its task, it is reported.
+The secondary arm A1-S (section 2.2) uses the penalty with the fixed `rho = 0.01` and the fixed recipe `training.a1s`, not a tuned slot.
 Weight decay applies to `g` only. Study 5 uses the same frozen recipe for every training-set size; it is
 not re-tuned per size (limitation).
 
@@ -459,15 +481,15 @@ Criteria:
 6. **Initialisation tests.** A1 equals B0 and F1 equals HAR at initialisation (to 1e-12).
 
 Criteria 2, 3 and 6 are run for A1 and, with the same pass rules and the same synthetic data, for each family M
-variant with its own training rule (`controls.variants`). A model that fails its positive or noise control is excluded and
+variant with its own training rule (`controls.variants`) and for the secondary arm A1-S with its fixed recipe (section 2.2, D-115; criterion 1 covers it through the shared feature code). A model that fails its positive or noise control is excluded and
 reported as excluded, and the real data results for that model are not interpreted. A failing variant is excluded alone;
 if both A1 and F1 are excluded, the study stops.
 
 ## 11. Hard stops of this study
 
-S5-1 a control criterion of section 10 fails for both A1 and F1 (stop); for one model or one family M variant
-(exclude it).
-S5-2 a result is too good (checked for A1 and each family M variant on the Sharpe criterion, and for F1 on the R-squared
+S5-1 a control criterion of section 10 fails for both A1 and F1 (stop); for one model, one family M variant or the secondary arm A1-S
+(exclude it; A1-S never counts toward the stop).
+S5-2 a result is too good (checked for A1, A1-S and each family M variant on the Sharpe criterion, and for F1 on the R-squared
 criterion): the annualised `Delta Sharpe` over B0 above `too_good.delta_sharpe_vs_equal_weight`, or
 OOS R-squared above `too_good.r2_oos_log_variance_vs_har`. Stop and audit for look-ahead before any
 reporting. S5-3 a data hash differs from its manifest. S5-4 the number of active industries in a test

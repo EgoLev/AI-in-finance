@@ -92,7 +92,10 @@ def train(task: str, recipe: Recipe, seed: int) -> tuple:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--tasks", nargs="+", default=["A1", "M1", "M2", "M4", "M5b"], choices=ALLOCATOR_TASKS
+        "--tasks",
+        nargs="+",
+        default=["A1", "M1", "M2", "M4", "M5b"],
+        choices=[t for t in ALLOCATOR_TASKS if t != "A1S"],
     )
     parser.add_argument("--jobs", type=int, default=5)
     args = parser.parse_args()

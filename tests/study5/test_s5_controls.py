@@ -90,6 +90,8 @@ def write_task(
 
 def verdict_for(tmp_path: Path, **cases: tuple[list[float], list[float], np.ndarray]) -> dict:
     cfg = tiny_config(replicates=5, variants=tuple(cases))
+    if "A1S" in cfg.controls.tasks:
+        cases.setdefault("A1S", (PASS_P, NOISE_P, SPREAD))
     for task, (positive_p, noise_p, noise_stat) in cases.items():
         write_task(tmp_path, task, positive_p, noise_p, noise_stat, cfg)
     return verdict(tmp_path, cfg)
@@ -217,7 +219,7 @@ def test_write_verdict_is_utf8_sorted_lf_and_not_overwritten(tmp_path: Path) -> 
 def test_units_and_registered_run() -> None:
     cfg = load_config()
     units = controls_units(cfg)
-    assert len(units) == len(set(units)) == 20 * (7 * 2 + 2)
+    assert len(units) == len(set(units)) == 20 * (8 * 2 + 2)
     assert {u.seed for u in units} == {0} and {u.size for u in units} == {
         "noise",
         "planted_alloc",
@@ -248,10 +250,10 @@ def test_units_and_registered_run() -> None:
 def test_mini_control_runs_and_writes_a_verdict(tmp_path: Path) -> None:
     cfg = tiny_config(replicates=2)
     spec = controls_run(cfg)
-    assert len(spec.units) == 2 * (7 * 2 + 2)
+    assert len(spec.units) == 2 * (8 * 2 + 2)
     run_dir = tmp_path / "controls"
     report = execute(spec, run_dir, workers=1)
-    assert (report.done, report.pending, report.reason) == (32, 0, "completed")
+    assert (report.done, report.pending, report.reason) == (36, 0, "completed")
     store = UnitStore(run_dir)
     arrays, meta = store.read(Unit("A1", 1, "planted_alloc", 0))
     assert set(arrays) == {"delta_ceq", "p"} and arrays["p"].shape == (1,)
@@ -269,7 +271,7 @@ def test_mini_control_runs_and_writes_a_verdict(tmp_path: Path) -> None:
     stored, _ = store.read(Unit("M3", 1, "noise", 0))
     assert np.array_equal(again["delta_ceq"], stored["delta_ceq"])
     result = verdict(run_dir, cfg)
-    assert set(result) == set(cfg.controls.variants)
+    assert set(result) == {*cfg.controls.variants, "A1S"}
     for entry in result.values():
         assert set(entry) >= {
             "passed",
@@ -280,7 +282,7 @@ def test_mini_control_runs_and_writes_a_verdict(tmp_path: Path) -> None:
         }
     path = write_verdict(run_dir, result)
     assert json.loads(path.read_text(encoding="utf-8")) == json.loads(json.dumps(result))
-    assert set(excluded_tasks(result)) <= set(cfg.controls.variants)
+    assert set(excluded_tasks(result)) <= {*cfg.controls.variants, "A1S"}
 
 
 def test_tiny_real_controls_workers_match_bytes(tmp_path: Path) -> None:

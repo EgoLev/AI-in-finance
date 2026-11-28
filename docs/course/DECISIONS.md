@@ -256,3 +256,28 @@ about three times larger, so the break-even is rho of about 0.01, not 0.001, and
 spread of rho0 along the trajectory include, so it stays. `training.rho_grid` = [0, 0.001, 0.003, 0.01, 0.03, 0.1]; 1e-4 and 3e-4 (0.01-0.03 x rho0, a penalty below 3 % of the
 gain) are not informative and are left out. This is the third Freeze A amendment (the lock keeps the superseded hashes). `tuning_ext` = 54 M1/M2 units (1600 epochs) + 135 A1 rho units
 (5 x 9 x 3, 800 epochs) = 189 units; wall about 0.83 h with 9 workers (7.5 worker-hours, RUNTIME.md). Selection rule, tie-breaks and the unpenalised validation loss are unchanged.
+
+**D-115 · 2026-11-28 · [human] Fourth Freeze A amendment: pre-registered secondary arm A1-S (fixed rho = 0.01), added BEFORE Freeze B and before any pre-test or test data is read.**
+After `tuning_ext` the selection rule keeps rho = 0 for the primary A1 (validation loss -0.2302; every rho > 0 is worse). The human confirmed: no override of the rule, M1 and M2 frozen at 1600 epochs as a known
+limitation (D-109), F1 at 50 epochs (zero-init equals HAR). In addition the human pre-registered A1-S: the A1 model with the fixed penalty rho = 0.01 and the fixed recipe lr 0.01, weight decay 0.0001, 100 epochs
+(`training.a1s`, outside `training.tuned`, hash-locked by this amendment). Justification: rho = 0.01 is the break-even `rho0` = 0.0118 measured on the inner training weeks, data <= 1979 (D-113, D-114), rounded to the grid value;
+it is not taken from the validation ranking over rho. The other three values are the best of the rho = 0.01 row of the validation ranking in `tuning_ext` (data <= 1989), which is allowed because rho is fixed independently, and are
+reported as validation-selected. Hypotheses (secondary family S, own Holm over two, primary H1-H3 and their numbers untouched): HS1 `CEQ(A1-S) - CEQ(B0) > 0`; HS2 `CEQ(A1-S) - CEQ(A1) > 0` (one-sided, same paired bootstrap as H1;
+direction of HS2 chosen as for the family M contrasts: the variant better than A1). A1-S gets the same controls as A1; failing one excludes it, never a hard stop (S5-1 unchanged). S5-2 also applies to it. Pre-test and
+walk-forward train it for every fold and seed. Known limitation: A1-S answers an observed property of A1 on tuning data (near-concentrated portfolios, D-112), never on pre-test or test data; its validation loss is worse than A1's.
+
+**D-116 · 2026-11-28 · [auto] Rho table at the selected recipe per rho (tuning data <= 1989, 520 validation weeks, seeds 0-2).** `scripts/study5_rho_table.py`, output `results/study5/diagnostics/rho_table/rho_table.json`;
+the retrained losses reproduce the stored `tuning`/`tuning_ext` values to 3e-17. `loss` = mean validation `-CEQ` (net of 5 bp, unpenalised); `D vs 1/N` and `D vs rho 0` = mean over seeds of loss(rho) minus loss(reference) (negative = better than the reference), SE =
+standard deviation over 5,000 stationary-bootstrap draws of the validation weeks (mean block 8, seed 12345), paired; L1 = mean weekly L1 distance of the seed ensemble members from 1/N (maximum about 1.96).
+
+| rho | lr / wd / epochs | loss | D vs 1/N (SE) | D vs rho 0 (SE) | L1 from 1/N |
+|---:|---|---:|---:|---:|---:|
+| 0 (selected, A1) | 0.003 / 0.001 / 800 | -0.2302 | -0.0735 (0.0555) | 0 | 1.842 |
+| 0.001 | 0.003 / 0.001 / 400 | -0.2007 | -0.0439 (0.0410) | +0.0296 (0.0350) | 1.774 |
+| 0.003 | 0.003 / 0 / 800 | -0.1964 | -0.0396 (0.0415) | +0.0339 (0.0469) | 1.762 |
+| 0.01 (A1-S) | 0.01 / 0.0001 / 100 | -0.1855 | -0.0287 (0.0163) | +0.0448 (0.0521) | 1.196 |
+| 0.03 | 0.01 / 0.001 / 400 | -0.1877 | -0.0310 (0.0245) | +0.0425 (0.0544) | 1.284 |
+| 0.1 | 0.01 / 0.001 / 800 | -0.1757 | -0.0190 (0.0160) | +0.0545 (0.0569) | 0.617 |
+
+Readings (not rules): no rho differs from rho = 0 by more than one SE (ratios 0.7-1.0), and the selected A1 beats 1/N on validation by 1.3 SE only, so the ranking is a weak preference, not evidence; shrinkage lowers concentration
+monotonically in the large (L1 1.84 to 0.62) but at the price of validation CEQ; A1-S (rho 0.01) is the least noisy against 1/N (1.8 SE) with L1 1.20. All of this is tuning data and changes nothing in the freeze.

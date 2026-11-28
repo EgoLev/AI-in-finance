@@ -130,6 +130,13 @@ class TunedA1(TunedRecipe):
     rho: NonNegativeFloat | None
 
 
+class A1SRecipe(FrozenModel):
+    lr: PositiveFloat
+    weight_decay: NonNegativeFloat
+    epochs: PositiveInt
+    rho: PositiveFloat
+
+
 class Tuned(FrozenModel):
     A1: TunedA1
     F1: TunedRecipe
@@ -157,6 +164,7 @@ class Training(FrozenModel):
     rho_grid: tuple[NonNegativeFloat, ...]
     tuning_seeds: tuple[int, ...]
     ensemble_seeds: tuple[int, ...]
+    a1s: A1SRecipe
     tuned: Tuned
 
     @model_validator(mode="after")
@@ -176,6 +184,8 @@ class Training(FrozenModel):
             or any(a >= b for a, b in zip(self.rho_grid, self.rho_grid[1:], strict=False))
         ):
             raise ValueError("rho_grid must start at zero and be finite and strictly increasing")
+        if self.a1s.epochs not in self.epochs_grid or self.a1s.rho not in self.rho_grid:
+            raise ValueError("a1s epochs and rho must belong to epochs_grid and rho_grid")
         return self
 
 
@@ -200,6 +210,10 @@ class Inference(FrozenModel):
     bootstrap: Bootstrap
     untestable_p: float
     dm_lag: NonNegativeInt
+
+    @property
+    def holm_family_s(self) -> tuple[str, str]:
+        return ("HS1", "HS2")
 
 
 class ControlRecipe(FrozenModel):
@@ -235,6 +249,13 @@ class Controls(FrozenModel):
     noise_allocator_max_mean_delta_ceq_se: float
     noise_forecaster_max_rejections: NonNegativeInt
     positive_min_pass_fraction: float
+
+    @property
+    def tasks(self) -> tuple[str, ...]:
+        """D-115 adds the fixed secondary arm wherever the controls include A1."""
+        if "A1" in self.variants and "A1S" not in self.variants:
+            return (*self.variants, "A1S")
+        return self.variants
 
 
 class TooGood(FrozenModel):

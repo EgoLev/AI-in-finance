@@ -77,7 +77,7 @@ CONFIG_PATH = "configs/study5.yaml"
 PROTOCOL_PATH = "docs/study5/PROTOCOL.md"
 LOCK_PATH = "configs/study5.lock"
 
-ALLOCATOR_TASKS: tuple[str, ...] = VARIANTS
+ALLOCATOR_TASKS: tuple[str, ...] = (*VARIANTS, "A1S")
 FORECAST_TASK = "F1"
 STATIC_TASK = "B2"
 RHO_TASK = "A1"
@@ -157,6 +157,9 @@ def parse_tuning_recipe(size: str) -> tuple[float, float, float]:
 
 def recipe_for(config: StudyConfig, task: str) -> Recipe:
     """Frozen recipe of a task (B2 reuses A1); refuses unfilled Freeze B slots."""
+    if task == "A1S":
+        fixed = config.training.a1s
+        return Recipe(fixed.lr, fixed.weight_decay, fixed.epochs, fixed.rho)
     slot = getattr(config.training.tuned, "A1" if task == STATIC_TASK else task)
     if slot.lr is None or slot.weight_decay is None or slot.epochs is None:
         raise ValueError(f"training.tuned.{task} is not filled (Freeze B)")
@@ -175,7 +178,7 @@ def variant_spec(config: StudyConfig, task: str, in_dim: int) -> VariantSpec:
     sized = {"M5a": family.m5a_hidden, "M5b": family.m5b_hidden}
     dropout = family.dropout if task in sized else 0.0
     return make_variant(
-        task,
+        "A1" if task == "A1S" else task,
         in_dim,
         sized.get(task, config.network.hidden),
         dropout,
@@ -540,7 +543,7 @@ def fold_unit(unit: Unit, phase: str, ctx: Context | None = None) -> tuple[Array
     """
     ctx = ctx or context(phase=phase)
     config = ctx.config
-    if unit.size != "all" or unit.task not in (*TUNED_TASKS, STATIC_TASK):
+    if unit.size != "all" or unit.task not in (*ALLOCATOR_TASKS, FORECAST_TASK, STATIC_TASK):
         raise ValueError(f"not a fold unit: {unit.unit_id}")
     _checked_seed(unit, (0,) if unit.task == STATIC_TASK else config.training.ensemble_seeds)
     fold = _fold_of(ctx, phase, unit.fold)
