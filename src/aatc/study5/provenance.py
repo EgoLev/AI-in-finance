@@ -7,6 +7,15 @@ from aatc.study5.units import UnitStore
 from aatc.walkforward import repository_state
 
 
+def _shown(run_dir: Path) -> str:
+    """The run folder as the human should delete it: relative to the checkout when possible."""
+    path = Path(run_dir).resolve()
+    try:
+        return path.relative_to(Path.cwd().resolve()).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
 class ProvenanceError(ValueError):
     """A completed unit belongs to another checkout or lock."""
 
@@ -36,5 +45,5 @@ def check_finished_units(store: UnitStore, run_dir: Path, git_sha: str, lock_has
             raise ProvenanceError(
                 f"unit {unit.unit_id}: stored git {short(stored_sha)}, lock {short(stored_lock)}; "
                 f"current git {short(git_sha)}, lock {short(lock_hash)}; "
-                f"delete results/study5/runs/{run_dir.name}/ and start the run again"
+                f"delete {_shown(run_dir)}/ and start the run again"
             )

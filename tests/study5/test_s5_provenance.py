@@ -38,7 +38,7 @@ def test_resume_stamps_and_rejects_changes(tmp_path, monkeypatch):
         with pytest.raises(provenance.ProvenanceError) as error:
             execute(changed_spec, tmp_path, 1)
         assert units[0].unit_id in str(error.value)
-        assert f"delete results/study5/runs/{tmp_path.name}/" in str(error.value)
+        assert f"delete {provenance._shown(tmp_path)}/ and start" in str(error.value)
         assert not calls and path.read_bytes() == before
 
 

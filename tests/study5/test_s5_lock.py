@@ -86,6 +86,23 @@ def test_freeze_a_then_b_and_every_violation_is_refused(tmp_path: Path) -> None:
         lock_tool.write_lock("B", protocol, config, lock)
 
 
+def test_freeze_a_can_be_amended_until_freeze_b(tmp_path: Path) -> None:
+    protocol, config, lock = make(tmp_path)
+    first = lock_tool.write_lock("A", protocol, config, lock)
+    assert "amendments" not in first
+    protocol.write_bytes(b"line one\nline two\namended\n")
+    second = lock_tool.write_lock("A", protocol, config, lock)
+    assert [a["protocol_sha256"] for a in second["amendments"]] == [first["protocol_sha256"]]
+    assert second["freeze_a"]["protocol_sha256"] == lock_tool.file_sha256(protocol)
+    assert lock_tool.check_lock(protocol, config, lock)["freeze"] == "A"
+    config.write_bytes(config_text(True, True).encode("utf-8"))
+    third = lock_tool.write_lock("B", protocol, config, lock)
+    assert third["freeze"] == "B"
+    config.write_bytes(config_text(True, False).encode("utf-8"))
+    with pytest.raises(ValueError, match="no longer be amended"):
+        lock_tool.write_lock("A", protocol, config, lock)
+
+
 def test_the_config_must_be_marked_frozen_and_freeze_a_needs_empty_tuned(tmp_path: Path) -> None:
     protocol, config, lock = make(tmp_path, frozen=False)
     with pytest.raises(ValueError, match="frozen: true"):

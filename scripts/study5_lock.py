@@ -5,7 +5,7 @@ protocol and the config with an empty `training.tuned` block. Freeze B keeps the
 and the config-without-tuned hashes of Freeze A and adds the tuned values. Hashes are taken
 after normalising CRLF to LF, so a Windows and a Linux checkout give the same digest (D-100).
 
-    python scripts/study5_lock.py --freeze A      write the lock for Freeze A
+    python scripts/study5_lock.py --freeze A      write the lock for Freeze A (again = amend)
     python scripts/study5_lock.py --freeze B      renew it for Freeze B (eight tuned slots filled)
     python scripts/study5_lock.py --check         verify the lock against the files
 """
@@ -79,6 +79,15 @@ def write_lock(
     if freeze == "A":
         if not tuned_empty(config):
             raise ValueError("Freeze A requires an empty training.tuned block")
+        if lock.exists():
+            # Amendment of Freeze A before Freeze B (D-109): the superseded hashes stay in the lock.
+            previous = json.loads(lock.read_text("utf-8"))
+            if previous["freeze"] != "A":
+                raise ValueError("Freeze B is written; Freeze A can no longer be amended")
+            record["amendments"] = [
+                *previous.get("amendments", []),
+                {k: previous[k] for k in ("locked_at_utc", "protocol_sha256", "config_sha256")},
+            ]
         record["freeze_a"] = {
             k: hashes[k] for k in ("protocol_sha256", "config_without_tuned_sha256")
         }
