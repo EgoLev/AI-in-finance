@@ -19,14 +19,15 @@ failures also fail on `main` (release README hash lock; v1.1 no-diff test sees `
 fails only on a fresh checkout (git-ignored `primary_complete.json`; CRLF hash of the data manifest) - fix in phase B.
 Course tests (`course/regularisation`, 13) pass but are not collected by default.
 
-**Phase D state (2026-11-28, later): `tuning` DONE (216/216, 2894 s with 9 workers); waiting for the human to run `tuning_ext` (STOP 3, part 1). Do not run it before the human does.**
-Freeze A was AMENDED three times before Freeze B (lock keeps the old hashes under `amendments`): D-110 boundary rule (M1, M2 get a 1600 checkpoint; A1, M4, M5b plateau at 800);
-D-111/D-112 shrinkage penalty rho for A1 only, after the concentration diagnostic (no bug; saturated winner-take-all, turnover 1.55/week); D-113/D-114 rho grid
-[0, 0.001, 0.003, 0.01, 0.03, 0.1] from the training-loss scale (break-even rho0 = 0.0118). `tuning_ext` = 54 M1/M2 units (1600 epochs) + 135 A1 rho units (800 epochs) = 189 units,
-about 0.83 h wall with 9 workers (7.5 worker-hours, `docs/study5/RUNTIME.md`). Provenance stamps (git sha + lock hash per unit, refusing resume) are implemented.
-Do NOT commit or switch branch while a run is in progress.
-NEXT: human runs `.\scriptsun_study5.ps1 -Run tuning_ext` -> I run `python scripts/study5_freeze_b.py` (shows the rho table and the recipes) and, if accepted, `--apply` (Freeze B), then
-`controls` -> `pretest --first-fold-only --scratch` dry run -> STOP 3 part 2 (`pretest`, `forecaster`, `walkforward`, `learning_curve`, evaluation).
+**Phase D state (2026-11-28, latest): Freeze A amendment 4 (A1-S, D-115) and Freeze B (D-117) are committed; `controls` is DONE (360/360 units, 913 s) and shows a NEGATIVE result: STOP, waiting for the human.**
+Controls verdict (`results/study5/runs/controls/verdict.json`, 20 replicates, positive pass needs >= 80 % of replicates where the allocator beats 1/N at p < 0.05): noise controls pass for all;
+positive control PASSES only for F1 (100 %) and M4 (100 %, stays at 1/N); FAILS for A1 (30 %), A1S (60 %), M1 25 %, M2 70 %, M3 30 %, M5a 35 %, M5b 40 %. By PROTOCOL section 10 every failing model is EXCLUDED: H1 and H3 and
+all family M / S contrasts become untestable (p = 1); only H2 (F1) stays testable. S5-1 (stop) needs A1 AND F1 excluded, so it is NOT triggered. Rule (AGENTS.md hard stop 3 spirit, PROTOCOL 10): never tune or repeat the controls
+to reinstate a model. Do NOT start `pretest`, the dry run or `walkforward` until the human decides. Possible readings for the human: the control is under-powered (planted IC 0.05, 20 industries, 20 years, fixed 200-epoch recipe, 5 seeds)
+against a pre-registered pass rule; changing the generator now would be a protocol deviation decided AFTER seeing the result.
+Done in this session: D-115 (A1-S, fixed rho 0.01, lr 0.01, wd 0.0001, 100 epochs, `training.a1s`, secondary family S with HS1/HS2 and its own Holm), D-116 (rho table with SEs), D-117 (Freeze B: A1 rho 0, M1/M2 1600). Fast suite 678 passed before Freeze B,
+study5 tests 289 passed after it (five stale Freeze A assertions updated). A1-S code by Codex (Astra high; it hit the 5h limit at the very end, the work was complete), reviewed by the reviewer agent: no real findings.
+Runtime table (RUNTIME.md, D-115): A1S adds about 0.8 worker-hours; all runs after tuning ~93.3 worker-h, ~10.4 h wall with 9 workers (controls took 0.25 h, not 0.2 h).
 Leftover folders `.wt/t5..t10`, `.wt/prov`, `.wt/diag` (worktrees already removed from git, Windows keeps the folders): delete by hand.
 Deviations to flag: dry run on the pre-test fold 1990 instead of test year 2000 (R3, D-104); pre-test is its own run (`pretest`) that must pass first.
 Leftover directories `.wt/t5..t10` (empty git worktrees already removed from git; Windows refused to delete the folders, a process holds them): delete by hand.
