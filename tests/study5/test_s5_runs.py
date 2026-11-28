@@ -177,6 +177,7 @@ def write_pretest(root: Path, config, skip: int = 0, session: str = "completed")
         json.dumps(
             {
                 "passed": True,
+                "input_hashes": {},
                 "config_hash": lock["config_sha256"],
                 "protocol_hash": lock["protocol_sha256"],
             }
@@ -240,7 +241,8 @@ def test_controls_verdict_is_required_complete_and_not_a_double_failure(tmp_path
     assert runs.prerequisites("pretest", root).excluded == frozenset()
 
 
-def test_later_runs_need_a_complete_error_free_pretest(tmp_path: Path) -> None:
+def test_later_runs_need_a_complete_error_free_pretest(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(runs, "input_hashes", lambda config, root: {})
     root = make_root(tmp_path)
     freeze_b(root)
     write_verdict(root)
@@ -267,7 +269,8 @@ def test_later_runs_need_a_complete_error_free_pretest(tmp_path: Path) -> None:
     assert runs.prerequisites("forecaster", root).config == config
 
 
-def test_later_runs_reject_failed_receipt_and_stale_verdict(tmp_path: Path) -> None:
+def test_later_runs_reject_failed_receipt_and_stale_verdict(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(runs, "input_hashes", lambda config, root: {})
     root = make_root(tmp_path)
     freeze_b(root)
     write_verdict(root)
@@ -301,6 +304,8 @@ def test_write_pretest_receipt_calls_evaluator(
 
     expected = {"passed": False, "hard_stops": ["S5-2"], "config_hash": "a", "protocol_hash": "b"}
     monkeypatch.setattr(evaluate, "pretest_check", lambda root: expected, raising=False)
+    monkeypatch.setattr(runs, "load_config", lambda path: None)
+    monkeypatch.setattr(runs, "input_hashes", lambda config, root: {"data": "digest"})
     path = runs.write_pretest_receipt(tmp_path)
     assert json.loads(path.read_text(encoding="utf-8")) == expected
 
@@ -375,7 +380,8 @@ def test_pretest_requires_all_industries(tmp_path: Path) -> None:
     assert not runs._plan_complete(other, [unit], config.data.industry_count)
 
 
-def test_excluded_forecaster_has_nothing_to_run(tmp_path: Path) -> None:
+def test_excluded_forecaster_has_nothing_to_run(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(runs, "input_hashes", lambda config, root: {})
     root = make_root(tmp_path)
     freeze_b(root)
     write_verdict(root, {"F1": False})

@@ -437,9 +437,9 @@ def test_direction_metrics(world) -> None:
     from aatc.study5.folds import direction_labels
 
     labels = direction_labels(panel, rows).numpy()
-    perfect = ev.direction_metrics(panel, rows, np.where(labels > 0, 0.9, 0.1))
+    perfect = ev.direction_metrics(panel, rows, np.where(labels > 0, 0.9, 0.1), config)
     assert perfect["auc"] == 1.0 and perfect["accuracy"] == 1.0 and perfect["brier"] < 0.02
-    flat = ev.direction_metrics(panel, rows, np.full(labels.shape, 0.5))
+    flat = ev.direction_metrics(panel, rows, np.full(labels.shape, 0.5), config)
     assert flat["auc"] == pytest.approx(0.5) and flat["brier"] == pytest.approx(0.25, abs=0.01)
     assert flat["brier"] >= flat["brier_prevalence"] - 1e-12
 
@@ -707,7 +707,7 @@ def test_run_evaluation_synthetic(world, tmp_path, monkeypatch) -> None:
         tables, "verify_freeze", lambda *args: {"config_sha256": "c", "protocol_sha256": "p"}
     )
     monkeypatch.setattr(tables, "load_config", lambda path: config)
-    monkeypatch.setattr(tables, "build_panel", lambda config, root: panel)
+    monkeypatch.setattr(tables, "build_panel", lambda config, root, phase: panel)
     out = tmp_path / "output"
     with pytest.raises(RuntimeError, match="blocked"):
         tables.run_evaluation(tmp_path, out)
@@ -736,7 +736,7 @@ def test_run_evaluation_success_and_stale_cleanup(world, tmp_path, monkeypatch) 
     )
     monkeypatch.setattr(tables, "run_etf_continuity", lambda *args: [{"model": "A1"}])
     monkeypatch.setattr(tables, "load_config", lambda path: config)
-    monkeypatch.setattr(tables, "build_panel", lambda config, root: panel)
+    monkeypatch.setattr(tables, "build_panel", lambda config, root, phase: panel)
     out = tmp_path / "output"
     result = tables.run_evaluation(tmp_path, out)
     assert result["years"] == list(TEST_YEARS)

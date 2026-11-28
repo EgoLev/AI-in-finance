@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import json
 import math
+import os
+import tempfile
 from collections.abc import Collection, Mapping
 from pathlib import Path
 from typing import Any
@@ -43,14 +45,22 @@ def _is_table(value: Any) -> bool:
 
 def _write_json(path: Path, document: Any) -> None:
     text = json.dumps(_plain(document), indent=2, sort_keys=True, allow_nan=False) + "\n"
-    with path.open("w", encoding="utf-8", newline="\n") as handle:
-        handle.write(text)
+    _atomic_write(path, lambda handle: handle.write(text))
 
 
 def _write_csv(path: Path, rows: list[Mapping[str, Any]]) -> None:
     frame = pd.DataFrame([_plain(row) for row in rows])
-    with path.open("w", encoding="utf-8", newline="\n") as handle:
-        frame.to_csv(handle, index=False, lineterminator="\n")
+    _atomic_write(path, lambda handle: frame.to_csv(handle, index=False, lineterminator="\n"))
+
+
+def _atomic_write(path: Path, write: Any) -> None:
+    fd, name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
+            write(handle)
+        os.replace(name, path)
+    finally:
+        Path(name).unlink(missing_ok=True)
 
 
 def _emit(out: Path, name: str, value: Any, written: list[str]) -> None:
@@ -165,7 +175,7 @@ def run_evaluation(
     )
     config = load_config(config_path)
     require_frozen(config)
-    panel = build_panel(config, base)
+    panel = build_panel(config, base, phase=phase)  # type: ignore[arg-type]
     runs = base / RUN_ROOT
     skipped = load_excluded(runs, lock) if excluded is None else frozenset(excluded)
     tuning = runs / "tuning"
