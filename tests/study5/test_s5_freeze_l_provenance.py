@@ -64,6 +64,12 @@ def tuning_checkout(tmp_path, monkeypatch):
         runs._dual_lock_binding(root, core_lock, l_lock),
     )
     (folder / "manifest.json").write_bytes(json.dumps(manifest).encode("utf-8"))
+    session = folder / "sessions" / "recorded"
+    session.mkdir(parents=True)
+    (session / "start.json").write_bytes(
+        json.dumps({"time": "2026-01-01", "dirty": False}).encode("utf-8")
+    )
+    (session / "end.json").write_bytes(json.dumps({"reason": "completed"}).encode("utf-8"))
     return root, folder, units, manifest
 
 
@@ -156,3 +162,64 @@ def test_alternate_freeze_cli_uses_the_validated_transition(tmp_path, monkeypatc
     monkeypatch.chdir(root)
     assert module.main(["--freeze", "LB"]) == 0
     assert json.loads((root / "configs/study5_family_l.lock").read_bytes())["freeze"] == "LB"
+
+
+def test_verified_la_but_invalid_proposed_yaml_leaves_both_files_unchanged(tmp_path, monkeypatch):
+    root, _, _, _ = tuning_checkout(tmp_path, monkeypatch)
+    module = freezer()
+    config = root / "configs/study5_family_l.yaml"
+    lock = root / "configs/study5_family_l.lock"
+    before = config.read_bytes(), lock.read_bytes()
+    assert (
+        module.verify_family_l_freeze(
+            config,
+            root / "docs/study5/PROTOCOL_FAMILY_L.md",
+            lock,
+        )["freeze"]
+        == "LA"
+    )
+    original_render = module.render_family_l_tuned_yaml
+    monkeypatch.setattr(
+        module,
+        "render_family_l_tuned_yaml",
+        lambda tuned: (
+            original_render(tuned) + "\nallocation: {tilt_strength: 5.0, rank_ties: average}\n"
+        ),
+    )
+    tool = module._lock_tool(root)
+    original_write = tool.write_lock
+    calls = []
+
+    def checked_write(*args, **kwargs):
+        calls.append(kwargs["write"])
+        assert (config.read_bytes(), lock.read_bytes()) == before
+        return original_write(*args, **kwargs)
+
+    monkeypatch.setattr(tool, "write_lock", checked_write)
+    monkeypatch.setattr(module, "_lock_tool", lambda base: tool)
+    with pytest.raises(ValueError, match="outside tuned"):
+        module.apply_freeze_l(root, apply=True)
+    assert calls == [False]
+    assert (config.read_bytes(), lock.read_bytes()) == before
+
+
+@pytest.mark.parametrize("reason", ["failed", "running", "missing"])
+def test_freeze_requires_completed_last_tuning_session(tmp_path, monkeypatch, reason):
+    root, folder, _, _ = tuning_checkout(tmp_path, monkeypatch)
+    if reason != "missing":
+        last = folder / "sessions" / "last"
+        last.mkdir()
+        (last / "start.json").write_bytes(
+            json.dumps({"time": "2026-01-02", "dirty": False}).encode()
+        )
+        if reason == "failed":
+            (last / "end.json").write_bytes(json.dumps({"reason": reason}).encode())
+    else:
+        (folder / "sessions/recorded/start.json").unlink()
+        (folder / "sessions/recorded/end.json").unlink()
+    config = root / "configs/study5_family_l.yaml"
+    lock = root / "configs/study5_family_l.lock"
+    before = config.read_bytes(), lock.read_bytes()
+    with pytest.raises(ValueError, match=r"completed.*session"):
+        freezer().apply_freeze_l(root, apply=True)
+    assert (config.read_bytes(), lock.read_bytes()) == before

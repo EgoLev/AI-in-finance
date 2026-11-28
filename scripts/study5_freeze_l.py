@@ -54,6 +54,8 @@ def apply_freeze_l(
         base / FAMILY_L_PROTOCOL_PATH,
         base / FAMILY_L_LOCK_PATH,
     )
+    if not provenance.last_session_completed(folder):
+        raise ValueError("Freeze L-B requires a completed last tuning_l session")
     if l_lock["freeze"] == "LA":
         spec = runs.tuning_l_run(base)
         manifest = provenance.validate_run(

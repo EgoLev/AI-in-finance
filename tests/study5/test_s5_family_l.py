@@ -295,6 +295,10 @@ def test_mini_tuning_l_tie_breaks_and_freeze_l(tmp_path: Path, monkeypatch) -> N
     alt_store = UnitStore(checkout / "results/study5/runs/tuning_l_alt")
     for idx_u, unit in enumerate(family_l.tuning_l_units(full_l, full_core)):
         alt_store.write(unit, {"validation": np.array([-0.2 - idx_u * 1e-4])}, {})
+    shutil.copytree(
+        checkout / "results/study5/runs/tuning_l/sessions",
+        checkout / "results/study5/runs/tuning_l_alt/sessions",
+    )
     with pytest.raises(ValueError, match="Freeze LB is already written"):
         freeze_l_mod.apply_freeze_l(
             checkout, run_dir=checkout / "results/study5/runs/tuning_l_alt", apply=True
@@ -631,8 +635,11 @@ def test_dual_lock_pretest_receipt_and_unit_stamps_verified_by_walkforward(
     assert runs.prerequisites("walkforward", root).excluded == frozenset()
 
 
+@pytest.mark.parametrize(
+    "session_status", ["completed", "failed", "running", "missing", "bad_active"]
+)
 def test_pretest_check_records_combined_lock_and_checks_unit_stamps(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, session_status: str
 ) -> None:
     root, core_lock, l_lock = _setup_dual_lock_checkout(tmp_path)
     config = make_config()
@@ -666,7 +673,7 @@ def test_pretest_check_records_combined_lock_and_checks_unit_stamps(
     b0 = evaluate.b0_weights(panel, rows)
     n = config.data.industry_count
     good_meta = {
-        "eval_missing": 0,
+        "eval_missing": 1 if session_status == "bad_active" else 0,
         "eval_active_min": n,
         "eval_active_max": n,
         "git_sha": "a" * 40,
@@ -688,8 +695,26 @@ def test_pretest_check_records_combined_lock_and_checks_unit_stamps(
     )
     manifest_path = pre_dir / "manifest.json"
     manifest_path.write_bytes(json.dumps(manifest).encode("utf-8"))
+    if session_status != "missing":
+        session = pre_dir / "sessions" / "last"
+        session.mkdir(parents=True)
+        (session / "start.json").write_bytes(
+            json.dumps({"time": "2026-01-02", "dirty": False}).encode("utf-8")
+        )
+        if session_status != "running":
+            (session / "end.json").write_bytes(
+                json.dumps(
+                    {
+                        "reason": "failed" if session_status == "failed" else "completed",
+                    }
+                ).encode("utf-8")
+            )
 
     res = evaluate.pretest_check(root)
+    if session_status != "completed":
+        assert res["passed"] is False, res
+        assert any("not complete" in stop for stop in res["hard_stops"])
+        return
     assert res["passed"] is True, res
     assert res["lock_sha256"] == comb
     assert res["combined_lock_sha256"] == comb

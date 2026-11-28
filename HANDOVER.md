@@ -5,7 +5,13 @@ Finding 1 reproduced with five failing synthetic regressions and fixed: official
 runs reject scratch resumes, CLI scratch paths cannot alias official directories,
 and every recorded session must attest `dirty: false` before artifacts are consumed.
 No real results directory or main checkout is part of this implementation work.
-Findings 2–8 are being checked; research execution remains outside this session.
+Commit `1a692de` passed format/lint/mypy and 757 fast tests. Findings 2 and 4
+reproduced: exported summaries lost the descriptive inference label, and receipt/
+freeze gates accepted failed or unfinished sessions. Both are fixed with synthetic
+regressions. Finding 3's existing write protection passed the new targeted check:
+Freeze L-A verifies, the proposed YAML fails `write_lock(..., write=False)`, and
+both files retain their original bytes. No change to the lock design was needed.
+Findings 5–8 are being checked; research execution remains outside this session.
 
 ## Historical branch/session summaries (superseded by the status above)
 

@@ -1,10 +1,13 @@
 """Registered directions, descriptive pre-test labels and fixed ladder positions."""
 
+import json
+
 import pytest
 from test_s5_evaluate import make_config, make_panel, put
 from test_s5_family_l import _small_l_config
 
 from aatc.study5 import evaluate as ev
+from aatc.study5 import tables
 from aatc.study5.family_l import seeds_for_family_l
 
 pytestmark = pytest.mark.unit
@@ -65,6 +68,11 @@ def test_pretest_suppresses_rejection_labels_in_every_family(tmp_path):
 
     for family in ("primary_holm", "family_m", "secondary", "family_l"):
         assert not rejection_labels(result[family]), family
+    # Exercise serialization independently of the synthetic fixture's too-good gate.
+    result["hard_stops"]["s5_2"]["ok"] = True
+    tables.write_tables(result, tmp_path / "report")
+    summary = json.loads((tmp_path / "report" / "summary.json").read_bytes())
+    assert summary["inference_status"] == result["inference_status"] == "descriptive pre-test only"
 
 
 def test_ladder_exclusions_keep_fixed_positions_and_empty_metrics():

@@ -1048,15 +1048,19 @@ def pretest_check(root: str | Path = ".") -> dict[str, Any]:
         if l_lock is not None
         else load_excluded(runs, lock)
     )
-    if core_lock_sha:
-        from aatc.study5 import runs as runs_mod
+    from aatc.study5 import runs as runs_mod
 
+    plan = runs_mod.pretest_units(config, excluded, l_config=l_config)
+    if not runs_mod._plan_complete(runs / "pretest", plan, config.data.industry_count):
+        result["hard_stops"].append("pretest is not complete and error-free")
+        return result
+    if core_lock_sha:
         try:
             result.update(
                 runs_mod.validate_pretest_provenance(
                     base,
                     runs / "pretest",
-                    runs_mod.pretest_units(config, excluded, l_config=l_config),
+                    plan,
                     config,
                     lock,
                     l_lock,

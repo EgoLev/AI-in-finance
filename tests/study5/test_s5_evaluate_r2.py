@@ -1,11 +1,12 @@
 """Regression tests for evaluation gates and the ETF continuity check."""
 
+import json
 from dataclasses import replace
 
 import numpy as np
 import pytest
 import torch
-from test_s5_evaluate import make_config, make_panel, put, tilt
+from test_s5_evaluate import make_config, make_panel, tilt
 
 from aatc.study5 import evaluate as ev
 from aatc.study5.models import Allocator
@@ -28,24 +29,32 @@ def test_pretest_gate(world, tmp_path, monkeypatch, planted, task, other):
     monkeypatch.setattr(ev, "require_frozen", lambda *args: None)
     monkeypatch.setattr(ev, "load_inputs", lambda *args: (None, None, None))
     monkeypatch.setattr(ev, "build_panel_from_frames", lambda *args, **kwargs: panel)
-    from aatc.study5 import tables
+    from aatc.study5 import runs, tables
 
     monkeypatch.setattr(
         tables, "load_excluded", lambda *args: frozenset({*ev.FAMILY_M, "F1", other})
     )
     rows = ev.make_folds(panel, config, "pretest")[0].eval_rows
     weights = tilt(panel.ret[rows], 100.0) if planted else ev.b0_weights(panel, rows)
-    for seed in config.training.ensemble_seeds:
-        put(
-            tmp_path / "results/study5/runs",
-            "pretest",
-            task,
-            2020,
-            "all",
-            seed,
-            rows,
-            weights=weights,
+    folder = tmp_path / "results/study5/runs/pretest"
+    store = UnitStore(folder)
+    for unit in runs.pretest_units(config, {*ev.FAMILY_M, "F1", other}):
+        store.write(
+            unit,
+            {"rows": rows, "weights": weights},
+            {
+                "eval_missing": 0,
+                "eval_active_min": config.data.industry_count,
+                "eval_active_max": config.data.industry_count,
+            },
         )
+    (folder / "manifest.json").write_bytes(b"{}")
+    session = folder / "sessions" / "s1"
+    session.mkdir(parents=True)
+    (session / "start.json").write_bytes(
+        json.dumps({"time": "2026-01-01", "dirty": False}).encode("utf-8")
+    )
+    (session / "end.json").write_bytes(json.dumps({"reason": "completed"}).encode("utf-8"))
     result = ev.pretest_check(tmp_path)
     assert result["passed"] is not planted
     assert any("S5-2" in stop for stop in result["hard_stops"]) is planted

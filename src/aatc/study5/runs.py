@@ -287,16 +287,7 @@ def _plan_complete(run_dir: Path, units: Iterable[Unit], expected: int) -> bool:
             or meta.get("eval_active_max") != expected
         ):
             return False
-    try:
-        sessions = list((run_dir / "sessions").glob("*/start.json"))
-        if not sessions:
-            return False
-        last = max(sessions, key=lambda p: json.loads(p.read_bytes())["time"])
-        return bool(
-            json.loads(last.with_name("end.json").read_bytes()).get("reason") == "completed"
-        )
-    except (OSError, ValueError, KeyError, TypeError):
-        return False
+    return provenance.last_session_completed(run_dir)
 
 
 def prerequisites(

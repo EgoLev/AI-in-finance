@@ -37,6 +37,20 @@ def current_git_sha() -> str:
     return repository_state()[0]
 
 
+def last_session_completed(run_dir: Path) -> bool:
+    """Require the session with the latest recorded start time to have completed."""
+    try:
+        starts = list((run_dir / "sessions").glob("*/start.json"))
+        if not starts:
+            return False
+        last = max(starts, key=lambda path: json.loads(path.read_bytes())["time"])
+        return bool(
+            json.loads(last.with_name("end.json").read_bytes()).get("reason") == "completed"
+        )
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return False
+
+
 def validate_run(run_dir: Path, units: Iterable[Unit], binding: dict[str, Any]) -> dict[str, Any]:
     """Validate a clean manifest and every planned unit before using saved outputs."""
     try:

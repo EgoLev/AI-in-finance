@@ -112,6 +112,8 @@ def summary_of(results: Mapping[str, Any]) -> dict[str, Any]:
     }
     if "family_l" in results:
         out["family_l"] = results["family_l"]["holm"]
+    if "inference_status" in results:
+        out["inference_status"] = results["inference_status"]
     return out
 
 
