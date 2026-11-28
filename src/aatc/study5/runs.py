@@ -118,12 +118,18 @@ def write_pretest_receipt(root: str | Path = ".") -> Path:
 
     folder = Path(root) / RUN_ROOT / "pretest"
     receipt = importlib.import_module("aatc.study5.evaluate").pretest_check(root)
+    receipt["input_hashes"] = input_hashes(load_config(Path(root) / CONFIG_PATH), root)
     store = RunStore(folder, folder / ".staging")
     store.json("receipt.json", receipt)
     return folder / "receipt.json"
 
 
-def _matching_receipt(path: Path, lock: dict[str, Any], require_pass: bool = False) -> None:
+def _matching_receipt(
+    path: Path,
+    lock: dict[str, Any],
+    require_pass: bool = False,
+    expected_inputs: dict[str, str] | None = None,
+) -> None:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
         if (
@@ -131,6 +137,7 @@ def _matching_receipt(path: Path, lock: dict[str, Any], require_pass: bool = Fal
             or data.get("config_hash") != lock["config_sha256"]
             or data.get("protocol_hash") != lock["protocol_sha256"]
             or (require_pass and data.get("passed") is not True)
+            or (expected_inputs is not None and data.get("input_hashes") != expected_inputs)
         ):
             raise ValueError("failed or hashes differ")
     except (OSError, ValueError, KeyError, TypeError) as error:
@@ -201,7 +208,12 @@ def prerequisites(
         plan = pretest_units(config, excluded)
         if not _plan_complete(runs / "pretest", plan, config.data.industry_count):
             raise RuntimeError(f"{run_name}: pretest is not complete and error-free")
-        _matching_receipt(runs / "pretest" / "receipt.json", lock, require_pass=True)
+        _matching_receipt(
+            runs / "pretest" / "receipt.json",
+            lock,
+            require_pass=True,
+            expected_inputs=input_hashes(config, base),
+        )
     return Checked(config, lock, excluded)
 
 

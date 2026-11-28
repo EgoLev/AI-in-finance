@@ -597,12 +597,10 @@ def _auc(p: Array, y: Array) -> float:
     return float((ranks[positives].sum() - n_pos * (n_pos + 1) / 2) / (n_pos * n_neg))
 
 
-def direction_metrics(panel: Panel, rows: IntArray, prob: Array) -> dict[str, float]:
-    """M4 out-of-sample Brier, accuracy and AUC against the prevalence forecast.
-
-    The prevalence benchmark is the share of up-labels of the evaluated cells themselves
-    (generous to the benchmark, hence conservative for the model).
-    """
+def direction_metrics(
+    panel: Panel, rows: IntArray, prob: Array, config: StudyConfig, phase: str = "test"
+) -> dict[str, float]:
+    """Compare M4 with prevalence fitted on each fold's eligible training labels."""
     active = panel.active[rows]
     if (
         prob.shape != active.shape
@@ -612,15 +610,26 @@ def direction_metrics(panel: Panel, rows: IntArray, prob: Array) -> dict[str, fl
         raise ValueError("invalid active direction probabilities")
     y = direction_labels(panel, rows).numpy()[active]
     p = prob[active]
-    prevalence = float(y.mean())
+    benchmark = np.full(active.shape, np.nan, dtype=np.float64)
+    for fold in make_folds(panel, config, phase):
+        selected = np.isin(rows, fold.eval_rows)
+        if selected.any():
+            train_active = panel.active[fold.train_rows]
+            train_labels = direction_labels(panel, fold.train_rows).numpy()[train_active]
+            if not train_labels.size:
+                raise ValueError("prevalence requires eligible training labels")
+            benchmark[selected] = float(train_labels.mean())
+    if not np.isfinite(benchmark[active]).all():
+        raise ValueError("rows outside every fold of the phase")
+    base = benchmark[active]
     return {
         "brier": float(np.mean((p - y) ** 2)),
-        "brier_prevalence": float(np.mean((prevalence - y) ** 2)),
+        "brier_prevalence": float(np.mean((base - y) ** 2)),
         "accuracy": float(np.mean((p > 0.5) == (y > 0.5))),
-        "accuracy_prevalence": float(max(prevalence, 1 - prevalence)),
+        "accuracy_prevalence": float(np.mean((base > 0.5) == (y > 0.5))),
         "auc": _auc(p, y),
-        "auc_prevalence": _auc(np.full_like(p, prevalence), y),
-        "prevalence": prevalence,
+        "auc_prevalence": _auc(base, y),
+        "prevalence": float(base.mean()),
     }
 
 
@@ -751,7 +760,7 @@ def family_m(
         extras["m3_regimes"] = table
     m4 = outputs.get("M4")
     if m4 is not None and m4.prob is not None:
-        extras["m4"] = direction_metrics(panel, rows, m4.prob)
+        extras["m4"] = direction_metrics(panel, rows, m4.prob, config, phase)
     if tuning_dir is not None:
         gaps = {}
         for task in ("A1", "M5a", "M5b"):
@@ -950,7 +959,25 @@ def run_etf_continuity(
         {asset: close_to_close(snapshot.frame(asset)) for asset in config.etf_check.assets}
     )
     _, market, macro = load_inputs(config, base)
-    market = market.reindex(daily.index)
+    cutoff = pd.Timestamp(year=config.split.test.last_year, month=12, day=31)
+    start = max(daily.index.min(), market.index.min())
+    end = min(daily.index.max(), market.index.max(), cutoff)
+    full_dates = pd.DatetimeIndex(daily.index)
+    daily = daily.loc[(daily.index >= start) & (daily.index <= end)]
+    market = market.loc[(market.index >= start) & (market.index <= end)]
+    if daily.empty or not daily.index.equals(market.index):
+        raise ValueError("ETF and market calendars have an interior gap in common coverage")
+    weeks = full_dates.to_period("W-SUN").asi8
+    ends = np.flatnonzero(weeks[1:] != weeks[:-1])
+    decisions = ends
+    exits = np.full(len(ends), len(full_dates), dtype=np.int64)
+    exits[:-1] = ends[1:] + config.calendar.execution_lag_trading_days
+    in_period = (full_dates[decisions].year >= config.etf_check.first_year) & (
+        full_dates[decisions].year <= config.etf_check.last_year
+    )
+    settled = exits < len(full_dates)
+    settled[settled] &= full_dates[exits[settled]] <= end
+    dropped = int(np.sum(in_period & (full_dates[decisions] >= start) & ~settled))
     etf_config = config.model_copy(
         update={
             "panel": config.panel.model_copy(
@@ -959,7 +986,19 @@ def run_etf_continuity(
         }
     )
     panel = build_panel_from_frames(daily, market, macro, etf_config)
-    return etf_continuity(config, industry_panel, panel, base / "results/study5/runs/walkforward")
+    evaluated = (panel.year >= config.etf_check.first_year) & (
+        panel.year <= config.etf_check.last_year
+    )
+    if not evaluated.any():
+        raise ValueError("ETF continuity has no evaluated holding windows")
+    last_exit = pd.Timestamp(panel.calendar[panel.exit_day[evaluated]].max())
+    if last_exit > end:
+        raise ValueError("ETF continuity holding window exceeds common coverage")
+    result = etf_continuity(config, industry_panel, panel, base / "results/study5/runs/walkforward")
+    for row in result:
+        row["weeks_dropped_after_common_coverage"] = dropped
+        row["last_holding_exit"] = last_exit.date().isoformat()
+    return result
 
 
 def evaluate_all(

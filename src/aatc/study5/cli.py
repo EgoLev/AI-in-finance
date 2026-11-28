@@ -42,6 +42,9 @@ def run(
     scratch: Path | None = None,
     first_fold_only: bool = False,
 ) -> None:
+    if first_fold_only and name != "pretest":
+        typer.echo("--first-fold-only is only valid for pretest", err=True)
+        raise typer.Exit(2)
     spec = _spec(name)
     if first_fold_only and spec.units:
         fold = min(unit.fold for unit in spec.units)
@@ -59,7 +62,10 @@ def run(
 def pretest_receipt() -> None:
     from aatc.study5.runs import write_pretest_receipt
 
-    typer.echo(str(write_pretest_receipt()))
+    path = write_pretest_receipt()
+    typer.echo(str(path))
+    if json.loads(path.read_text(encoding="utf-8")).get("passed") is not True:
+        raise typer.Exit(1)
 
 
 @app.command(name="status")
