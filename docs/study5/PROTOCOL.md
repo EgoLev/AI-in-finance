@@ -75,9 +75,9 @@ secondary: it does not change H1-H3, and it has its own Holm adjustment over its
 
 Common rules. Same data, splits, embargo, 5 seeds, ensemble, costs, controls and metrics as A1. Each variant is tuned once
 on data up to 1989 from the same grid as A1 (no other search; the epoch count is chosen by validation early stopping among
-the checkpoints up to 800 epochs). Freeze B records one recipe per task (`training.tuned`: A1, F1 and the six variants).
+the checkpoints up to 800 epochs, or up to 1600 for the tasks that the boundary rule of section 8.1 extends). Freeze B records one recipe per task (`training.tuned`: A1, F1 and the six variants).
 Ties in the validation loss are broken by fewer epochs, then the smaller learning rate, then the smaller weight decay.
-If the best checkpoint is 800, 800 is frozen and the boundary is reported. **Every variant must pass its positive and its noise control (section 10) or it is
+If the best checkpoint is the last one of the task (800, or 1600 after the extension), it is frozen and the boundary is reported (section 8.1). **Every variant must pass its positive and its noise control (section 10) or it is
 excluded** (excluded variants stay in the Holm family with `p = 1` and are reported as excluded; an excluded A1 makes
 H1, H3 and all six contrasts with A1 untestable, so their `p = 1`; an excluded F1 gives H2 `p = 1`). Test statistic for each variant
 `V`: `Delta_V = CEQ(V ensemble) - CEQ(A1 ensemble)` over all test weeks, net of costs; one-sided paired stationary bootstrap
@@ -276,11 +276,11 @@ Loss `-mean(r_net) + 0.5 * var(r_net, ddof=1)` over the training weeks (`loss.la
 penalty. Full-batch AdamW, gradient clip `training.grad_clip_norm`, float64, CPU, one thread per
 worker, deterministic algorithms, seeds for Python, NumPy and torch. The learning rate, weight decay
 and number of epochs are tuned once (section 8) and then frozen for every fold, size and seed.
-The epoch cap is 800 (`training.epochs_grid`). **Early stopping** is applied in the tuning: along every trajectory the
+The epoch cap is 800 (`training.epochs_grid`), and 1600 for the tasks in `training.extension_tasks` (section 8.1). **Early stopping** is applied in the tuning: along every trajectory the
 validation loss is evaluated at the checkpoints, and the chosen number of epochs is the best checkpoint of the
 selected (lr, weight decay) pair, so a configuration never trains beyond its best checkpoint. The walk-forward fits
 train for exactly that frozen number of epochs and do not look at any later data (no early stopping on test or
-pre-test folds). If the best checkpoint is the 800 boundary it is reported.
+pre-test folds). If the best checkpoint is the last checkpoint of its task, it is reported.
 Weight decay applies to `g` only. Study 5 uses the same frozen recipe for every training-set size; it is
 not re-tuned per size (limitation).
 
@@ -304,6 +304,33 @@ not re-tuned per size (limitation).
 - **Test (2000-2025).** 26 annual folds. Fold `Y` trains on all allowed weeks before the embargoed
   cut of year `Y` (expanding window) and is evaluated on the decisions of year `Y`. Hyperparameters are
   frozen. No test result is used for any choice (R3).
+
+### 8.1 Epoch-boundary rule (D-109, amendment of Freeze A before Freeze B)
+
+The first tuning (216 units, data up to 1989) selected the largest checkpoint, 800 epochs, for A1, M1, M2, M4 and M5b. The rule below
+was fixed before any validation loss was inspected (D-109) and applied without discretion. Diagnosis (`scripts/study5_boundary_diagnosis.py`,
+the selected `(lr, weight decay)` retrained with seeds 0-2, reproduced the stored tuning losses to 1e-9): `improvement` = mean over seeds of
+(validation loss at 400 minus loss at 800), `SE` = standard deviation of that quantity over 5000 stationary-bootstrap draws of the 520
+validation weeks (mean block 8, seed 12345). Rule: ratio < 1 is a plateau and 800 is frozen; ratio >= 1 adds one checkpoint, 1600 epochs,
+for that task only (same grid, data <= 1989, seeds 0-2), after which the recipe is selected again; there is no further extension, and a
+best checkpoint of 1600 is frozen as 1600 and documented as a known limitation.
+
+| Task | Loss at 0 (1/N) | 200 | 400 | 800 | Improvement 400 to 800 | SE | Ratio | Verdict | L1 from 1/N at 400 / 800 |
+|---|---:|---:|---:|---:|---:|---:|---:|---|---:|
+| A1 | -0.156741 | -0.209704 | -0.223914 | -0.230240 | 0.006326 | 0.017478 | 0.36 | plateau, 800 | 1.779 / 1.842 |
+| M1 | -0.156741 | -0.179791 | -0.185071 | -0.216953 | 0.031881 | 0.019119 | 1.67 | extend | 1.648 / 1.755 |
+| M2 | -0.156741 | -0.184586 | -0.178362 | -0.199256 | 0.020894 | 0.020199 | 1.03 | extend | 1.558 / 1.757 |
+| M4 | -0.156741 | -0.157484 | -0.157502 | -0.157502 | 2.4e-07 | 3.0e-07 | 0.79 | plateau, 800 | 0.030 / 0.030 |
+| M5b | -0.156741 | -0.212599 | -0.204577 | -0.215625 | 0.011048 | 0.012150 | 0.91 | plateau, 800 | 1.921 / 1.931 |
+
+Consequences. `training.extension_tasks` is `[M1, M2]` and `training.epochs_extension` is 1600 (Freeze A amendment, `configs/study5.lock`
+keeps the superseded hashes). The extra units form their own run, `tuning_ext` (M1 and M2, 9 grid pairs x 3 seeds, every trajectory trained
+to 1600 epochs from scratch; its first five checkpoints must reproduce the stored `tuning` values to 1e-9, otherwise Freeze B refuses).
+M1 and M2 are selected from the six checkpoints of `tuning_ext`; the other six tasks from `tuning`. Notes: A1, M1, M2 and M5b move
+to a nearly concentrated portfolio (L1 distance from 1/N close to the maximum of about 1.96), M4 stays at 1/N (distance 0.03; the
+rule gives a plateau because its improvement is below one SE, not because it is a good model); M2's validation loss is not monotone in
+the epochs (400 is worse than 200), so its ratio of 1.03 is a marginal case that the rule decided literally; F1 (best checkpoint 50, the
+lowest) is outside the rule.
 
 ## 9. Evaluation
 
@@ -507,6 +534,9 @@ scratch run and compared byte for byte. GPU: not used; the pilot shows that CPU 
   classifier used learning rate 0.01, inside the grid, and weight decay 0.01, outside it); M3, M4's normalised mapping and
   M5 are adaptations, not his rule.
 - Six family M tests share the data of A1; their p-values are Holm-adjusted among themselves only.
+
+- Epoch boundary (section 8.1): A1, M4 and M5b are frozen at the 800 boundary because their 400-to-800 gain is below one bootstrap
+  SE, and M1, M2 (if 1600 is again their best checkpoint) at 1600; they may be undertrained. F1's best checkpoint 50 is the lowest of the grid.
 
 ## 15. Human decisions (D-102)
 
