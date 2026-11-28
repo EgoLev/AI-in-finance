@@ -21,7 +21,7 @@ def test_complete_typed_design_and_real_run_guard() -> None:
     config = load_config()
     assert config.model_dump(mode="json", by_alias=True) == yaml.safe_load(CONFIG.read_bytes())
     assert config.loss.lambda_ == 0.5
-    assert config.training.tuned.M5b.epochs is None
+    assert config.training.tuned.M5b.epochs == 800  # Freeze B (D-116)
     require_frozen(config)
     data = config.model_dump()
     data["frozen"] = False
@@ -60,7 +60,7 @@ def test_freeze_accepts_crlf_and_rejects_changed_bytes(tmp_path: Path, change_co
     crlf = source.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
     copy.write_bytes(crlf)
     paths = (copy, PROTOCOL, LOCK) if change_config else (CONFIG, copy, LOCK)
-    assert verify_freeze(*paths)["freeze"] == "A"
+    assert verify_freeze(*paths)["freeze"] == "B"
     copy.write_bytes(crlf + b"# edit\r\n")
     with pytest.raises(ValueError, match="config_sha256" if change_config else "protocol_sha256"):
         verify_freeze(*paths)

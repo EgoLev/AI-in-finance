@@ -75,7 +75,7 @@ def test_allocator_rho() -> None:
 
 def test_config_sizes_and_selection() -> None:
     config = load_config()
-    assert config.training.tuned.A1.rho is None
+    assert config.training.tuned.A1.rho == 0.0  # Freeze B: rho = 0 selected
     assert len(tuning.rho_units(config)) == 135
     assert len(tuning.ext_units(config)) == 189
     for rho in config.training.rho_grid:

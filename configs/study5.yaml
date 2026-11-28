@@ -90,14 +90,14 @@ training:
   # Freeze B fills these from the pre-1990 tuning (mean validation loss over tuning_seeds).
   # Ties: fewer epochs, then smaller lr, then smaller weight decay. Best checkpoint 800 is frozen as 800.
   tuned:
-    A1: { lr: null, weight_decay: null, epochs: null, rho: null }
-    F1: { lr: null, weight_decay: null, epochs: null }
-    M1: { lr: null, weight_decay: null, epochs: null }
-    M2: { lr: null, weight_decay: null, epochs: null }
-    M3: { lr: null, weight_decay: null, epochs: null }
-    M4: { lr: null, weight_decay: null, epochs: null }
-    M5a: { lr: null, weight_decay: null, epochs: null }
-    M5b: { lr: null, weight_decay: null, epochs: null }
+    A1: { lr: 0.003, weight_decay: 0.001, epochs: 800, rho: 0.0 }
+    F1: { lr: 0.001, weight_decay: 0.001, epochs: 50 }
+    M1: { lr: 0.001, weight_decay: 0.001, epochs: 1600 }
+    M2: { lr: 0.001, weight_decay: 0.001, epochs: 1600 }
+    M3: { lr: 0.003, weight_decay: 0.001, epochs: 200 }
+    M4: { lr: 0.003, weight_decay: 0.0, epochs: 800 }
+    M5a: { lr: 0.01, weight_decay: 0.001, epochs: 400 }
+    M5b: { lr: 0.01, weight_decay: 0.0, epochs: 800 }
 
 forecaster:
   horizon_trading_days: 5

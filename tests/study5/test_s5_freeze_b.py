@@ -23,7 +23,13 @@ def _load(name: str, file: str) -> ModuleType:
 def test_replace_tuned_block_changes_only_the_tuned_block(tmp_path: Path) -> None:
     helper = _load("study5_freeze_b_tool", "study5_freeze_b.py")
     lock = _load("study5_lock_tool_b", "study5_lock.py")
-    text = (ROOT / "configs" / "study5.yaml").read_bytes().decode("utf-8")
+    frozen_text = (ROOT / "configs" / "study5.yaml").read_bytes().decode("utf-8")
+    empty = "  tuned:\n" + "".join(
+        f"    {t}: {{ lr: null, weight_decay: null, epochs: null"
+        f"{', rho: null' if t == 'A1' else ''} }}\n"
+        for t in TASKS
+    )
+    text = helper._replace_tuned_block(frozen_text, empty)  # the Freeze A shape of the config
     block = "  tuned:\n" + "".join(
         f"    {t}: {{ lr: 0.003, weight_decay: 0.0001, epochs: 200"
         f"{', rho: 0.0' if t == 'A1' else ''} }}\n"

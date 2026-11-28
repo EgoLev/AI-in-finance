@@ -281,3 +281,9 @@ standard deviation over 5,000 stationary-bootstrap draws of the validation weeks
 
 Readings (not rules): no rho differs from rho = 0 by more than one SE (ratios 0.7-1.0), and the selected A1 beats 1/N on validation by 1.3 SE only, so the ranking is a weak preference, not evidence; shrinkage lowers concentration
 monotonically in the large (L1 1.84 to 0.62) but at the price of validation CEQ; A1-S (rho 0.01) is the least noisy against 1/N (1.8 SE) with L1 1.20. All of this is tuning data and changes nothing in the freeze.
+
+**D-117 · 2026-11-28 · [human] Freeze B written (`scripts/study5_freeze_b.py --apply`) after the human confirmed the selection rule.** `training.tuned` (data <= 1989, mean validation loss over seeds 0-2): A1 lr 0.003, wd 0.001, 800 epochs,
+rho 0 (rho > 0 is worse for every value, D-116; no override); F1 lr 0.001, wd 0.001, 50 epochs (zero-init equals HAR); M1 and M2 lr 0.001, wd 0.001, 1600 epochs (frozen at the extension checkpoint, known limitation per D-109, no
+further extension); M3 lr 0.003, wd 0.001, 200; M4 lr 0.003, wd 0, 800; M5a lr 0.01, wd 0.001, 400; M5b lr 0.01, wd 0, 800. Boundary flags (best checkpoint at the largest epoch of the task): A1, M1, M2, M4, M5b. The A1-S recipe
+(`training.a1s`) was locked one step earlier by amendment 4 (D-115) and equals the rho = 0.01 row of D-116. The Freeze B lock record keeps the Freeze A hashes (`freeze_a`) but the lock script does not carry the older `amendments`
+list over (it stays in the git history of `configs/study5.lock`).
