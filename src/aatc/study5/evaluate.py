@@ -590,17 +590,12 @@ def family_l_inference(
                 indices,
                 arms=(candidate.lower(), baseline.lower()),
             )
-            lam, ann = config.loss.lambda_, float(config.calendar.annualization)
-            draws = inference.paired_ceq_delta_draws(
-                paths[candidate].net, paths[baseline].net, indices, lam, ann
-            )
             row = {
                 "hypothesis": name,
                 "candidate": candidate,
                 "baseline": baseline,
                 "excluded": False,
                 **comp,
-                "p_worse": inference.percentile_p_ge(draws),
             }
             p_raw.append(float(comp["p"]))
         tests.append(row)
@@ -611,15 +606,30 @@ def family_l_inference(
 
 
 def ladder_summary(summary_rows: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
-    """Order descriptive summary rows along the Gu-Kelly-Xiu model-complexity ladder."""
+    """Keep fixed ladder positions, including empty rows for excluded models."""
     by_path = {str(r["path"]): dict(r) for r in summary_rows}
+    metric_keys = {key for row in summary_rows for key in row if key != "path"}
     ordered: list[dict[str, Any]] = []
-    rank = 1
-    for path_name, model_class in LADDER_ORDER:
-        if path_name in by_path:
-            ordered.append({"ladder_rank": rank, "model_class": model_class, **by_path[path_name]})
-            rank += 1
+    for rank, (path_name, model_class) in enumerate(LADDER_ORDER, 1):
+        row = by_path.get(path_name, {"path": path_name, **dict.fromkeys(metric_keys)})
+        ordered.append(
+            {
+                "ladder_rank": rank,
+                "model_class": model_class,
+                "status": "included" if path_name in by_path else "excluded",
+                **row,
+            }
+        )
     return ordered
+
+
+def _without_rejections(value: Any) -> Any:
+    """Pre-test inference is descriptive; suppress confirmatory decision labels."""
+    if isinstance(value, dict):
+        return {k: _without_rejections(v) for k, v in value.items() if k != "reject"}
+    if isinstance(value, list):
+        return [_without_rejections(v) for v in value]
+    return value
 
 
 def _metrics(
@@ -1349,4 +1359,7 @@ def evaluate_all(
             config, l_config.inference.holm_family_l, paths, rf, idx
         )
         results["ladder_summary"] = ladder_summary(sec["summary"])
+    if phase == "pretest":
+        results = _without_rejections(results)
+        results["inference_status"] = "descriptive pre-test only"
     return results

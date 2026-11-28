@@ -587,6 +587,11 @@ Findings 1 and 6 confirmed with eight failing synthetic provenance/pre-write pro
 The initial L-A to L-B transition now requires complete clean tuning provenance,
 including an explicit non-scratch stamp, and validates the proposed lock in memory
 before writing YAML or lock. Core locked files and recipes remain unchanged.
+Findings 1/6 passed format/lint/mypy and 734 fast tests after commit `3b7cd10`.
+Findings 3/13 confirmed by three failing synthetic reporting tests, then fixed:
+six registered Family L directions only; descriptive pre-test output without
+rejection labels in any family; fixed ladder ranks with empty excluded rows.
+Synthetic comparisons verify unchanged test-phase primary, M and S calculations.
 No research run launched or outcome artifact opened. Remaining findings are in progress.
 
 Living status document. The agent reads it at the start of every session and updates it after
