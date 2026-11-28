@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from datetime import date
 from pathlib import Path
 from typing import Literal
@@ -125,8 +126,12 @@ class TunedRecipe(FrozenModel):
     epochs: PositiveInt | None
 
 
+class TunedA1(TunedRecipe):
+    rho: NonNegativeFloat | None
+
+
 class Tuned(FrozenModel):
-    A1: TunedRecipe
+    A1: TunedA1
     F1: TunedRecipe
     M1: TunedRecipe
     M2: TunedRecipe
@@ -149,6 +154,7 @@ class Training(FrozenModel):
     extension_tasks: tuple[str, ...]
     lr_grid: tuple[PositiveFloat, ...]
     weight_decay_grid: tuple[NonNegativeFloat, ...]
+    rho_grid: tuple[NonNegativeFloat, ...]
     tuning_seeds: tuple[int, ...]
     ensemble_seeds: tuple[int, ...]
     tuned: Tuned
@@ -161,6 +167,15 @@ class Training(FrozenModel):
             raise ValueError("extension_tasks contains duplicates")
         if set(self.extension_tasks) - set(Tuned.model_fields):
             raise ValueError("extension_tasks contains an unknown tuned task")
+        if "A1" in self.extension_tasks:
+            raise ValueError("A1 cannot be an extension task")
+        if (
+            not self.rho_grid
+            or self.rho_grid[0] != 0.0
+            or any(not math.isfinite(rho) for rho in self.rho_grid)
+            or any(a >= b for a, b in zip(self.rho_grid, self.rho_grid[1:], strict=False))
+        ):
+            raise ValueError("rho_grid must start at zero and be finite and strictly increasing")
         return self
 
 

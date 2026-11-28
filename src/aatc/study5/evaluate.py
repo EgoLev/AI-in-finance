@@ -647,20 +647,26 @@ def tuning_gap(config: StudyConfig, tuning_dir: str | Path, task: str) -> dict[s
     if recipe.lr is None or recipe.weight_decay is None or recipe.epochs is None:
         return None
     directory = Path(tuning_dir)
-    if task in config.training.extension_tasks:
+    rho = config.training.tuned.A1.rho if task == "A1" else 0.0
+    if rho is None:
+        return None
+    if task in config.training.extension_tasks or rho > 0:
         directory = directory.parent / "tuning_ext"
     store = UnitStore(directory)
     fold = config.split.tuning.validation_first_year
     size = None
     for unit in sorted(store.completed(), key=lambda u: u.size):
-        match = re.fullmatch(r"lr(.+)_wd(.+)", unit.size)
+        match = re.fullmatch(r"lr(.+?)_wd(.+?)(?:_rho(.+))?", unit.size)
         if unit.task == task and unit.fold == fold and match:
             try:
                 lr, wd = _parse_token(match.group(1)), _parse_token(match.group(2))
+                unit_rho = _parse_token(match.group(3)) if match.group(3) else 0.0
             except ValueError:
                 continue
-            if math.isclose(lr, recipe.lr, rel_tol=1e-9) and math.isclose(
-                wd, recipe.weight_decay, rel_tol=1e-9, abs_tol=1e-15
+            if (
+                math.isclose(unit_rho, rho, rel_tol=1e-9, abs_tol=1e-15)
+                and math.isclose(lr, recipe.lr, rel_tol=1e-9)
+                and math.isclose(wd, recipe.weight_decay, rel_tol=1e-9, abs_tol=1e-15)
             ):
                 size = unit.size
                 break

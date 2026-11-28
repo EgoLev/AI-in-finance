@@ -23,6 +23,7 @@ class Recipe:
     lr: float
     weight_decay: float
     epochs: int
+    rho: float = 0.0
 
 
 def seed_everything(seed: int) -> None:
@@ -99,8 +100,12 @@ def train_allocator(
     labels: Tensor | None = None,
 ) -> dict[int, State]:
     """Fit one trajectory on aligned decision inputs and subsequent holding returns."""
+    if not math.isfinite(recipe.rho) or recipe.rho < 0:
+        raise ValueError("rho must be finite and nonnegative")
     seed_everything(seed)
     spec = variant.spec if isinstance(variant, Allocator) else variant
+    if recipe.rho > 0 and spec.name != "A1":
+        raise ValueError("rho is supported only for A1")
     model = Allocator(spec)
     if spec.name == "M4" and labels is None:
         raise ValueError("M4 requires direction labels")
@@ -109,12 +114,16 @@ def train_allocator(
         if spec.name == "M4":
             assert labels is not None
             return losses.bce_logits_loss(model.scores(x), labels, mask)
-        result = simulator(model.weights(x, mask), ret, kappa, smooth_eps)
+        weights = model.weights(x, mask)
+        result = simulator(weights, ret, kappa, smooth_eps)
         if spec.name == "M1":
             return losses.turnover_penalised_loss(result, lam, gamma)
         if spec.name == "M2":
             return losses.negative_sharpe_loss(result.net_returns, rf, sharpe_eps, annualization)
-        return losses.mean_variance_loss(result.net_returns, lam)
+        loss = losses.mean_variance_loss(result.net_returns, lam)
+        if recipe.rho > 0:
+            loss = loss + recipe.rho * losses.shrinkage_penalty(weights, mask)
+        return loss
 
     return _fit(model, recipe, checkpoints, objective, grad_clip)
 
@@ -220,3 +229,13 @@ def select_recipe(table: Mapping[tuple[float, float, int], float]) -> tuple[Reci
         raise ValueError("selection table must be nonempty and finite")
     lr, decay, epochs = min(table, key=lambda k: (table[k], k[2], k[0], k[1]))
     return Recipe(lr, decay, epochs), epochs == max(k[2] for k in table)
+
+
+def select_recipe_rho(
+    table: Mapping[tuple[float, float, float, int], float],
+) -> tuple[Recipe, bool]:
+    """Select by validation value, then epochs, rho, learning rate and decay."""
+    if not table or any(not math.isfinite(value) for value in table.values()):
+        raise ValueError("selection table must be nonempty and finite")
+    rho, lr, decay, epochs = min(table, key=lambda k: (table[k], k[3], k[0], k[1], k[2]))
+    return Recipe(lr, decay, epochs, rho), epochs == max(k[3] for k in table)

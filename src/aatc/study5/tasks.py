@@ -66,6 +66,7 @@ __all__ = [
     "learning_curve_unit",
     "make_context",
     "parse_tuning_size",
+    "parse_tuning_recipe",
     "recipe_for",
     "tuning_size",
     "tuning_unit",
@@ -79,6 +80,7 @@ LOCK_PATH = "configs/study5.lock"
 ALLOCATOR_TASKS: tuple[str, ...] = VARIANTS
 FORECAST_TASK = "F1"
 STATIC_TASK = "B2"
+RHO_TASK = "A1"
 TUNED_TASKS: tuple[str, ...] = ("A1", FORECAST_TASK, *VARIANTS[1:])
 PHASES = ("pretest", "test")
 BASIS_POINTS = 10_000
@@ -131,9 +133,10 @@ def _token(value: float) -> str:
     return repr(float(value)).replace(".", "p")
 
 
-def tuning_size(lr: float, weight_decay: float) -> str:
+def tuning_size(lr: float, weight_decay: float, rho: float = 0.0) -> str:
     """Unit size of a tuning unit, for example `lr0p001_wd0p0001`."""
-    return f"lr{_token(lr)}_wd{_token(weight_decay)}"
+    size = f"lr{_token(lr)}_wd{_token(weight_decay)}"
+    return size if rho == 0 else f"{size}_rho{_token(rho)}"
 
 
 def parse_tuning_size(size: str) -> tuple[float, float]:
@@ -144,12 +147,26 @@ def parse_tuning_size(size: str) -> tuple[float, float]:
     return float(head[2:].replace("p", ".")), float(tail.replace("p", "."))
 
 
+def parse_tuning_recipe(size: str) -> tuple[float, float, float]:
+    """Decode a tuning size, with zero for the original form."""
+    base, separator, tail = size.partition("_rho")
+    lr, wd = parse_tuning_size(base)
+    rho = float(tail.replace("p", ".")) if separator else 0.0
+    return lr, wd, rho
+
+
 def recipe_for(config: StudyConfig, task: str) -> Recipe:
     """Frozen recipe of a task (B2 reuses A1); refuses unfilled Freeze B slots."""
     slot = getattr(config.training.tuned, "A1" if task == STATIC_TASK else task)
     if slot.lr is None or slot.weight_decay is None or slot.epochs is None:
         raise ValueError(f"training.tuned.{task} is not filled (Freeze B)")
-    return Recipe(float(slot.lr), float(slot.weight_decay), int(slot.epochs))
+    rho = 0.0
+    if task == RHO_TASK:
+        rho_value = config.training.tuned.A1.rho
+        if rho_value is None:
+            raise ValueError("training.tuned.A1.rho is not filled (Freeze B)")
+        rho = float(rho_value)
+    return Recipe(float(slot.lr), float(slot.weight_decay), int(slot.epochs), rho)
 
 
 def variant_spec(config: StudyConfig, task: str, in_dim: int) -> VariantSpec:
@@ -348,7 +365,7 @@ def tuning_unit(
     """
     ctx = ctx or context(phase="tuning")
     config = ctx.config
-    lr, weight_decay = parse_tuning_size(unit.size)
+    lr, weight_decay, rho = parse_tuning_recipe(unit.size)
     training = config.training
     if (
         unit.task not in TUNED_TASKS
@@ -357,13 +374,15 @@ def tuning_unit(
         or unit.seed not in training.tuning_seeds
         or lr not in training.lr_grid
         or weight_decay not in training.weight_decay_grid
+        or rho not in training.rho_grid
+        or (rho > 0 and (unit.task != RHO_TASK or extended))
     ):
         raise ValueError(f"not a tuning unit of the grid: {unit.unit_id}")
     fold = ctx.folds["tuning"][0]
     epochs = sorted(
         (*training.epochs_grid, training.epochs_extension) if extended else training.epochs_grid
     )
-    recipe = Recipe(lr, weight_decay, epochs[-1])
+    recipe = Recipe(lr, weight_decay, epochs[-1], rho)
     validation: list[float] = []
     train_value: list[float] = []
     if unit.task == FORECAST_TASK:
@@ -388,11 +407,12 @@ def tuning_unit(
         "train_value": np.asarray(train_value, dtype=np.float64),
     }
     meta = {
-        "kind": "tuning_ext" if extended else "tuning",
+        "kind": "tuning_ext" if extended or rho > 0 else "tuning",
         "task": unit.task,
         "seed": unit.seed,
         "lr": lr,
         "weight_decay": weight_decay,
+        "rho": rho,
         "n_train": len(fold.train_rows),
         "n_validation": len(fold.eval_rows),
     }
@@ -567,7 +587,7 @@ def dispatch(unit: Unit, kind: str, root: str = ".") -> tuple[Arrays, dict[str, 
     if kind == "tuning":
         return tuning_unit(unit, ctx)
     if kind == "tuning_ext":
-        return tuning_unit(unit, ctx, extended=True)
+        return tuning_unit(unit, ctx, extended=unit.task in ctx.config.training.extension_tasks)
     if kind == "learning_curve":
         return learning_curve_unit(unit, ctx)
     if kind in PHASES:
