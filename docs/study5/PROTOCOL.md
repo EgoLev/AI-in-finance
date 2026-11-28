@@ -1,10 +1,19 @@
-# Study 5 protocol: more data, a clearer target (Freeze A)
+# Study 5 protocol: more data, a clearer target (Freeze B + post-Freeze-B amendment D-118)
 
-Status: Freeze A, hash-locked in `configs/study5.lock` (D-106). Nothing in this study has been trained or evaluated. The tuned
-hyperparameters are added at Freeze B (section 13); nothing else changes after Freeze A. Parameters live in
-`configs/study5.yaml` (key names are quoted as `section.key`). The decisions behind this design are
-D-096, D-097 and D-101 to D-105 in `docs/course/DECISIONS.md`. The old Study 5 (deep hedging of an option) is
-archived in `docs/archive/study5-deep-hedging/` and is not part of this study.
+Status: Freeze B with one documented post-Freeze-B amendment (**D-118**, 2026-11-28), hash-locked in
+`configs/study5.lock`. **Pre-test (1990-1999) and test (2000-2025) remain strictly unopened.**
+All eight tuned recipes (`training.tuned`) and `training.a1s` are unchanged from original Freeze B
+(`9b9db87`, verified by `tuned_sha256` in `configs/study5.lock` and by unit test). D-118 amends only
+the synthetic controls (`controls.generator.planted_ic` raised from `0.05` to `0.10`, calibrated
+strictly on the exact CEQ-simplex oracle in `docs/study5/oracle-power-D118.json` because the oracle
+itself had only 56% power / 2.3% chance of clearing the 16/20 bar at `0.05`; every task now runs in
+controls with its actual frozen Freeze B recipe instead of a 200-epoch proxy), corrects the D-115
+provenance wording (section 2.2), aligns `configs/study5.yaml` with `config.py`, and records audit
+engineering fixes. **No further changes to controls are permitted after the D-118 controls rerun.**
+Parameters live in `configs/study5.yaml` (key names are quoted as `section.key`). The decisions
+behind this design are D-096, D-097, D-101 to D-118 in `docs/course/DECISIONS.md`. The old Study 5
+(deep hedging of an option) is archived in `docs/archive/study5-deep-hedging/` and is not part of
+this study.
 
 ## 1. Why this study
 
@@ -95,15 +104,11 @@ turnover, and the one-sided "worse" p `(1 + #{Delta_V* >= 0}) / (B + 1)` (not Ho
 
 Family M never changes the reading of H1-H3 and is never used to choose a model for the primary results.
 
-### 2.2 Secondary arm A1-S (D-115, fixed rho = 0.01, pre-registered before Freeze B and before any test or pre-test data is read)
+### 2.2 Secondary arm A1-S (D-115, fixed rho = 0.01, decided after tuning_ext and rho_table.json on data <= 1989; pre-test and test unopened)
 
 A1-S is the allocator A1 (same inputs, network, loss, objective, folds, seeds and ensemble) trained with a FIXED shrinkage penalty and a FIXED recipe:
-`rho = 0.01`, `lr = 0.01`, `weight_decay = 0.0001`, `epochs = 100` (`training.a1s` in the config; it is not part of `training.tuned`, so it is locked by Freeze A, amendment 4).
-Why rho = 0.01: it is the break-even rho `rho0 = 0.0118` measured on the inner TRAINING weeks (data <= 1979, D-114), rounded to the grid value 0.01; it was **not** chosen from the validation
-ranking over rho (the primary model A1 keeps rho = 0 by that ranking, and the human confirmed no override). The other three values come from the validation ranking **within** rho = 0.01 in `tuning_ext`
-(smallest mean validation loss over seeds 0-2, data <= 1989: lr 0.01, weight decay 0.0001, 100 epochs, loss -0.1855); this is allowed because rho itself is fixed by D-113/D-114 and the ranking inside one rho is the
-same rule that fixes every other recipe. The recipe is therefore a validation-selected recipe at a training-fixed rho, and it is reported as such. Known limitation: its validation loss is worse than that of A1 (-0.2302) and
-the penalty was introduced after the unpenalised A1 had shown near-concentrated portfolios (D-111, D-112), so A1-S is a response to an observed property of A1 on tuning data (<= 1989), never on pre-test or test data.
+`rho = 0.01`, `lr = 0.01`, `weight_decay = 0.0001`, `epochs = 100` (`training.a1s` in the config; it is not part of `training.tuned`, so it was locked before Freeze B by Freeze A amendment 4).
+Provenance (corrected in D-118): A1-S was added **after** inspecting `tuning_ext` and `rho_table.json` on tuning data `<= 1989` only (no pre-test 1990-1999 or test 2000-2025 data was read). While `rho = 0.01` matches the break-even `rho0 = 0.0118` measured on the inner training weeks (data `<= 1979`, D-113/D-114) rounded to the grid, it is also the row of `rho_table.json` with the highest validation ratio against 1/N (1.8 SE, L1 1.20), so A1-S is **not** claimed to be independent of the `<= 1989` validation ranking; the primary model A1 keeps `rho = 0` by the pre-registered validation rule without override. The other three values (`lr = 0.01`, `weight_decay = 0.0001`, `epochs = 100`, validation loss `-0.1855`) are the best row within `rho = 0.01` in `tuning_ext` (data `<= 1989`). A1-S is therefore reported as a post-`tuning_ext` / post-`rho_table` secondary arm chosen on tuning data `<= 1989` (never on pre-test or test data). Known limitation: its validation loss is worse than that of A1 (`-0.2302`) and it responds to observed properties of A1 on tuning data `<= 1989` (D-112, D-116).
 
 Secondary family S (own Holm adjustment over two tests, `inference.holm_family_s`; it never changes H1-H3, their Holm family or their numbers):
 
@@ -148,10 +153,12 @@ start (Rubbr, Paper, PerSv and five with 1-2 missing days).
   industries are active in every year from 2000, so this is a consistency check on the pipeline, not a
   new finding.
 
-### 3.3 Macro availability and the test end (human amendment A2)
+### 3.3 Macro availability and the test end (human amendment A2, tightened in D-118)
 
-Macro value of variable `v` for a decision in calendar month `M` is the latest monthly observation of
-month `M - k_v` or earlier (`macro.publication_lag_months`: `tms` 1, `dfy` 1, `dp` 4, the Study 4 lags).
+Macro value of variable `v` for a decision in calendar month `M` is the exact monthly observation of
+month `M - k_v` (`macro.publication_lag_months`: `tms` 1, `dfy` 1, `dp` 4, the Study 4 lags). If the
+observation for exact month `M - k_v` is missing or non-finite, the macro feature is `NaN` and the
+decision week is dropped; no value is ever forward-filled across gaps or past the last observation.
 The Goyal-Welch file ends in 2025-12, so lag-1 variables are available for decisions through 2026-01.
 
 - **Pre-registered rule: the test ends at 2025-12-31** (`split.test.last_year`). No value is
@@ -418,16 +425,30 @@ Each variant produces one continuous test path like A1. The six tests of section
 H1 (same seed), so the comparison with A1 is paired. Holm over six tests at 0.05 (`inference.holm_family_m`),
 independently of the primary family.
 
-## 10. Controls (pass/fail fixed now)
+## 10. Controls (pass/fail fixed; post-Freeze-B amendment D-118)
 
-Synthetic controls run the real pipeline on synthetic daily panels before any real-data test run.
-Each replicate `k = 0 .. controls.replicates - 1` uses the seed `controls.seed_start + k` and has `controls.assets`
-industries. Its three datasets (`noise`, `planted_alloc`, `planted_var`) share the same seed and the same shocks. Per
-dataset, the first `controls.train_weeks` decision weeks train one fit with the fixed recipe `controls.recipe` (not tuned,
-five seeds averaged as in the study) and the last `controls.test_weeks` decision weeks are evaluated, without refits.
-All statistics are those of section 2 (CEQ for allocators, QLIKE with DM for the forecaster). The controls are smaller than
-the real study (20 industries, 20 training years); that is a limitation of their power, not a change of the pass rules.
-The generator and its effect sizes are fixed in `controls.generator` and the equations below.
+Synthetic controls run the real pipeline on synthetic daily panels after Freeze B and before any real-data
+pre-test or test run. Each replicate `k = 0 .. controls.replicates - 1` uses the seed
+`controls.seed_start + k` and has `controls.assets` industries. Its three datasets (`noise`,
+`planted_alloc`, `planted_var`) share the same seed and the same shocks. Per dataset, the first
+`controls.train_weeks` decision weeks train one fit using **each task's actual frozen Freeze B recipe**
+(`training.tuned` for `A1`, `F1`, `M1`–`M5b`; `training.a1s` for `A1S`; five seeds `controls.seeds`
+averaged as in the study, D-118) and the last `controls.test_weeks` decision weeks are evaluated,
+without refits. All statistics are those of section 2 (CEQ for allocators, QLIKE with DM for the
+forecaster). The controls are smaller than the real study (20 industries, 20 training years); that is a
+limitation of their power, not a change of the pass rules. The generator and its effect sizes are fixed
+in `controls.generator` and the equations below.
+
+**Post-Freeze-B deviation disclosure (D-118, test and pre-test unopened):** the initial Freeze B
+controls run used `controls.generator.planted_ic = 0.05` and a fixed 200-epoch proxy recipe (except
+`A1S`); noise controls passed for all 9 tasks, while 7 of 8 allocators failed the positive control.
+Synthetic-only oracle calibration (`scripts/study5_oracle_power.py`, `docs/study5/oracle-power-D118.json`)
+showed that at `planted_ic = 0.05` the exact CEQ-simplex oracle itself passes only 56.0% of 100
+replicates (60.0% on the 20 control seeds, `P(>=16/20) = 2.3%`), proving the control was under-powered
+by design. D-118 raises `planted_ic` to `0.10` (where the oracle passes 99.0% / 100.0%, calibrated
+strictly on the oracle, with every other control parameter unchanged) and switches controls uniformly
+to each task's frozen Freeze B recipe. If a model fails the rerun because its frozen recipe overfits,
+the exclusion stands; **no further changes to controls are permitted after this rerun.**
 
 Calendar. Five days per week (`days_per_week`), no holidays. Week `w` has days `5w .. 5w+4`; the decision day is
 `D_w = 5w+4`, the execution day `E_w = 5w+5`, the holding window the days `5w+6 .. 5w+10`, that is `(E_w, E_{w+1}]`.
@@ -543,13 +564,16 @@ scratch run and compared byte for byte. GPU: not used; the pilot shows that CPU 
    into `configs/study5.lock`. Tuning code and controls may then run, on data up to 1989 and on
    synthetic data only.
 3. Tuning, then **Freeze B**: `training.tuned` is written and the lock is renewed with a decision
-   entry. After Freeze B no parameter, protocol sentence or threshold changes.
-4. Order of runs: `tuning` (data up to 1989), then `controls`, then `pretest` (the pre-test folds 1990-1999 of every task), and
+   entry. After Freeze B no tuned recipe changes; the sole post-Freeze-B amendment **D-118** (recorded
+   while pre-test and test remain unopened) updates only the synthetic controls, schema alignment and
+   audit fixes, keeping `training.tuned` and `training.a1s` byte-identical to Freeze B (`9b9db87`) and
+   preserving the full amendment history in `configs/study5.lock`.
+4. Order of runs: `tuning` and `tuning_ext` (data up to 1989), Freeze B, then `controls` (using each
+   task's frozen Freeze B recipe, D-118), then `pretest` (the pre-test folds 1990-1999 of every task), and
    only then any evaluation of 2000 or later (`forecaster`, `walkforward`, `learning_curve`). The launcher refuses to start test
    folds if the controls did not pass, or if a pre-test fold ended with an error or a hard stop. The launcher dry run uses the first pre-test fold (1990) in a scratch directory and compares only bytes and
-   runtime; it never touches a test fold, and fold 2000 is first computed in the real runs. Every run writes `manifest.json` (git SHA, dirty flag,
-   protocol and config hashes, data hashes, package versions, seeds, workers, wall time, the measured per-worker memory,
-   which is not a research parameter and does not change the lock) and is never modified afterwards (R8).
+   runtime; it never touches a test fold, and fold 2000 is first computed in the real runs. Every run writes an immutable `manifest.json` (git SHA, dirty flag,
+   protocol, config and lock hashes, data hashes, package versions, seeds, peak memory budget, workers), per-session `start.json`/`end.json` (wall time, RSS, workers), and `completion.json` (R8).
 5. `docs/study5/RESULTS.md` separates "pre-registered" from "post-hoc" results.
 
 ## 14. Known limitations

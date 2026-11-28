@@ -20,6 +20,10 @@ LOCK = Path("configs/study5.lock")
 def test_complete_typed_design_and_real_run_guard() -> None:
     config = load_config()
     assert config.model_dump(mode="json", by_alias=True) == yaml.safe_load(CONFIG.read_bytes())
+    assert config.version == "5.0-freeze-b-d118"
+    assert config.inference.holm_family_s == ("HS1", "HS2")
+    assert "A1S" in config.controls.variants
+    assert config.controls.generator.planted_ic == 0.10
     assert config.loss.lambda_ == 0.5
     assert config.training.tuned.M5b.epochs == 800  # Freeze B (D-116)
     require_frozen(config)

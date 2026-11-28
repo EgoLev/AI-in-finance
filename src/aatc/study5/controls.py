@@ -78,10 +78,8 @@ def split_rows(panel: Panel, config: StudyConfig) -> RowSplit:
 
 
 def control_recipe(config: StudyConfig, task: str = FORECASTER) -> Recipe:
-    if task == "A1S":
-        return recipe_for(config, task)
-    rec = config.controls.recipe
-    return Recipe(rec.lr, rec.weight_decay, rec.epochs)
+    """Return each task's frozen Freeze B recipe uniformly (D-118)."""
+    return recipe_for(config, task)
 
 
 @lru_cache(maxsize=4)
@@ -159,7 +157,7 @@ def allocator_control(
         split,
         config,
         recipe if recipe is not None else control_recipe(config, task),
-        seeds if seeds is not None else config.controls.recipe.seeds,
+        seeds if seeds is not None else config.controls.seeds,
     )
     mask = folds.active_mask(panel, split.test_rows)
     equal = mask.to(weights.dtype) / mask.sum(dim=-1, keepdim=True)
@@ -234,8 +232,8 @@ def forecaster_control(
         panel,
         split,
         config,
-        recipe if recipe is not None else control_recipe(config),
-        seeds if seeds is not None else config.controls.recipe.seeds,
+        recipe if recipe is not None else control_recipe(config, FORECASTER),
+        seeds if seeds is not None else config.controls.seeds,
     )
     rv = panel.rv[split.test_rows]
     active = panel.active[split.test_rows]
@@ -280,10 +278,12 @@ def controls_units(config: StudyConfig) -> list[Unit]:
 
 
 def controls_run(config: StudyConfig | None = None) -> RunSpec:
-    """The `controls` run; the default configuration is verified against the Freeze lock."""
+    """The `controls` run; the default configuration requires Freeze B (D-118)."""
     if config is None:
         cfg = _default_config()
         lock = verify_freeze(_CONFIG_PATH, _PROTOCOL_PATH, _LOCK_PATH)
+        if lock.get("freeze") != "B":
+            raise RuntimeError("controls: Freeze B is required (D-118)")
         config_hash, protocol_hash = str(lock["config_sha256"]), str(lock["protocol_sha256"])
         function = control_unit
     else:
@@ -297,7 +297,7 @@ def controls_run(config: StudyConfig | None = None) -> RunSpec:
         cfg.runtime.max_workers,
         config_hash,
         protocol_hash,
-        cfg.controls.recipe.seeds,
+        cfg.controls.seeds,
         on_complete=partial(_finish_controls, config=cfg),
         lock_hash=provenance.lock_sha256(Path(_LOCK_PATH).parent.parent),
     )

@@ -10,7 +10,7 @@ import pytest
 import torch
 
 from aatc.study5 import cli, controls, folds
-from aatc.study5.config import ControlRecipe, StudyConfig, load_config
+from aatc.study5.config import StudyConfig, load_config
 from aatc.study5.controls import (
     ALLOCATORS,
     allocator_control,
@@ -37,7 +37,7 @@ EPOCHS = 3
 
 
 def tiny_config(replicates: int = 2, variants: tuple[str, ...] | None = None) -> StudyConfig:
-    """A smaller `controls` block and a tiny recipe for tests only; frozen files are untouched."""
+    """A smaller `controls` block and tiny recipes for tests only; frozen files are untouched."""
     cfg = load_config()
     gen = cfg.controls.generator.model_copy(update={"warmup_weeks": 60})
     ctl = cfg.controls.model_copy(
@@ -49,12 +49,22 @@ def tiny_config(replicates: int = 2, variants: tuple[str, ...] | None = None) ->
             "replicates": replicates,
             "generator": gen,
             "variants": variants if variants is not None else cfg.controls.variants,
-            "recipe": ControlRecipe(lr=0.01, weight_decay=0.0, epochs=EPOCHS, seeds=(0, 1)),
+            "seeds": (0, 1),
         }
+    )
+    tuned = cfg.training.tuned.model_copy(
+        update={
+            name: getattr(cfg.training.tuned, name).model_copy(update={"epochs": EPOCHS})
+            for name in type(cfg.training.tuned).model_fields
+        }
+    )
+    a1s = cfg.training.a1s.model_copy(update={"epochs": EPOCHS})
+    training = cfg.training.model_copy(
+        update={"epochs_grid": (EPOCHS, *cfg.training.epochs_grid), "tuned": tuned, "a1s": a1s}
     )
     boot = cfg.inference.bootstrap.model_copy(update={"draws": 200})
     inference = cfg.inference.model_copy(update={"bootstrap": boot})
-    return cfg.model_copy(update={"controls": ctl, "inference": inference})
+    return cfg.model_copy(update={"controls": ctl, "training": training, "inference": inference})
 
 
 # ----- verdict logic on hand-made unit arrays ------------------------------------------------
@@ -232,7 +242,11 @@ def test_units_and_registered_run() -> None:
     spec = cli.RUNS["controls"]()
     assert spec.name == "controls" and spec.units == units and spec.function is control_unit
     assert len(spec.config_hash) == len(spec.protocol_hash) == 64
-    assert spec.seeds == cfg.controls.recipe.seeds
+    assert spec.seeds == cfg.controls.seeds
+    from aatc.study5.tasks import recipe_for
+
+    for task in cfg.controls.tasks:
+        assert controls.control_recipe(cfg, task) == recipe_for(cfg, task)
     for bad in (
         Unit("A1", 0, "planted_var", 0),
         Unit("F1", 0, "planted_alloc", 0),

@@ -207,13 +207,15 @@ def valid_meta(config):
     return {"eval_missing": 0, "eval_active_min": n, "eval_active_max": n}
 
 
-def test_freeze_a_suffices_for_tuning_and_controls_only(tmp_path: Path) -> None:
+def test_freeze_a_suffices_for_tuning_only_and_controls_needs_freeze_b(tmp_path: Path) -> None:
     root = make_root(tmp_path)
-    for name in ("tuning", "controls"):
+    for name in ("tuning", "tuning_ext"):
         assert runs.prerequisites(name, root).excluded == frozenset()
-    for name in ("pretest", "forecaster", "walkforward", "learning_curve"):
+    for name in ("controls", "pretest", "forecaster", "walkforward", "learning_curve"):
         with pytest.raises(RuntimeError, match="Freeze B is required"):
             runs.prerequisites(name, root)
+    freeze_b(root)
+    assert runs.prerequisites("controls", root).excluded == frozenset()
     with pytest.raises(RuntimeError, match="unknown run"):
         runs.prerequisites("nonsense", root)
 
@@ -221,7 +223,7 @@ def test_freeze_a_suffices_for_tuning_and_controls_only(tmp_path: Path) -> None:
 def test_a_changed_config_or_missing_lock_is_refused(tmp_path: Path) -> None:
     root = make_root(tmp_path)
     config = root / "configs/study5.yaml"
-    config.write_bytes(config.read_bytes().replace(b"epochs: 200", b"epochs: 201"))
+    config.write_bytes(config.read_bytes().replace(b"replicates: 20", b"replicates: 21"))
     with pytest.raises(RuntimeError, match="freeze check failed"):
         runs.prerequisites("tuning", root)
     (root / "configs/study5.lock").unlink()

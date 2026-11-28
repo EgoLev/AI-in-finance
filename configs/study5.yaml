@@ -2,8 +2,9 @@
 # src/aatc/study5 comes from this file; tests/test_protocol_lock.py rejects the spellings 126, 63, 0.60 and 5e-4
 # in Python source outside files named config.py.
 # Freeze A (design) fixes everything except the `tuned` block; Freeze B fills `tuned` from the
-# pre-1990 tuning only. Both are hash-locked in configs/study5.lock before any run on 2000 onward.
-version: "5.0-freeze-a"
+# pre-1990 tuning only. D-118 is a documented post-Freeze-B amendment (pre-test and test unopened)
+# updating controls (planted_ic=0.10 calibrated on the oracle, uniform Freeze B recipes) and schema.
+version: "5.0-freeze-b-d118"
 frozen: true
 
 data:
@@ -110,22 +111,23 @@ inference:
   alpha: 0.05
   holm_family: [H1, H2, H3]
   holm_family_m: [M1, M2, M3, M4, M5a, M5b]
+  holm_family_s: [HS1, HS2]
   bootstrap: { mean_block: 8, draws: 5000, seed: 12345 } # H3: within each year, seed + year
   untestable_p: 1.0 # excluded model or hypothesis, and zero standard error in the DM test
   dm_lag: 4
 
 controls:
-  variants: [A1, F1, M1, M2, M3, M4, M5a, M5b]
+  variants: [A1, F1, M1, M2, M3, M4, M5a, M5b, A1S]
   replicates: 20
   seed_start: 100
   assets: 20
   weeks: 1560
   train_weeks: 1040
   test_weeks: 520
-  recipe: { lr: 0.003, weight_decay: 0.0001, epochs: 200, seeds: [0, 1, 2, 3, 4] } # fixed, not tuned
+  seeds: [0, 1, 2, 3, 4] # every task uses its frozen Freeze B recipe (D-118)
   generator:
     daily_vol: 0.01
-    planted_ic: 0.05 # weekly information coefficient between the z-scored 21-day return and the next week
+    planted_ic: 0.10 # D-118: calibrated strictly on exact CEQ-simplex oracle (docs/study5/oracle-power-D118.json)
     vol_persistence: 0.95 # latent log-variance AR(1), weekly
     vol_innovation_sd: 0.25
     planted_variance_share: 0.15 # share of the variance of log variance driven by the hidden series

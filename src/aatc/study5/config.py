@@ -207,20 +207,10 @@ class Inference(FrozenModel):
     alpha: float
     holm_family: tuple[str, ...]
     holm_family_m: tuple[str, ...]
+    holm_family_s: tuple[str, ...]
     bootstrap: Bootstrap
     untestable_p: float
     dm_lag: NonNegativeInt
-
-    @property
-    def holm_family_s(self) -> tuple[str, str]:
-        return ("HS1", "HS2")
-
-
-class ControlRecipe(FrozenModel):
-    lr: PositiveFloat
-    weight_decay: NonNegativeFloat
-    epochs: PositiveInt
-    seeds: tuple[int, ...]
 
 
 class Generator(FrozenModel):
@@ -244,7 +234,7 @@ class Controls(FrozenModel):
     weeks: PositiveInt
     train_weeks: PositiveInt
     test_weeks: PositiveInt
-    recipe: ControlRecipe
+    seeds: tuple[int, ...]
     generator: Generator
     noise_allocator_max_mean_delta_ceq_se: float
     noise_forecaster_max_rejections: NonNegativeInt
@@ -252,9 +242,7 @@ class Controls(FrozenModel):
 
     @property
     def tasks(self) -> tuple[str, ...]:
-        """D-115 adds the fixed secondary arm wherever the controls include A1."""
-        if "A1" in self.variants and "A1S" not in self.variants:
-            return (*self.variants, "A1S")
+        """Return the configured control tasks explicitly listed in YAML."""
         return self.variants
 
 

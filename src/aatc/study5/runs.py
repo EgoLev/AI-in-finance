@@ -180,9 +180,10 @@ def prerequisites(
 ) -> Checked:
     """Refuse a run unless its conditions hold (PROTOCOL sections 12-13).
 
-    `tuning` and `controls` need Freeze A (a verified lock). The other runs need Freeze B (all
-    eight tuned slots filled, lock kind B) and a controls verdict with a pass/fail entry for
-    every task (a stop if both A1 and F1 failed). `forecaster`, `walkforward` and
+    `tuning` and `tuning_ext` need Freeze A (a verified lock). `controls` needs Freeze B
+    because every task uses its frozen Freeze B recipe (D-118). The other runs need Freeze B
+    (all eight tuned slots filled, lock kind B) and a controls verdict with a pass/fail entry
+    for every task (a stop if both A1 and F1 failed). `forecaster`, `walkforward` and
     `learning_curve` also need a complete, error-free `pretest`.
     """
     if run_name not in ALL_RUNS:
@@ -196,10 +197,12 @@ def prerequisites(
         lock = tool.check_lock(base / PROTOCOL_PATH, base / CONFIG_PATH, base / LOCK_PATH)
     except (ValueError, OSError, KeyError) as error:
         raise RuntimeError(f"{run_name}: the freeze check failed: {error}") from error
-    if run_name in ("tuning", "tuning_ext", "controls"):
+    if run_name in ("tuning", "tuning_ext"):
         return Checked(config, lock, frozenset())
     if lock["freeze"] != "B" or not tool.tuned_complete(base / CONFIG_PATH):
         raise RuntimeError(f"{run_name}: Freeze B is required (all eight training.tuned slots)")
+    if run_name == "controls":
+        return Checked(config, lock, frozenset())
     flags = _verdict(runs)
     _matching_receipt(runs / "controls" / "verdict_meta.json", lock)
     if not flags["A1"] and not flags[FORECAST_TASK]:

@@ -152,7 +152,28 @@ def test_real_lock_matches_the_real_files() -> None:
     if not lock.exists():
         pytest.skip("Study 5 is not frozen yet (no configs/study5.lock)")
     record = lock_tool.check_lock()
-    assert record["freeze"] in ("A", "B")
-    assert json.loads(lock.read_text("utf-8"))["freeze_a"][
-        "protocol_sha256"
-    ] == lock_tool.file_sha256(Path("docs/study5/PROTOCOL.md"))
+    assert record["freeze"] == "B"
+    assert record["protocol_sha256"] == lock_tool.file_sha256(Path("docs/study5/PROTOCOL.md"))
+    assert record["post_freeze_b_amendment"]["decision"] == "D-118"
+
+
+def test_post_freeze_b_preserves_freeze_b_recipes_and_full_history() -> None:
+    import subprocess
+
+    freeze_b_yaml = yaml.safe_load(
+        subprocess.check_output(["git", "show", "9b9db87:configs/study5.yaml"]).decode("utf-8")
+    )
+    current_yaml = yaml.safe_load(Path("configs/study5.yaml").read_bytes().decode("utf-8"))
+    assert current_yaml["training"]["tuned"] == freeze_b_yaml["training"]["tuned"]
+    assert current_yaml["training"]["a1s"] == freeze_b_yaml["training"]["a1s"]
+    record = json.loads(Path("configs/study5.lock").read_text("utf-8"))
+    assert len(record["amendments"]) == 6
+    expected_configs = [
+        "0a07a73e38b781353fae879cdce1558c20d3391e0f68c2d22849dd07021b2c94",
+        "adf727b43111f66149489a22e607228d3187c5fd6ac712e38792065f5aae8896",
+        "e167cbcba5a379f87ef97afa1b98dc9f239c39e8afa63acb4133927b92013986",
+        "191238b4312802453e52d36acb83d3cf0348294e2a5e88572f034274ab76b6b7",
+        "c70d430632af85abc69eea1ccf4f9275967ae21a91f4a42689e6d25ebd5442b4",
+        "7c1d1d150910c6e939d77a171ad65bda067523f85553674e80f001d9f5513c6c",
+    ]
+    assert [entry["config_sha256"] for entry in record["amendments"]] == expected_configs

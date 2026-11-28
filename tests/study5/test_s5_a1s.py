@@ -45,7 +45,8 @@ def test_fixed_recipe_and_architecture() -> None:
         == controls.control_recipe(changed, "A1S")
         == Recipe(0.007, 0.002, 50, 0.03)
     )
-    assert controls.control_recipe(changed, "A1") == controls.control_recipe(config, "A1")
+    assert controls.control_recipe(changed, "A1") == recipe_for(changed, "A1")
+    assert "A1S" in config.controls.variants
 
 
 def test_plans_include_only_registered_a1s_units() -> None:
