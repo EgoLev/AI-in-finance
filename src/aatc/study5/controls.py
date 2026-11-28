@@ -22,7 +22,7 @@ import torch
 from numpy.typing import NDArray
 
 from aatc.execution import MIB
-from aatc.study5 import folds, har, inference
+from aatc.study5 import folds, har, inference, provenance
 from aatc.study5.cli import RUNS, register_run
 from aatc.study5.config import StudyConfig, load_config, require_frozen, verify_freeze
 from aatc.study5.models import ForecasterNet, make_variant
@@ -305,6 +305,7 @@ def controls_run(config: StudyConfig | None = None) -> RunSpec:
         protocol_hash,
         cfg.controls.recipe.seeds,
         on_complete=partial(_finish_controls, config=cfg),
+        lock_hash=provenance.lock_sha256(Path(_LOCK_PATH).parent.parent),
     )
 
 

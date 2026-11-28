@@ -17,6 +17,7 @@ from functools import partial
 from pathlib import Path
 from typing import Any
 
+from aatc.study5 import provenance
 from aatc.study5.cli import RUN_ROOT, register_run
 from aatc.study5.config import StudyConfig, load_config, require_frozen
 from aatc.study5.runner import RunSpec
@@ -295,6 +296,7 @@ def _spec(name: str, kind: str, units: list[Unit], checked: Checked, root: str |
         protocol_hash=checked.lock["protocol_sha256"],
         seeds=seeds,
         input_hashes=input_hashes(config, root),
+        lock_hash=provenance.lock_sha256(root),
     )
 
 
