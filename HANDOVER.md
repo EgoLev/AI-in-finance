@@ -1,4 +1,15 @@
-## Branch `egor/continue` (started 2026-11-27): current state
+## Gemini review follow-up on `egor/family-l` (Codex / GPT-6)
+
+Starting HEAD `b92e503`; worktree `C:\_Programming\_GitHub\AI-in-finance-L` only.
+Finding 1 reproduced with five failing synthetic regressions and fixed: official
+runs reject scratch resumes, CLI scratch paths cannot alias official directories,
+and every recorded session must attest `dirty: false` before artifacts are consumed.
+No real results directory or main checkout is part of this implementation work.
+Findings 2–8 are being checked; research execution remains outside this session.
+
+## Historical branch/session summaries (superseded by the status above)
+
+## Branch `egor/continue` (started 2026-11-27): historical state
 
 Base: `origin/course/foundation` (66c804f, 14 course commits on top of `main` 906d274). `main`, tag `v2.0`,
 `origin/course/foundation` and `origin/Matt_1.0` are read-only backups: never modify them, no merge, no tag.

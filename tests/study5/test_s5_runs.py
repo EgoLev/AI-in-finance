@@ -195,7 +195,9 @@ def write_pretest(root: Path, config, skip: int = 0, session: str = "completed")
     (run_dir / "manifest.json").write_bytes(json.dumps(manifest).encode("utf-8"))
     end = run_dir / "sessions" / "s1" / "end.json"
     end.parent.mkdir(parents=True)
-    (end.parent / "start.json").write_text(json.dumps({"time": "2020-01-01"}), encoding="utf-8")
+    (end.parent / "start.json").write_text(
+        json.dumps({"time": "2020-01-01", "dirty": False}), encoding="utf-8"
+    )
     end.write_text(json.dumps({"reason": session}), encoding="utf-8")
     lock = json.loads((root / "configs/study5.lock").read_bytes())
     (run_dir / "receipt.json").write_text(
@@ -338,7 +340,9 @@ def test_later_runs_need_a_complete_error_free_pretest(tmp_path: Path, monkeypat
         runs.prerequisites("forecaster", root)
     later = failed.parent.parent / "a-later"
     later.mkdir()
-    (later / "start.json").write_text(json.dumps({"time": "2021-01-01"}), encoding="utf-8")
+    (later / "start.json").write_text(
+        json.dumps({"time": "2021-01-01", "dirty": False}), encoding="utf-8"
+    )
     (later / "end.json").write_text(json.dumps({"reason": "completed"}), encoding="utf-8")
     assert runs.prerequisites("forecaster", root).config == config
 

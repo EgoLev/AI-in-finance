@@ -49,6 +49,9 @@ def run(
     if first_fold_only and name != "pretest":
         typer.echo("--first-fold-only is only valid for pretest", err=True)
         raise typer.Exit(2)
+    if scratch is not None and (scratch / name).resolve() == (RUN_ROOT / name).resolve():
+        typer.echo("--scratch must not resolve to the official run directory", err=True)
+        raise typer.Exit(2)
     spec = _spec(name)
     spec = replace(spec, allow_dirty=scratch is not None)
     if first_fold_only and spec.units:

@@ -65,6 +65,71 @@ def test_resume_manifest_status(tmp_path):
     assert info["tasks"]["task"]["2000"] == {"done": 3, "pending": 0}
 
 
+@pytest.mark.parametrize("dirty", [False, True])
+def test_scratch_resume_cannot_contaminate_official_run(tmp_path, monkeypatch, dirty):
+    import json
+
+    run = spec()
+    calls = iter([False, True])
+    assert execute(run, tmp_path, 1, lambda: next(calls)).done == 1
+    manifest = json.loads((tmp_path / "manifest.json").read_bytes())
+    assert manifest["scratch"] is False and manifest["dirty"] is False
+    before = {p.relative_to(tmp_path): p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()}
+    monkeypatch.setattr(runner_mod, "repository_state", lambda: ("a" * 40, dirty))
+
+    def contaminated(unit):
+        return {"a": np.array([999.0])}, {"seed": unit.seed}
+
+    with pytest.raises(ValueError, match="official"):
+        execute(replace(run, function=contaminated, allow_dirty=True), tmp_path, 1)
+    assert before == {
+        p.relative_to(tmp_path): p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()
+    }
+    assert UnitStore(tmp_path).completed() == {run.units[0]}
+
+
+def test_cli_scratch_refuses_resolved_official_directory(tmp_path, monkeypatch):
+    official = tmp_path / "official"
+    monkeypatch.setattr(cli, "RUN_ROOT", official)
+    monkeypatch.setitem(cli.RUNS, "dummy", spec)
+    alias = tmp_path / "unused" / ".." / "official"
+    result = CliRunner().invoke(cli.app, ["run", "dummy", "--scratch", str(alias)])
+    assert result.exit_code == 2
+    assert "official run directory" in result.output
+    assert not official.exists()
+
+
+def test_dirty_scratch_run_can_resume_in_its_own_directory(tmp_path, monkeypatch):
+    monkeypatch.setattr(runner_mod, "repository_state", lambda: ("a" * 40, True))
+    run = replace(spec(), allow_dirty=True)
+    calls = iter([False, True])
+    assert execute(run, tmp_path, 1, lambda: next(calls)).done == 1
+    assert execute(run, tmp_path, 1).done == 2
+
+
+@pytest.mark.parametrize("session_dirty", [True, None])
+def test_provenance_rejects_dirty_or_unstamped_session(tmp_path, session_dirty):
+    import json
+
+    from aatc.study5 import provenance
+
+    manifest = {"dirty": False, "scratch": False, "git_sha": "a" * 40, "lock_sha256": "lock"}
+    (tmp_path / "manifest.json").write_bytes(json.dumps(manifest).encode("utf-8"))
+    session = tmp_path / "sessions" / "old"
+    session.mkdir(parents=True)
+    start = {"time": "2026-01-01"}
+    if session_dirty is not None:
+        start["dirty"] = session_dirty
+    (session / "start.json").write_bytes(json.dumps(start).encode("utf-8"))
+    latest = tmp_path / "sessions" / "latest"
+    latest.mkdir()
+    (latest / "start.json").write_bytes(
+        json.dumps({"time": "2026-01-02", "dirty": False}).encode("utf-8")
+    )
+    with pytest.raises(provenance.ProvenanceError, match="session"):
+        provenance.validate_run(tmp_path, [], {"lock_sha256": "lock"})
+
+
 def test_failure_and_interrupt(tmp_path):
     run = spec(failing)
     with pytest.raises(RuntimeError, match="failed unit"):

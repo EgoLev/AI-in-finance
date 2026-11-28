@@ -49,6 +49,10 @@ def validate_run(run_dir: Path, units: Iterable[Unit], binding: dict[str, Any]) 
             or any(manifest.get(key) != value for key, value in binding.items())
         ):
             raise ValueError("invalid, dirty or mismatching manifest")
+        for start in sorted((run_dir / "sessions").glob("*/start.json")):
+            session = json.loads(start.read_text(encoding="utf-8"))
+            if not isinstance(session, dict) or session.get("dirty") is not False:
+                raise ValueError(f"dirty or unstamped session: {start.parent.name}")
         store = UnitStore(run_dir)
         for unit in units:
             if not store.done(unit):

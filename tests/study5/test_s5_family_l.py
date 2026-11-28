@@ -565,7 +565,9 @@ def test_dual_lock_pretest_receipt_and_unit_stamps_verified_by_walkforward(
     manifest_path.write_bytes(json.dumps(manifest).encode("utf-8"))
     sess = pre_dir / "sessions/s1"
     sess.mkdir(parents=True)
-    (sess / "start.json").write_text(json.dumps({"time": "2026-01-01"}), encoding="utf-8")
+    (sess / "start.json").write_text(
+        json.dumps({"time": "2026-01-01", "dirty": False}), encoding="utf-8"
+    )
     (sess / "end.json").write_text(json.dumps({"reason": "completed"}), encoding="utf-8")
     valid_receipt = {
         "passed": True,

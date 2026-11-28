@@ -210,6 +210,8 @@ def execute(
                 )
         except (OSError, json.JSONDecodeError, AttributeError) as exc:
             raise ValueError("invalid run manifest") from exc
+        if existing.get("scratch", False) is False and (spec.allow_dirty or dirty):
+            raise ValueError("refusing scratch or dirty resume of an official run")
         if l_bearing:
             validate_l_environment(existing, current_env_lock)
         if (
