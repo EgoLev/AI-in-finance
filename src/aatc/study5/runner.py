@@ -17,6 +17,7 @@ from joblib import Parallel, delayed
 from numpy.typing import NDArray
 
 from aatc.execution import choose_workers
+from aatc.study5 import provenance
 from aatc.study5.units import Unit, UnitStore
 from aatc.walkforward import repository_state, t10_lock
 
@@ -36,6 +37,7 @@ class RunSpec:
     seeds: Sequence[int] = ()
     input_hashes: dict[str, str] = field(default_factory=dict)
     on_complete: Callable[[Path], None] | None = None
+    lock_hash: str = ""
 
 
 @dataclass(frozen=True)
@@ -84,6 +86,7 @@ def execute(
     stop_check: Callable[[], bool] | None = None,
 ) -> Report:
     """Run pending units in bounded batches; record session start and end in UTC."""
+    sha = provenance.current_git_sha()
     if workers is not None and workers < 1:
         raise ValueError("workers must be positive")
     if len(set(spec.units)) != len(spec.units):
@@ -109,8 +112,9 @@ def execute(
             raise ValueError("invalid run manifest") from exc
     elif store.completed():
         raise ValueError("run manifest missing for existing units")
+    provenance.check_finished_units(store, run_dir, sha, spec.lock_hash)
     pending = [unit for unit in spec.units if not store.done(unit)]
-    sha, dirty = repository_state()
+    _, dirty = repository_state()
     if not (run_dir / "manifest.json").exists():
         try:
             import torch
@@ -155,7 +159,9 @@ def execute(
                     reason = "stopped"
                     break
                 _, arrays, meta = _calculate(spec.function, unit)
-                store.write(unit, arrays, meta)
+                if "git_sha" in meta or "lock_sha256" in meta:
+                    raise ValueError("unit metadata contains reserved provenance keys")
+                store.write(unit, arrays, {**meta, "git_sha": sha, "lock_sha256": spec.lock_hash})
                 pending.remove(unit)
                 completed += 1
         else:
@@ -177,7 +183,9 @@ def execute(
                 pre_dispatch=str(n_workers),
             )(lazy())
             for unit, arrays, meta in results:
-                store.write(unit, arrays, meta)
+                if "git_sha" in meta or "lock_sha256" in meta:
+                    raise ValueError("unit metadata contains reserved provenance keys")
+                store.write(unit, arrays, {**meta, "git_sha": sha, "lock_sha256": spec.lock_hash})
                 pending.remove(unit)
                 completed += 1
             if stopped:
