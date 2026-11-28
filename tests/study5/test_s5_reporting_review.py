@@ -1,6 +1,5 @@
 """Registered directions, descriptive pre-test labels and fixed ladder positions."""
 
-import numpy as np
 import pytest
 from test_s5_evaluate import make_config, make_panel, put
 from test_s5_family_l import _small_l_config

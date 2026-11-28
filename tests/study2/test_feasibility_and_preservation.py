@@ -132,7 +132,7 @@ EVIDENCE_DIRS = {
         "results/controls",
         "results/dev",
         "results/final",
-        "results/study1",
+        ":(glob)results/study1*/**",
         "data/snapshot",
         "notebooks",
         "docs/presentation",
@@ -276,6 +276,21 @@ def test_a_new_file_in_an_evidence_directory_is_detected(scratch_repo: Path):
     assert added_to_evidence(base, EVIDENCE_DIRS[V2_0_COMMIT], cwd=tmp_path) == [
         "results/study2/extra.json"
     ]
+
+
+@pytest.mark.parametrize("directory", ["study1", "study1-extra", "study10"])
+def test_study1_prefix_additions_are_detected(scratch_repo: Path, directory: str):
+    base = git(scratch_repo, "rev-parse", "HEAD").strip().decode("ascii")
+    name = f"results/{directory}/new.csv"
+    path = scratch_repo / name
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(b"synthetic\n")
+    dirs = EVIDENCE_DIRS[V1_1_COMMIT]
+    assert added_to_evidence(base, dirs, scratch_repo) == [name]
+    git(scratch_repo, "add", "--", name)
+    assert added_to_evidence(base, dirs, scratch_repo) == [name]
+    git(scratch_repo, "commit", "-q", "-m", "synthetic evidence addition")
+    assert added_to_evidence(base, dirs, scratch_repo) == [name]
 
 
 STUDY1_PATHS = (

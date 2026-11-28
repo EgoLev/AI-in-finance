@@ -592,6 +592,12 @@ Findings 3/13 confirmed by three failing synthetic reporting tests, then fixed:
 six registered Family L directions only; descriptive pre-test output without
 rejection labels in any family; fixed ladder ranks with empty excluded rows.
 Synthetic comparisons verify unchanged test-phase primary, M and S calculations.
+The reporting commit's 737 fast tests and mypy/format passed; its lint check found
+one unused test import, removed in this follow-up. Finding 9 reproduced missing
+`study1-extra`/`study10` additions; explicit glob pathspec and untracked/index/HEAD
+regressions fix the guard. Finding 4 reproduced misleading D-120 language and is
+corrected outside locked files. Findings 8/10/11/12 and the owner-supplied noise-cost
+observation are documented only in `docs/study5/IMPLEMENTATION_NOTES.md`.
 No research run launched or outcome artifact opened. Remaining findings are in progress.
 
 Living status document. The agent reads it at the start of every session and updates it after
