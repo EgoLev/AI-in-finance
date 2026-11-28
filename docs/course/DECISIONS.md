@@ -150,3 +150,18 @@ prerequisites; plus the macro-file hash check and one missing-return test), T6 (
 written by Sonnet general-purpose agents in worktrees (the `implementer` agent cannot create its isolation worktree in this repository),
 reviewed by Claude, and must receive a Codex review after the reset, before the real runs. Merged so far and Codex-written: T1-T4,
 the guard hardening. Code written by Claude/Sonnet is disclosed in `docs/LLM_USE.md` (phase E).
+
+**D-108 · 2026-11-28 · [auto] Study 5 implementation finished with Codex after its reset; two Codex review rounds.** After the quota reset
+(2026-11-28) the unfinished Sonnet drafts T5 (run wiring, tuning, prerequisites), T6 (evaluation) and T7 (synthetic data, controls) were
+completed by Codex tasks (Terra, in parallel worktrees) and each was reviewed by an independent Claude reviewer. Codex Sol then reviewed
+the data pipeline (T0), and twice the merged T5 to T7. Round 1 found five blockers (S5-4 compared with the minimum of 20 active industries
+instead of 49; no pretest S5-2 gate in the launcher; tuning built post-1989 outcomes; `controls` not registered in a fresh process;
+resume and reports accepting stale artifacts), all fixed. Round 2 found one more blocker in normal use (the ETF continuity check failed
+because the ETF snapshot is longer than the French market file) plus launcher details, all fixed (exit code of a failed pretest receipt,
+`--first-fold-only` only for `pretest`, pretest report built for its own phase, receipt bound to the input hashes, M4 prevalence benchmark from
+training labels, atomic table writes). The remaining round-2 findings are KNOWN LIMITATIONS, not fixed because they need deliberate
+tampering (inputs and manifests changed together; a verdict published through a custom-config factory carrying the canonical hashes; a
+second supervisor overwriting `owner.json`; the parquet files being decoded in full before the phase cutoff is applied). Because round 2
+found a second finding of the same kind as round 1 (binding of artifacts to their inputs), the review stopped here as the rules require;
+the simpler approach proposed to the human is to treat `configs/study5.lock` plus the clean git tree check of the launcher as the only
+provenance guarantee and to delete `results/study5/runs/<run>/` and rerun when any input changes.

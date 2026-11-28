@@ -19,18 +19,21 @@ failures also fail on `main` (release README hash lock; v1.1 no-diff test sees `
 fails only on a fresh checkout (git-ignored `primary_complete.json`; CRLF hash of the data manifest) - fix in phase B.
 Course tests (`course/regularisation`, 13) pass but are not collected by default.
 
-**Phase D state (2026-11-27, later): Freeze A done, implementation in progress.** Protocol FROZEN (`configs/study5.lock`, D-106; two Codex
-review rounds + three Claude checks, D-103..D-105; guard tests hardened in two Codex rounds, D-098..D-100). Human answers O1-O4 and family M
-applied (D-102). Merged into `egor/continue`: `src/aatc/study5/{simulator,losses,inference,har}.py` (+ tests), `scripts/study5_lock.py`.
-Also merged: T0 config/panel/folds, T3 launcher (runner, cli, supervisor, ps1), T4 models/trainer. Codex hit its usage limit (reset 2026-11-28 02:23)
-and the human told us to use Sonnet sub-agents for the rest (D-107): T5 run wiring + tuning, T6 evaluation, T7 synthetic data + controls
-(worktrees .wt/t5, .wt/t6, .wt/t7). OPEN: Codex review of T5-T7 and of T0 (macro hash, missing-return test are in T5) after the reset.
-NEXT: review and merge T5-T7, then tuning (<= 1989) -> Freeze B ->
-`controls` -> `pretest` -> dry run on the 1990 pre-test fold (NOT 2000, D-104) -> STOP 3 with the exact commands.
-Deviations from the human's instructions to flag at STOP 3: dry run on the pre-test fold 1990 instead of test year 2000 (R3, D-104);
-the pre-test is its own run (`pretest`) that must pass before any run with test folds.
-Codex pitfalls seen: a stale 'stop' line in this file stopped an implementer (fixed above); scripts must write UTF-8 explicitly
-(a script saved DECISIONS.md in the Windows code page; repaired in `fcb6db0`).
+**Phase D state (2026-11-28): implementation DONE and reviewed, waiting for the human at STOP 3 (nothing of tuning, controls, pretest run yet except 4 of 216 tuning units).**
+Protocol FROZEN (Freeze A, `configs/study5.lock`, D-106). All code of `src/aatc/study5/` is merged into `egor/continue`
+(246 Study 5 tests pass; ruff and mypy clean): data pipeline and panel, models incl. family M, trainer, HAR/QLIKE forecaster, launcher (runner, cli,
+supervisor, ps1), tasks/runs/tuning, synthetic controls, evaluation (H1-H4, family M, ETF continuity check), `scripts/study5_freeze_b.py`.
+Written by Codex (Terra/Sol) and Sonnet drafts finished by Codex; every package reviewed by an independent Claude reviewer; Codex Sol review
+rounds: T0, T5-T7 round 1 and round 2 (D-108). Known limitations (not fixed, need deliberate tampering): see D-108.
+Launch attempt: `tuning` started with 1 worker (only 2.8 of 16 GB RAM were free: the worker rule sizes the pool by free RAM) and ran at about
+150 s per unit, so it was stopped cleanly (4 of 216 units done; resume skips them). One unit takes ~37 s alone, so with enough free RAM
+(about 9 GB for 11 workers) the tuning needs roughly 15-25 min wall.
+NEXT (the human runs the long steps, see the commands given at STOP 3): `tuning` -> `python scripts/study5_freeze_b.py` (look at the printout),
+then `--apply` (Freeze B, commit, decision entry) -> `controls` -> `pretest` (writes the receipt automatically) -> optional launcher dry run
+-> `forecaster` -> `walkforward` -> `learning_curve` -> evaluation. Wall times: PROTOCOL section 12 (800-epoch table; real epochs known after tuning).
+Deviations to flag: dry run on the pre-test fold 1990 instead of test year 2000 (R3, D-104); pre-test is its own run (`pretest`) that must pass first.
+Leftover directories `.wt/t5..t10` (empty git worktrees already removed from git; Windows refused to delete the folders, a process holds them): delete by hand.
+Codex pitfalls: scripts must write UTF-8 explicitly; Terra medium runs out of steam on long lists, give 3-4 items per task or use high.
 
 **Phase C state (2026-11-27), waiting for the human at STOP 2.** New Study 5 designed, NOT frozen, nothing run:
 `docs/study5/PROTOCOL.md` (draft 1 after one independent Claude review: 6 major findings fixed) and
