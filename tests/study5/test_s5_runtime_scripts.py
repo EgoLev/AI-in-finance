@@ -56,3 +56,76 @@ def test_powershell_syntax():
         f"ParseFile('{path}',[ref]$null,[ref]$e); if ($e.Count) {{ exit 1 }}"
     )
     subprocess.run([shell, "-NoProfile", "-Command", code], check=True)
+
+
+def test_status_and_stop_do_not_fail_on_unfinished_upstream_gates(tmp_path, monkeypatch):
+    import json
+
+    from typer.testing import CliRunner
+
+    from aatc.study5 import cli
+
+    monkeypatch.setattr(cli, "RUN_ROOT", tmp_path)
+    runner = CliRunner()
+    res = runner.invoke(cli.app, ["status", "walkforward"])
+    assert res.exit_code == 0, res.output
+    payload = json.loads(res.output)
+    assert payload["total"] > 0 and payload["done"] == 0
+    stop_res = runner.invoke(cli.app, ["stop", "walkforward"])
+    assert stop_res.exit_code == 0, stop_res.output
+    assert (tmp_path / "walkforward" / "STOP").exists()
+
+
+def test_supervisor_lock_protects_owner_json(tmp_path):
+    import json
+
+    from aatc.walkforward import t10_lock
+
+    folder = tmp_path / "controls"
+    folder.mkdir()
+    owner_path = folder / "owner.json"
+    sentinel = json.dumps({"pid": 999999, "host": "active"})
+    owner_path.write_text(sentinel, encoding="utf-8")
+    with t10_lock(folder / "supervisor.lock"):
+        result = subprocess.run(
+            [
+                sys.executable,
+                "scripts/study5_runtime.py",
+                "--run",
+                "controls",
+                "--scratch",
+                str(tmp_path),
+            ],
+            capture_output=True,
+            text=True,
+        )
+        assert result.returncode != 0
+    # Active owner.json must remain intact and not be overwritten or unlinked.
+    assert owner_path.read_text(encoding="utf-8") == sentinel
+
+
+def test_main_module_pins_blas_threads():
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(Path("src").resolve())
+    env["OMP_NUM_THREADS"] = "8"
+    env["OPENBLAS_NUM_THREADS"] = "8"
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            (
+                "import os, runpy, sys\n"
+                "sys.argv = ['aatc.study5', 'status', 'walkforward']\n"
+                "try:\n"
+                "    runpy.run_module('aatc.study5', run_name='__main__')\n"
+                "except SystemExit:\n"
+                "    pass\n"
+                "print(os.environ['OMP_NUM_THREADS'], os.environ['OPENBLAS_NUM_THREADS'])\n"
+            ),
+        ],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert result.stdout.strip().splitlines()[-1] == "1 1"

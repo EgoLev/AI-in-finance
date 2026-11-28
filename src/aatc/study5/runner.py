@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import importlib.metadata
 import json
+import os
 import platform
+import time
 import uuid
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
@@ -13,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import psutil
 from joblib import Parallel, delayed
 from numpy.typing import NDArray
 
@@ -23,6 +27,16 @@ from aatc.walkforward import repository_state, t10_lock
 
 Arrays = dict[str, NDArray[Any]]
 UnitFunction = Callable[[Unit], tuple[Arrays, dict[str, Any]]]
+
+BLAS_THREAD_VARS: tuple[str, ...] = (
+    "OMP_NUM_THREADS",
+    "OPENBLAS_NUM_THREADS",
+    "MKL_NUM_THREADS",
+    "NUMEXPR_NUM_THREADS",
+    "VECLIB_MAXIMUM_THREADS",
+)
+_PACKAGE_NAMES: tuple[str, ...] = ("numpy", "pandas", "torch", "pydantic", "joblib", "psutil")
+_MIB = 1024 * 1024
 
 
 @dataclass(frozen=True)
@@ -38,6 +52,7 @@ class RunSpec:
     input_hashes: dict[str, str] = field(default_factory=dict)
     on_complete: Callable[[Path], None] | None = None
     lock_hash: str = ""
+    allow_dirty: bool = True
 
 
 @dataclass(frozen=True)
@@ -50,6 +65,25 @@ class Report:
 
 def _now() -> str:
     return datetime.now(UTC).isoformat()
+
+
+def _pin_blas_threads() -> None:
+    for var in BLAS_THREAD_VARS:
+        os.environ[var] = "1"
+
+
+def _package_versions() -> dict[str, str | None]:
+    versions: dict[str, str | None] = {"python": platform.python_version()}
+    for name in _PACKAGE_NAMES:
+        try:
+            versions[name] = importlib.metadata.version(name)
+        except importlib.metadata.PackageNotFoundError:
+            versions[name] = None
+    return versions
+
+
+def _process_rss_mib() -> float:
+    return round(psutil.Process().memory_info().rss / _MIB, 2)
 
 
 def request_stop(run_dir: Path) -> None:
@@ -68,6 +102,7 @@ def run_lock(run_dir: Path) -> Iterator[None]:
 
 
 def _calculate(function: UnitFunction, unit: Unit) -> tuple[Unit, Arrays, dict[str, Any]]:
+    _pin_blas_threads()
     try:
         import torch
     except ImportError:
@@ -86,7 +121,14 @@ def execute(
     stop_check: Callable[[], bool] | None = None,
 ) -> Report:
     """Run pending units in bounded batches; record session start and end in UTC."""
+    _pin_blas_threads()
+    started = time.monotonic()
     sha = provenance.current_git_sha()
+    _, dirty = repository_state()
+    if not spec.allow_dirty and dirty:
+        raise ValueError(
+            "refusing to run with a dirty git working tree; commit changes or pass --scratch"
+        )
     if workers is not None and workers < 1:
         raise ValueError("workers must be positive")
     if len(set(spec.units)) != len(spec.units):
@@ -103,25 +145,28 @@ def execute(
         "protocol_hash": spec.protocol_hash,
         "input_hashes": spec.input_hashes,
     }
+    existing: dict[str, Any] | None = None
     if manifest_path.exists():
         try:
             existing = json.loads(manifest_path.read_text(encoding="utf-8"))
-            if any(existing.get(key) != value for key, value in binding.items()):
+            if not isinstance(existing, dict) or any(
+                existing.get(key) != value for key, value in binding.items()
+            ):
                 raise ValueError("run manifest mismatch: config, protocol or input hashes differ")
         except (OSError, json.JSONDecodeError, AttributeError) as exc:
             raise ValueError("invalid run manifest") from exc
     elif store.completed():
         raise ValueError("run manifest missing for existing units")
     provenance.check_finished_units(store, run_dir, sha, spec.lock_hash)
+    if (
+        existing is not None
+        and existing.get("lock_sha256") is not None
+        and existing.get("lock_sha256") != spec.lock_hash
+    ):
+        raise ValueError("run manifest mismatch: lock_sha256 differs")
     pending = [unit for unit in spec.units if not store.done(unit)]
-    _, dirty = repository_state()
-    if not (run_dir / "manifest.json").exists():
-        try:
-            import torch
-        except ImportError:
-            torch_version = None
-        else:
-            torch_version = str(torch.__version__)
+    if not manifest_path.exists():
+        packages = _package_versions()
         store.store.json(
             "manifest.json",
             {
@@ -129,10 +174,13 @@ def execute(
                 "dirty": dirty,
                 "python": platform.python_version(),
                 "numpy": np.__version__,
-                "torch": torch_version,
+                "torch": packages["torch"],
+                "packages": packages,
                 "config_hash": spec.config_hash,
                 "protocol_hash": spec.protocol_hash,
+                "lock_sha256": spec.lock_hash,
                 "input_hashes": spec.input_hashes,
+                "peak_bytes": spec.peak_bytes,
                 "workers": n_workers,
                 "dtype": "float64",
                 "device": "cpu",
@@ -144,6 +192,11 @@ def execute(
         {
             "time": _now(),
             "workers": n_workers,
+            "peak_bytes": spec.peak_bytes,
+            "rss_mib": _process_rss_mib(),
+            "git_sha": sha,
+            "dirty": dirty,
+            "lock_sha256": spec.lock_hash,
             "units_done": 0,
             "pending": len(pending),
             "reason": "started",
@@ -199,14 +252,40 @@ def execute(
         error = f"{type(exc).__name__}: {exc}"
         raise
     finally:
+        wall_seconds = round(max(0.0, time.monotonic() - started), 6)
         store.store.json(
             f"{session}/end.json",
             {
                 "time": _now(),
                 "workers": n_workers,
                 "units_done": completed,
+                "wall_seconds": wall_seconds,
+                "rss_mib": _process_rss_mib(),
                 "reason": reason,
                 "error": error,
+            },
+        )
+    if reason == "completed" and not pending and not (run_dir / "completion.json").exists():
+        records = [
+            json.loads(path.read_text(encoding="utf-8"))
+            for path in sorted((run_dir / "sessions").glob("*/end.json"))
+        ]
+        store.store.json(
+            "completion.json",
+            {
+                "time": _now(),
+                "git_sha": sha,
+                "dirty": dirty,
+                "lock_sha256": spec.lock_hash,
+                "total_units": len(spec.units),
+                "sessions": len(records),
+                "total_wall_seconds": round(
+                    sum(float(record.get("wall_seconds", 0.0)) for record in records), 6
+                ),
+                "max_rss_mib": max(
+                    (float(record.get("rss_mib", 0.0)) for record in records), default=0.0
+                ),
+                "workers_by_session": [int(record.get("workers", 0)) for record in records],
             },
         )
     return Report(completed, len(pending), reason, session_id)

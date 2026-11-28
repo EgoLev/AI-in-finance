@@ -98,6 +98,9 @@ def test_parallel_matches_serial(tmp_path):
 
 
 def test_cli(tmp_path, monkeypatch):
+    from aatc.study5 import runner as runner_mod
+
+    monkeypatch.setattr(runner_mod, "repository_state", lambda: ("a" * 40, False))
     monkeypatch.setattr(cli, "RUN_ROOT", tmp_path)
     monkeypatch.setitem(cli.RUNS, "dummy", spec)
     runner = CliRunner()
@@ -127,9 +130,13 @@ def test_completion_hook_failure_records_failure(tmp_path):
 
     end = next((tmp_path / "sessions").glob("*/end.json"))
     assert json.loads(end.read_text(encoding="utf-8"))["reason"] == "failed"
+    assert not (tmp_path / "completion.json").exists()
 
 
 def test_cli_lock_and_resume(tmp_path, monkeypatch):
+    from aatc.study5 import runner as runner_mod
+
+    monkeypatch.setattr(runner_mod, "repository_state", lambda: ("a" * 40, False))
     monkeypatch.setattr(cli, "RUN_ROOT", tmp_path)
     monkeypatch.setitem(cli.RUNS, "dummy", spec)
     folder = tmp_path / "dummy"
@@ -139,3 +146,68 @@ def test_cli_lock_and_resume(tmp_path, monkeypatch):
         assert (folder / "STOP").exists()
     assert CliRunner().invoke(cli.app, ["run", "dummy", "--workers", "1"]).exit_code == 0
     assert len(UnitStore(folder).completed()) == 3
+
+
+def test_manifest_session_completion_and_lock_hash_binding(tmp_path):
+    import json
+
+    run = replace(spec(), lock_hash="abc123")
+    calls = iter([False, True])
+    first = execute(run, tmp_path, 1, lambda: next(calls))
+    assert first.reason == "stopped" and first.done == 1
+    assert not (tmp_path / "completion.json").exists()
+    manifest = json.loads((tmp_path / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["lock_sha256"] == "abc123"
+    assert manifest["peak_bytes"] == 1024
+    assert {"python", "numpy", "pandas", "torch", "pydantic", "joblib", "psutil"} <= set(
+        manifest["packages"]
+    )
+    second = execute(run, tmp_path, 1)
+    assert second.reason == "completed" and second.done == 2
+    end = json.loads((tmp_path / "sessions" / second.session_id / "end.json").read_text("utf-8"))
+    assert end["wall_seconds"] >= 0.0 and end["rss_mib"] > 0.0 and end["workers"] == 1
+    completion = json.loads((tmp_path / "completion.json").read_text(encoding="utf-8"))
+    assert completion["sessions"] == 2 and completion["total_units"] == 3
+    assert completion["total_wall_seconds"] >= 0.0 and completion["max_rss_mib"] > 0.0
+    assert completion["lock_sha256"] == "abc123"
+    assert completion["workers_by_session"] == [1, 1]
+    # Zero-unit manifest mismatch on lock_sha256 is refused on resume.
+    empty_dir = tmp_path / "empty_lock"
+    execute(replace(run, units=[]), empty_dir, 1)
+    with pytest.raises(ValueError, match="lock_sha256"):
+        execute(replace(run, units=[], lock_hash="different"), empty_dir, 1)
+
+
+def test_dirty_tree_guard_blocks_non_scratch_and_allows_scratch(tmp_path, monkeypatch):
+    from aatc.study5 import runner as runner_mod
+
+    monkeypatch.setattr(runner_mod, "repository_state", lambda: ("a" * 40, True))
+    monkeypatch.setattr(cli, "RUN_ROOT", tmp_path / "official")
+    monkeypatch.setitem(cli.RUNS, "dummy", spec)
+    with pytest.raises(ValueError, match="dirty git working tree"):
+        execute(replace(spec(), allow_dirty=False), tmp_path / "direct", 1)
+    runner = CliRunner()
+    blocked = runner.invoke(cli.app, ["run", "dummy", "--workers", "1"])
+    assert blocked.exit_code != 0
+    allowed = runner.invoke(
+        cli.app, ["run", "dummy", "--workers", "1", "--scratch", str(tmp_path / "scratch")]
+    )
+    assert allowed.exit_code == 0, allowed.output
+
+
+def test_blas_threads_pinned_in_workers(tmp_path, monkeypatch):
+    import os
+
+    from aatc.study5.runner import BLAS_THREAD_VARS
+
+    for var in BLAS_THREAD_VARS:
+        monkeypatch.setenv(var, "8")
+
+    def inspect_env(unit):
+        return {"ok": np.array([1.0])}, {var: os.environ.get(var) for var in BLAS_THREAD_VARS}
+
+    run = RunSpec("env", [Unit("task", 2000, "all", 0)], inspect_env, 1024, 1)
+    execute(run, tmp_path, 1)
+    _, meta = UnitStore(tmp_path).read(run.units[0])
+    for var in BLAS_THREAD_VARS:
+        assert meta[var] == "1"

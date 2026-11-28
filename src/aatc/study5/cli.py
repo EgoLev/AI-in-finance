@@ -25,13 +25,17 @@ def register_run(name: str, factory: Callable[[], RunSpec]) -> None:
     RUNS[name] = factory
 
 
-def _spec(name: str) -> RunSpec:
+def _ensure_registered(name: str) -> None:
     if name not in RUNS:
         import aatc.study5.runs  # noqa: F401
 
     if name not in RUNS:
         typer.echo(f"{name}: not implemented in this build", err=True)
         raise typer.Exit(2)
+
+
+def _spec(name: str) -> RunSpec:
+    _ensure_registered(name)
     return RUNS[name]()
 
 
@@ -46,6 +50,7 @@ def run(
         typer.echo("--first-fold-only is only valid for pretest", err=True)
         raise typer.Exit(2)
     spec = _spec(name)
+    spec = replace(spec, allow_dirty=scratch is not None)
     if first_fold_only and spec.units:
         fold = min(unit.fold for unit in spec.units)
         spec = replace(spec, units=[unit for unit in spec.units if unit.fold == fold])
@@ -70,11 +75,14 @@ def pretest_receipt() -> None:
 
 @app.command(name="status")
 def status_command(name: str) -> None:
-    spec = _spec(name)
-    typer.echo(json.dumps(status(RUN_ROOT / name, spec.units)))
+    _ensure_registered(name)
+    from aatc.study5.runs import ALL_RUNS, status_units
+
+    units = status_units(name) if name in ALL_RUNS else RUNS[name]().units
+    typer.echo(json.dumps(status(RUN_ROOT / name, units)))
 
 
 @app.command(name="stop")
 def stop_command(name: str) -> None:
-    _spec(name)
+    _ensure_registered(name)
     request_stop(RUN_ROOT / name)

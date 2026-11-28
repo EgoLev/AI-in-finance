@@ -272,6 +272,38 @@ def learning_curve_units(config: StudyConfig, excluded: Collection[str] = ()) ->
     ]
 
 
+def status_units(
+    run_name: str, root: str | Path = ".", run_root: str | Path | None = None
+) -> list[Unit]:
+    """Return expected units for status display without blocking on upstream gates."""
+    if run_name not in ALL_RUNS:
+        raise RuntimeError(f"unknown run: {run_name}")
+    base = Path(root)
+    config = load_config(base / CONFIG_PATH)
+    if run_name == "tuning":
+        return tuning_units(config)
+    if run_name == "tuning_ext":
+        return ext_units(config)
+    if run_name == "controls":
+        controls = importlib.import_module("aatc.study5.controls")
+        return list(controls.controls_units(config))
+    runs_dir = Path(run_root) if run_root is not None else base / RUN_ROOT
+    excluded: frozenset[str] = frozenset()
+    if (runs_dir / "controls" / VERDICT).exists():
+        try:
+            flags = _verdict(runs_dir)
+        except RuntimeError:
+            flags = {}
+        excluded = frozenset(task for task, passed in flags.items() if not passed)
+    plans = {
+        "pretest": pretest_units,
+        "forecaster": forecaster_units,
+        "walkforward": walkforward_units,
+        "learning_curve": learning_curve_units,
+    }
+    return plans[run_name](config, excluded)
+
+
 # ---------------------------------------------------------------------------------------------
 # Factories
 # ---------------------------------------------------------------------------------------------
