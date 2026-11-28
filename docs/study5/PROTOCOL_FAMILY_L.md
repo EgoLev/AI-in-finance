@@ -69,8 +69,11 @@ Selected recipes are written into `configs/study5_family_l.yaml` (`tuned:`) and 
 ## 5. Synthetic controls (`controls_l`)
 
 `controls_l` runs 120 units (20 replicates x 3 tasks x `{noise, planted_alloc}`) using the exact same
-synthetic generator (`controls.generator.planted_ic = 0.10`, D-118), embargo, 5 bp simulator, paired
-bootstrap, and pass/fail criteria as core `controls`:
+synthetic generator (`controls.generator.planted_ic = 0.10`, owner-approved post-failure amendment
+D-118; see the scientific correction in `docs/study5/D-118-correction.md` and D-120 noting that the
+original `0.05` control was achievable by diversified policies such as `softmax_4_rank21d` at 98%
+pass rate and no further recalibration is permitted), embargo, 5 bp simulator, paired bootstrap, and
+pass/fail criteria as core `controls`:
 
 - **Positive control (`planted_alloc`):** beats `1/N` (`p < 0.05`) in at least 80% (16/20) of replicates.
 - **Noise control (`noise`):** mean `delta_ceq` over replicates `<= +2 SE`.
