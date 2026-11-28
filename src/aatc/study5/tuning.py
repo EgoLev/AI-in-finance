@@ -18,7 +18,7 @@ from aatc.study5.tasks import TUNED_TASKS, tuning_size
 from aatc.study5.trainer import select_recipe
 from aatc.study5.units import Unit, UnitStore
 
-__all__ = ["grid", "render_yaml", "summarise", "tuning_units"]
+__all__ = ["ext_units", "grid", "render_yaml", "summarise", "tuning_units"]
 
 
 def grid(config: StudyConfig) -> list[tuple[float, float]]:
@@ -38,23 +38,55 @@ def tuning_units(config: StudyConfig, tasks: Sequence[str] = TUNED_TASKS) -> lis
     ]
 
 
-def summarise(run_dir: str | Path, config: StudyConfig) -> dict[str, Any]:
+def ext_units(config: StudyConfig) -> list[Unit]:
+    """Plan the extended trajectories using the original tuning unit IDs."""
+    return tuning_units(config, config.training.extension_tasks)
+
+
+def summarise(
+    run_dir: str | Path, config: StudyConfig, *, ext_dir: Path | None = None
+) -> dict[str, Any]:
     """Average validation values over seeds and select one recipe per task.
 
     Smaller is better for allocators (minus CEQ) and for F1 (QLIKE). Returns
     `{"tuned": {task: {lr, weight_decay, epochs}}, "boundary": {task: bool}}`, where
-    `boundary` flags a best checkpoint at the largest epoch of `training.epochs_grid`.
+    `boundary` flags a best checkpoint at the largest epoch for that task.
     """
     store = UnitStore(Path(run_dir))
-    epochs = np.asarray(sorted(config.training.epochs_grid), dtype=np.int64)
+    ext_store = UnitStore(ext_dir if ext_dir is not None else Path(run_dir).parent / "tuning_ext")
+    grid_epochs = np.asarray(sorted(config.training.epochs_grid), dtype=np.int64)
     tuned: dict[str, dict[str, float | int]] = {}
     boundary: dict[str, bool] = {}
     for task in TUNED_TASKS:
+        extended = task in config.training.extension_tasks
+        epochs = np.asarray(
+            sorted((*config.training.epochs_grid, config.training.epochs_extension))
+            if extended
+            else grid_epochs,
+            dtype=np.int64,
+        )
         sums: dict[tuple[float, float, int], list[float]] = defaultdict(list)
         for unit in tuning_units(config, (task,)):
             if not store.done(unit):
                 raise ValueError(f"missing tuning unit: {unit.unit_id}")
-            arrays, meta = store.read(unit)
+            original, original_meta = store.read(unit)
+            if not np.array_equal(original["epochs"], grid_epochs):
+                raise ValueError(f"unexpected checkpoints in {unit.unit_id}")
+            if extended:
+                if not ext_store.done(unit):
+                    raise ValueError(f"missing extended tuning unit: {unit.unit_id}")
+                arrays, meta = ext_store.read(unit)
+                if not np.array_equal(arrays["epochs"], epochs):
+                    raise ValueError(f"unexpected checkpoints in {unit.unit_id}")
+                for key in ("validation", "train_value"):
+                    if (
+                        arrays[key].shape != epochs.shape
+                        or original[key].shape != grid_epochs.shape
+                        or not np.allclose(arrays[key][:-1], original[key], rtol=1e-9, atol=0)
+                    ):
+                        raise ValueError(f"checkpoint mismatch in {unit.unit_id}: {key}")
+            else:
+                arrays, meta = original, original_meta
             if not np.array_equal(arrays["epochs"], epochs):
                 raise ValueError(f"unexpected checkpoints in {unit.unit_id}")
             for epoch, value in zip(epochs.tolist(), arrays["validation"].tolist(), strict=True):

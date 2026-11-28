@@ -62,6 +62,7 @@ def small_config() -> StudyConfig:
     data["family_m"].update(m5a_hidden=[3, 3], m5b_hidden=[5, 5])
     data["training"].update(
         epochs_grid=[2, 4],
+        epochs_extension=6,
         lr_grid=[0.01, 0.03],
         weight_decay_grid=[0.0, 0.001],
         tuning_seeds=[0, 1],
@@ -146,6 +147,18 @@ def test_tuning_unit_shapes_finite_and_deterministic(ctx: Context, task: str) ->
     assert meta == meta_again
     for key in arrays:
         np.testing.assert_array_equal(arrays[key], again[key])
+
+
+def test_extended_tuning_reproduces_grid_and_refuses_other_tasks(ctx: Context) -> None:
+    unit = Unit("M1", VALIDATION_YEAR, TUNING_SIZE, 1)
+    original, _ = tuning_unit(unit, ctx)
+    extended, meta = tuning_unit(unit, ctx, extended=True)
+    np.testing.assert_array_equal(extended["epochs"], [2, 4, 6])
+    for key in ("validation", "train_value"):
+        np.testing.assert_allclose(extended[key][:-1], original[key], rtol=1e-9, atol=0)
+    assert meta["kind"] == "tuning_ext"
+    with pytest.raises(ValueError):
+        tuning_unit(Unit("A1", VALIDATION_YEAR, TUNING_SIZE, 1), ctx, extended=True)
 
 
 def test_tuning_unit_uses_inner_training_rows_and_settled_validation(ctx: Context) -> None:

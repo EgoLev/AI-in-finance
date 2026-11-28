@@ -4,7 +4,7 @@
     python scripts/study5_freeze_b.py --apply  write them into `training.tuned` of the config
                                                and renew configs/study5.lock as Freeze B
 
-Only the `tuning` run (data up to 1989) is read. Nothing else in the config changes; the lock script
+Only the `tuning` and `tuning_ext` runs (data up to 1989) are read. The lock script
 refuses the renewal if anything outside `training.tuned` or the protocol differs from Freeze A.
 """
 
@@ -44,6 +44,9 @@ def main() -> int:
     config = load_config(CONFIG)
     result = summarise(RUN_DIR, config)
     block = render_yaml(result["tuned"])
+    sys.stdout.write(
+        f"extension tasks (selected from tuning_ext): {list(config.training.extension_tasks)}\n"
+    )
     sys.stdout.write(block)
     flagged = [task for task, hit in result["boundary"].items() if hit]
     sys.stdout.write(f"boundary (best checkpoint at the largest epoch): {flagged or 'none'}\n")

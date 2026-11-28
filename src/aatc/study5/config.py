@@ -9,7 +9,14 @@ from pathlib import Path
 from typing import Literal
 
 import yaml
-from pydantic import Field, NonNegativeFloat, NonNegativeInt, PositiveFloat, PositiveInt
+from pydantic import (
+    Field,
+    NonNegativeFloat,
+    NonNegativeInt,
+    PositiveFloat,
+    PositiveInt,
+    model_validator,
+)
 
 from aatc.config import FrozenModel
 
@@ -138,11 +145,23 @@ class Training(FrozenModel):
     threads_per_worker: PositiveInt
     deterministic: bool
     epochs_grid: tuple[PositiveInt, ...]
+    epochs_extension: PositiveInt
+    extension_tasks: tuple[str, ...]
     lr_grid: tuple[PositiveFloat, ...]
     weight_decay_grid: tuple[NonNegativeFloat, ...]
     tuning_seeds: tuple[int, ...]
     ensemble_seeds: tuple[int, ...]
     tuned: Tuned
+
+    @model_validator(mode="after")
+    def validate_extension(self) -> Training:
+        if not self.epochs_grid or self.epochs_extension <= max(self.epochs_grid):
+            raise ValueError("epochs_extension must exceed every epoch in epochs_grid")
+        if len(set(self.extension_tasks)) != len(self.extension_tasks):
+            raise ValueError("extension_tasks contains duplicates")
+        if set(self.extension_tasks) - set(Tuned.model_fields):
+            raise ValueError("extension_tasks contains an unknown tuned task")
+        return self
 
 
 class Forecaster(FrozenModel):

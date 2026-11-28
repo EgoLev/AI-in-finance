@@ -31,7 +31,7 @@ from aatc.study5.tasks import (
     TUNED_TASKS,
     dispatch,
 )
-from aatc.study5.tuning import tuning_units
+from aatc.study5.tuning import ext_units, tuning_units
 from aatc.study5.units import Unit, UnitStore
 
 __all__ = [
@@ -41,6 +41,7 @@ __all__ = [
     "prerequisites",
     "pretest_run",
     "tuning_run",
+    "tuning_ext_run",
     "walkforward_run",
 ]
 
@@ -48,7 +49,7 @@ LOCK_TOOL = "scripts/study5_lock.py"
 VERDICT = "verdict.json"
 MIB = 1024 * 1024
 LATER_RUNS = ("forecaster", "walkforward", "learning_curve")
-ALL_RUNS = ("tuning", "controls", "pretest", *LATER_RUNS)
+ALL_RUNS = ("tuning", "tuning_ext", "controls", "pretest", *LATER_RUNS)
 
 
 @dataclass(frozen=True)
@@ -196,7 +197,7 @@ def prerequisites(
         lock = tool.check_lock(base / PROTOCOL_PATH, base / CONFIG_PATH, base / LOCK_PATH)
     except (ValueError, OSError, KeyError) as error:
         raise RuntimeError(f"{run_name}: the freeze check failed: {error}") from error
-    if run_name in ("tuning", "controls"):
+    if run_name in ("tuning", "tuning_ext", "controls"):
         return Checked(config, lock, frozenset())
     if lock["freeze"] != "B" or not tool.tuned_complete(base / CONFIG_PATH):
         raise RuntimeError(f"{run_name}: Freeze B is required (all eight training.tuned slots)")
@@ -306,6 +307,12 @@ def tuning_run(root: str | Path = ".") -> RunSpec:
     return _spec("tuning", "tuning", tuning_units(checked.config), checked, root)
 
 
+def tuning_ext_run(root: str | Path = ".") -> RunSpec:
+    """Extended tuning trajectories on data up to 1989 (Freeze A suffices)."""
+    checked = prerequisites("tuning_ext", root)
+    return _spec("tuning_ext", "tuning_ext", ext_units(checked.config), checked, root)
+
+
 def pretest_run(root: str | Path = ".") -> RunSpec:
     checked = prerequisites("pretest", root)
     units = pretest_units(checked.config, checked.excluded)
@@ -334,6 +341,7 @@ def register_all() -> None:
     """Register the runs; `controls` registers itself on import of its module."""
     importlib.import_module("aatc.study5.controls")  # registers the `controls` run
     register_run("tuning", tuning_run)
+    register_run("tuning_ext", tuning_ext_run)
     register_run("pretest", pretest_run)
     register_run("forecaster", forecaster_run)
     register_run("walkforward", walkforward_run)

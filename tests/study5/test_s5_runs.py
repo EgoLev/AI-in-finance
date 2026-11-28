@@ -38,6 +38,7 @@ def test_plan_sizes_follow_protocol_section_12() -> None:
     years_pre, years_test = 10, 26
     plans = {
         "tuning": (tuning.tuning_units(config), 8 * 9 * 3),
+        "tuning_ext": (tuning.ext_units(config), 2 * 9 * 3),
         "pretest": (runs.pretest_units(config), years_pre * (7 * 5 + 1 + 5)),
         "forecaster": (runs.forecaster_units(config), years_test * 5),
         "walkforward": (runs.walkforward_units(config), years_test * (7 * 5 + 1)),
@@ -88,7 +89,7 @@ class _Report:
 
 
 def test_runs_are_registered_and_controls_only_if_its_module_exists() -> None:
-    expected = {"tuning", "pretest", "forecaster", "walkforward", "learning_curve"}
+    expected = {"tuning", "tuning_ext", "pretest", "forecaster", "walkforward", "learning_curve"}
     assert expected <= set(cli.RUNS)
     assert ("controls" in cli.RUNS) == (
         importlib.util.find_spec("aatc.study5.controls") is not None
@@ -318,6 +319,10 @@ def test_factories_build_specs_from_the_lock_and_config(
     spec = runs.tuning_run(root)
     lock = json.loads((root / "configs/study5.lock").read_bytes())
     assert spec.name == "tuning" and len(spec.units) == 216
+    extended = runs.tuning_ext_run(root)
+    assert extended.name == "tuning_ext" and len(extended.units) == 54
+    assert runs.prerequisites("tuning_ext", root).lock == runs.prerequisites("tuning", root).lock
+    assert extended.function.keywords["kind"] == "tuning_ext"
     config = load_config(root / "configs/study5.yaml")
     assert spec.peak_bytes == config.runtime.worker_peak_mib * 1024 * 1024
     assert spec.max_workers == config.runtime.max_workers
@@ -422,6 +427,9 @@ def write_tuning_units(run_dir: Path, config, best: dict[str, list[tuple[float, 
 
 def test_summarise_selects_with_tie_order_boundary_and_all_tasks(tmp_path: Path) -> None:
     config = load_config()
+    config = config.model_copy(
+        update={"training": config.training.model_copy(update={"extension_tasks": ()})}
+    )
     best = {
         "A1": [(0.003, 0.0001, 800)],  # boundary
         "F1": [(0.001, 0.0, 50)],
@@ -465,6 +473,9 @@ def test_summarise_refuses_missing_units_and_wrong_checkpoints(tmp_path: Path) -
 def test_render_yaml_matches_the_config_layout_and_parses(tmp_path: Path) -> None:
     root = make_root(tmp_path)
     config = load_config(root / "configs/study5.yaml")
+    config = config.model_copy(
+        update={"training": config.training.model_copy(update={"extension_tasks": ()})}
+    )
     lr, wd, epoch = (
         config.training.lr_grid[0],
         config.training.weight_decay_grid[1],
