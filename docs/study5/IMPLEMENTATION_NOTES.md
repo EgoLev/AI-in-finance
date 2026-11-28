@@ -53,3 +53,25 @@ on pure noise, under the registered accounting. F1's registered noise comparison
 forecast QLIKE against HAR, so its near-zero result should not be presented as an
 allocator CEQ estimate without a separately defined portfolio. This negative-control
 cost is informative even though the one-sided noise rules pass; it changes no verdict.
+
+## Family L tuning boundaries and controls outcome (Freeze L-B)
+
+- **Grid boundaries (known limitation, no grid extension):** On data `<= 1989`,
+  Freeze L-B selected `L1` `alpha_per_obs = 10.0` (the strongest regularisation on
+  the 5-point Ridge grid), `L2` `max_iter = 200`, `learning_rate = 0.03`,
+  `max_leaf_nodes = 15` (a boundary corner: largest `max_iter`, largest
+  `max_leaf_nodes`, smallest `learning_rate`), and `L3` `max_depth = 5`,
+  `max_features = 0.33` (interior). By design there is no grid extension beyond
+  the frozen Freeze L-A grid; the `L1` and `L2` boundary selections are documented
+  as a known limitation, matching the treatment of `M1` and `M2` at 1600 epochs.
+- **Degenerate `1/N` trees in `L2` tuning:** Several `L2`
+  (`HistGradientBoostingRegressor`) grid configurations produced validation returns
+  identical to `1/N` because the trees made zero splits under `min_samples_leaf = 100`
+  and `l2_regularization = 1.0`, yielding constant cross-sectional predictions and
+  therefore zero rank-tilt.
+- **Controls outcome (`controls_l`, 3/3 passed):** All three Family L models passed
+  both positive controls (`100%` pass rate) and noise controls (`0` rejections);
+  nothing is excluded. On pure noise, Family L loses `0.017` to `0.024` CEQ vs `1/N`
+  (`L1` `-0.0168`, `L2` `-0.0242`, `L3` `-0.0173` in `controls_l/verdict.json`)
+  because the fixed rank-tilt rule trades on noise-fitted return rankings. This
+  measured overfitting/turnover cost is reported descriptively and changes no verdict.
