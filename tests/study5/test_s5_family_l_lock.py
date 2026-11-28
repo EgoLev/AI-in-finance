@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -31,6 +32,35 @@ lock_tool = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(lock_tool)
 
 
+EMPTY_L_TUNED = (
+    "tuned:\n"
+    "  L1: { alpha_per_obs: null }\n"
+    "  L2: { max_iter: null, learning_rate: null, max_leaf_nodes: null }\n"
+    "  L3: { max_depth: null, max_features: null }\n"
+)
+
+
+def empty_la_yaml_bytes(source: Path = Path(FAMILY_L_CONFIG_PATH)) -> bytes:
+    """Build a Freeze L-A copy of `study5_family_l.yaml` independent of live repo state."""
+    text = source.read_bytes().decode("utf-8").replace("\r\n", "\n")
+    head, _ = text.split("\ntuned:\n", 1)
+    head = head.replace('version: "5.0-family-l-b"', 'version: "5.0-family-l-a"', 1)
+    return (head + "\n" + EMPTY_L_TUNED).encode("utf-8")
+
+
+def write_freeze_la_files(root: Path) -> dict[str, object]:
+    """Populate `root` with a temporary Freeze L-A config, protocol, lock script, and LA lock."""
+    for rel in ("scripts/study5_family_l_lock.py", FAMILY_L_PROTOCOL_PATH):
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(rel, root / rel)
+    cfg = root / FAMILY_L_CONFIG_PATH
+    cfg.parent.mkdir(parents=True, exist_ok=True)
+    cfg.write_bytes(empty_la_yaml_bytes())
+    lock = root / FAMILY_L_LOCK_PATH
+    lock.unlink(missing_ok=True)
+    return dict(lock_tool.write_lock("LA", root / FAMILY_L_PROTOCOL_PATH, cfg, lock))
+
+
 def _filled_config(base: dict[str, object]) -> dict[str, object]:
     out = yaml.safe_load(yaml.safe_dump(base))
     out["version"] = "5.0-family-l-b"
@@ -57,8 +87,10 @@ def test_real_family_l_config_and_lock_verify() -> None:
         "HA1_L3",
     )
     require_family_l_frozen(cfg)
-    assert not family_l_tuned_complete(cfg)
-    assert verify_family_l_freeze() == lock_tool.check_lock()
+    assert family_l_tuned_complete(cfg)
+    live_lock = verify_family_l_freeze()
+    assert live_lock == lock_tool.check_lock()
+    assert live_lock["freeze"] == "LB"
     data = cfg.model_dump()
     data["frozen"] = False
     with pytest.raises(ValueError, match="frozen"):
@@ -74,8 +106,10 @@ def test_freeze_la_to_lb_lifecycle_and_violation_refusals(tmp_path: Path) -> Non
     config = tmp_path / "study5_family_l.yaml"
     lock = tmp_path / "study5_family_l.lock"
     protocol.write_bytes(Path(FAMILY_L_PROTOCOL_PATH).read_bytes())
-    raw = yaml.safe_load(Path(FAMILY_L_CONFIG_PATH).read_bytes())
-    config.write_bytes(yaml.safe_dump(raw, sort_keys=False).encode("utf-8"))
+    la_bytes = empty_la_yaml_bytes()
+    raw = yaml.safe_load(la_bytes.decode("utf-8"))
+    config.write_bytes(la_bytes)
+    assert not family_l_tuned_complete(load_family_l_config(config))
 
     first = lock_tool.write_lock("LA", protocol, config, lock)
     assert first["freeze"] == "LA"

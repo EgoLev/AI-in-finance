@@ -6,6 +6,7 @@ import shutil
 
 import numpy as np
 import pytest
+from test_s5_family_l_lock import write_freeze_la_files
 from test_s5_runs import run_manifest
 
 from aatc.study5 import family_l, provenance, runs
@@ -27,18 +28,15 @@ def tuning_checkout(tmp_path, monkeypatch):
     root = tmp_path / "checkout"
     for name in (
         "scripts/study5_lock.py",
-        "scripts/study5_family_l_lock.py",
         "scripts/study5_freeze_l.py",
         "configs/study5.yaml",
         "configs/study5.lock",
         "docs/study5/PROTOCOL.md",
-        "configs/study5_family_l.yaml",
-        "configs/study5_family_l.lock",
-        "docs/study5/PROTOCOL_FAMILY_L.md",
         "environments/study5-family-l/uv.lock",
     ):
         (root / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(name, root / name)
+    write_freeze_la_files(root)
     monkeypatch.setattr(runs, "input_hashes", lambda *args: {})
     core = load_config(root / "configs/study5.yaml")
     l_cfg = load_family_l_config(root / "configs/study5_family_l.yaml")

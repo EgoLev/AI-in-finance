@@ -15,6 +15,7 @@ import pytest
 import yaml
 from test_s5_controls import FAIL_P, NOISE_P, PASS_P, SPREAD, tiny_config
 from test_s5_evaluate import build_runs, make_config, make_panel, put, tilt
+from test_s5_family_l_lock import write_freeze_la_files
 from test_s5_runs import freeze_b, make_root, run_manifest, write_verdict
 
 from aatc.study5 import cli, controls, evaluate, family_l, folds, provenance, runs, tables
@@ -317,15 +318,8 @@ def test_dual_lock_prerequisites_and_exclusions(tmp_path: Path) -> None:
     freeze_b(root)
     write_verdict(root)
 
-    # Copy Family L files at Freeze L-A
-    for rel in (
-        "scripts/study5_family_l_lock.py",
-        FAMILY_L_CONFIG_PATH,
-        FAMILY_L_PROTOCOL_PATH,
-        FAMILY_L_LOCK_PATH,
-    ):
-        (root / rel).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(rel, root / rel)
+    # Populate Family L files at Freeze L-A (independent of the live repo's Freeze L-B state)
+    write_freeze_la_files(root)
 
     # tuning_l allowed at Freeze L-A; controls_l and pretest require Freeze L-B
     assert runs.prerequisites("tuning_l", root).excluded == frozenset()
@@ -439,14 +433,7 @@ def _setup_dual_lock_checkout(tmp_path: Path) -> tuple[Path, dict[str, object], 
     root = make_root(tmp_path)
     freeze_b(root)
     write_verdict(root)
-    for rel in (
-        "scripts/study5_family_l_lock.py",
-        FAMILY_L_CONFIG_PATH,
-        FAMILY_L_PROTOCOL_PATH,
-        FAMILY_L_LOCK_PATH,
-    ):
-        (root / rel).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(rel, root / rel)
+    write_freeze_la_files(root)
     cfg_path = root / FAMILY_L_CONFIG_PATH
     raw = yaml.safe_load(cfg_path.read_bytes().decode("utf-8"))
     raw["version"] = "5.0-family-l-b"
