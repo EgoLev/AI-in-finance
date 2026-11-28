@@ -335,7 +335,7 @@ def test_factories_build_specs_from_the_lock_and_config(
     lock = json.loads((root / "configs/study5.lock").read_bytes())
     assert spec.name == "tuning" and len(spec.units) == 216
     extended = runs.tuning_ext_run(root)
-    assert extended.name == "tuning_ext" and len(extended.units) == 54
+    assert extended.name == "tuning_ext" and len(extended.units) == 54 + 81
     assert runs.prerequisites("tuning_ext", root).lock == runs.prerequisites("tuning", root).lock
     assert extended.function.keywords["kind"] == "tuning_ext"
     config = load_config(root / "configs/study5.yaml")
