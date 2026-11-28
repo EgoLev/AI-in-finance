@@ -338,7 +338,9 @@ def _qlike(
 # ---------------------------------------------------------------------------------------------
 
 
-def tuning_unit(unit: Unit, ctx: Context | None = None) -> tuple[Arrays, dict[str, Any]]:
+def tuning_unit(
+    unit: Unit, ctx: Context | None = None, *, extended: bool = False
+) -> tuple[Arrays, dict[str, Any]]:
     """Train once to the largest epoch checkpoint on the inner training rows (data <= 1979).
 
     Validation rows are the settled decisions of 1980-1989 (PROTOCOL section 8). Arrays:
@@ -350,6 +352,7 @@ def tuning_unit(unit: Unit, ctx: Context | None = None) -> tuple[Arrays, dict[st
     training = config.training
     if (
         unit.task not in TUNED_TASKS
+        or (extended and unit.task not in training.extension_tasks)
         or unit.fold != config.split.tuning.validation_first_year
         or unit.seed not in training.tuning_seeds
         or lr not in training.lr_grid
@@ -357,7 +360,9 @@ def tuning_unit(unit: Unit, ctx: Context | None = None) -> tuple[Arrays, dict[st
     ):
         raise ValueError(f"not a tuning unit of the grid: {unit.unit_id}")
     fold = ctx.folds["tuning"][0]
-    epochs = sorted(training.epochs_grid)
+    epochs = sorted(
+        (*training.epochs_grid, training.epochs_extension) if extended else training.epochs_grid
+    )
     recipe = Recipe(lr, weight_decay, epochs[-1])
     validation: list[float] = []
     train_value: list[float] = []
@@ -383,7 +388,7 @@ def tuning_unit(unit: Unit, ctx: Context | None = None) -> tuple[Arrays, dict[st
         "train_value": np.asarray(train_value, dtype=np.float64),
     }
     meta = {
-        "kind": "tuning",
+        "kind": "tuning_ext" if extended else "tuning",
         "task": unit.task,
         "seed": unit.seed,
         "lr": lr,
@@ -557,10 +562,12 @@ def learning_curve_unit(unit: Unit, ctx: Context | None = None) -> tuple[Arrays,
 
 def dispatch(unit: Unit, kind: str, root: str = ".") -> tuple[Arrays, dict[str, Any]]:
     """Picklable entry point used by the run specifications (one panel per worker process)."""
-    phase = "test" if kind == "learning_curve" else kind
+    phase = "test" if kind == "learning_curve" else "tuning" if kind == "tuning_ext" else kind
     ctx = context(root, phase)
     if kind == "tuning":
         return tuning_unit(unit, ctx)
+    if kind == "tuning_ext":
+        return tuning_unit(unit, ctx, extended=True)
     if kind == "learning_curve":
         return learning_curve_unit(unit, ctx)
     if kind in PHASES:

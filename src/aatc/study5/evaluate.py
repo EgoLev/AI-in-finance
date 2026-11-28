@@ -646,7 +646,10 @@ def tuning_gap(config: StudyConfig, tuning_dir: str | Path, task: str) -> dict[s
     recipe = getattr(config.training.tuned, task)
     if recipe.lr is None or recipe.weight_decay is None or recipe.epochs is None:
         return None
-    store = UnitStore(Path(tuning_dir))
+    directory = Path(tuning_dir)
+    if task in config.training.extension_tasks:
+        directory = directory.parent / "tuning_ext"
+    store = UnitStore(directory)
     fold = config.split.tuning.validation_first_year
     size = None
     for unit in sorted(store.completed(), key=lambda u: u.size):
