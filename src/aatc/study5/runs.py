@@ -14,7 +14,7 @@ from collections.abc import Collection, Iterable
 from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 from aatc.study5.cli import RUN_ROOT, register_run
 from aatc.study5.config import StudyConfig, load_config, require_frozen
@@ -268,16 +268,9 @@ def learning_curve_run(root: str | Path = ".") -> RunSpec:
     return _spec("learning_curve", "learning_curve", units, checked, root)
 
 
-def _controls_factory() -> RunSpec:
-    module = importlib.import_module("aatc.study5.controls")
-    return cast(RunSpec, module.controls_run())
-
-
 def register_all() -> None:
-    """Register the runs; `controls` only when its module exists."""
+    """Register the runs; `controls` registers itself on import of its module."""
     register_run("tuning", tuning_run)
-    if importlib.util.find_spec("aatc.study5.controls") is not None:
-        register_run("controls", _controls_factory)
     register_run("pretest", pretest_run)
     register_run("forecaster", forecaster_run)
     register_run("walkforward", walkforward_run)

@@ -18,6 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from t10_runtime import WindowsJob, kernel, owner_alive
 
+import aatc.study5.runs  # noqa: F401  (registers all runs, controls included)
 from aatc.study5.cli import RUN_ROOT, RUNS
 from aatc.study5.runner import request_stop, run_lock, status
 
