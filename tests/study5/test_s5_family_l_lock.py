@@ -98,11 +98,24 @@ def test_freeze_la_to_lb_lifecycle_and_violation_refusals(tmp_path: Path) -> Non
     config.write_bytes(crlf)
     assert verify_family_l_freeze(config, protocol, lock)["freeze"] == "LB"
 
-    # Mutating outside tuned is refused
+    # Re-running write_lock("LB") on unchanged files is idempotent (same bytes and record)
+    lock_bytes = lock.read_bytes()
+    assert lock_tool.write_lock("LB", protocol, config, lock) == second
+    assert lock.read_bytes() == lock_bytes
+
+    # Changing a tuned slot after Freeze LB is refused and leaves the lock unchanged
+    changed_tuned = yaml.safe_load(yaml.safe_dump(filled))
+    changed_tuned["tuned"]["L1"]["alpha_per_obs"] = 10.0
+    config.write_bytes(yaml.safe_dump(changed_tuned, sort_keys=False).encode("utf-8"))
+    with pytest.raises(ValueError, match="Freeze LB is already written"):
+        lock_tool.write_lock("LB", protocol, config, lock)
+    assert lock.read_bytes() == lock_bytes
+
+    # Mutating outside tuned is also refused
     tampered = yaml.safe_load(yaml.safe_dump(filled))
     tampered["allocation"]["tilt_strength"] = 2.0
     config.write_bytes(yaml.safe_dump(tampered, sort_keys=False).encode("utf-8"))
-    with pytest.raises(ValueError, match="outside tuned"):
+    with pytest.raises(ValueError, match="Freeze LB is already written"):
         lock_tool.write_lock("LB", protocol, config, lock)
     with pytest.raises(ValueError, match="mismatch"):
         verify_family_l_freeze(config, protocol, lock)

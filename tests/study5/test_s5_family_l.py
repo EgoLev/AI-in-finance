@@ -283,6 +283,23 @@ def test_mini_tuning_l_tie_breaks_and_freeze_l(tmp_path: Path) -> None:
         )["freeze"]
         == "LB"
     )
+    # Re-applying with identical results is idempotent
+    yaml_before = (checkout / FAMILY_L_CONFIG_PATH).read_bytes()
+    lock_before = (checkout / FAMILY_L_LOCK_PATH).read_bytes()
+    again = freeze_l_mod.apply_freeze_l(checkout, apply=True)
+    assert again["lock"] == applied["lock"]
+    assert (checkout / FAMILY_L_CONFIG_PATH).read_bytes() == yaml_before
+    assert (checkout / FAMILY_L_LOCK_PATH).read_bytes() == lock_before
+    # Re-applying with different tuning results is refused BEFORE modifying study5_family_l.yaml
+    alt_store = UnitStore(checkout / "results/study5/runs/tuning_l_alt")
+    for idx_u, unit in enumerate(family_l.tuning_l_units(full_l, full_core)):
+        alt_store.write(unit, {"validation": np.array([-0.2 - idx_u * 1e-4])}, {})
+    with pytest.raises(ValueError, match="Freeze LB is already written"):
+        freeze_l_mod.apply_freeze_l(
+            checkout, run_dir=checkout / "results/study5/runs/tuning_l_alt", apply=True
+        )
+    assert (checkout / FAMILY_L_CONFIG_PATH).read_bytes() == yaml_before
+    assert (checkout / FAMILY_L_LOCK_PATH).read_bytes() == lock_before
 
 
 # ---------------------------------------------------------------------------------------------

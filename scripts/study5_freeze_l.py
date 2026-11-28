@@ -50,22 +50,29 @@ def apply_freeze_l(
     yaml_block = render_family_l_tuned_yaml(summary["tuned"])
     if apply:
         cfg_path = base / FAMILY_L_CONFIG_PATH
-        text = cfg_path.read_bytes().decode("utf-8").replace("\r\n", "\n")
+        lock_path = base / FAMILY_L_LOCK_PATH
+        proto_path = base / FAMILY_L_PROTOCOL_PATH
+        raw_bytes = cfg_path.read_bytes()
+        text = raw_bytes.decode("utf-8").replace("\r\n", "\n")
         marker = "\ntuned:\n"
         if marker not in text:
             raise ValueError("cannot locate `tuned:` block in study5_family_l.yaml")
         head, _ = text.split(marker, 1)
         head = head.replace('version: "5.0-family-l-a"', 'version: "5.0-family-l-b"', 1)
         updated = head + "\n" + yaml_block
-        cfg_path.write_bytes(updated.encode("utf-8"))
         tool = _lock_tool(base)
-        lock = tool.write_lock(
-            "LB",
-            base / FAMILY_L_PROTOCOL_PATH,
-            cfg_path,
-            base / FAMILY_L_LOCK_PATH,
-        )
-        summary["lock"] = lock
+        existing = json.loads(lock_path.read_text("utf-8"))
+        if existing.get("freeze") == "LB":
+            if updated != text:
+                raise ValueError(
+                    "Freeze LB is already written; refusing to modify study5_family_l.yaml"
+                )
+            summary["lock"] = tool.check_lock(proto_path, cfg_path, lock_path)
+        else:
+            if existing.get("freeze") != "LA":
+                raise ValueError("Freeze LB transition requires an existing Freeze LA lock")
+            cfg_path.write_bytes(updated.encode("utf-8"))
+            summary["lock"] = tool.write_lock("LB", proto_path, cfg_path, lock_path)
     summary["yaml"] = yaml_block
     return summary
 

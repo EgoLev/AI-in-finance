@@ -111,6 +111,16 @@ def write_lock(
         }
     else:
         previous = json.loads(lock.read_text("utf-8"))
+        if previous.get("freeze") == "LB":
+            try:
+                verified = check_lock(protocol, config, lock)
+            except ValueError as error:
+                raise ValueError(
+                    "Freeze LB is already written; tuned slots and locked files cannot be modified"
+                ) from error
+            return verified
+        if previous.get("freeze") != "LA":
+            raise ValueError("Freeze LB requires an existing Freeze LA lock")
         la = previous["freeze_la"]
         if hashes["protocol_sha256"] != la["protocol_sha256"]:
             raise ValueError("the Family L protocol changed after Freeze LA")
