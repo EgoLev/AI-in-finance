@@ -201,3 +201,26 @@ tests in `tests/study5/test_s5_provenance.py`. Known consequences, not fixed: an
 branch while a run is in progress; use `--scratch` for the dry run, because `--first-fold-only` without it writes into the real run folder and a later commit would refuse that
 folder); a dirty tree is not compared on resume (the launcher requires a clean tree at start). The calibration of the wall times on the real tuning run is in
 `docs/study5/RUNTIME.md` (real parallel speed-up 3.2, not 5.6 to 6.6).
+
+**D-111 · 2026-11-28 · [human] Shrinkage penalty rho for A1 (second Freeze A amendment); concentration diagnostic. Fixed BEFORE the diagnostic numbers were produced.**
+Trigger: the D-110 table shows A1, M1, M2 and M5b ending at an L1 distance of 1.76-1.93 from 1/N (maximum about 1.96): near-concentrated portfolios. The original
+Q3 design had an explicit shrinkage penalty; zero initialisation fixes only the start. The human ordered `tuning_ext` NOT to be run as planned in D-110 and asked for
+(a) a diagnostic and (b) rho in the A1 tuning, with this entry written first.
+Rule (A1 only; family M, B2, F1 and the controls are unchanged): training loss of A1 = `mean_variance_loss + rho * mean_t sum_i m_ti (a_ti - 1/N_t)^2`, where `m` is the
+active mask, `N_t` the number of active industries of week `t` and `a` the weekly weights (same units as the loss: weekly returns, so the penalty is of order
+`rho * 0.95` for a one-industry portfolio). `training.rho_grid = [0.0, 0.001, 0.01, 0.1]`; `rho = 0` is the existing `tuning` run (bit-identical code path, no penalty term).
+The A1 tuning grid becomes rho x lr x weight decay x epochs {50..800} x seeds 0-2. The validation value used for selection is the same as before (minus CEQ of exact-cost net
+returns on the 1980-1989 validation weeks, the penalty is NOT part of it), so rho = 0 can win. Selection: smallest mean validation loss over seeds; ties: fewer epochs, then
+smaller rho, then smaller lr, then smaller weight decay. `training.tuned.A1` gets a fourth field `rho`; the other tuned slots do not. The new A1 units (rho > 0: 3 x 9 x 3 = 81)
+use the 800-epoch grid with NO extension: if the best checkpoint is 800 it is frozen and documented (D-109 applied to the first tuning only). B2 (static optimum) uses the
+A1 slot's lr, weight decay and epochs but never a penalty. The controls keep their fixed recipe without rho (conservative for the noise control, a limitation for the positive one).
+One run, `tuning_ext`, now holds both extra sets: M1 and M2 to 1600 epochs (54 units, D-110) and the A1 rho units (81); wall about 0.65 h with 9 workers (RUNTIME.md).
+Diagnostic (A1 at the selected rho = 0 recipe, tuning data <= 1989, seeds 0-2 retrained, nothing from 1990 on; script `scripts/study5_concentration_diagnosis.py`): which industries
+hold the weight; top-1 and top-3 weight share per week and per year, and whether the top industry is static or changes; weekly turnover; validation Sharpe, CEQ, maximum
+drawdown of A1 (seed ensemble and per seed) against 1/N, with the paired block-bootstrap SE (mean block 8, 5000 draws, seed 12345) of the CEQ difference; scale of the
+logits and effective number of industries. Bug checks: (1) real-data future-poisoning on the tuning panel: for several decision dates, everything after the decision day in the
+three input frames is replaced (random or NaN) and every decision input of rows up to that date must be bit-identical; (2) the standardised training inputs have mean 0 and
+standard deviation 1 to 1e-9 per column and are finite, and the validation inputs are finite; (3) weights are non-negative, sum to 1 and are zero on inactive industries;
+(4) CEQ, turnover and drawdown recomputed independently in NumPy from the weights and holding returns equal the simulator's values to 1e-9; (5) at epoch 0 the weights equal
+1/N exactly (already seen: L1 = 0). A BUG is a failure of (1)-(5). If a bug is found, no further run is started and the human is told first. High concentration, a large CEQ gain
+or a static bet are findings to report, not bugs.
