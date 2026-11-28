@@ -224,3 +224,16 @@ standard deviation 1 to 1e-9 per column and are finite, and the validation input
 (4) CEQ, turnover and drawdown recomputed independently in NumPy from the weights and holding returns equal the simulator's values to 1e-9; (5) at epoch 0 the weights equal
 1/N exactly (already seen: L1 = 0). A BUG is a failure of (1)-(5). If a bug is found, no further run is started and the human is told first. High concentration, a large CEQ gain
 or a static bet are findings to report, not bugs.
+
+**D-112 · 2026-11-28 · [auto] Result of the D-111 concentration diagnostic: no bug; saturated, time-varying, high-turnover A1.** Script
+`scripts/study5_concentration_diagnosis.py`, output `results/study5/diagnostics/concentration/` (tuning data <= 1989, A1 at the selected recipe lr 0.003,
+weight decay 0.001, 800 epochs, seeds 0-2, 520 validation weeks). Bug checks (D-111 criteria 1-5 plus contemporaneity): all PASS (real-data future poisoning
+bit-identical at five cutoffs, standardisation, weights valid, independent NumPy accounting equals the simulator to 1e-9, epoch 0 equals 1/N, no input
+correlates above 0.5 with the same week's holding return). Findings (not bugs): the logits saturate (about +/-28, std 8-11, so the softmax puts more than 0.99 on
+one industry in more than half of the weeks); per seed the largest weight exceeds 0.9 in 70-75 % of the weeks (ensemble of the three seeds: 28 %, mean top-1 share 0.68,
+top-3 share 0.94, effective number of industries 2.3). It is a time-varying bet, not a static one (44 different top industries in 520 weeks; the modal one, Gold,
+leads in 9-10 % of the weeks; the average weights tilt to Gold, Smoke, Fun, Soda, Software, Beer, i.e. no single industry) with weekly turnover 1.55 (median 1.75,
+90th percentile 2.0 = full rotation). Validation net of 5 bp: CEQ 0.236 (seeds 0.176, 0.290, 0.225) against 0.157 for 1/N, difference 0.079 with paired bootstrap
+SE 0.056 (ratio 1.42, not significant at two SE), Sharpe 0.68 against 0.48, maximum drawdown 0.41 against 0.34. The seed-to-seed spread of the CEQ is as large as
+the gap to 1/N. Reading: the unpenalised pooled network sharpens to winner-take-all on the training weeks, which the rho grid of D-111 is designed to test; whether it helps is decided by the
+validation rule only. The runs of D-111 (`tuning_ext`, 135 units) are the next step; nothing was changed in the rule after seeing these numbers.

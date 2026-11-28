@@ -1,0 +1,21 @@
+A1 concentration diagnostic (tuning validation)
+Recipe: Recipe(lr=0.003, weight_decay=0.001, epochs=800, rho=0.0)
+Weeks: 520
+Portfolio             CEQ       Sharpe     Max drawdown
+0                  0.175555     0.4604       0.4161
+1                  0.289764     0.8263       0.4269
+2                  0.225400     0.6180       0.4400
+ensemble           0.235752     0.6761       0.4086
+equal              0.156741     0.4806       0.3411
+Paired CEQ: {'difference': 0.07901090651129897, 'se': 0.055742296342846685, 'ratio': 1.4174318550735183}
+Ensemble turnover: {'mean': 1.548165265378121, 'median': 1.747216683933051, 'p90': 1.9999980692104922}
+Ensemble top industries: [{'industry': 'Gold', 'mean_weight': 0.09006095264162912}, {'industry': 'Smoke', 'mean_weight': 0.07577562307636573}, {'industry': 'Softw', 'mean_weight': 0.06950763633843597}, {'industry': 'Fun', 'mean_weight': 0.06863345346090823}, {'industry': 'Soda', 'mean_weight': 0.05631479154688205}, {'industry': 'Beer', 'mean_weight': 0.054406589090974976}, {'industry': 'Ships', 'mean_weight': 0.04480470131651454}, {'industry': 'Hlth', 'mean_weight': 0.04369958530359401}, {'industry': 'Toys', 'mean_weight': 0.036520909021614395}, {'industry': 'Food', 'mean_weight': 0.028467302255137467}]
+Largest same-week correlations: [{'column': 'dfy', 'correlation': 0.05639676230208013}, {'column': 'dp', 'correlation': 0.04127241013314476}, {'column': 'market_volatility', 'correlation': 0.028259926347174454}, {'column': 'tms', 'correlation': 0.027411844664014137}, {'column': 'market_return', 'correlation': -0.02717524388058524}]
+Largest previous-week correlations: [{'column': 'rank_return_5d', 'correlation': 0.4146601303635926}, {'column': 'rank_return_21d', 'correlation': 0.21346202015660837}, {'column': 'market_return', 'correlation': 0.14317154847613442}, {'column': 'rank_return_63d', 'correlation': 0.11642467048049851}, {'column': 'rank_return_126d', 'correlation': 0.08728423456117564}]
+Previous-week trailing 5-day correlation: [{'column': 'rank_return_5d', 'correlation': 0.4146601303635926}]
+PASS future_poisoning: all pre-cutoff input bytes identical
+PASS standardisation: training moments and finite inputs pass
+PASS weights: all paths pass
+PASS independent_accounting: all paths pass
+PASS epoch_zero: all paths pass
+PASS contemporaneity: no applicable absolute correlation exceeds 0.5
