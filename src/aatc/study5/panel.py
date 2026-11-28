@@ -1,4 +1,7 @@
-"""Build Study 5 decision-time features and subsequent close-to-close outcomes."""
+"""Build Study 5 decision-time features and subsequent close-to-close outcomes.
+
+Source ZIPs are certified by the preflight, not by this loader.
+"""
 
 from __future__ import annotations
 
@@ -6,6 +9,7 @@ import hashlib
 import json
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
 
 import numpy as np
 import pandas as pd
@@ -150,7 +154,12 @@ def _asset_features(
 
 
 def build_panel_from_frames(
-    industries: pd.DataFrame, market: pd.DataFrame, macro: pd.DataFrame, config: StudyConfig
+    industries: pd.DataFrame,
+    market: pd.DataFrame,
+    macro: pd.DataFrame,
+    config: StudyConfig,
+    *,
+    phase: Literal["tuning", "pretest", "test"] | None = None,
 ) -> Panel:
     """Use data through each ISO week's last close for inputs; settle labels at the next execution.
 
@@ -164,7 +173,12 @@ def build_panel_from_frames(
         raise ValueError("duplicate industry names")
     daily = industries.to_numpy(dtype=np.float64)
     rf = market["RF"].to_numpy(dtype=np.float64)
-    mkt = market["Mkt-RF"].to_numpy(dtype=np.float64) + rf
+    excess = market["Mkt-RF"].to_numpy(dtype=np.float64)
+    for name, values in (("RF", rf), ("Mkt-RF", excess)):
+        bad = np.flatnonzero(~np.isfinite(values))
+        if bad.size:
+            raise ValueError(f"non-finite {name} on {dates[bad[0]].date()}")
+    mkt = excess + rf
     weeks = dates.to_period("W-SUN").asi8
     # Each transition identifies both a completed week's decision and the next trading day.
     ends = np.flatnonzero(weeks[1:] != weeks[:-1])
@@ -179,11 +193,27 @@ def build_panel_from_frames(
     starts = decision + 1 - lookback
     active = (starts[:, None] >= 0) & (missing[decision + 1] == missing[np.maximum(starts, 0)])
     raw_macro = _macro_at(macro, dates[decision], config)
+    years = dates[decision].year
+    if len(industries.columns) == config.data.industry_count:
+        for period in (config.split.pretest, config.split.test):
+            scheduled = (years >= period.first_year) & (years <= period.last_year) & (starts >= 0)
+            if phase == "tuning" or (phase == "pretest" and period is config.split.test):
+                continue
+            if period is config.split.pretest:
+                scheduled &= dates[exit_day].year <= period.last_year
+            dropped = scheduled & (active.sum(axis=1) < config.panel.min_active_assets)
+            if dropped.any():
+                day = dates[decision[np.flatnonzero(dropped)[0]]].date()
+                raise ValueError(f"S5-4: scheduled week {day} has too few active industries")
     keep = (
         (active.sum(axis=1) >= config.panel.min_active_assets)
         & ~np.isnan(raw_macro).any(axis=1)
         & (dates[decision].year <= config.split.test.last_year)
     )
+    if phase == "tuning":
+        keep &= dates[exit_day].year <= config.split.tuning.validation_last_year
+    elif phase == "pretest":
+        keep &= dates[exit_day].year <= config.split.pretest.last_year
     decision, execution, exit_day = decision[keep], execution[keep], exit_day[keep]
     active = active[keep]
     f = config.features.market
@@ -194,18 +224,30 @@ def build_panel_from_frames(
         )
     )
     floor = config.forecaster.variance_floor
-    terms = har.har_terms(daily, decision, config.features.har_windows, floor)
+    # HAR validates its complete input, so exclude infinities from its input and preserve
+    # their effect on the specific rows whose windows contain them below.
+    finite_daily = np.where(np.isinf(daily), np.nan, daily)
+    terms = har.har_terms(finite_daily, decision, config.features.har_windows, floor)
     rv, missing_count = har.realised_variance(
-        daily, execution, exit_day, config.forecaster.horizon_trading_days, floor
+        finite_daily, execution, exit_day, config.forecaster.horizon_trading_days, floor
     )
+    missing_count = np.empty(active.shape, dtype=np.int_)
     ret = np.empty(active.shape, dtype=np.float64)
     weekly_rf = np.empty(len(decision))
     weekly_mkt = np.empty(len(decision))
     for row, (start, end) in enumerate(zip(execution, exit_day, strict=True)):
         holding = slice(start + 1, end + 1)
+        missing_count[row] = np.isnan(daily[holding]).sum(axis=0)
+        rv[row, np.isinf(daily[holding]).any(axis=0)] = np.inf
         ret[row] = np.where(active[row], np.nanprod(1 + daily[holding], axis=0) - 1, 0)
         weekly_rf[row] = np.prod(1 + rf[holding]) - 1
         weekly_mkt[row] = np.prod(1 + mkt[holding]) - 1
+
+    if phase is not None:
+        bad = active & (~np.isfinite(ret) | ~np.isfinite(rv))
+        if bad.any():
+            row = np.nonzero(bad)[0][0]
+            raise ValueError(f"non-finite holding outcome for {dates[decision[row]].date()}")
 
     calendar = dates.to_numpy(dtype="datetime64[ns]")
     return Panel(

@@ -274,4 +274,29 @@ def verify_freeze(
         digest = hashlib.sha256(Path(path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
         if lock.get(key) != digest:
             raise ValueError(f"lock mismatch: {key}")
+    data = yaml.safe_load(Path(config_path).read_bytes().decode("utf-8"))
+    tuned = data["training"].pop("tuned")
+    canonical = json.dumps(data, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    digest = hashlib.sha256(canonical.encode("ascii")).hexdigest()
+    if lock.get("config_without_tuned_sha256") != digest:
+        raise ValueError("lock mismatch: config_without_tuned_sha256")
+    freeze_a = lock["freeze_a"]
+    if not isinstance(freeze_a, dict):
+        raise ValueError("invalid Freeze A metadata")
+    if freeze_a.get("protocol_sha256") != lock["protocol_sha256"]:
+        raise ValueError("the protocol differs from Freeze A")
+    if freeze_a.get("config_without_tuned_sha256") != digest:
+        raise ValueError("the config differs from Freeze A outside training.tuned")
+    if data.get("frozen") is not True:
+        raise ValueError("the locked config is not marked frozen")
+    tasks = ("A1", "F1", "M1", "M2", "M3", "M4", "M5a", "M5b")
+    if lock.get("freeze") == "B" and not all(
+        tuned.get(task) is not None and all(v is not None for v in tuned[task].values())
+        for task in tasks
+    ):
+        raise ValueError("Freeze B requires all tuned slots")
+    if lock.get("freeze") == "A" and not all(
+        value is None for slot in tuned.values() for value in slot.values()
+    ):
+        raise ValueError("Freeze A requires an empty tuned block")
     return lock

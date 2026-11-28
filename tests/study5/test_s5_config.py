@@ -1,6 +1,7 @@
 """Configuration completeness and compatibility with the Freeze A authoring tool."""
 
 import importlib.util
+import json
 from pathlib import Path
 
 import pytest
@@ -41,6 +42,15 @@ def test_freeze_matches_lock_script() -> None:
     script = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(script)
     assert verify_freeze(CONFIG, PROTOCOL, LOCK) == script.check_lock(PROTOCOL, CONFIG, LOCK)
+
+
+def test_freeze_rejects_corrupt_nested_digest(tmp_path: Path) -> None:
+    record = json.loads(LOCK.read_bytes())
+    record["freeze_a"]["config_without_tuned_sha256"] = "0" * 64
+    lock = tmp_path / "study5.lock"
+    lock.write_bytes(json.dumps(record).encode("utf-8"))
+    with pytest.raises(ValueError, match="Freeze A"):
+        verify_freeze(CONFIG, PROTOCOL, lock)
 
 
 @pytest.mark.parametrize("change_config", [True, False])
