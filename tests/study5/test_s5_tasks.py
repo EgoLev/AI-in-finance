@@ -70,6 +70,7 @@ def small_config() -> StudyConfig:
     )
     slot = {"lr": 0.03, "weight_decay": 0.001, "epochs": 3}
     data["training"]["tuned"] = dict.fromkeys(TUNED_TASKS, slot)
+    data["training"]["tuned"]["A1"] = {**slot, "rho": 0.0}
     return StudyConfig.model_validate(data)
 
 
@@ -120,6 +121,7 @@ def test_recipe_for_uses_a1_for_b2_and_refuses_unfilled(ctx: Context) -> None:
     data["training"]["tuned"] = {
         task: {"lr": None, "weight_decay": None, "epochs": None} for task in TUNED_TASKS
     }
+    data["training"]["tuned"]["A1"]["rho"] = None
     empty = StudyConfig.model_validate(data)
     with pytest.raises(ValueError, match="Freeze B"):
         recipe_for(empty, "A1")
@@ -159,6 +161,20 @@ def test_extended_tuning_reproduces_grid_and_refuses_other_tasks(ctx: Context) -
     assert meta["kind"] == "tuning_ext"
     with pytest.raises(ValueError):
         tuning_unit(Unit("A1", VALIDATION_YEAR, TUNING_SIZE, 1), ctx, extended=True)
+
+
+def test_rho_tuning_and_frozen_recipes(ctx: Context) -> None:
+    size = tuning_size(0.01, 0.0, 0.01)
+    arrays, meta = tuning_unit(Unit("A1", VALIDATION_YEAR, size, 1), ctx)
+    np.testing.assert_array_equal(arrays["epochs"], [2, 4])
+    assert meta["kind"] == "tuning_ext" and meta["rho"] == 0.01
+    with pytest.raises(ValueError):
+        tuning_unit(Unit("M1", VALIDATION_YEAR, size, 1), ctx)
+    data = ctx.config.model_dump(by_alias=True)
+    data["training"]["tuned"]["A1"]["rho"] = 0.01
+    config = StudyConfig.model_validate(data)
+    assert recipe_for(config, "A1").rho == 0.01
+    assert recipe_for(config, "B2").rho == recipe_for(config, "M1").rho == 0.0
 
 
 def test_tuning_unit_uses_inner_training_rows_and_settled_validation(ctx: Context) -> None:

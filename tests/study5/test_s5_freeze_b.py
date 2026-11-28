@@ -25,7 +25,9 @@ def test_replace_tuned_block_changes_only_the_tuned_block(tmp_path: Path) -> Non
     lock = _load("study5_lock_tool_b", "study5_lock.py")
     text = (ROOT / "configs" / "study5.yaml").read_bytes().decode("utf-8")
     block = "  tuned:\n" + "".join(
-        f"    {t}: {{ lr: 0.003, weight_decay: 0.0001, epochs: 200 }}\n" for t in TASKS
+        f"    {t}: {{ lr: 0.003, weight_decay: 0.0001, epochs: 200"
+        f"{', rho: 0.0' if t == 'A1' else ''} }}\n"
+        for t in TASKS
     )
     new_text = helper._replace_tuned_block(text, block)
     before = tmp_path / "before.yaml"

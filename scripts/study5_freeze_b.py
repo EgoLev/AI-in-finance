@@ -48,6 +48,9 @@ def main() -> int:
         f"extension tasks (selected from tuning_ext): {list(config.training.extension_tasks)}\n"
     )
     sys.stdout.write(block)
+    sys.stdout.write("A1 validation by rho:\n")
+    for rho, row in result["rho_table"].items():
+        sys.stdout.write(f"  {rho}: {row}\n")
     flagged = [task for task, hit in result["boundary"].items() if hit]
     sys.stdout.write(f"boundary (best checkpoint at the largest epoch): {flagged or 'none'}\n")
     if not args.apply:

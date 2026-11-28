@@ -14,6 +14,22 @@ def mean_variance_loss(net: Tensor, lam: float) -> Tensor:
     return -net.mean() + lam * net.var(unbiased=True)
 
 
+def shrinkage_penalty(weights: Tensor, mask: Tensor) -> Tensor:
+    """Mean squared distance from equal active-industry weights per week."""
+    if (
+        weights.ndim != 2
+        or weights.shape != mask.shape
+        or weights.dtype != torch.float64
+        or mask.dtype != torch.bool
+    ):
+        raise ValueError("weights and mask must be aligned float64 and boolean matrices")
+    counts = mask.sum(dim=1)
+    if weights.shape[0] == 0 or bool((counts == 0).any()):
+        raise ValueError("each week must have an active industry")
+    target = counts.to(dtype=weights.dtype).reciprocal().unsqueeze(1)
+    return torch.where(mask, (weights - target) ** 2, 0.0).sum(dim=1).mean()
+
+
 def turnover_penalised_loss(result: SimResult, lam: float, gamma: float) -> Tensor:
     """Score a simulated path including its aligned turnover."""
     return mean_variance_loss(result.net_returns, lam) + gamma * result.turnover.mean()

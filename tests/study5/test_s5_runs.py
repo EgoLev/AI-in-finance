@@ -38,7 +38,7 @@ def test_plan_sizes_follow_protocol_section_12() -> None:
     years_pre, years_test = 10, 26
     plans = {
         "tuning": (tuning.tuning_units(config), 8 * 9 * 3),
-        "tuning_ext": (tuning.ext_units(config), 2 * 9 * 3),
+        "tuning_ext": (tuning.ext_units(config), 5 * 9 * 3),
         "pretest": (runs.pretest_units(config), years_pre * (7 * 5 + 1 + 5)),
         "forecaster": (runs.forecaster_units(config), years_test * 5),
         "walkforward": (runs.walkforward_units(config), years_test * (7 * 5 + 1)),
@@ -117,7 +117,16 @@ def make_root(tmp_path: Path) -> Path:
     path = root / "configs/study5.yaml"
     original = path.read_text(encoding="utf-8")
     start, end = original.index("  tuned:"), original.index("forecaster:")
-    empty = "  tuned:\n" + "".join(f"    {task}: {EMPTY_SLOT}\n" for task in TUNED_TASKS)
+    empty = "  tuned:\n" + "".join(
+        f"    {task}: "
+        + (
+            "{ lr: null, weight_decay: null, epochs: null, rho: null }"
+            if task == "A1"
+            else EMPTY_SLOT
+        )
+        + "\n"
+        for task in TUNED_TASKS
+    )
     path.write_text(original[:start] + empty + "\n" + original[end:], encoding="utf-8")
     lock_tool.write_lock(
         "A",
@@ -131,6 +140,12 @@ def make_root(tmp_path: Path) -> Path:
 def freeze_b(root: Path) -> None:
     path = root / "configs/study5.yaml"
     path.write_bytes(path.read_bytes().replace(EMPTY_SLOT.encode(), FILLED_SLOT.encode()))
+    path.write_bytes(
+        path.read_bytes().replace(
+            b"{ lr: null, weight_decay: null, epochs: null, rho: null }",
+            b"{ lr: 0.003, weight_decay: 0.0001, epochs: 200, rho: 0.0 }",
+        )
+    )
     lock_tool.write_lock(
         "B",
         root / "docs/study5/PROTOCOL.md",
@@ -423,6 +438,17 @@ def write_tuning_units(run_dir: Path, config, best: dict[str, list[tuple[float, 
                 }
                 unit = Unit(task, 1980, tuning_size(lr, wd), seed)
                 store.write(unit, arrays, {"lr": lr, "weight_decay": wd})
+    ext = UnitStore(run_dir / "tuning_ext")
+    for unit in tuning.rho_units(config):
+        ext.write(
+            unit,
+            {
+                "epochs": np.asarray(epochs),
+                "validation": np.full(len(epochs), 5.0),
+                "train_value": np.zeros(len(epochs)),
+            },
+            {},
+        )
 
 
 def test_summarise_selects_with_tie_order_boundary_and_all_tasks(tmp_path: Path) -> None:
@@ -441,7 +467,7 @@ def test_summarise_selects_with_tie_order_boundary_and_all_tasks(tmp_path: Path)
         "M5b": [(0.003, 0.0, 50)],
     }
     write_tuning_units(tmp_path, config, best)
-    result = tuning.summarise(tmp_path, config)
+    result = tuning.summarise(tmp_path, config, ext_dir=tmp_path / "tuning_ext")
     assert list(result["tuned"]) == list(TUNED_TASKS)
     expected = {
         "A1": (0.003, 0.0001, 800),
@@ -454,7 +480,10 @@ def test_summarise_selects_with_tie_order_boundary_and_all_tasks(tmp_path: Path)
         "M5b": (0.003, 0.0, 50),
     }
     for task, (lr, wd, epochs) in expected.items():
-        assert result["tuned"][task] == {"lr": lr, "weight_decay": wd, "epochs": epochs}
+        expected_slot = {"lr": lr, "weight_decay": wd, "epochs": epochs}
+        if task == "A1":
+            expected_slot["rho"] = 0.0
+        assert result["tuned"][task] == expected_slot
     assert result["boundary"] == {task: task == "A1" for task in TUNED_TASKS}
 
 
@@ -482,10 +511,12 @@ def test_render_yaml_matches_the_config_layout_and_parses(tmp_path: Path) -> Non
         config.training.epochs_grid[1],
     )
     write_tuning_units(tmp_path, config, {key: [(lr, wd, epoch)] for key in TUNED_TASKS})
-    block = tuning.summarise(tmp_path, config)["tuned"]
+    block = tuning.summarise(tmp_path, config, ext_dir=tmp_path / "tuning_ext")["tuned"]
     text = tuning.render_yaml(block)
     assert text.splitlines()[0] == "  tuned:"
-    assert text.splitlines()[1] == f"    A1: {{ lr: {lr}, weight_decay: {wd}, epochs: {epoch} }}"
+    assert text.splitlines()[1] == (
+        f"    A1: {{ lr: {lr}, weight_decay: {wd}, epochs: {epoch}, rho: 0.0 }}"
+    )
     assert yaml.safe_load("training:\n" + text)["training"]["tuned"] == block
     assert "weight_decay: 1.0e-05" in tuning.render_yaml(
         {"A1": {"lr": 1e-3, "weight_decay": 1e-5, "epochs": 5}}
