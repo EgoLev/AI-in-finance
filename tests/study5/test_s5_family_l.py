@@ -234,7 +234,7 @@ def test_controls_l_workers_match_bytes_and_writes_verdict(tmp_path: Path) -> No
 # ---------------------------------------------------------------------------------------------
 
 
-def test_mini_tuning_l_tie_breaks_and_freeze_l(tmp_path: Path) -> None:
+def test_mini_tuning_l_tie_breaks_and_freeze_l(tmp_path: Path, monkeypatch) -> None:
     pytest.importorskip("sklearn")
     core = make_config()
     panel = make_panel(core)
@@ -268,22 +268,12 @@ def test_mini_tuning_l_tie_breaks_and_freeze_l(tmp_path: Path) -> None:
     freeze_l_mod = importlib.util.module_from_spec(spec_fl)
     spec_fl.loader.exec_module(freeze_l_mod)
 
-    checkout = tmp_path / "checkout"
-    for rel in (
-        "scripts/study5_family_l_lock.py",
-        "configs/study5.yaml",
-        FAMILY_L_CONFIG_PATH,
-        FAMILY_L_PROTOCOL_PATH,
-        FAMILY_L_LOCK_PATH,
-    ):
-        (checkout / rel).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(rel, checkout / rel)
-    # Write a fake complete 59-unit tuning_l store matching full study5_family_l.yaml
+    from test_s5_freeze_l_provenance import tuning_checkout
+
+    checkout, _, _, _ = tuning_checkout(tmp_path, monkeypatch)
+    # A complete synthetic 59-unit store with clean, dual-lock provenance.
     full_core = load_config(checkout / "configs/study5.yaml")
     full_l = load_family_l_config(checkout / FAMILY_L_CONFIG_PATH)
-    full_store = UnitStore(checkout / "results/study5/runs/tuning_l")
-    for idx_u, unit in enumerate(family_l.tuning_l_units(full_l, full_core)):
-        full_store.write(unit, {"validation": np.array([-0.2 + idx_u * 1e-4])}, {})
     applied = freeze_l_mod.apply_freeze_l(checkout, apply=True)
     assert applied["lock"]["freeze"] == "LB"
     assert (

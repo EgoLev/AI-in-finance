@@ -241,6 +241,7 @@ def execute(
             {
                 "git_sha": sha,
                 "dirty": dirty,
+                "scratch": spec.allow_dirty,
                 "python": platform.python_version(),
                 "numpy": np.__version__,
                 "torch": current_packages["torch"],

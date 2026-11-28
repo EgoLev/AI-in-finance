@@ -222,6 +222,7 @@ def run_manifest(root, config_hash, protocol_hash, lock_hash, extra=None):
     return {
         "git_sha": "a" * 40,
         "dirty": False,
+        "scratch": False,
         "config_hash": config_hash,
         "protocol_hash": protocol_hash,
         "lock_sha256": lock_hash,

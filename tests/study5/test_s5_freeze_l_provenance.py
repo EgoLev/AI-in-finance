@@ -1,0 +1,128 @@
+"""Freeze L-B consumes only clean, complete, dual-lock tuning artifacts."""
+
+import importlib.util
+import json
+import shutil
+
+import numpy as np
+import pytest
+from test_s5_runs import run_manifest
+
+from aatc.study5 import family_l, provenance, runs
+from aatc.study5.config import load_config
+from aatc.study5.family_l_config import combined_lock_sha256, load_family_l_config
+from aatc.study5.units import UnitStore
+
+pytestmark = pytest.mark.unit
+
+
+def freezer():
+    spec = importlib.util.spec_from_file_location("review_freeze_l", "scripts/study5_freeze_l.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def tuning_checkout(tmp_path, monkeypatch):
+    root = tmp_path / "checkout"
+    for name in (
+        "scripts/study5_lock.py",
+        "scripts/study5_family_l_lock.py",
+        "configs/study5.yaml",
+        "configs/study5.lock",
+        "docs/study5/PROTOCOL.md",
+        "configs/study5_family_l.yaml",
+        "configs/study5_family_l.lock",
+        "docs/study5/PROTOCOL_FAMILY_L.md",
+        "environments/study5-family-l/uv.lock",
+    ):
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(name, root / name)
+    monkeypatch.setattr(runs, "input_hashes", lambda *args: {})
+    core = load_config(root / "configs/study5.yaml")
+    l_cfg = load_family_l_config(root / "configs/study5_family_l.yaml")
+    core_lock = json.loads((root / "configs/study5.lock").read_bytes())
+    l_lock = json.loads((root / "configs/study5_family_l.lock").read_bytes())
+    folder = root / "results/study5/runs/tuning_l"
+    store = UnitStore(folder)
+    units = family_l.tuning_l_units(l_cfg, core)
+    for unit in units:
+        store.write(
+            unit,
+            {"validation": np.array([0.1])},
+            {
+                "git_sha": "a" * 40,
+                "lock_sha256": combined_lock_sha256(root),
+            },
+        )
+    manifest = run_manifest(
+        root,
+        l_lock["config_sha256"],
+        l_lock["protocol_sha256"],
+        combined_lock_sha256(root),
+        runs._dual_lock_binding(root, core_lock, l_lock),
+    )
+    (folder / "manifest.json").write_bytes(json.dumps(manifest).encode("utf-8"))
+    return root, folder, units, manifest
+
+
+@pytest.mark.parametrize(
+    "defect", ["missing", "dirty", "scratch", "source", "lock", "environment", "package"]
+)
+def test_initial_freeze_rejects_incomplete_tuning_provenance(tmp_path, monkeypatch, defect):
+    root, folder, units, manifest = tuning_checkout(tmp_path, monkeypatch)
+    path = folder / "manifest.json"
+    if defect == "missing":
+        path.unlink()
+    elif defect == "source":
+        store = UnitStore(folder)
+        arrays, meta = store.read(units[0])
+        (folder / units[0].relative_path).unlink()
+        store.write(units[0], arrays, {**meta, "git_sha": "b" * 40})
+    else:
+        if defect == "dirty":
+            manifest["dirty"] = True
+        elif defect == "scratch":
+            manifest["scratch"] = True
+        elif defect == "lock":
+            manifest["core_lock_sha256"] = "0" * 64
+        elif defect == "environment":
+            manifest.pop("family_l_env_lock_sha256")
+        else:
+            manifest["packages"].pop("scipy")
+        path.write_bytes(json.dumps(manifest).encode("utf-8"))
+    before = [
+        (root / name).read_bytes()
+        for name in (
+            "configs/study5_family_l.yaml",
+            "configs/study5_family_l.lock",
+        )
+    ]
+    with pytest.raises(ValueError, match=r"provenance|environment"):
+        freezer().apply_freeze_l(root, apply=True)
+    assert before == [
+        (root / name).read_bytes()
+        for name in (
+            "configs/study5_family_l.yaml",
+            "configs/study5_family_l.lock",
+        )
+    ]
+
+
+def test_freeze_validates_transition_before_either_write(tmp_path, monkeypatch):
+    root, _, _, _ = tuning_checkout(tmp_path, monkeypatch)
+    protocol = root / "docs/study5/PROTOCOL_FAMILY_L.md"
+    protocol.write_bytes(protocol.read_bytes() + b"\nUnregistered change.\n")
+    config = root / "configs/study5_family_l.yaml"
+    lock = root / "configs/study5_family_l.lock"
+    before = config.read_bytes(), lock.read_bytes()
+    with pytest.raises((ValueError, RuntimeError)):
+        freezer().apply_freeze_l(root, apply=True)
+    assert (config.read_bytes(), lock.read_bytes()) == before
+
+
+def test_initial_freeze_accepts_complete_provenance_and_preserves_core(tmp_path, monkeypatch):
+    root, _, _, _ = tuning_checkout(tmp_path, monkeypatch)
+    before = provenance.lock_sha256(root)
+    assert freezer().apply_freeze_l(root, apply=True)["lock"]["freeze"] == "LB"
+    assert provenance.lock_sha256(root) == before

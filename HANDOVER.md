@@ -582,6 +582,11 @@ Finding 2 confirmed with four failing manifest/stamp probes, then fixed for both
 receipt issuance and consumption. Receipts bind the clean manifest's source SHA
 and byte digest, with all planned units checked against it and both locks.
 Finding 5 passed format/lint/mypy and 721 fast tests after commit `1accece`.
+Finding 2 passed format/lint/mypy and 725 fast tests after commit `e03ea8e`.
+Findings 1 and 6 confirmed with eight failing synthetic provenance/pre-write probes.
+The initial L-A to L-B transition now requires complete clean tuning provenance,
+including an explicit non-scratch stamp, and validates the proposed lock in memory
+before writing YAML or lock. Core locked files and recipes remain unchanged.
 No research run launched or outcome artifact opened. Remaining findings are in progress.
 
 Living status document. The agent reads it at the start of every session and updates it after

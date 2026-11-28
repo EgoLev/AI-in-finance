@@ -28,41 +28,45 @@ LOCK = Path("configs/study5_family_l.lock")
 L_TASKS = ("L1", "L2", "L3")
 
 
-def file_sha256(path: Path) -> str:
+def _bytes(source: Path | bytes) -> bytes:
+    return source if isinstance(source, bytes) else source.read_bytes()
+
+
+def file_sha256(path: Path | bytes) -> str:
     """SHA-256 of the file bytes with CRLF normalised to LF."""
-    return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    return hashlib.sha256(_bytes(path).replace(b"\r\n", b"\n")).hexdigest()
 
 
-def config_without_tuned_sha256(path: Path) -> str:
+def config_without_tuned_sha256(path: Path | bytes) -> str:
     """SHA-256 of parsed config with `tuned` and `version` removed (canonical JSON)."""
-    data = yaml.safe_load(path.read_bytes().decode("utf-8"))
+    data = yaml.safe_load(_bytes(path).decode("utf-8"))
     data.pop("tuned", None)
     data.pop("version", None)
     canonical = json.dumps(data, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
     return hashlib.sha256(canonical.encode("ascii")).hexdigest()
 
 
-def tuned_sha256(path: Path) -> str:
+def tuned_sha256(path: Path | bytes) -> str:
     """SHA-256 of the parsed `tuned` block (canonical JSON)."""
-    data = yaml.safe_load(path.read_bytes().decode("utf-8"))
+    data = yaml.safe_load(_bytes(path).decode("utf-8"))
     canonical = json.dumps(data["tuned"], sort_keys=True, separators=(",", ":"), ensure_ascii=True)
     return hashlib.sha256(canonical.encode("ascii")).hexdigest()
 
 
-def tuned_complete(path: Path) -> bool:
-    tuned = yaml.safe_load(path.read_bytes().decode("utf-8"))["tuned"]
+def tuned_complete(path: Path | bytes) -> bool:
+    tuned = yaml.safe_load(_bytes(path).decode("utf-8"))["tuned"]
     return all(
         tuned.get(task) is not None and all(v is not None for v in tuned[task].values())
         for task in L_TASKS
     )
 
 
-def tuned_empty(path: Path) -> bool:
-    tuned = yaml.safe_load(path.read_bytes().decode("utf-8"))["tuned"]
+def tuned_empty(path: Path | bytes) -> bool:
+    tuned = yaml.safe_load(_bytes(path).decode("utf-8"))["tuned"]
     return all(v is None for task in tuned.values() for v in task.values())
 
 
-def current(protocol: Path = PROTOCOL, config: Path = CONFIG) -> dict[str, str]:
+def current(protocol: Path = PROTOCOL, config: Path | bytes = CONFIG) -> dict[str, str]:
     return {
         "protocol_sha256": file_sha256(protocol),
         "config_sha256": file_sha256(config),
@@ -85,21 +89,29 @@ def _amendment_entry(previous: dict[str, Any]) -> dict[str, Any]:
 
 
 def write_lock(
-    freeze: str, protocol: Path = PROTOCOL, config: Path = CONFIG, lock: Path = LOCK
+    freeze: str,
+    protocol: Path = PROTOCOL,
+    config: Path = CONFIG,
+    lock: Path = LOCK,
+    *,
+    config_bytes: bytes | None = None,
+    write: bool = True,
 ) -> dict[str, Any]:
+    """Validate the complete proposed record before optionally publishing it."""
     if freeze not in ("LA", "LB"):
         raise ValueError("freeze must be LA or LB")
-    parsed = yaml.safe_load(config.read_bytes().decode("utf-8"))
+    source = config if config_bytes is None else config_bytes
+    parsed = yaml.safe_load(_bytes(source).decode("utf-8"))
     if parsed.get("frozen") is not True:
         raise ValueError("set `frozen: true` in the Family L config before locking")
-    hashes = current(protocol, config)
+    hashes = current(protocol, source)
     record: dict[str, Any] = {
         "freeze": freeze,
         "locked_at_utc": datetime.now(UTC).isoformat(),
         **hashes,
     }
     if freeze == "LA":
-        if not tuned_empty(config):
+        if not tuned_empty(source):
             raise ValueError("Freeze LA requires an empty tuned block")
         if lock.exists():
             previous = json.loads(lock.read_text("utf-8"))
@@ -112,6 +124,8 @@ def write_lock(
     else:
         previous = json.loads(lock.read_text("utf-8"))
         if previous.get("freeze") == "LB":
+            if config_bytes is not None and config_bytes != config.read_bytes():
+                raise ValueError("Freeze LB is already written; refusing proposed config changes")
             try:
                 verified = check_lock(protocol, config, lock)
             except ValueError as error:
@@ -126,14 +140,15 @@ def write_lock(
             raise ValueError("the Family L protocol changed after Freeze LA")
         if hashes["config_without_tuned_sha256"] != la["config_without_tuned_sha256"]:
             raise ValueError("the Family L config changed outside tuned after Freeze LA")
-        if not tuned_complete(config):
+        if not tuned_complete(source):
             raise ValueError("Freeze LB requires all three Family L tuned slots (L1, L2, L3)")
         record["freeze_la"] = la
-        record["tuned_sha256"] = tuned_sha256(config)
+        record["tuned_sha256"] = tuned_sha256(source)
         amendments = list(previous.get("amendments", []))
         amendments.append(_amendment_entry(previous))
         record["amendments"] = amendments
-    lock.write_bytes((json.dumps(record, indent=2, sort_keys=True) + "\n").encode("utf-8"))
+    if write:
+        lock.write_bytes((json.dumps(record, indent=2, sort_keys=True) + "\n").encode("utf-8"))
     return record
 
 

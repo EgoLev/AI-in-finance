@@ -172,6 +172,7 @@ def validate_pretest_provenance(
     """Validate manifest bindings before issuing or consuming a pre-test receipt."""
     binding: dict[str, Any] = {
         "config_hash": lock["config_sha256"],
+        "scratch": False,
         "protocol_hash": lock["protocol_sha256"],
         "lock_sha256": _combined_lock_hash(base),
         "input_hashes": input_hashes(config, base),

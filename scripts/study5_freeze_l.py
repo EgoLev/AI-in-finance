@@ -14,6 +14,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from aatc.study5 import provenance, runs
 from aatc.study5.config import load_config
 from aatc.study5.family_l import render_family_l_tuned_yaml, summarise_tuning_l
 from aatc.study5.family_l_config import (
@@ -21,7 +22,9 @@ from aatc.study5.family_l_config import (
     FAMILY_L_LOCK_PATH,
     FAMILY_L_PROTOCOL_PATH,
     load_family_l_config,
+    verify_family_l_freeze,
 )
+from aatc.study5.runner import validate_l_environment
 from aatc.study5.tasks import CONFIG_PATH
 
 
@@ -46,6 +49,26 @@ def apply_freeze_l(
     core_cfg = load_config(base / CONFIG_PATH)
     l_cfg = load_family_l_config(base / FAMILY_L_CONFIG_PATH)
     folder = Path(run_dir) if run_dir is not None else base / "results/study5/runs/tuning_l"
+    l_lock = verify_family_l_freeze(
+        base / FAMILY_L_CONFIG_PATH,
+        base / FAMILY_L_PROTOCOL_PATH,
+        base / FAMILY_L_LOCK_PATH,
+    )
+    if l_lock["freeze"] == "LA":
+        spec = runs.tuning_l_run(base)
+        manifest = provenance.validate_run(
+            folder,
+            spec.units,
+            {
+                "config_hash": spec.config_hash,
+                "scratch": False,
+                "protocol_hash": spec.protocol_hash,
+                "input_hashes": spec.input_hashes,
+                "lock_sha256": spec.lock_hash,
+                **spec.extra_binding,
+            },
+        )
+        validate_l_environment(manifest, spec.env_lock_sha256)
     summary = summarise_tuning_l(folder, l_cfg, core_cfg)
     yaml_block = render_family_l_tuned_yaml(summary["tuned"])
     if apply:
@@ -71,8 +94,20 @@ def apply_freeze_l(
         else:
             if existing.get("freeze") != "LA":
                 raise ValueError("Freeze LB transition requires an existing Freeze LA lock")
-            cfg_path.write_bytes(updated.encode("utf-8"))
-            summary["lock"] = tool.write_lock("LB", proto_path, cfg_path, lock_path)
+            proposed = updated.encode("utf-8")
+            record = tool.write_lock(
+                "LB",
+                proto_path,
+                cfg_path,
+                lock_path,
+                config_bytes=proposed,
+                write=False,
+            )
+            cfg_path.write_bytes(proposed)
+            lock_path.write_bytes(
+                (json.dumps(record, indent=2, sort_keys=True) + "\n").encode("utf-8")
+            )
+            summary["lock"] = record
     summary["yaml"] = yaml_block
     return summary
 
