@@ -530,6 +530,98 @@ def family_s(
     return results
 
 
+FAMILY_L_COMPARISONS: tuple[tuple[str, str, str], ...] = (
+    ("HL1_B0", "L1", "B0"),
+    ("HL2_B0", "L2", "B0"),
+    ("HL3_B0", "L3", "B0"),
+    ("HA1_L1", "A1", "L1"),
+    ("HA1_L2", "A1", "L2"),
+    ("HA1_L3", "A1", "L3"),
+)
+LADDER_ORDER: tuple[tuple[str, str], ...] = (
+    ("B0", "equal_weight"),
+    ("B1", "market"),
+    ("B2", "static"),
+    ("L1", "linear_ridge"),
+    ("L2", "boosted_trees"),
+    ("L3", "random_forest"),
+    ("A1", "neural_network"),
+    ("A1S", "neural_network_shrunk"),
+    ("M1", "family_m"),
+    ("M2", "family_m"),
+    ("M3", "family_m"),
+    ("M4", "family_m"),
+    ("M5a", "family_m"),
+    ("M5b", "family_m"),
+)
+
+
+def family_l_inference(
+    config: StudyConfig,
+    holm_names: Sequence[str],
+    paths: Mapping[str, PathArrays],
+    rf: Array,
+    indices: IntArray,
+) -> dict[str, Any]:
+    """Compute the six secondary Family L tests with Holm adjustment within Family L (D-119)."""
+    tests: list[dict[str, Any]] = []
+    p_raw: list[float] = []
+    testable: list[bool] = []
+    for name, candidate, baseline in FAMILY_L_COMPARISONS:
+        missing = [arm for arm in (candidate, baseline) if arm not in paths]
+        ok = not missing
+        testable.append(ok)
+        if not ok:
+            row: dict[str, Any] = {
+                "hypothesis": name,
+                "candidate": candidate,
+                "baseline": baseline,
+                "excluded": True,
+                "p": config.inference.untestable_p,
+                "note": f"{', '.join(missing)} excluded",
+            }
+            p_raw.append(config.inference.untestable_p)
+        else:
+            comp = h1(
+                config,
+                paths[candidate].net,
+                paths[baseline].net,
+                rf,
+                indices,
+                arms=(candidate.lower(), baseline.lower()),
+            )
+            lam, ann = config.loss.lambda_, float(config.calendar.annualization)
+            draws = inference.paired_ceq_delta_draws(
+                paths[candidate].net, paths[baseline].net, indices, lam, ann
+            )
+            row = {
+                "hypothesis": name,
+                "candidate": candidate,
+                "baseline": baseline,
+                "excluded": False,
+                **comp,
+                "p_worse": inference.percentile_p_ge(draws),
+            }
+            p_raw.append(float(comp["p"]))
+        tests.append(row)
+    holm = _holm_block(config, holm_names, p_raw, testable)
+    for row in tests:
+        row.update(holm[row["hypothesis"]])
+    return {"tests": tests, "holm": holm}
+
+
+def ladder_summary(summary_rows: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    """Order descriptive summary rows along the Gu-Kelly-Xiu model-complexity ladder."""
+    by_path = {str(r["path"]): dict(r) for r in summary_rows}
+    ordered: list[dict[str, Any]] = []
+    rank = 1
+    for path_name, model_class in LADDER_ORDER:
+        if path_name in by_path:
+            ordered.append({"ladder_rank": rank, "model_class": model_class, **by_path[path_name]})
+            rank += 1
+    return ordered
+
+
 def _metrics(
     config: StudyConfig, net: Array, rf: Array, turnover: Array, costs: Array
 ) -> dict[str, float]:
@@ -907,7 +999,31 @@ def pretest_check(root: str | Path = ".") -> dict[str, Any]:
         result["hard_stops"].append(f"S5-3/S5-4 data verification failed: {error}")
         return result
     runs = base / "results/study5/runs"
-    excluded = load_excluded(runs, lock)
+    l_lock = None
+    l_config = None
+    from aatc.study5.family_l import seeds_for_family_l
+    from aatc.study5.family_l_config import (
+        FAMILY_L_CONFIG_PATH,
+        FAMILY_L_LOCK_PATH,
+        FAMILY_L_PROTOCOL_PATH,
+        load_family_l_config,
+        require_family_l_frozen,
+        verify_family_l_freeze,
+    )
+
+    if (base / FAMILY_L_LOCK_PATH).exists() and (base / FAMILY_L_CONFIG_PATH).exists():
+        l_lock = verify_family_l_freeze(
+            base / FAMILY_L_CONFIG_PATH,
+            base / FAMILY_L_PROTOCOL_PATH,
+            base / FAMILY_L_LOCK_PATH,
+        )
+        l_config = load_family_l_config(base / FAMILY_L_CONFIG_PATH)
+        require_family_l_frozen(l_config)
+    excluded = (
+        load_excluded(runs, lock, l_lock=l_lock)
+        if l_lock is not None
+        else load_excluded(runs, lock)
+    )
     years, rows = _eval_rows(panel, config, "pretest")
     counts = active_counts_by_year(panel, config, "pretest")
     if not counts["ok"]:
@@ -918,6 +1034,17 @@ def pretest_check(root: str | Path = ".") -> dict[str, Any]:
             out = load_task(runs / "pretest", task, years, config.training.ensemble_seeds)
             _require_rows(out, rows)
             weights[task] = _w(out)
+    if l_config is not None:
+        for l_task in l_config.tasks:
+            if l_task not in excluded:
+                out = load_task(
+                    runs / "pretest",
+                    l_task,
+                    years,
+                    seeds_for_family_l(l_config, l_task, tuning=False),
+                )
+                _require_rows(out, rows)
+                weights[l_task] = _w(out)
     paths = build_paths(panel, config, rows, weights)
     rf = panel.rf[rows]
     delta = {
@@ -1062,8 +1189,9 @@ def evaluate_all(
     phase: str = "test",
     excluded: Collection[str] = (),
     tuning_dir: str | Path | None = None,
+    l_config: Any | None = None,
 ) -> dict[str, Any]:
-    """Compute every table of PROTOCOL sections 2, 2.1, 9 and 11 from finished runs.
+    """Compute every table of PROTOCOL sections 2, 2.1, 9 and 11 (plus Family L) from runs.
 
     Plain results: a list of dicts is a table, a dict is a JSON document.
     """
@@ -1082,6 +1210,19 @@ def evaluate_all(
             continue
         outputs[task] = load_task(root / wf_name, task, years, ens)
         _require_rows(outputs[task], rows)
+    if l_config is not None:
+        from aatc.study5.family_l import seeds_for_family_l
+
+        for l_task in l_config.tasks:
+            if l_task in excluded:
+                continue
+            outputs[l_task] = load_task(
+                root / wf_name,
+                l_task,
+                years,
+                seeds_for_family_l(l_config, l_task, tuning=False),
+            )
+            _require_rows(outputs[l_task], rows)
     f1: TaskOutputs | None = None
     if "F1" not in excluded:
         f1 = load_task(root / fc_name, "F1", years, ens)
@@ -1155,17 +1296,26 @@ def evaluate_all(
         panel, config, rows, fm_paths, outputs, excluded, idx, phase=phase, tuning_dir=tuning_dir
     )
 
+    s5_2_tasks: tuple[str, ...] = (
+        (*ALLOCATOR_TASKS, *l_config.tasks) if l_config is not None else ALLOCATOR_TASKS
+    )
     delta_sharpe = {
         name: sharpe_of(config, paths[name].net, rf) - sharpe_of(config, paths["B0"].net, rf)
-        for name in ALLOCATOR_TASKS
+        for name in s5_2_tasks
         if name in paths
     }
     results["hard_stops"] = {
         "s5_2": too_good(config, delta_sharpe, r2.get("r2_oos_log_variance")),
         "s5_4": active_counts_by_year(panel, config, phase),
     }
+    sec = secondary(panel, config, rows, weights)
     results["secondary"] = {
-        **secondary(panel, config, rows, weights),
+        **sec,
         **family_s(config, paths, rf, idx),
     }
+    if l_config is not None:
+        results["family_l"] = family_l_inference(
+            config, l_config.inference.holm_family_l, paths, rf, idx
+        )
+        results["ladder_summary"] = ladder_summary(sec["summary"])
     return results

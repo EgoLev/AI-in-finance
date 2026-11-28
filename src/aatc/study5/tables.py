@@ -19,6 +19,15 @@ import pandas as pd
 
 from aatc.study5.config import load_config, require_frozen, verify_freeze
 from aatc.study5.evaluate import evaluate_all, run_etf_continuity
+from aatc.study5.family_l_config import (
+    FAMILY_L_CONFIG_PATH,
+    FAMILY_L_LOCK_PATH,
+    FAMILY_L_PROTOCOL_PATH,
+    FAMILY_L_TASKS,
+    load_family_l_config,
+    require_family_l_frozen,
+    verify_family_l_freeze,
+)
 from aatc.study5.panel import build_panel
 from aatc.study5.tasks import ALLOCATOR_TASKS, FORECAST_TASK
 
@@ -82,9 +91,9 @@ def _emit(out: Path, name: str, value: Any, written: list[str]) -> None:
 
 
 def summary_of(results: Mapping[str, Any]) -> dict[str, Any]:
-    """Primary and secondary inference, family M decisions, and the hard-stop status."""
+    """Primary and secondary inference, family M/L decisions, and the hard-stop status."""
     stops = results["hard_stops"]
-    return {
+    out: dict[str, Any] = {
         "phase": results["phase"],
         "years": results["years"],
         "excluded": results["excluded"],
@@ -98,6 +107,9 @@ def summary_of(results: Mapping[str, Any]) -> dict[str, Any]:
             "s5_4_ok": stops["s5_4"]["ok"],
         },
     }
+    if "family_l" in results:
+        out["family_l"] = results["family_l"]["holm"]
+    return out
 
 
 def write_tables(results: Mapping[str, Any], out_dir: str | Path = FINAL_DIRS["test"]) -> list[str]:
@@ -126,8 +138,29 @@ def write_tables(results: Mapping[str, Any], out_dir: str | Path = FINAL_DIRS["t
     return sorted(written)
 
 
-def load_excluded(run_root: str | Path, lock: Mapping[str, Any] | None = None) -> frozenset[str]:
-    """Models excluded by the flat controls verdict, including missing tasks."""
+def _check_verdict_meta(path: Path, lock: Mapping[str, Any], label: str) -> None:
+    meta_path = path.with_name("verdict_meta.json")
+    try:
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise ValueError(f"missing or invalid {label} verdict metadata: {meta_path}") from error
+    if not isinstance(meta, dict) or any(
+        meta.get(key) != lock[lock_key]
+        for key, lock_key in (
+            ("config_hash", "config_sha256"),
+            ("protocol_hash", "protocol_sha256"),
+        )
+    ):
+        raise ValueError(f"{label} verdict metadata hashes differ from current lock")
+
+
+def load_excluded(
+    run_root: str | Path,
+    lock: Mapping[str, Any] | None = None,
+    *,
+    l_lock: Mapping[str, Any] | None = None,
+) -> frozenset[str]:
+    """Models excluded by core `controls` and (when locked) `controls_l` verdicts."""
     path = Path(run_root) / "controls" / "verdict.json"
     if not path.exists():
         raise FileNotFoundError(f"controls verdict missing: {path}")
@@ -138,25 +171,24 @@ def load_excluded(run_root: str | Path, lock: Mapping[str, Any] | None = None) -
             base / "docs/study5/PROTOCOL.md",
             base / "configs/study5.lock",
         )
-    meta_path = path.with_name("verdict_meta.json")
-    try:
-        meta = json.loads(meta_path.read_text(encoding="utf-8"))
-    except (OSError, ValueError) as error:
-        raise ValueError(f"missing or invalid controls verdict metadata: {meta_path}") from error
-    if not isinstance(meta, dict) or any(
-        meta.get(key) != lock[lock_key]
-        for key, lock_key in (
-            ("config_hash", "config_sha256"),
-            ("protocol_hash", "protocol_sha256"),
-        )
-    ):
-        raise ValueError("controls verdict metadata hashes differ from current lock")
+    _check_verdict_meta(path, lock, "controls")
     verdict = json.loads(path.read_text(encoding="utf-8"))
-    return frozenset(
+    excluded_core = frozenset(
         task
         for task in (*ALLOCATOR_TASKS, FORECAST_TASK)
         if verdict.get(task, {}).get("passed") is not True
     )
+    if l_lock is None:
+        return excluded_core
+    l_path = Path(run_root) / "controls_l" / "verdict.json"
+    if not l_path.exists():
+        raise FileNotFoundError(f"controls_l verdict missing: {l_path}")
+    _check_verdict_meta(l_path, l_lock, "controls_l")
+    l_verdict = json.loads(l_path.read_text(encoding="utf-8"))
+    excluded_l = frozenset(
+        task for task in FAMILY_L_TASKS if l_verdict.get(task, {}).get("passed") is not True
+    )
+    return excluded_core | excluded_l
 
 
 def run_evaluation(
@@ -179,9 +211,26 @@ def run_evaluation(
     )
     config = load_config(config_path)
     require_frozen(config)
+    l_config = None
+    l_lock = None
+    if (base / FAMILY_L_LOCK_PATH).exists() and (base / FAMILY_L_CONFIG_PATH).exists():
+        l_lock = verify_family_l_freeze(
+            base / FAMILY_L_CONFIG_PATH,
+            base / FAMILY_L_PROTOCOL_PATH,
+            base / FAMILY_L_LOCK_PATH,
+        )
+        l_config = load_family_l_config(base / FAMILY_L_CONFIG_PATH)
+        require_family_l_frozen(l_config)
     panel = build_panel(config, base, phase=phase)  # type: ignore[arg-type]
     runs = base / RUN_ROOT
-    skipped = load_excluded(runs, lock) if excluded is None else frozenset(excluded)
+    if excluded is None:
+        skipped = (
+            load_excluded(runs, lock, l_lock=l_lock)
+            if l_lock is not None
+            else load_excluded(runs, lock)
+        )
+    else:
+        skipped = frozenset(excluded)
     tuning = runs / "tuning"
     results = evaluate_all(
         config,
@@ -190,6 +239,7 @@ def run_evaluation(
         phase=phase,
         excluded=skipped,
         tuning_dir=tuning if tuning.exists() else None,
+        l_config=l_config,
     )
     if (
         phase == "test"

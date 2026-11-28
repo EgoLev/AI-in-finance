@@ -585,6 +585,26 @@ def learning_curve_unit(unit: Unit, ctx: Context | None = None) -> tuple[Arrays,
 
 def dispatch(unit: Unit, kind: str, root: str = ".") -> tuple[Arrays, dict[str, Any]]:
     """Picklable entry point used by the run specifications (one panel per worker process)."""
+    if kind == "tuning_l":
+        from aatc.study5 import family_l
+        from aatc.study5.family_l_config import (
+            FAMILY_L_CONFIG_PATH,
+            FAMILY_L_LOCK_PATH,
+            FAMILY_L_PROTOCOL_PATH,
+            load_family_l_config,
+            require_family_l_frozen,
+            verify_family_l_freeze,
+        )
+
+        base = Path(root)
+        verify_family_l_freeze(
+            base / FAMILY_L_CONFIG_PATH,
+            base / FAMILY_L_PROTOCOL_PATH,
+            base / FAMILY_L_LOCK_PATH,
+        )
+        l_cfg = load_family_l_config(base / FAMILY_L_CONFIG_PATH)
+        require_family_l_frozen(l_cfg)
+        return family_l.tuning_l_unit(unit, context(root, "tuning"), l_cfg)
     phase = "test" if kind == "learning_curve" else "tuning" if kind == "tuning_ext" else kind
     ctx = context(root, phase)
     if kind == "tuning":
@@ -594,5 +614,29 @@ def dispatch(unit: Unit, kind: str, root: str = ".") -> tuple[Arrays, dict[str, 
     if kind == "learning_curve":
         return learning_curve_unit(unit, ctx)
     if kind in PHASES:
+        from aatc.study5.family_l_config import FAMILY_L_TASKS
+
+        if unit.task in FAMILY_L_TASKS:
+            from aatc.study5 import family_l
+            from aatc.study5.family_l_config import (
+                FAMILY_L_CONFIG_PATH,
+                FAMILY_L_LOCK_PATH,
+                FAMILY_L_PROTOCOL_PATH,
+                load_family_l_config,
+                require_family_l_frozen,
+                verify_family_l_freeze,
+            )
+
+            base = Path(root)
+            l_lock = verify_family_l_freeze(
+                base / FAMILY_L_CONFIG_PATH,
+                base / FAMILY_L_PROTOCOL_PATH,
+                base / FAMILY_L_LOCK_PATH,
+            )
+            if l_lock.get("freeze") != "LB":
+                raise RuntimeError("Family L fold unit requires Freeze LB")
+            l_cfg = load_family_l_config(base / FAMILY_L_CONFIG_PATH)
+            require_family_l_frozen(l_cfg)
+            return family_l.fold_l_unit(unit, kind, ctx, l_cfg)
         return fold_unit(unit, kind, ctx)
     raise ValueError(f"unknown unit kind: {kind}")

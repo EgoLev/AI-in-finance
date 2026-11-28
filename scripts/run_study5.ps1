@@ -5,6 +5,9 @@ $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $held = $false
 $code = 1
+$familyLPython = Join-Path $root "environments\study5-family-l\.venv\Scripts\python.exe"
+$rootPython = Join-Path $root ".venv\Scripts\python.exe"
+$python = if (Test-Path -LiteralPath $familyLPython) { $familyLPython } else { $rootPython }
 Push-Location -LiteralPath $root
 try {
     if (-not $Scratch -and -not $Stop -and -not $Status) {
@@ -34,10 +37,14 @@ public static class Study5ExecutionState {
         }
         $held = $true
     }
-    & "$root\.venv\Scripts\python.exe" @argsList
+    $needsFamilyL = @("tuning_l", "controls_l", "pretest", "walkforward") -contains $Run
+    if ($needsFamilyL -and -not (Test-Path -LiteralPath $familyLPython)) {
+        throw "Missing environments/study5-family-l/.venv. Run: uv --directory environments/study5-family-l sync"
+    }
+    & $python @argsList
     $code = $LASTEXITCODE
     if ($code -eq 0 -and $Run -eq "pretest" -and -not $Scratch -and -not $FirstFoldOnly -and -not $Stop -and -not $Status) {
-        & "$root\.venv\Scripts\python.exe" -m aatc.study5 pretest-receipt
+        & $python -m aatc.study5 pretest-receipt
         $code = $LASTEXITCODE
     }
 } finally {
@@ -45,7 +52,7 @@ public static class Study5ExecutionState {
     if (-not $Status) {
         $statusArgs = @("-B", "-u", "scripts/study5_runtime.py", "--run", $Run, "--status")
         if ($Scratch) { $statusArgs += @("--scratch", $Scratch) }
-        & "$root\.venv\Scripts\python.exe" @statusArgs
+        & $python @statusArgs
     }
     Pop-Location
 }

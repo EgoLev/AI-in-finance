@@ -12,6 +12,7 @@ import importlib
 import importlib.util
 import json
 from collections.abc import Collection, Iterable
+from contextlib import suppress
 from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
@@ -20,6 +21,24 @@ from typing import Any
 from aatc.study5 import provenance
 from aatc.study5.cli import RUN_ROOT, register_run
 from aatc.study5.config import StudyConfig, load_config, require_frozen
+from aatc.study5.family_l import (
+    controls_l_run,
+    controls_l_units,
+    seeds_for_family_l,
+    tuning_l_units,
+)
+from aatc.study5.family_l_config import (
+    FAMILY_L_CONFIG_PATH,
+    FAMILY_L_LOCK_PATH,
+    FAMILY_L_PROTOCOL_PATH,
+    FAMILY_L_TASKS,
+    FamilyLConfig,
+    family_l_lock_sha256,
+    family_l_tuned_complete,
+    load_family_l_config,
+    require_family_l_frozen,
+    verify_family_l_freeze,
+)
 from aatc.study5.runner import RunSpec
 from aatc.study5.tasks import (
     ALLOCATOR_TASKS,
@@ -35,11 +54,13 @@ from aatc.study5.units import Unit, UnitStore
 
 __all__ = [
     "Checked",
+    "controls_l_run",
     "forecaster_run",
     "learning_curve_run",
     "prerequisites",
     "pretest_run",
     "tuning_ext_run",
+    "tuning_l_run",
     "tuning_run",
     "walkforward_run",
 ]
@@ -48,7 +69,7 @@ LOCK_TOOL = "scripts/study5_lock.py"
 VERDICT = "verdict.json"
 MIB = 1024 * 1024
 LATER_RUNS = ("forecaster", "walkforward", "learning_curve")
-ALL_RUNS = ("tuning", "tuning_ext", "controls", "pretest", *LATER_RUNS)
+ALL_RUNS = ("tuning", "tuning_ext", "tuning_l", "controls", "controls_l", "pretest", *LATER_RUNS)
 
 
 @dataclass(frozen=True)
@@ -69,6 +90,41 @@ def _lock_tool(base: Path) -> Any:
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+def _verdict_l(run_root: Path) -> dict[str, bool]:
+    """Read the flat controls_l verdict for Family L; absent tasks are excluded."""
+    path = run_root / "controls_l" / VERDICT
+    if not path.exists():
+        raise RuntimeError(f"controls_l verdict missing: {path}")
+    try:
+        entries = json.loads(path.read_bytes())
+    except (ValueError, OSError) as error:
+        raise RuntimeError(f"invalid controls_l verdict: {path}") from error
+    if not isinstance(entries, dict):
+        raise RuntimeError(f"invalid controls_l verdict: {path}")
+    flags: dict[str, bool] = {}
+    for task in FAMILY_L_TASKS:
+        entry = entries.get(task)
+        if entry is None and task not in entries:
+            flags[task] = False
+            continue
+        if not isinstance(entry, dict) or not isinstance(entry.get("passed"), bool):
+            raise RuntimeError(f"controls_l verdict has no pass/fail entry for {task}")
+        flags[task] = entry["passed"]
+    return flags
+
+
+def _family_l_present(base: Path) -> bool:
+    return (base / FAMILY_L_LOCK_PATH).exists() and (base / FAMILY_L_CONFIG_PATH).exists()
+
+
+def _combined_lock_hash(base: Path) -> str:
+    core_sha = provenance.lock_sha256(base)
+    if not _family_l_present(base):
+        return core_sha
+    l_sha = family_l_lock_sha256(base)
+    return hashlib.sha256(f"{core_sha}:{l_sha}".encode("ascii")).hexdigest()
 
 
 def _verdict(run_root: Path) -> dict[str, bool]:
@@ -203,13 +259,48 @@ def prerequisites(
         raise RuntimeError(f"{run_name}: Freeze B is required (all eight training.tuned slots)")
     if run_name == "controls":
         return Checked(config, lock, frozenset())
+    if run_name in ("tuning_l", "controls_l"):
+        try:
+            l_cfg = load_family_l_config(base / FAMILY_L_CONFIG_PATH)
+            require_family_l_frozen(l_cfg)
+            l_lock = verify_family_l_freeze(
+                base / FAMILY_L_CONFIG_PATH,
+                base / FAMILY_L_PROTOCOL_PATH,
+                base / FAMILY_L_LOCK_PATH,
+            )
+        except (ValueError, OSError, KeyError) as error:
+            raise RuntimeError(f"{run_name}: Family L freeze check failed: {error}") from error
+        if run_name == "controls_l" and (
+            l_lock.get("freeze") != "LB" or not family_l_tuned_complete(l_cfg)
+        ):
+            raise RuntimeError("controls_l: Family L Freeze LB is required (L1, L2, L3 filled)")
+        return Checked(config, l_lock, frozenset())
     flags = _verdict(runs)
     _matching_receipt(runs / "controls" / "verdict_meta.json", lock)
     if not flags["A1"] and not flags[FORECAST_TASK]:
         raise RuntimeError(f"{run_name}: controls excluded both A1 and F1 (hard stop S5-1)")
-    excluded = frozenset(task for task, passed in flags.items() if not passed)
+    excluded_core = frozenset(task for task, passed in flags.items() if not passed)
+    excluded_l: frozenset[str] = frozenset()
+    l_cfg_opt: FamilyLConfig | None = None
+    if _family_l_present(base):
+        try:
+            l_cfg_opt = load_family_l_config(base / FAMILY_L_CONFIG_PATH)
+            require_family_l_frozen(l_cfg_opt)
+            l_lock = verify_family_l_freeze(
+                base / FAMILY_L_CONFIG_PATH,
+                base / FAMILY_L_PROTOCOL_PATH,
+                base / FAMILY_L_LOCK_PATH,
+            )
+        except (ValueError, OSError, KeyError) as error:
+            raise RuntimeError(f"{run_name}: Family L freeze check failed: {error}") from error
+        if l_lock.get("freeze") != "LB" or not family_l_tuned_complete(l_cfg_opt):
+            raise RuntimeError(f"{run_name}: Family L Freeze LB is required (L1, L2, L3 filled)")
+        l_flags = _verdict_l(runs)
+        _matching_receipt(runs / "controls_l" / "verdict_meta.json", l_lock)
+        excluded_l = frozenset(task for task, passed in l_flags.items() if not passed)
+    excluded = excluded_core | excluded_l
     if run_name in LATER_RUNS:
-        plan = pretest_units(config, excluded)
+        plan = pretest_units(config, excluded, l_config=l_cfg_opt)
         if not _plan_complete(runs / "pretest", plan, config.data.industry_count):
             raise RuntimeError(f"{run_name}: pretest is not complete and error-free")
         _matching_receipt(
@@ -227,9 +318,14 @@ def prerequisites(
 
 
 def _fold_units(
-    years: Iterable[int], tasks: Iterable[str], seeds: Collection[int], excluded: Collection[str]
+    years: Iterable[int],
+    tasks: Iterable[str],
+    seeds: Collection[int],
+    excluded: Collection[str],
+    *,
+    l_config: FamilyLConfig | None = None,
 ) -> list[Unit]:
-    """Fold-major plan; B2 is deterministic and has the single seed 0."""
+    """Fold-major plan; B2 and L1 are deterministic with seed 0; L2/L3 use ensemble seeds."""
     units = []
     for year in years:
         for task in tasks:
@@ -237,15 +333,26 @@ def _fold_units(
                 continue
             for seed in (0,) if task == STATIC_TASK else seeds:
                 units.append(Unit(task, year, "all", seed))
+        if l_config is not None:
+            for l_task in l_config.tasks:
+                if l_task in excluded:
+                    continue
+                for seed in seeds_for_family_l(l_config, l_task, tuning=False):
+                    units.append(Unit(l_task, year, "all", seed))
     return units
 
 
-def pretest_units(config: StudyConfig, excluded: Collection[str] = ()) -> list[Unit]:
-    """Annual refits of A1, A1S, B2, M1-M5b and F1 (ensemble seeds; B2 once)."""
+def pretest_units(
+    config: StudyConfig,
+    excluded: Collection[str] = (),
+    *,
+    l_config: FamilyLConfig | None = None,
+) -> list[Unit]:
+    """Annual refits of A1, A1S, B2, M1-M5b, F1 and (when supplied) L1-L3."""
     period = config.split.pretest
     tasks = (*ALLOCATOR_TASKS[:1], STATIC_TASK, *ALLOCATOR_TASKS[1:], FORECAST_TASK)
     years = range(period.first_year, period.last_year + 1)
-    return _fold_units(years, tasks, config.training.ensemble_seeds, excluded)
+    return _fold_units(years, tasks, config.training.ensemble_seeds, excluded, l_config=l_config)
 
 
 def _test_years(config: StudyConfig) -> range:
@@ -258,9 +365,16 @@ def forecaster_units(config: StudyConfig, excluded: Collection[str] = ()) -> lis
     )
 
 
-def walkforward_units(config: StudyConfig, excluded: Collection[str] = ()) -> list[Unit]:
+def walkforward_units(
+    config: StudyConfig,
+    excluded: Collection[str] = (),
+    *,
+    l_config: FamilyLConfig | None = None,
+) -> list[Unit]:
     tasks = (*ALLOCATOR_TASKS[:1], STATIC_TASK, *ALLOCATOR_TASKS[1:])
-    return _fold_units(_test_years(config), tasks, config.training.ensemble_seeds, excluded)
+    return _fold_units(
+        _test_years(config), tasks, config.training.ensemble_seeds, excluded, l_config=l_config
+    )
 
 
 def learning_curve_units(config: StudyConfig, excluded: Collection[str] = ()) -> list[Unit]:
@@ -287,24 +401,32 @@ def status_units(
         return tuning_units(config)
     if run_name == "tuning_ext":
         return ext_units(config)
+    if run_name == "tuning_l":
+        return tuning_l_units(load_family_l_config(base / FAMILY_L_CONFIG_PATH), config)
     if run_name == "controls":
         controls = importlib.import_module("aatc.study5.controls")
         return list(controls.controls_units(config))
+    if run_name == "controls_l":
+        return controls_l_units(config, load_family_l_config(base / FAMILY_L_CONFIG_PATH))
     runs_dir = Path(run_root) if run_root is not None else base / RUN_ROOT
-    excluded: frozenset[str] = frozenset()
+    excluded_set: set[str] = set()
     if (runs_dir / "controls" / VERDICT).exists():
-        try:
-            flags = _verdict(runs_dir)
-        except RuntimeError:
-            flags = {}
-        excluded = frozenset(task for task, passed in flags.items() if not passed)
-    plans = {
-        "pretest": pretest_units,
-        "forecaster": forecaster_units,
-        "walkforward": walkforward_units,
-        "learning_curve": learning_curve_units,
-    }
-    return plans[run_name](config, excluded)
+        with suppress(RuntimeError):
+            excluded_set.update(task for task, ok in _verdict(runs_dir).items() if not ok)
+    l_cfg_opt: FamilyLConfig | None = None
+    if _family_l_present(base):
+        l_cfg_opt = load_family_l_config(base / FAMILY_L_CONFIG_PATH)
+        if (runs_dir / "controls_l" / VERDICT).exists():
+            with suppress(RuntimeError):
+                excluded_set.update(task for task, ok in _verdict_l(runs_dir).items() if not ok)
+    excluded = frozenset(excluded_set)
+    if run_name == "pretest":
+        return pretest_units(config, excluded, l_config=l_cfg_opt)
+    if run_name == "walkforward":
+        return walkforward_units(config, excluded, l_config=l_cfg_opt)
+    if run_name == "forecaster":
+        return forecaster_units(config, excluded)
+    return learning_curve_units(config, excluded)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -316,7 +438,15 @@ def _peak_bytes(*, mib: int) -> int:
     return mib * MIB
 
 
-def _spec(name: str, kind: str, units: list[Unit], checked: Checked, root: str | Path) -> RunSpec:
+def _spec(
+    name: str,
+    kind: str,
+    units: list[Unit],
+    checked: Checked,
+    root: str | Path,
+    *,
+    lock_hash: str | None = None,
+) -> RunSpec:
     if not units:
         raise ValueError(f"{name}: nothing to run")
     config = checked.config
@@ -331,7 +461,7 @@ def _spec(name: str, kind: str, units: list[Unit], checked: Checked, root: str |
         protocol_hash=checked.lock["protocol_sha256"],
         seeds=seeds,
         input_hashes=input_hashes(config, root),
-        lock_hash=provenance.lock_sha256(root),
+        lock_hash=lock_hash if lock_hash is not None else provenance.lock_sha256(root),
     )
 
 
@@ -347,10 +477,27 @@ def tuning_ext_run(root: str | Path = ".") -> RunSpec:
     return _spec("tuning_ext", "tuning_ext", ext_units(checked.config), checked, root)
 
 
+def tuning_l_run(root: str | Path = ".") -> RunSpec:
+    """Family L grid on data up to 1989: 59 units (core Freeze B + Family L Freeze L-A)."""
+    base = Path(root)
+    checked = prerequisites("tuning_l", base)
+    l_cfg = load_family_l_config(base / FAMILY_L_CONFIG_PATH)
+    return _spec(
+        "tuning_l",
+        "tuning_l",
+        tuning_l_units(l_cfg, checked.config),
+        checked,
+        base,
+        lock_hash=family_l_lock_sha256(base),
+    )
+
+
 def pretest_run(root: str | Path = ".") -> RunSpec:
-    checked = prerequisites("pretest", root)
-    units = pretest_units(checked.config, checked.excluded)
-    return _spec("pretest", "pretest", units, checked, root)
+    base = Path(root)
+    checked = prerequisites("pretest", base)
+    l_cfg = load_family_l_config(base / FAMILY_L_CONFIG_PATH) if _family_l_present(base) else None
+    units = pretest_units(checked.config, checked.excluded, l_config=l_cfg)
+    return _spec("pretest", "pretest", units, checked, base, lock_hash=_combined_lock_hash(base))
 
 
 def forecaster_run(root: str | Path = ".") -> RunSpec:
@@ -360,9 +507,11 @@ def forecaster_run(root: str | Path = ".") -> RunSpec:
 
 
 def walkforward_run(root: str | Path = ".") -> RunSpec:
-    checked = prerequisites("walkforward", root)
-    units = walkforward_units(checked.config, checked.excluded)
-    return _spec("walkforward", "test", units, checked, root)
+    base = Path(root)
+    checked = prerequisites("walkforward", base)
+    l_cfg = load_family_l_config(base / FAMILY_L_CONFIG_PATH) if _family_l_present(base) else None
+    units = walkforward_units(checked.config, checked.excluded, l_config=l_cfg)
+    return _spec("walkforward", "test", units, checked, base, lock_hash=_combined_lock_hash(base))
 
 
 def learning_curve_run(root: str | Path = ".") -> RunSpec:
@@ -376,6 +525,8 @@ def register_all() -> None:
     importlib.import_module("aatc.study5.controls")  # registers the `controls` run
     register_run("tuning", tuning_run)
     register_run("tuning_ext", tuning_ext_run)
+    register_run("tuning_l", tuning_l_run)
+    register_run("controls_l", controls_l_run)
     register_run("pretest", pretest_run)
     register_run("forecaster", forecaster_run)
     register_run("walkforward", walkforward_run)
