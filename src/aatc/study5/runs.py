@@ -40,8 +40,8 @@ __all__ = [
     "learning_curve_run",
     "prerequisites",
     "pretest_run",
-    "tuning_run",
     "tuning_ext_run",
+    "tuning_run",
     "walkforward_run",
 ]
 

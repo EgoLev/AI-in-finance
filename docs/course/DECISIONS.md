@@ -188,3 +188,16 @@ REFUSES (does not skip) if any finished unit of the run carries a different comm
 `results/study5/runs/<run>/`. The finished `tuning` run (produced before this rule, units carry no stamp) is used read-only for Freeze B and
 is never resumed. Consequence for the human: do not commit or switch branches while a long run is in progress.
 Protocol and lock are amended (Freeze A amendment) once, after the diagnosis, before Freeze B; see the entry that follows.
+
+**D-110 · 2026-11-28 · [auto] Result of the D-109 boundary rule; Freeze A amended; `tuning_ext`.** Diagnosis (tuning data <= 1989, the selected recipe
+retrained with seeds 0-2, reproduced the stored losses to 1e-9; `results/study5/diagnostics/boundary/boundary.json`): ratio of the 400-to-800 improvement to its
+bootstrap SE: A1 0.36, M4 0.79, M5b 0.91 (plateau, 800 frozen), M1 1.67 and M2 1.03 (extend). M2 is a marginal case (its loss is also not monotone in
+the epochs) and the rule was applied literally. A1, M1, M2 and M5b end at a nearly concentrated portfolio (L1 distance from 1/N 1.76 to 1.93, maximum about 1.96);
+M4 stays at 1/N (0.03). Applied: `training.epochs_extension: 1600`, `training.extension_tasks: [M1, M2]`, PROTOCOL sections 7, 8, 8.1, 12, 14; new run `tuning_ext`
+(54 units, 1600 epochs from scratch on the same grid; the first five checkpoints must reproduce `tuning` or Freeze B refuses); `scripts/study5_freeze_b.py` selects M1
+and M2 from it. The lock was renewed as an amendment of Freeze A (`scripts/study5_lock.py --freeze A` again; the superseded hashes are kept under `amendments`; impossible after
+Freeze B). Provenance (D-109, item 4): every unit records `git_sha` and `lock_sha256`; a resume refuses on any mismatch or missing stamp and names the folder to delete;
+tests in `tests/study5/test_s5_provenance.py`. Known consequences, not fixed: any commit changes `HEAD` and so refuses a resume (the human must not commit or switch
+branch while a run is in progress; use `--scratch` for the dry run, because `--first-fold-only` without it writes into the real run folder and a later commit would refuse that
+folder); a dirty tree is not compared on resume (the launcher requires a clean tree at start). The calibration of the wall times on the real tuning run is in
+`docs/study5/RUNTIME.md` (real parallel speed-up 3.2, not 5.6 to 6.6).

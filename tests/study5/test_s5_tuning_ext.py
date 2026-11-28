@@ -38,7 +38,9 @@ def test_dispatch_uses_tuning_context(monkeypatch: pytest.MonkeyPatch) -> None:
     unit = tuning.ext_units(config)[0]
     seen = []
     monkeypatch.setattr(tasks, "context", lambda root, phase: seen.append((root, phase)) or None)
-    monkeypatch.setattr(tasks, "tuning_unit", lambda unit, ctx, *, extended: ({}, {"ext": extended}))
+    monkeypatch.setattr(
+        tasks, "tuning_unit", lambda unit, ctx, *, extended: ({}, {"ext": extended})
+    )
     assert tasks.dispatch(unit, "tuning_ext", "root")[1] == {"ext": True}
     assert seen == [("root", "tuning")]
 

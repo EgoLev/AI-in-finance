@@ -19,18 +19,14 @@ failures also fail on `main` (release README hash lock; v1.1 no-diff test sees `
 fails only on a fresh checkout (git-ignored `primary_complete.json`; CRLF hash of the data manifest) - fix in phase B.
 Course tests (`course/regularisation`, 13) pass but are not collected by default.
 
-**Phase D state (2026-11-28): implementation DONE and reviewed, waiting for the human at STOP 3 (nothing of tuning, controls, pretest run yet except 4 of 216 tuning units).**
-Protocol FROZEN (Freeze A, `configs/study5.lock`, D-106). All code of `src/aatc/study5/` is merged into `egor/continue`
-(246 Study 5 tests pass; ruff and mypy clean): data pipeline and panel, models incl. family M, trainer, HAR/QLIKE forecaster, launcher (runner, cli,
-supervisor, ps1), tasks/runs/tuning, synthetic controls, evaluation (H1-H4, family M, ETF continuity check), `scripts/study5_freeze_b.py`.
-Written by Codex (Terra/Sol) and Sonnet drafts finished by Codex; every package reviewed by an independent Claude reviewer; Codex Sol review
-rounds: T0, T5-T7 round 1 and round 2 (D-108). Known limitations (not fixed, need deliberate tampering): see D-108.
-Launch attempt: `tuning` started with 1 worker (only 2.8 of 16 GB RAM were free: the worker rule sizes the pool by free RAM) and ran at about
-150 s per unit, so it was stopped cleanly (4 of 216 units done; resume skips them). One unit takes ~37 s alone, so with enough free RAM
-(about 9 GB for 11 workers) the tuning needs roughly 15-25 min wall.
-NEXT (the human runs the long steps, see the commands given at STOP 3): `tuning` -> `python scripts/study5_freeze_b.py` (look at the printout),
-then `--apply` (Freeze B, commit, decision entry) -> `controls` -> `pretest` (writes the receipt automatically) -> optional launcher dry run
--> `forecaster` -> `walkforward` -> `learning_curve` -> evaluation. Wall times: PROTOCOL section 12 (800-epoch table; real epochs known after tuning).
+**Phase D state (2026-11-28, later): `tuning` DONE (216/216, 2894 s with 9 workers); waiting for the human to run `tuning_ext` (STOP 3, part 1).**
+Freeze A was AMENDED (D-109, D-110): the boundary rule found M1 (ratio 1.67) and M2 (1.03) still improving from 400 to 800 epochs, so
+`training.extension_tasks: [M1, M2]` get a 1600 checkpoint via the new run `tuning_ext` (54 units, PROTOCOL 8.1). A1, M4, M5b are plateaus (800 frozen).
+Provenance stamps (git sha + lock hash per unit, refusing resume) are implemented. Do NOT commit or switch branch while a run is in progress.
+NEXT: human runs `tuning_ext` (~25 min wall with >= 7 GB free RAM) -> I run `python scripts/study5_freeze_b.py` and `--apply` (Freeze B), then
+`controls` -> `pretest --first-fold-only --scratch` dry run -> STOP 3 part 2 (`pretest`, `forecaster`, `walkforward`, `learning_curve`, evaluation).
+Calibrated wall times: `docs/study5/RUNTIME.md` (walkforward about 6.5 h, all runs about 9.8 h with 9 workers).
+Leftover folders `.wt/t5..t10`, `.wt/prov`, `.wt/diag` (worktrees already removed from git, Windows keeps the folders): delete by hand.
 Deviations to flag: dry run on the pre-test fold 1990 instead of test year 2000 (R3, D-104); pre-test is its own run (`pretest`) that must pass first.
 Leftover directories `.wt/t5..t10` (empty git worktrees already removed from git; Windows refused to delete the folders, a process holds them): delete by hand.
 Codex pitfalls: scripts must write UTF-8 explicitly; Terra medium runs out of steam on long lists, give 3-4 items per task or use high.
