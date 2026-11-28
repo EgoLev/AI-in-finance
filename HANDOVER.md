@@ -19,13 +19,14 @@ failures also fail on `main` (release README hash lock; v1.1 no-diff test sees `
 fails only on a fresh checkout (git-ignored `primary_complete.json`; CRLF hash of the data manifest) - fix in phase B.
 Course tests (`course/regularisation`, 13) pass but are not collected by default.
 
-**Phase D state (2026-11-28, later): `tuning` DONE (216/216, 2894 s with 9 workers); waiting for the human to run `tuning_ext` (STOP 3, part 1).**
-Freeze A was AMENDED (D-109, D-110): the boundary rule found M1 (ratio 1.67) and M2 (1.03) still improving from 400 to 800 epochs, so
-`training.extension_tasks: [M1, M2]` get a 1600 checkpoint via the new run `tuning_ext` (54 units, PROTOCOL 8.1). A1, M4, M5b are plateaus (800 frozen).
-Provenance stamps (git sha + lock hash per unit, refusing resume) are implemented. Do NOT commit or switch branch while a run is in progress.
-NEXT: human runs `tuning_ext` (~25 min wall with >= 7 GB free RAM) -> I run `python scripts/study5_freeze_b.py` and `--apply` (Freeze B), then
+**Phase D state (2026-11-28, later): `tuning` DONE (216/216, 2894 s with 9 workers); waiting for the human to run `tuning_ext` (STOP 3, part 1). Do not run it before the human does.**
+Freeze A was AMENDED three times before Freeze B (lock keeps the old hashes under `amendments`): D-110 boundary rule (M1, M2 get a 1600 checkpoint; A1, M4, M5b plateau at 800);
+D-111/D-112 shrinkage penalty rho for A1 only, after the concentration diagnostic (no bug; saturated winner-take-all, turnover 1.55/week); D-113/D-114 rho grid
+[0, 0.001, 0.003, 0.01, 0.03, 0.1] from the training-loss scale (break-even rho0 = 0.0118). `tuning_ext` = 54 M1/M2 units (1600 epochs) + 135 A1 rho units (800 epochs) = 189 units,
+about 0.83 h wall with 9 workers (7.5 worker-hours, `docs/study5/RUNTIME.md`). Provenance stamps (git sha + lock hash per unit, refusing resume) are implemented.
+Do NOT commit or switch branch while a run is in progress.
+NEXT: human runs `.\scriptsun_study5.ps1 -Run tuning_ext` -> I run `python scripts/study5_freeze_b.py` (shows the rho table and the recipes) and, if accepted, `--apply` (Freeze B), then
 `controls` -> `pretest --first-fold-only --scratch` dry run -> STOP 3 part 2 (`pretest`, `forecaster`, `walkforward`, `learning_curve`, evaluation).
-Calibrated wall times: `docs/study5/RUNTIME.md` (walkforward about 6.5 h, all runs about 9.8 h with 9 workers).
 Leftover folders `.wt/t5..t10`, `.wt/prov`, `.wt/diag` (worktrees already removed from git, Windows keeps the folders): delete by hand.
 Deviations to flag: dry run on the pre-test fold 1990 instead of test year 2000 (R3, D-104); pre-test is its own run (`pretest`) that must pass first.
 Leftover directories `.wt/t5..t10` (empty git worktrees already removed from git; Windows refused to delete the folders, a process holds them): delete by hand.
