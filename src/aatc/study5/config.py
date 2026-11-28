@@ -335,13 +335,33 @@ def verify_freeze(
     digest = hashlib.sha256(canonical.encode("ascii")).hexdigest()
     if lock.get("config_without_tuned_sha256") != digest:
         raise ValueError("lock mismatch: config_without_tuned_sha256")
+    tuned_canonical = json.dumps(tuned, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    tuned_digest = hashlib.sha256(tuned_canonical.encode("ascii")).hexdigest()
+    if "tuned_sha256" in lock and lock.get("tuned_sha256") != tuned_digest:
+        raise ValueError("lock mismatch: tuned_sha256")
     freeze_a = lock["freeze_a"]
     if not isinstance(freeze_a, dict):
         raise ValueError("invalid Freeze A metadata")
-    if freeze_a.get("protocol_sha256") != lock["protocol_sha256"]:
-        raise ValueError("the protocol differs from Freeze A")
-    if freeze_a.get("config_without_tuned_sha256") != digest:
-        raise ValueError("the config differs from Freeze A outside training.tuned")
+    post = lock.get("post_freeze_b_amendment")
+    if post is not None:
+        if lock.get("freeze") != "B":
+            raise ValueError("post_freeze_b_amendment is only valid for Freeze B")
+        if not isinstance(post, dict) or not str(post.get("decision", "")).strip():
+            raise ValueError("invalid post_freeze_b_amendment metadata")
+        amendments = lock.get("amendments")
+        if not isinstance(amendments, list) or not amendments:
+            raise ValueError("post-Freeze-B amendment must preserve amendment history")
+        if freeze_a.get("protocol_sha256") != post.get("freeze_b_protocol_sha256") or freeze_a.get(
+            "config_without_tuned_sha256"
+        ) != post.get("freeze_b_config_without_tuned_sha256"):
+            raise ValueError("Freeze A anchor mismatch in post-Freeze-B amendment")
+        if tuned_digest != post.get("freeze_b_tuned_sha256"):
+            raise ValueError("training.tuned differs from Freeze B")
+    else:
+        if freeze_a.get("protocol_sha256") != lock["protocol_sha256"]:
+            raise ValueError("the protocol differs from Freeze A")
+        if freeze_a.get("config_without_tuned_sha256") != digest:
+            raise ValueError("the config differs from Freeze A outside training.tuned")
     if data.get("frozen") is not True:
         raise ValueError("the locked config is not marked frozen")
     tasks = ("A1", "F1", "M1", "M2", "M3", "M4", "M5a", "M5b")

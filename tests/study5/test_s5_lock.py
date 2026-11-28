@@ -98,9 +98,44 @@ def test_freeze_a_can_be_amended_until_freeze_b(tmp_path: Path) -> None:
     config.write_bytes(config_text(True, True).encode("utf-8"))
     third = lock_tool.write_lock("B", protocol, config, lock)
     assert third["freeze"] == "B"
+    assert [a["protocol_sha256"] for a in third["amendments"]] == [first["protocol_sha256"]]
     config.write_bytes(config_text(True, False).encode("utf-8"))
     with pytest.raises(ValueError, match="no longer be amended"):
         lock_tool.write_lock("A", protocol, config, lock)
+
+
+def test_post_freeze_b_amendment_keeps_history_and_forbids_tuned_changes(tmp_path: Path) -> None:
+    from aatc.study5.config import verify_freeze
+
+    protocol, config, lock = make(tmp_path)
+    first = lock_tool.write_lock("A", protocol, config, lock)
+    protocol.write_bytes(b"line one\nline two\namended a\n")
+    lock_tool.write_lock("A", protocol, config, lock)
+    config.write_bytes(config_text(True, True).encode("utf-8"))
+    freeze_b = lock_tool.write_lock("B", protocol, config, lock)
+    # Post-Freeze-B amendment updates protocol + non-tuned config while keeping tuned identical.
+    protocol.write_bytes(b"line one\nline two\namended b\n")
+    config.write_bytes(config_text(True, True, extra=2).encode("utf-8"))
+    amended = lock_tool.amend_freeze_b("D-118", protocol, config, lock)
+    assert amended["freeze"] == "B"
+    assert amended["post_freeze_b_amendment"]["decision"] == "D-118"
+    assert amended["freeze_a"] == freeze_b["freeze_a"]
+    assert [a["protocol_sha256"] for a in amended["amendments"]] == [
+        first["protocol_sha256"],
+        freeze_b["protocol_sha256"],
+    ]
+    assert lock_tool.check_lock(protocol, config, lock) == amended
+    assert verify_freeze(config, protocol, lock) == amended
+    # Mutating training.tuned is refused both by amend_freeze_b and by check_lock/verify_freeze.
+    mutated = yaml.safe_load(config.read_bytes().decode("utf-8"))
+    mutated["training"]["tuned"]["A1"]["epochs"] = 999
+    config.write_bytes(yaml.safe_dump(mutated, sort_keys=True).encode("utf-8"))
+    with pytest.raises(ValueError, match=r"training\.tuned changed"):
+        lock_tool.amend_freeze_b("D-119", protocol, config, lock)
+    with pytest.raises(ValueError, match="lock mismatch"):
+        lock_tool.check_lock(protocol, config, lock)
+    with pytest.raises(ValueError, match="lock mismatch"):
+        verify_freeze(config, protocol, lock)
 
 
 def test_the_config_must_be_marked_frozen_and_freeze_a_needs_empty_tuned(tmp_path: Path) -> None:
