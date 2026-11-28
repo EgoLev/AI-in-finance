@@ -1,5 +1,6 @@
 """Tests for the Study 5 launcher entry points."""
 
+import importlib.util
 import os
 import shutil
 import subprocess
@@ -9,6 +10,26 @@ from pathlib import Path
 import pytest
 
 pytestmark = pytest.mark.unit
+
+
+@pytest.mark.parametrize(
+    "expected",
+    [
+        "8225 s",
+        "| controls | 360 | not measured | 2.28 |",
+        "tuning_l",
+        "controls_l",
+        "570",
+        "1352",
+    ],
+)
+def test_runtime_table_tracks_current_plans_and_measurement(expected):
+    from aatc.study5.config import load_config
+
+    spec = importlib.util.spec_from_file_location("review_runtime", "scripts/study5_runtime.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert expected in module.runtime_table(load_config())
 
 
 def test_fresh_process_registers_controls():

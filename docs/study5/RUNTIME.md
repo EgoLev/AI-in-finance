@@ -1,6 +1,7 @@
 # Study 5 runtime, calibrated on the real tuning run (2026-11-28)
 
-Not part of the lock; refreshed after every measurement (the first-fold dry run replaces the guesses marked `~`).
+Not part of the lock. This refresh uses existing timing evidence and the owner's
+reported core controls measurement; no new fitting or timing run was performed.
 
 ## What was measured
 
@@ -12,24 +13,46 @@ assumed 5.6 to 6.6 times (0.5 h or 0.4 h). One unit alone takes about 37 s (A1);
 Worker-seconds per unit at 800 epochs and 9 workers (block time of the task x 9 / 27 units): A1 110, F1 108, M1 113, M2 114,
 M5a 93, M5b 311, M3 and M4 together 110 for a pair (~55 each, not separable). Cost is linear in epochs and in training weeks.
 
-## Calibrated estimates (worker-hours / wall hours with 9 workers)
+The owner reports **8225 s wall (2.28 h) for 360 core controls units**, with all
+nine models passing. Controls worker-hours and worker-count details were not
+provided, so they are not inferred from wall time. The old 0.2 h estimate is retired.
 
-Assumed frozen epochs (Freeze B not yet written): A1 800, F1 50, M1 and M2 1600 (worst case), M3 200, M4 800, M5a 400, M5b 800; A1S 100 (fixed, D-115). A1S costs 0.2 and 0.8 worker-hours in `pretest` and `walkforward`
-(`python scripts/study5_runtime.py --estimate`: 100 epochs against A1's 800, 50 and 130 fits).
+## Current plans and estimates
 
-| Run | Content | Worker-hours | Wall, 9 workers |
-|---|---|---:|---:|
-| `tuning` | done (measured) | 7.2 | 0.80 h |
-| `tuning_ext` | M1, M2 to 1600 epochs (54 units, 3.4 worker-h) and A1 rho units (135 units at 800 epochs, 4.1 worker-h) | 7.5 | 0.83 h (0.65 to 1.4) |
-| `controls` | synthetic, 8 tasks + A1S (D-115, about +0.1 worker-h, not in the figure) | ~1.6 | ~0.2 h |
-| `pretest` | 1990-1999, A1, A1S, B2, M1-M5b, F1, 5 seeds | 18.1 | 2.03 h |
-| `forecaster` | F1 test folds, 5 seeds | 0.4 | 0.04 h |
-| `walkforward` | A1, A1S, B2, M1-M5b, 2000-2025 | 59.6 | **6.6 h** |
-| `learning_curve` | A1, F1, sizes 5-40 years | 6.1 | 0.7 h |
-| all runs after tuning | | ~93.3 | ~10.4 h |
+Freeze B is written: A1 800 epochs, F1 50, M1/M2 1600, M3 200, M4 800,
+M5a 400, M5b 800; A1S 100. These recipes are fixed. A1S adds approximately
+0.2/0.8 worker-hours in pre-test/walk-forward. Core estimates below retain the
+historical calibration at these epochs; they are not fresh measurements.
 
-Sensitivity: if M1 and M2 are frozen at 800 instead of 1600, `pretest` 1.5 h, `walkforward` 5.1 h, all about 8.4 h. At the cap of
-800 for every task, `walkforward` is 5.6 h. The model reproduces the real tuning run (it is calibrated on it) and agrees with the pilot's
-serial figures within a constant factor of 2.5 to 2.8 across all runs. Uncertainty of about 30 %: the longest run, `walkforward`,
-could reach 8.5 h in a bad case, above the 8 h wall basis of D-102; it is resumable unit by unit, so it can be run in two sessions (a run
-stays valid across sessions only on the same commit and lock, see D-109).
+`python scripts/study5_runtime.py --estimate` counts current plans without
+reading result files or fitting models. Counts assume no exclusions, consistent
+with the reported core verdict; Family L controls have not yet established their verdict.
+
+| Run | Total units | Core worker-hours | Core wall hours | Untimed L units |
+|---|---:|---:|---:|---:|
+| tuning | 216 | 7.2 | 0.80 | 0 |
+| tuning_ext | 189 | 7.5 | 0.83 | 0 |
+| tuning_l | 59 | n/a | unmeasured | 59 |
+| controls | 360 | not measured | 2.28 | 0 |
+| controls_l | 120 | n/a | unmeasured | 120 |
+| pretest | 570 | 18.1 | 2.03 | 110 |
+| forecaster | 130 | 0.4 | 0.04 | 0 |
+| walkforward | 1352 | 59.6 | 6.59 | 286 |
+| learning_curve | 1040 | 6.1 | 0.70 | 0 |
+
+Except for measured controls, core wall figures assume nine workers. The core
+work after the original tuning totals approximately **12.5 wall hours**, including
+already completed core tuning-extension and controls work, plus all unmeasured
+Family L work. Pre-test has 460 core + 110 L units; walk-forward has 1066 core +
+286 L units. L1 uses seed 0; L2/L3 use five ensemble seeds. A controls_l unit
+contains a whole ensemble, so its 120 units are not 120 single-estimator fits.
+
+There is no measured Ridge/HGBR/RF throughput here. Neural epoch timings do not
+justify numeric Family L wall estimates. In particular, 6.59 h is only the core
+walk-forward estimate, not the full 1352-unit run. At nine workers the remaining
+1.41 h to an eight-hour planning budget permits about 160 worker-seconds per L
+unit on average (286 units); this is a budget threshold, not a measured speed or
+permission to launch. The old calibration's roughly 30% uncertainty already puts
+the core alone near 8.6 h in a bad case. Do not claim the combined run meets the
+budget without separately authorized timing evidence. Runs remain resumable on
+the same source/locks/environment, subject to the existing D-109 and runtime gates.

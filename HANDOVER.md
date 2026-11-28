@@ -598,6 +598,17 @@ one unused test import, removed in this follow-up. Finding 9 reproduced missing
 regressions fix the guard. Finding 4 reproduced misleading D-120 language and is
 corrected outside locked files. Findings 8/10/11/12 and the owner-supplied noise-cost
 observation are documented only in `docs/study5/IMPLEMENTATION_NOTES.md`.
+Commit `9127ee3` passed format/lint/mypy and 742 fast tests. Finding 7 reproduced
+five stale/missing runtime entries; the estimator now counts every current plan,
+including 59 tuning_l, 120 controls_l, 570 pre-test and 1352 walk-forward units,
+and records the owner-reported 8225 s / 360-unit core controls measurement.
+Family L throughput is explicitly unmeasured; core 6.59 h does not certify the
+combined walk-forward meets the eight-hour gate. No new timing run was performed.
+
+Second-review disposition: 1/2/3/4/5/6/7/9/13 confirmed + fixed with retained
+regressions; 8/10/11/12 documented only as requested. Core controls are reported
+by the owner as all nine passed, no exclusions; those artifacts were not opened
+or changed. Do not launch research runs as part of this implementation session.
 No research run launched or outcome artifact opened. Remaining findings are in progress.
 
 Living status document. The agent reads it at the start of every session and updates it after

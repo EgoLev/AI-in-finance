@@ -21,18 +21,31 @@ from t10_runtime import WindowsJob, kernel, owner_alive
 import aatc.study5.runs  # noqa: F401  (registers all runs, controls included)
 from aatc.study5.cli import RUN_ROOT, RUNS
 from aatc.study5.config import StudyConfig, load_config
+from aatc.study5.controls import controls_units
+from aatc.study5.family_l import controls_l_units, tuning_l_units
+from aatc.study5.family_l_config import load_family_l_config
 from aatc.study5.runner import BLAS_THREAD_VARS, request_stop, status
-from aatc.study5.runs import ALL_RUNS, pretest_units, status_units, walkforward_units
+from aatc.study5.runs import (
+    ALL_RUNS,
+    forecaster_units,
+    learning_curve_units,
+    pretest_units,
+    status_units,
+    walkforward_units,
+)
+from aatc.study5.tuning import ext_units, tuning_units
 from aatc.walkforward import t10_lock
 
 
 def runtime_table(config: StudyConfig) -> str:
-    """Update the nine-worker estimates in docs/study5/RUNTIME.md for the D-115 folds."""
-    # Published worker-hours and wall hours before D-115 (rounded independently).
+    """Count current plans without fitting; distinguish measured and untimed work."""
+    l_config = load_family_l_config()
+    # Historical calibrated core estimates at the current Freeze B epochs.
+    # Family L cannot inherit neural per-epoch timings: keep it explicitly untimed.
     baseline = {
         "tuning": (7.2, 0.80),
         "tuning_ext": (7.5, 0.83),
-        "controls": (1.6, 0.2),
+        "controls": (None, 8225 / 3600),
         "pretest": (17.9, 2.0),
         "forecaster": (0.4, 0.04),
         "walkforward": (58.8, 6.5),
@@ -40,21 +53,56 @@ def runtime_table(config: StudyConfig) -> str:
     }
     # A1 took 110 worker-seconds for 800 epochs on the 1927-1979 training window.
     seconds_per_epoch_year = 110 / (800 * 53)
-    plans = {"pretest": pretest_units(config), "walkforward": walkforward_units(config)}
+    plans = {
+        "tuning": tuning_units(config),
+        "tuning_ext": ext_units(config),
+        "controls": controls_units(config),
+        "pretest": pretest_units(config),
+        "forecaster": forecaster_units(config),
+        "walkforward": walkforward_units(config),
+        "learning_curve": learning_curve_units(config),
+    }
+    l_counts = {
+        "tuning_l": len(tuning_l_units(l_config, config)),
+        "controls_l": len(controls_l_units(config, l_config)),
+        "pretest": len(pretest_units(config, l_config=l_config)) - len(plans["pretest"]),
+        "walkforward": len(walkforward_units(config, l_config=l_config))
+        - len(plans["walkforward"]),
+    }
     lines = [
-        "| Run | Added A1S fits | Worker-hours | Wall hours (9 workers) |",
-        "|---|---:|---:|---:|",
+        "| Run | Total units | Core worker-hours | Core wall hours | Untimed L units |",
+        "|---|---:|---:|---:|---:|",
     ]
-    total_hours = 0.0
-    for name, (worker_hours, wall_hours) in baseline.items():
-        fits = [unit for unit in plans.get(name, []) if unit.task == "A1S"]
+    total_wall = 0.0
+    for name in ALL_RUNS:
+        if name not in baseline:
+            lines.append(f"| {name} | {l_counts[name]} | n/a | unmeasured | {l_counts[name]} |")
+            continue
+        worker_hours, wall_hours = baseline[name]
+        fits = [
+            unit
+            for unit in plans[name]
+            if name in ("pretest", "walkforward") and unit.task == "A1S"
+        ]
         years = sum(unit.fold - config.split.first_train_year for unit in fits)
         extra = years * config.training.a1s.epochs * seconds_per_epoch_year / 3600
-        hours = worker_hours + extra
+        hours = f"{worker_hours + extra:.1f}" if worker_hours is not None else "not measured"
+        wall = wall_hours + extra / 9
         if name != "tuning":
-            total_hours += hours
-        lines.append(f"| {name} | {len(fits)} | {hours:.1f} | {wall_hours + extra / 9:.2f} |")
-    lines.append(f"| All runs after tuning | | {total_hours:.1f} | {total_hours / 9:.1f} |")
+            total_wall += wall
+        count = l_counts.get(name, 0)
+        lines.append(f"| {name} | {len(plans[name]) + count} | {hours} | {wall:.2f} | {count} |")
+    lines.extend(
+        [
+            "",
+            "Core controls: owner-reported measurement, 8225 s wall for 360 units.",
+            "Other core wall estimates assume 9 workers; controls worker-hours were not supplied.",
+            f"Core work after tuning: about {total_wall:.1f} wall hours, "
+            "plus unmeasured Family L work.",
+            "Counts assume no exclusions. Family L timings require separate evidence; "
+            "no fits run here.",
+        ]
+    )
     return "\n".join(lines)
 
 
