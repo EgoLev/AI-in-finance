@@ -19,6 +19,25 @@ failures also fail on `main` (release README hash lock; v1.1 no-diff test sees `
 fails only on a fresh checkout (git-ignored `primary_complete.json`; CRLF hash of the data manifest) - fix in phase B.
 Course tests (`course/regularisation`, 13) pass but are not collected by default.
 
+**Branch `egor/family-l` state (2026-11-28, worktree `C:\_Programming\_GitHub\AI-in-finance-L`): Part A verified + Family L (D-119) implemented and Freeze L-A locked (`8817988`, `7459a68`, `856bb1d`, `13867b3`, `89faf80`). STOP — ready for human to merge `egor/family-l` into `egor/continue` after `controls` completes, sync `environments/study5-family-l`, and run `tuning_l` -> Freeze L-B -> `controls_l`.**
+- **Core files untouched:** `configs/study5.yaml`, `docs/study5/PROTOCOL.md`, `configs/study5.lock`, `pyproject.toml`, `uv.lock`, and `docs/study2/freeze.json` are byte-identical to `4f7d0d6` (enforced by unit test). The running D-118 `controls` verdict stays valid with zero reruns. Pre-test (1990-1999) and test (2000-2025) remain strictly unopened.
+- **Part A verified:**
+  - `m1` real-panel byte-identity (`7ec7bb8` vs `4f7d0d6`): all 19/19 `Panel` fields byte-identical for both `tuning` (3,267 weeks) and `test` (5,147 weeks).
+  - Tuning reproduction at `4f7d0d6`: `A1/1980/lr0p003_wd0p001_s0` (`tuning`) and `A1/1980/lr0p01_wd0p0001_rho0p01_s0` (`tuning_ext`) reproduced stored values to `0.000e+00`.
+  - `RunSpec.allow_dirty` now defaults to `False` (`8817988`).
+- **Family L (D-119, Option 1 isolated environment + independent Freeze L-A lock):**
+  - `environments/study5-family-l/pyproject.toml` + `uv.lock`: `scikit-learn==1.9.1`, `scipy==1.18.1`, `threadpoolctl==3.8.0` plus all 122 root packages pinned to exact version parity with root `uv.lock` (verified by `test_s5_family_l_env.py` and bit-for-bit reproduction of `A1/1980/lr0p003_wd0p001_s0` and `A1S/0/planted_alloc_s0`).
+  - Independent Freeze L-A files: `configs/study5_family_l.yaml`, `docs/study5/PROTOCOL_FAMILY_L.md` (with fixed-tilt vs end-to-end limitation), `configs/study5_family_l.lock`, `scripts/study5_family_l_lock.py`, `scripts/study5_freeze_l.py`.
+  - Models (`src/aatc/study5/family_l.py`): L1 `Ridge` (`alpha = alpha_per_obs * n_obs`, 5 alphas, seed 0), L2 `HistGradientBoostingRegressor` (12 configs, seeds 0-2 tune / 0-4 ens), L3 `RandomForestRegressor` (6 configs, seeds 0-2 tune / 0-4 ens), fixed rank-to-`[-0.5, 0.5]` tilt `tau = 4.0` + Euclidean simplex projection, `kappa = 5` bp.
+  - Launcher & evaluation: `tuning_l` (59 units), `controls_l` (120 units, `planted_ic = 0.10`, own `verdict.json` + `verdict_meta.json`), surviving L models added to `pretest` (+110 units) and `walkforward` (+286 units), `excluded = excluded_core | excluded_l`, 6 secondary hypotheses (`HL1_B0`..`HA1_L3`) with Holm within Family L, and `ladder_summary.csv`.
+- **Verification (in `C:\_Programming\_GitHub\AI-in-finance-L`):** `ruff format --check .` (382 files), `ruff check .` (clean), `mypy src` (0 issues in 81 files), both lock checks (`study5_lock.py --check` + `study5_family_l_lock.py --check`) PASS, `environments/study5-family-l/.venv` fast suite: **712 passed, 0 failed, 0 skipped, 54 deselected**.
+- **Commands after merging `egor/family-l` into `egor/continue`:**
+  1. Sync Family L environment: `uv --directory environments/study5-family-l sync`
+  2. Run `tuning_l` (59 units, ~1–3 min at 5–9 workers): `powershell -NoProfile -File scripts/run_study5.ps1 -Run tuning_l`
+  3. Apply Freeze L-B (fills `tuned:` in `configs/study5_family_l.yaml` & locks `configs/study5_family_l.lock`, then commit): `.\environments\study5-family-l\.venv\Scripts\python.exe scripts/study5_freeze_l.py --apply`
+  4. Run `controls_l` (120 units, ~5–12 min at 5–9 workers): `powershell -NoProfile -File scripts/run_study5.ps1 -Run controls_l`
+- **LLM use (this session):** Antigravity (Gemini) verified Part A (`m1` byte-identity, `tuning`/`tuning_ext` reproduction, `RunSpec.allow_dirty = False`), created the pinned `environments/study5-family-l` environment and bit-for-bit parity proof, implemented Family L (`L1`/`L2`/`L3`, Freeze L-A/L-B lock tooling, `tuning_l`, `controls_l`, `runs`/`evaluate`/`tables`/`run_study5.ps1` integration, and 14 new unit tests), and verified ruff, mypy, both lock checks, and all 712 fast tests.
+
 **Phase D state (2026-11-28, latest): Post-Freeze-B amendment D-118 + audit fixes committed (`aa58e63`, `d3e351c`, `093a3cd`, `f65aa6a`, `6fe2616`); stale `results/study5/runs/controls/` and stray `results/study5/runs/pretest/` deleted. STOP — ready for human to launch the single D-118 `controls` rerun.**
 - **Pre-test (1990-1999) and test (2000-2025) remain strictly unopened.** `results/study5/runs/` contains only `tuning` and `tuning_ext`.
 - **D-118 [human] (post-Freeze-B amendment, `configs/study5.lock` renewed & verified with `--check`):**
