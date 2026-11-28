@@ -1,0 +1,11 @@
+{
+  "config_sha256": "53a162384b2079284de977cb71a9dd4cd5d1e46ec920119e165598ef2115eeeb",
+  "config_without_tuned_sha256": "4ffc4190b66a3c3746586c13e3478fef97b8dadf3dc7c76c582bee6389ddc1dc",
+  "freeze": "LA",
+  "freeze_la": {
+    "config_without_tuned_sha256": "4ffc4190b66a3c3746586c13e3478fef97b8dadf3dc7c76c582bee6389ddc1dc",
+    "protocol_sha256": "dd4607fce2fa4df44ce9a24e42b044a37aef9d9de11d32b00d1daded91ef7cfb"
+  },
+  "locked_at_utc": "2026-11-28T14:49:05.514860+00:00",
+  "protocol_sha256": "dd4607fce2fa4df44ce9a24e42b044a37aef9d9de11d32b00d1daded91ef7cfb"
+}
