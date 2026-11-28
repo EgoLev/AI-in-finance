@@ -270,6 +270,7 @@ def learning_curve_run(root: str | Path = ".") -> RunSpec:
 
 def register_all() -> None:
     """Register the runs; `controls` registers itself on import of its module."""
+    importlib.import_module("aatc.study5.controls")  # registers the `controls` run
     register_run("tuning", tuning_run)
     register_run("pretest", pretest_run)
     register_run("forecaster", forecaster_run)
