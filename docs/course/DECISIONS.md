@@ -165,3 +165,26 @@ second supervisor overwriting `owner.json`; the parquet files being decoded in f
 found a second finding of the same kind as round 1 (binding of artifacts to their inputs), the review stopped here as the rules require;
 the simpler approach proposed to the human is to treat `configs/study5.lock` plus the clean git tree check of the launcher as the only
 provenance guarantee and to delete `results/study5/runs/<run>/` and rerun when any input changes.
+
+**D-109 · 2026-11-28 · [human] Epoch-boundary rule for the Study 5 tuning, fixed BEFORE the diagnosis numbers were looked at.** The
+`tuning` run finished (216/216 units, 2894 s wall with 9 workers). The selection hit the largest epoch checkpoint (800) for A1, M1, M2, M4
+and M5b (script printout of `scripts/study5_freeze_b.py`, which shows recipes and boundary flags only; no validation loss was inspected
+before this entry). Freeze B is not applied until the rule below has been run. Data: tuning data up to 1989 only (inner training <= 1979,
+validation weeks of 1980-1989); nothing from 1990 on is touched.
+Diagnosis (for A1, M1, M2, M4, M5b; script `scripts/study5_boundary_diagnosis.py`): for the selected `(lr, weight_decay)` of the task the
+training is repeated for the tuning seeds 0-2 and the validation loss (minus CEQ of exact-cost net returns) is recomputed at epochs
+0 (the 1/N start), 50, 100, 200, 400 and 800, together with the mean L1 distance of the weekly weights from 1/N over the active
+industries (epochs 0, 400, 800). `improvement` = mean over seeds of (loss at 400 - loss at 800), positive = 800 is better. `SE` = the
+standard deviation of the same quantity over 5000 stationary-bootstrap draws of the validation weeks (mean block 8 weeks, seed 12345,
+the same draws for both checkpoints and all seeds). The reproduced losses must equal the stored tuning values (rtol 1e-9), otherwise the
+diagnosis is void.
+Rule (applied to each of the five tasks, no discretion): if `improvement / SE < 1` the 800 boundary is a plateau and 800 is frozen as it
+is. If `improvement / SE >= 1` the epoch grid of that task (only) is extended by a 1600 checkpoint on the same `lr x weight_decay` grid
+(<= 1989 data, tuning seeds 0-2), the extra units are run, and the recipe is selected again with the unchanged tie order. There is no
+further extension: if 1600 is again the best checkpoint it is frozen as 1600 and documented as a known limitation (the model may be
+undertrained). F1 (best at 50, the lowest checkpoint) and M3, M5a (interior) are not touched by this rule.
+Provenance (accepted simplification, D-108): every unit records `git_sha` and the hash of `configs/study5.lock`; a launcher resume
+REFUSES (does not skip) if any finished unit of the run carries a different commit or lock hash, or none, and tells the human to delete
+`results/study5/runs/<run>/`. The finished `tuning` run (produced before this rule, units carry no stamp) is used read-only for Freeze B and
+is never resumed. Consequence for the human: do not commit or switch branches while a long run is in progress.
+Protocol and lock are amended (Freeze A amendment) once, after the diagnosis, before Freeze B; see the entry that follows.
