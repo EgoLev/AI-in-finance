@@ -1038,6 +1038,23 @@ def pretest_check(root: str | Path = ".") -> dict[str, Any]:
         if l_lock is not None
         else load_excluded(runs, lock)
     )
+    if core_lock_sha:
+        from aatc.study5 import runs as runs_mod
+
+        try:
+            result.update(
+                runs_mod.validate_pretest_provenance(
+                    base,
+                    runs / "pretest",
+                    runs_mod.pretest_units(config, excluded, l_config=l_config),
+                    config,
+                    lock,
+                    l_lock,
+                )
+            )
+        except ValueError as error:
+            result["hard_stops"].append(f"provenance: {error}")
+            return result
     years, rows = _eval_rows(panel, config, "pretest")
     counts = active_counts_by_year(panel, config, "pretest")
     if not counts["ok"]:
@@ -1082,23 +1099,6 @@ def pretest_check(root: str | Path = ".") -> dict[str, Any]:
     check = too_good(config, delta, r2)
     if not check["ok"]:
         result["hard_stops"].append(f"S5-2: too-good results: {', '.join(check['violations'])}")
-    expected_lock = result.get("lock_sha256")
-    if isinstance(expected_lock, str) and expected_lock:
-        from aatc.study5 import runs as runs_mod
-
-        pretest_store = UnitStore(runs / "pretest")
-        for unit in runs_mod.pretest_units(config, excluded, l_config=l_config):
-            if not pretest_store.done(unit):
-                result["hard_stops"].append(f"provenance: missing pretest unit {unit.unit_id}")
-                continue
-            _, unit_meta = pretest_store.read(unit)
-            git_sha = unit_meta.get("git_sha")
-            lock_sha = unit_meta.get("lock_sha256")
-            if not isinstance(git_sha, str) or not git_sha or lock_sha != expected_lock:
-                result["hard_stops"].append(
-                    f"provenance: pretest unit {unit.unit_id} stamp mismatch"
-                )
-                break
     result["passed"] = not result["hard_stops"]
     return result
 

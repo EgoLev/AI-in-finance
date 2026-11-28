@@ -154,17 +154,39 @@ def _controls_l_expected_extra(base: Path, core_lock: dict[str, Any]) -> dict[st
 def _verify_pretest_unit_stamps(
     run_name: str, run_dir: Path, units: Iterable[Unit], expected_lock_hash: str
 ) -> None:
-    """Require every completed pretest unit stamp to match the current lock hash."""
-    store = UnitStore(run_dir)
-    for unit in units:
-        _, meta = store.read(unit)
-        git_sha = meta.get("git_sha")
-        lock_sha = meta.get("lock_sha256")
-        if not isinstance(git_sha, str) or not git_sha or lock_sha != expected_lock_hash:
-            raise RuntimeError(
-                f"{run_name}: pretest unit {unit.unit_id} provenance stamp mismatch "
-                f"(lock_sha256={lock_sha!r}, expected={expected_lock_hash!r})"
-            )
+    """Require a clean manifest and matching source and lock on every unit."""
+    try:
+        provenance.validate_run(run_dir, units, {"lock_sha256": expected_lock_hash})
+    except provenance.ProvenanceError as error:
+        raise RuntimeError(f"{run_name}: {error}") from error
+
+
+def validate_pretest_provenance(
+    base: Path,
+    run_dir: Path,
+    units: Iterable[Unit],
+    config: StudyConfig,
+    lock: dict[str, Any],
+    l_lock: dict[str, Any] | None,
+) -> dict[str, Any]:
+    """Validate manifest bindings before issuing or consuming a pre-test receipt."""
+    binding: dict[str, Any] = {
+        "config_hash": lock["config_sha256"],
+        "protocol_hash": lock["protocol_sha256"],
+        "lock_sha256": _combined_lock_hash(base),
+        "input_hashes": input_hashes(config, base),
+    }
+    if l_lock is not None:
+        binding.update(_dual_lock_binding(base, lock, l_lock))
+    manifest = provenance.validate_run(run_dir, units, binding)
+    if l_lock is not None:
+        from aatc.study5.runner import validate_l_environment
+
+        validate_l_environment(manifest, family_l_env_lock_sha256(base))
+    return {
+        "git_sha": manifest["git_sha"],
+        "manifest_sha256": hashlib.sha256((run_dir / "manifest.json").read_bytes()).hexdigest(),
+    }
 
 
 def _verdict(run_root: Path) -> dict[str, bool]:
@@ -356,6 +378,12 @@ def prerequisites(
         expected_pretest_lock = _combined_lock_hash(base)
         _verify_pretest_unit_stamps(run_name, runs / "pretest", plan, expected_pretest_lock)
         pretest_extra: dict[str, Any] = {"lock_sha256": expected_pretest_lock}
+        try:
+            pretest_extra.update(
+                validate_pretest_provenance(base, runs / "pretest", plan, config, lock, l_lock_opt)
+            )
+        except ValueError as error:
+            raise RuntimeError(f"{run_name}: pretest provenance: {error}") from error
         if l_lock_opt is not None:
             pretest_extra.update(
                 {

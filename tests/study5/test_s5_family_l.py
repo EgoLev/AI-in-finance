@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 import shutil
@@ -14,7 +15,7 @@ import pytest
 import yaml
 from test_s5_controls import FAIL_P, NOISE_P, PASS_P, SPREAD, tiny_config
 from test_s5_evaluate import build_runs, make_config, make_panel, put, tilt
-from test_s5_runs import freeze_b, make_root, write_verdict
+from test_s5_runs import freeze_b, make_root, run_manifest, write_verdict
 
 from aatc.study5 import cli, controls, evaluate, family_l, folds, provenance, runs, tables
 from aatc.study5 import runner as runner_mod
@@ -563,7 +564,15 @@ def test_dual_lock_pretest_receipt_and_unit_stamps_verified_by_walkforward(
     }
     for unit in plan:
         store.write(unit, {"rows": np.zeros(1, dtype=np.int64)}, stamp_meta)
-    (pre_dir / "manifest.json").write_text("{}", encoding="utf-8")
+    manifest = run_manifest(
+        root,
+        core_lock["config_sha256"],
+        core_lock["protocol_sha256"],
+        comb,
+        runs._dual_lock_binding(root, core_lock, l_lock),
+    )
+    manifest_path = pre_dir / "manifest.json"
+    manifest_path.write_bytes(json.dumps(manifest).encode("utf-8"))
     sess = pre_dir / "sessions/s1"
     sess.mkdir(parents=True)
     (sess / "start.json").write_text(json.dumps({"time": "2026-01-01"}), encoding="utf-8")
@@ -579,6 +588,8 @@ def test_dual_lock_pretest_receipt_and_unit_stamps_verified_by_walkforward(
         "family_l_lock_sha256": family_l_lock_sha256(root),
         "combined_lock_sha256": comb,
         "lock_sha256": comb,
+        "git_sha": manifest["git_sha"],
+        "manifest_sha256": hashlib.sha256(manifest_path.read_bytes()).hexdigest(),
     }
     (pre_dir / "receipt.json").write_text(json.dumps(valid_receipt), encoding="utf-8")
 
@@ -587,6 +598,12 @@ def test_dual_lock_pretest_receipt_and_unit_stamps_verified_by_walkforward(
     wf_spec = runs.walkforward_run(root)
     assert wf_spec.lock_hash == comb
     assert wf_spec.extra_binding["combined_lock_sha256"] == comb
+
+    for key, value in (("dirty", True), ("git_sha", "b" * 40), ("config_hash", "stale")):
+        manifest_path.write_bytes(json.dumps({**manifest, key: value}).encode("utf-8"))
+        with pytest.raises(RuntimeError, match="provenance"):
+            runs.prerequisites("walkforward", root)
+    manifest_path.write_bytes(json.dumps(manifest).encode("utf-8"))
 
     # Tampering any dual-lock key in pretest/receipt.json is refused by walkforward prerequisites.
     for key in (
@@ -633,6 +650,7 @@ def test_pretest_check_records_combined_lock_and_checks_unit_stamps(
 
     # Patch only data loading and config to run synthetic pretest_check against real dual locks.
     monkeypatch.setattr(evaluate, "load_config", lambda *args: config)
+    monkeypatch.setattr(runs, "input_hashes", lambda *args: {})
     monkeypatch.setattr(evaluate, "load_inputs", lambda *args: (None, None, None))
     monkeypatch.setattr(evaluate, "build_panel_from_frames", lambda *args, **kwargs: panel)
     monkeypatch.setattr(
@@ -669,6 +687,16 @@ def test_pretest_check_records_combined_lock_and_checks_unit_stamps(
     ):
         store.write(unit, {"rows": rows, "weights": b0}, good_meta)
 
+    manifest = run_manifest(
+        root,
+        core_lock["config_sha256"],
+        core_lock["protocol_sha256"],
+        comb,
+        runs._dual_lock_binding(root, core_lock, l_lock),
+    )
+    manifest_path = pre_dir / "manifest.json"
+    manifest_path.write_bytes(json.dumps(manifest).encode("utf-8"))
+
     res = evaluate.pretest_check(root)
     assert res["passed"] is True, res
     assert res["lock_sha256"] == comb
@@ -677,6 +705,11 @@ def test_pretest_check_records_combined_lock_and_checks_unit_stamps(
     assert res["family_l_lock_sha256"] == family_l_lock_sha256(root)
     assert res["family_l_config_hash"] == l_lock["config_sha256"]
     assert res["family_l_protocol_hash"] == l_lock["protocol_sha256"]
+
+    for key, value in (("dirty", True), ("git_sha", "b" * 40), ("core_lock_sha256", "stale")):
+        manifest_path.write_bytes(json.dumps({**manifest, key: value}).encode("utf-8"))
+        assert evaluate.pretest_check(root)["passed"] is False
+    manifest_path.write_bytes(json.dumps(manifest).encode("utf-8"))
 
     # Stamp a single L1 pretest unit with a stale lock hash -> pretest_check must fail!
     l1_unit = next(

@@ -578,8 +578,11 @@ Do not launch real T10 or continue evaluation during the preparation session.
 Worktree `egor/family-l` only. Finding 5 confirmed with three failing synthetic
 resume tests, then fixed: L-bearing manifests require the complete package schema
 and environment-lock digest; historical core manifests retain narrow compatibility.
-No research run launched or outcome artifact opened. Checks recorded in the session
-report; remaining second-review findings are in progress.
+Finding 2 confirmed with four failing manifest/stamp probes, then fixed for both
+receipt issuance and consumption. Receipts bind the clean manifest's source SHA
+and byte digest, with all planned units checked against it and both locks.
+Finding 5 passed format/lint/mypy and 721 fast tests after commit `1accece`.
+No research run launched or outcome artifact opened. Remaining findings are in progress.
 
 Living status document. The agent reads it at the start of every session and updates it after
 every task. A fresh thread must be able to resume from this file alone.

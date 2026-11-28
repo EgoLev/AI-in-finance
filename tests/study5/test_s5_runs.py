@@ -1,5 +1,6 @@
 """Run plans, prerequisites, registration and the tuning summary."""
 
+import hashlib
 import importlib.util
 import json
 import pickle
@@ -111,7 +112,12 @@ def test_registered_test_runs_refuse_in_the_freeze_a_checkout(tmp_path: Path) ->
 def make_root(tmp_path: Path) -> Path:
     """A checkout-shaped folder with the real protocol, config and lock tool, locked at Freeze A."""
     root = tmp_path / "checkout"
-    for name in ("scripts/study5_lock.py", "docs/study5/PROTOCOL.md", "configs/study5.yaml"):
+    for name in (
+        "scripts/study5_lock.py",
+        "docs/study5/PROTOCOL.md",
+        "configs/study5.yaml",
+        "environments/study5-family-l/uv.lock",
+    ):
         (root / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(name, root / name)
     path = root / "configs/study5.yaml"
@@ -184,7 +190,9 @@ def write_pretest(root: Path, config, skip: int = 0, session: str = "completed")
     lock_sha = provenance.lock_sha256(root)
     for unit in runs.pretest_units(config)[skip:]:
         store.write(unit, {"rows": np.zeros(1, dtype=np.int64)}, valid_meta(config, lock_sha))
-    (run_dir / "manifest.json").write_text("{}", encoding="utf-8")
+    lock = json.loads((root / "configs/study5.lock").read_bytes())
+    manifest = run_manifest(root, lock["config_sha256"], lock["protocol_sha256"], lock_sha)
+    (run_dir / "manifest.json").write_bytes(json.dumps(manifest).encode("utf-8"))
     end = run_dir / "sessions" / "s1" / "end.json"
     end.parent.mkdir(parents=True)
     (end.parent / "start.json").write_text(json.dumps({"time": "2020-01-01"}), encoding="utf-8")
@@ -198,10 +206,30 @@ def write_pretest(root: Path, config, skip: int = 0, session: str = "completed")
                 "config_hash": lock["config_sha256"],
                 "protocol_hash": lock["protocol_sha256"],
                 "lock_sha256": lock_sha,
+                "git_sha": manifest["git_sha"],
+                "manifest_sha256": hashlib.sha256(
+                    (run_dir / "manifest.json").read_bytes()
+                ).hexdigest(),
             }
         ),
         encoding="utf-8",
     )
+
+
+def run_manifest(root, config_hash, protocol_hash, lock_hash, extra=None):
+    from aatc.study5.runner import _package_versions, family_l_env_lock_sha256
+
+    return {
+        "git_sha": "a" * 40,
+        "dirty": False,
+        "config_hash": config_hash,
+        "protocol_hash": protocol_hash,
+        "lock_sha256": lock_hash,
+        "input_hashes": {},
+        "packages": _package_versions(),
+        "family_l_env_lock_sha256": family_l_env_lock_sha256(root),
+        **(extra or {}),
+    }
 
 
 def valid_meta(config, lock_sha: str | None = None):
@@ -211,6 +239,25 @@ def valid_meta(config, lock_sha: str | None = None):
         meta["git_sha"] = "a" * 40
         meta["lock_sha256"] = lock_sha
     return meta
+
+
+@pytest.mark.parametrize("defect", ["missing", "dirty", "source", "lock"])
+def test_pretest_stamp_gate_validates_manifest(tmp_path, defect):
+    unit = runs.Unit("A1", 1990, "all", 0)
+    store = UnitStore(tmp_path)
+    manifest = {"git_sha": "a" * 40, "dirty": False, "lock_sha256": "locked"}
+    meta = {"git_sha": "a" * 40, "lock_sha256": "locked"}
+    if defect == "dirty":
+        manifest["dirty"] = True
+    elif defect == "source":
+        meta["git_sha"] = "b" * 40
+    elif defect == "lock":
+        manifest["lock_sha256"] = "stale"
+    store.write(unit, {"rows": np.zeros(1, dtype=np.int64)}, meta)
+    if defect != "missing":
+        (tmp_path / "manifest.json").write_bytes(json.dumps(manifest).encode("utf-8"))
+    with pytest.raises(RuntimeError, match="provenance"):
+        runs._verify_pretest_unit_stamps("walkforward", tmp_path, [unit], "locked")
 
 
 def test_freeze_a_suffices_for_tuning_only_and_controls_needs_freeze_b(tmp_path: Path) -> None:

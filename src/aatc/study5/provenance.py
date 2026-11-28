@@ -1,9 +1,13 @@
 """Provenance stamps for immutable study units."""
 
 import hashlib
+import json
+import re
+from collections.abc import Iterable
 from pathlib import Path
+from typing import Any
 
-from aatc.study5.units import UnitStore
+from aatc.study5.units import Unit, UnitStore
 from aatc.walkforward import repository_state
 
 
@@ -31,6 +35,32 @@ def lock_sha256(root: str | Path = ".") -> str:
 
 def current_git_sha() -> str:
     return repository_state()[0]
+
+
+def validate_run(run_dir: Path, units: Iterable[Unit], binding: dict[str, Any]) -> dict[str, Any]:
+    """Validate a clean manifest and every planned unit before using saved outputs."""
+    try:
+        manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
+        if (
+            not isinstance(manifest, dict)
+            or manifest.get("dirty") is not False
+            or not isinstance(manifest.get("git_sha"), str)
+            or re.fullmatch(r"[0-9a-f]{40}", manifest["git_sha"]) is None
+            or any(manifest.get(key) != value for key, value in binding.items())
+        ):
+            raise ValueError("invalid, dirty or mismatching manifest")
+        store = UnitStore(run_dir)
+        for unit in units:
+            if not store.done(unit):
+                raise ValueError(f"missing unit {unit.unit_id}")
+            _, meta = store.read(unit)
+            if meta.get("git_sha") != manifest["git_sha"] or meta.get(
+                "lock_sha256"
+            ) != manifest.get("lock_sha256"):
+                raise ValueError(f"unit {unit.unit_id} provenance stamp mismatch")
+    except (OSError, ValueError, TypeError, KeyError) as error:
+        raise ProvenanceError(f"provenance: {run_dir}: {error}") from error
+    return manifest
 
 
 def check_finished_units(store: UnitStore, run_dir: Path, git_sha: str, lock_hash: str) -> None:
