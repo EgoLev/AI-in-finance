@@ -151,16 +151,6 @@ def _controls_l_expected_extra(base: Path, core_lock: dict[str, Any]) -> dict[st
     }
 
 
-def _verify_pretest_unit_stamps(
-    run_name: str, run_dir: Path, units: Iterable[Unit], expected_lock_hash: str
-) -> None:
-    """Require a clean manifest and matching source and lock on every unit."""
-    try:
-        provenance.validate_run(run_dir, units, {"lock_sha256": expected_lock_hash})
-    except provenance.ProvenanceError as error:
-        raise RuntimeError(f"{run_name}: {error}") from error
-
-
 def validate_pretest_provenance(
     base: Path,
     run_dir: Path,
@@ -368,7 +358,6 @@ def prerequisites(
         if not _plan_complete(runs / "pretest", plan, config.data.industry_count):
             raise RuntimeError(f"{run_name}: pretest is not complete and error-free")
         expected_pretest_lock = _combined_lock_hash(base)
-        _verify_pretest_unit_stamps(run_name, runs / "pretest", plan, expected_pretest_lock)
         pretest_extra: dict[str, Any] = {"lock_sha256": expected_pretest_lock}
         try:
             pretest_extra.update(

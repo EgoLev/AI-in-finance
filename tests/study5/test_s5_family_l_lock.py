@@ -102,6 +102,18 @@ def test_freeze_la_to_lb_lifecycle_and_violation_refusals(tmp_path: Path) -> Non
     lock_bytes = lock.read_bytes()
     assert lock_tool.write_lock("LB", protocol, config, lock) == second
     assert lock.read_bytes() == lock_bytes
+    assert (
+        lock_tool.write_lock(
+            "LB",
+            protocol,
+            config,
+            lock,
+            config_bytes=crlf.replace(b"\r\n", b"\n"),
+            write=False,
+        )
+        == second
+    )
+    assert lock.read_bytes() == lock_bytes
 
     # Changing a tuned slot after Freeze LB is refused and leaves the lock unchanged
     changed_tuned = yaml.safe_load(yaml.safe_dump(filled))

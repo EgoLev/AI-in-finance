@@ -88,3 +88,13 @@ def test_ladder_exclusions_keep_fixed_positions_and_empty_metrics():
         if row["path"] in ("L2", "A1"):
             assert row["status"] == "excluded"
             assert row["ceq"] is None and row["sharpe"] is None
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_excluded_ladder_rows_keep_metric_column_order(reverse):
+    metrics = ["weeks", "sharpe", "ceq", "mean_turnover", "total_costs", "max_drawdown"]
+    if reverse:
+        metrics.reverse()
+    rows = [{"path": "B0", **dict.fromkeys(metrics, 0.1)}]
+    for row in ev.ladder_summary(rows):
+        assert [key for key in row if key in metrics] == metrics

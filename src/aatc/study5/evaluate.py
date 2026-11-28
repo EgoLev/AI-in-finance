@@ -608,10 +608,10 @@ def family_l_inference(
 def ladder_summary(summary_rows: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
     """Keep fixed ladder positions, including empty rows for excluded models."""
     by_path = {str(r["path"]): dict(r) for r in summary_rows}
-    metric_keys = {key for row in summary_rows for key in row if key != "path"}
+    metric_keys = dict.fromkeys(key for row in summary_rows for key in row if key != "path")
     ordered: list[dict[str, Any]] = []
     for rank, (path_name, model_class) in enumerate(LADDER_ORDER, 1):
-        row = by_path.get(path_name, {"path": path_name, **dict.fromkeys(metric_keys)})
+        row = by_path.get(path_name, {"path": path_name, **metric_keys})
         ordered.append(
             {
                 "ladder_rank": rank,

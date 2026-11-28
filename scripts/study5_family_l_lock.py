@@ -125,7 +125,9 @@ def write_lock(
     else:
         previous = json.loads(lock.read_text("utf-8"))
         if previous.get("freeze") == "LB":
-            if config_bytes is not None and config_bytes != config.read_bytes():
+            if config_bytes is not None and config_bytes.replace(
+                b"\r\n", b"\n"
+            ) != config.read_bytes().replace(b"\r\n", b"\n"):
                 raise ValueError("Freeze LB is already written; refusing proposed config changes")
             try:
                 verified = check_lock(protocol, config, lock)

@@ -259,8 +259,8 @@ def test_pretest_stamp_gate_validates_manifest(tmp_path, defect):
     store.write(unit, {"rows": np.zeros(1, dtype=np.int64)}, meta)
     if defect != "missing":
         (tmp_path / "manifest.json").write_bytes(json.dumps(manifest).encode("utf-8"))
-    with pytest.raises(RuntimeError, match="provenance"):
-        runs._verify_pretest_unit_stamps("walkforward", tmp_path, [unit], "locked")
+    with pytest.raises(provenance.ProvenanceError, match="provenance"):
+        provenance.validate_run(tmp_path, [unit], {"lock_sha256": "locked"})
 
 
 def test_freeze_a_suffices_for_tuning_only_and_controls_needs_freeze_b(tmp_path: Path) -> None:

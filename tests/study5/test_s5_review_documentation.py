@@ -16,3 +16,11 @@ def test_d120_distinguishes_hypothesis_objective_and_oracle(name):
     assert "negative Sharpe" in text
     assert "surrogate oracle" in text
     assert "established cause" in text
+
+
+def test_handover_top_summary_reflects_completed_gemini_followup():
+    text = Path("HANDOVER.md").read_text(encoding="utf-8")
+    top = text.split("## Historical branch/session summaries", 1)[0]
+    assert "All Gemini findings are addressed" in top
+    assert "Remaining findings are in progress." not in text
+    assert "being checked" not in top

@@ -11,7 +11,23 @@ freeze gates accepted failed or unfinished sessions. Both are fixed with synthet
 regressions. Finding 3's existing write protection passed the new targeted check:
 Freeze L-A verifies, the proposed YAML fails `write_lock(..., write=False)`, and
 both files retain their original bytes. No change to the lock design was needed.
-Findings 5–8 are being checked; research execution remains outside this session.
+All Gemini findings are addressed. Findings 5–8 reproduced and fixed: ladder
+metric columns retain insertion order, equivalent CRLF/LF proposed configs pass
+the existing lock check, later-run prerequisites validate provenance once, and
+this top summary replaces stale status text. Regressions retain malformed-stamp
+refusals after the redundant wrapper/call was removed.
+
+Core controls: owner-reported all nine passed; nothing excluded. Family L remains
+at Freeze L-A; `tuning_l` -> Freeze L-B -> `controls_l` are future owner actions.
+Family L throughput is unmeasured and the combined eight-hour runtime budget is
+unverified; use `docs/study5/RUNTIME.md` rather than historical estimates below.
+Pre-test/test remain unopened. No locked core/config/protocol/recipe or Family L
+lock design was changed. No research run, merge or push was performed.
+Verification: first commit passed all checks (757 fast tests); session/summary
+changes passed targeted checks and format/lint/mypy. One full-suite attempt
+collided with a targeted pytest process sharing fixture directories (764 passed,
+one missing fixture file). Final verification runs the full fast suite alone;
+do not run overlapping pytest commands against this workspace's fixed tmp paths.
 
 ## Historical branch/session summaries (superseded by the status above)
 
@@ -632,7 +648,7 @@ provenance and (b) a top-level `results/study1-extra.json` addition escaping the
 directory glob. The alternate CLI now delegates to the validated freezer, and
 the guard covers both prefix files and descendants. Regressions cover both CLI
 success/refusal and untracked/index/HEAD preservation checks.
-No research run launched or outcome artifact opened. Remaining findings are in progress.
+No research run launched or outcome artifact opened. The second-review implementation is complete.
 
 Living status document. The agent reads it at the start of every session and updates it after
 every task. A fresh thread must be able to resume from this file alone.

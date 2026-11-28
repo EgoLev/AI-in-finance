@@ -590,7 +590,16 @@ def test_dual_lock_pretest_receipt_and_unit_stamps_verified_by_walkforward(
     (pre_dir / "receipt.json").write_text(json.dumps(valid_receipt), encoding="utf-8")
 
     # Valid dual-lock pretest passes walkforward prerequisites and walkforward_run binds both locks.
+    validated = []
+    original_validate = provenance.validate_run
+
+    def count_validation(run_dir, *args):
+        validated.append(run_dir)
+        return original_validate(run_dir, *args)
+
+    monkeypatch.setattr(provenance, "validate_run", count_validation)
     assert runs.prerequisites("walkforward", root).excluded == frozenset()
+    assert validated == [pre_dir]
     wf_spec = runs.walkforward_run(root)
     assert wf_spec.lock_hash == comb
     assert wf_spec.extra_binding["combined_lock_sha256"] == comb
