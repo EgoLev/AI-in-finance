@@ -7,7 +7,7 @@ import platform
 import uuid
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -34,6 +34,8 @@ class RunSpec:
     config_hash: str = ""
     protocol_hash: str = ""
     seeds: Sequence[int] = ()
+    input_hashes: dict[str, str] = field(default_factory=dict)
+    on_complete: Callable[[Path], None] | None = None
 
 
 @dataclass(frozen=True)
@@ -92,6 +94,21 @@ def execute(
     store = UnitStore(run_dir)
     session_id = uuid.uuid4().hex
     session = f"sessions/{session_id}"
+    manifest_path = run_dir / "manifest.json"
+    binding = {
+        "config_hash": spec.config_hash,
+        "protocol_hash": spec.protocol_hash,
+        "input_hashes": spec.input_hashes,
+    }
+    if manifest_path.exists():
+        try:
+            existing = json.loads(manifest_path.read_text(encoding="utf-8"))
+            if any(existing.get(key) != value for key, value in binding.items()):
+                raise ValueError("run manifest mismatch: config, protocol or input hashes differ")
+        except (OSError, json.JSONDecodeError, AttributeError) as exc:
+            raise ValueError("invalid run manifest") from exc
+    elif store.completed():
+        raise ValueError("run manifest missing for existing units")
     pending = [unit for unit in spec.units if not store.done(unit)]
     sha, dirty = repository_state()
     if not (run_dir / "manifest.json").exists():
@@ -111,6 +128,7 @@ def execute(
                 "torch": torch_version,
                 "config_hash": spec.config_hash,
                 "protocol_hash": spec.protocol_hash,
+                "input_hashes": spec.input_hashes,
                 "workers": n_workers,
                 "dtype": "float64",
                 "device": "cpu",
@@ -164,6 +182,8 @@ def execute(
                 completed += 1
             if stopped:
                 reason = "stopped"
+        if reason == "completed" and not pending and spec.on_complete is not None:
+            spec.on_complete(run_dir)
     except KeyboardInterrupt:
         reason = "interrupted"
     except BaseException as exc:

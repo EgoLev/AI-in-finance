@@ -277,6 +277,17 @@ def test_mini_control_runs_and_writes_a_verdict(tmp_path: Path) -> None:
     assert set(excluded_tasks(result)) <= set(cfg.controls.variants)
 
 
+def test_tiny_real_controls_workers_match_bytes(tmp_path: Path) -> None:
+    cfg = tiny_config(replicates=2)
+    spec = controls_run(cfg)
+    execute(spec, tmp_path / "one", workers=1)
+    execute(spec, tmp_path / "two", workers=2)
+    for unit in spec.units:
+        assert (tmp_path / "one" / unit.relative_path).read_bytes() == (
+            tmp_path / "two" / unit.relative_path
+        ).read_bytes()
+
+
 @pytest.mark.parametrize("task", ALLOCATORS)
 def test_every_allocator_starts_at_equal_weights(task: str) -> None:
     cfg = tiny_config()

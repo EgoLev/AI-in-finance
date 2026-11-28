@@ -10,7 +10,7 @@ from typing import Annotated
 
 import typer
 
-from aatc.study5.runner import RunSpec, execute, request_stop, status
+from aatc.study5.runner import RunSpec, execute, request_stop, run_lock, status
 
 RUNS: dict[str, Callable[[], RunSpec]] = {}
 RUN_ROOT = Path("results/study5/runs")
@@ -26,6 +26,9 @@ def register_run(name: str, factory: Callable[[], RunSpec]) -> None:
 
 
 def _spec(name: str) -> RunSpec:
+    if name not in RUNS:
+        import aatc.study5.runs  # noqa: F401
+
     if name not in RUNS:
         typer.echo(f"{name}: not implemented in this build", err=True)
         raise typer.Exit(2)
@@ -44,8 +47,19 @@ def run(
         fold = min(unit.fold for unit in spec.units)
         spec = replace(spec, units=[unit for unit in spec.units if unit.fold == fold])
     folder = (scratch if scratch is not None else RUN_ROOT) / name
-    report = execute(spec, folder, workers)
+    with run_lock(folder):
+        (folder / "STOP").unlink(missing_ok=True)
+        report = execute(spec, folder, workers)
     typer.echo(json.dumps(report.__dict__))
+    if report.reason != "completed":
+        raise typer.Exit(1)
+
+
+@app.command(name="pretest-receipt")
+def pretest_receipt() -> None:
+    from aatc.study5.runs import write_pretest_receipt
+
+    typer.echo(str(write_pretest_receipt()))
 
 
 @app.command(name="status")

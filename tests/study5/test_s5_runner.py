@@ -1,5 +1,7 @@
 """Tests for the generic study runner."""
 
+from dataclasses import replace
+
 import numpy as np
 import pytest
 from typer.testing import CliRunner
@@ -102,3 +104,38 @@ def test_cli(tmp_path, monkeypatch):
     assert runner.invoke(cli.app, ["run", "dummy", "--workers", "1"]).exit_code == 0
     result = runner.invoke(cli.app, ["run", "missing"])
     assert result.exit_code == 2 and "not implemented in this build" in result.output
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [("config_hash", "new"), ("protocol_hash", "new"), ("input_hashes", {"data": "new"})],
+)
+def test_resume_rejects_changed_binding(tmp_path, field, value):
+    run = spec()
+    execute(run, tmp_path, 1)
+    with pytest.raises(ValueError, match="manifest mismatch"):
+        execute(replace(run, **{field: value}), tmp_path, 1)
+
+
+def test_completion_hook_failure_records_failure(tmp_path):
+    def fail(_folder):
+        raise RuntimeError("verdict failed")
+
+    with pytest.raises(RuntimeError, match="verdict failed"):
+        execute(replace(spec(), on_complete=fail), tmp_path, 1)
+    import json
+
+    end = next((tmp_path / "sessions").glob("*/end.json"))
+    assert json.loads(end.read_text(encoding="utf-8"))["reason"] == "failed"
+
+
+def test_cli_lock_and_resume(tmp_path, monkeypatch):
+    monkeypatch.setattr(cli, "RUN_ROOT", tmp_path)
+    monkeypatch.setitem(cli.RUNS, "dummy", spec)
+    folder = tmp_path / "dummy"
+    request_stop(folder)
+    with run_lock(folder):
+        assert CliRunner().invoke(cli.app, ["run", "dummy", "--workers", "1"]).exit_code != 0
+        assert (folder / "STOP").exists()
+    assert CliRunner().invoke(cli.app, ["run", "dummy", "--workers", "1"]).exit_code == 0
+    assert len(UnitStore(folder).completed()) == 3

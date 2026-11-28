@@ -7,6 +7,7 @@ Within every plan the units are ordered by fold, so `--first-fold-only` keeps th
 
 from __future__ import annotations
 
+import hashlib
 import importlib
 import importlib.util
 import json
@@ -92,6 +93,50 @@ def _verdict(run_root: Path) -> dict[str, bool]:
     return flags
 
 
+def input_hashes(config: StudyConfig, root: str | Path = ".") -> dict[str, str]:
+    """Verify and return the same input digests checked by panel.load_inputs."""
+    result = {}
+    for name in (config.data.industries, config.data.market, config.data.macro):
+        path = Path(root) / name
+        try:
+            expected = json.loads((path.parent / "manifest.json").read_bytes())["files"][path.name][
+                "sha256"
+            ]
+            with path.open("rb") as stream:
+                digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            raise ValueError(f"missing or invalid input manifest for {path}") from error
+        if digest != expected:
+            raise ValueError(f"sha256 mismatch: {path.name}")
+        result[str(name)] = digest
+    return result
+
+
+def write_pretest_receipt(root: str | Path = ".") -> Path:
+    """Evaluate the completed pretest and atomically publish its receipt."""
+    from aatc.walkforward import RunStore
+
+    folder = Path(root) / RUN_ROOT / "pretest"
+    receipt = importlib.import_module("aatc.study5.evaluate").pretest_check(root)
+    store = RunStore(folder, folder / ".staging")
+    store.json("receipt.json", receipt)
+    return folder / "receipt.json"
+
+
+def _matching_receipt(path: Path, lock: dict[str, Any], require_pass: bool = False) -> None:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if (
+            not isinstance(data, dict)
+            or data.get("config_hash") != lock["config_sha256"]
+            or data.get("protocol_hash") != lock["protocol_sha256"]
+            or (require_pass and data.get("passed") is not True)
+        ):
+            raise ValueError("failed or hashes differ")
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        raise RuntimeError(f"invalid or missing receipt/meta: {path}: {error}") from error
+
+
 def _plan_complete(run_dir: Path, units: Iterable[Unit], expected: int) -> bool:
     """Require complete valid units and a completed last session, including after retries."""
     store = UnitStore(run_dir)
@@ -148,13 +193,15 @@ def prerequisites(
     if lock["freeze"] != "B" or not tool.tuned_complete(base / CONFIG_PATH):
         raise RuntimeError(f"{run_name}: Freeze B is required (all eight training.tuned slots)")
     flags = _verdict(runs)
+    _matching_receipt(runs / "controls" / "verdict_meta.json", lock)
     if not flags["A1"] and not flags[FORECAST_TASK]:
         raise RuntimeError(f"{run_name}: controls excluded both A1 and F1 (hard stop S5-1)")
     excluded = frozenset(task for task, passed in flags.items() if not passed)
     if run_name in LATER_RUNS:
         plan = pretest_units(config, excluded)
-        if not _plan_complete(runs / "pretest", plan, config.panel.min_active_assets):
+        if not _plan_complete(runs / "pretest", plan, config.data.industry_count):
             raise RuntimeError(f"{run_name}: pretest is not complete and error-free")
+        _matching_receipt(runs / "pretest" / "receipt.json", lock, require_pass=True)
     return Checked(config, lock, excluded)
 
 
@@ -235,6 +282,7 @@ def _spec(name: str, kind: str, units: list[Unit], checked: Checked, root: str |
         config_hash=checked.lock["config_sha256"],
         protocol_hash=checked.lock["protocol_sha256"],
         seeds=seeds,
+        input_hashes=input_hashes(config, root),
     )
 
 

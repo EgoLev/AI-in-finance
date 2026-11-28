@@ -153,6 +153,13 @@ def write_verdict(root: Path, passed: dict[str, bool] | None = None) -> None:
     path = root / "results/study5/runs/controls/verdict.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(entries), encoding="utf-8")
+    lock = json.loads((root / "configs/study5.lock").read_bytes())
+    path.with_name("verdict_meta.json").write_text(
+        json.dumps(
+            {"config_hash": lock["config_sha256"], "protocol_hash": lock["protocol_sha256"]}
+        ),
+        encoding="utf-8",
+    )
 
 
 def write_pretest(root: Path, config, skip: int = 0, session: str = "completed") -> None:
@@ -165,10 +172,21 @@ def write_pretest(root: Path, config, skip: int = 0, session: str = "completed")
     end.parent.mkdir(parents=True)
     (end.parent / "start.json").write_text(json.dumps({"time": "2020-01-01"}), encoding="utf-8")
     end.write_text(json.dumps({"reason": session}), encoding="utf-8")
+    lock = json.loads((root / "configs/study5.lock").read_bytes())
+    (run_dir / "receipt.json").write_text(
+        json.dumps(
+            {
+                "passed": True,
+                "config_hash": lock["config_sha256"],
+                "protocol_hash": lock["protocol_sha256"],
+            }
+        ),
+        encoding="utf-8",
+    )
 
 
 def valid_meta(config):
-    n = config.panel.min_active_assets
+    n = config.data.industry_count
     return {"eval_missing": 0, "eval_active_min": n, "eval_active_max": n}
 
 
@@ -202,6 +220,13 @@ def test_controls_verdict_is_required_complete_and_not_a_double_failure(tmp_path
     path = root / "results/study5/runs/controls/verdict.json"
     path.parent.mkdir(parents=True)
     path.write_text(json.dumps({"A1": {"passed": True}}), encoding="utf-8")
+    lock = json.loads((root / "configs/study5.lock").read_bytes())
+    path.with_name("verdict_meta.json").write_text(
+        json.dumps(
+            {"config_hash": lock["config_sha256"], "protocol_hash": lock["protocol_sha256"]}
+        ),
+        encoding="utf-8",
+    )
     assert runs.prerequisites("pretest", root).excluded == set(TUNED_TASKS) - {"A1"}
     path.write_text("{invalid", encoding="utf-8")
     with pytest.raises(RuntimeError, match="invalid controls verdict"):
@@ -242,7 +267,48 @@ def test_later_runs_need_a_complete_error_free_pretest(tmp_path: Path) -> None:
     assert runs.prerequisites("forecaster", root).config == config
 
 
-def test_factories_build_specs_from_the_lock_and_config(tmp_path: Path) -> None:
+def test_later_runs_reject_failed_receipt_and_stale_verdict(tmp_path: Path) -> None:
+    root = make_root(tmp_path)
+    freeze_b(root)
+    write_verdict(root)
+    write_pretest(root, load_config(root / "configs/study5.yaml"))
+    receipt = root / "results/study5/runs/pretest/receipt.json"
+    data = json.loads(receipt.read_bytes())
+    data["passed"] = False
+    receipt.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(RuntimeError, match="receipt"):
+        runs.prerequisites("walkforward", root)
+    data["passed"] = True
+    data["protocol_hash"] = "stale"
+    receipt.write_text(json.dumps(data), encoding="utf-8")
+    with pytest.raises(RuntimeError, match="receipt"):
+        runs.prerequisites("forecaster", root)
+    meta = root / "results/study5/runs/controls/verdict_meta.json"
+    meta.write_text(
+        json.dumps({"config_hash": "stale", "protocol_hash": "stale"}), encoding="utf-8"
+    )
+    with pytest.raises(RuntimeError, match="verdict_meta"):
+        runs.prerequisites("pretest", root)
+    meta.unlink()
+    with pytest.raises(RuntimeError, match="verdict_meta"):
+        runs.prerequisites("pretest", root)
+
+
+def test_write_pretest_receipt_calls_evaluator(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from aatc.study5 import evaluate
+
+    expected = {"passed": False, "hard_stops": ["S5-2"], "config_hash": "a", "protocol_hash": "b"}
+    monkeypatch.setattr(evaluate, "pretest_check", lambda root: expected, raising=False)
+    path = runs.write_pretest_receipt(tmp_path)
+    assert json.loads(path.read_text(encoding="utf-8")) == expected
+
+
+def test_factories_build_specs_from_the_lock_and_config(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(runs, "input_hashes", lambda config, root: {})
     root = make_root(tmp_path)
     spec = runs.tuning_run(root)
     lock = json.loads((root / "configs/study5.lock").read_bytes())
@@ -283,7 +349,30 @@ def test_pretest_rejects_bad_evaluation_metadata(tmp_path: Path, field: str, val
     session.mkdir(parents=True)
     (session / "start.json").write_text('{"time":"2020"}', encoding="utf-8")
     (session / "end.json").write_text('{"reason":"completed"}', encoding="utf-8")
-    assert not runs._plan_complete(tmp_path, [unit], config.panel.min_active_assets)
+    assert not runs._plan_complete(tmp_path, [unit], config.data.industry_count)
+
+
+def test_pretest_requires_all_industries(tmp_path: Path) -> None:
+    config = load_config()
+    unit = Unit("A1", 1990, "all", 0)
+    store = UnitStore(tmp_path)
+    store.write(unit, {"rows": np.zeros(1, dtype=np.int64)}, valid_meta(config))
+    (tmp_path / "manifest.json").write_text("{}", encoding="utf-8")
+    session = tmp_path / "sessions/s1"
+    session.mkdir(parents=True)
+    (session / "start.json").write_text('{"time":"2020"}', encoding="utf-8")
+    (session / "end.json").write_text('{"reason":"completed"}', encoding="utf-8")
+    assert runs._plan_complete(tmp_path, [unit], config.data.industry_count)
+    other = tmp_path / "minimum"
+    meta = valid_meta(config) | {
+        "eval_active_min": config.panel.min_active_assets,
+        "eval_active_max": config.panel.min_active_assets,
+    }
+    UnitStore(other).write(unit, {"rows": np.zeros(1, dtype=np.int64)}, meta)
+    (other / "manifest.json").write_text("{}", encoding="utf-8")
+    (other / "sessions").mkdir()
+    shutil.copytree(session, other / "sessions/s1")
+    assert not runs._plan_complete(other, [unit], config.data.industry_count)
 
 
 def test_excluded_forecaster_has_nothing_to_run(tmp_path: Path) -> None:
