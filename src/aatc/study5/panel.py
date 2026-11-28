@@ -47,17 +47,26 @@ class Panel:
 def load_inputs(
     config: StudyConfig, root: str | Path
 ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """Read the historical frames, checking the French files before decoding them."""
+    """Read the historical frames, checking all three files against their manifests first.
+
+    Each file is hashed and compared with the `files` entry of the manifest in its own folder
+    (French files and the derived macro file) before any file is decoded.
+    """
     require_frozen(config)
     base = Path(root)
     industry, market, macro = (
         base / name for name in (config.data.industries, config.data.market, config.data.macro)
     )
-    files = json.loads((industry.parent / "manifest.json").read_bytes())["files"]
-    for path in (industry, market):
+    for path in (industry, market, macro):
+        try:
+            expected = json.loads((path.parent / "manifest.json").read_bytes())["files"][path.name][
+                "sha256"
+            ]
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            raise ValueError(f"missing or invalid manifest entry for {path.name}") from error
         with path.open("rb") as stream:
             digest = hashlib.file_digest(stream, "sha256").hexdigest()
-        if digest != files[path.name]["sha256"]:
+        if digest != expected:
             raise ValueError(f"sha256 mismatch: {path.name}")
     return pd.read_parquet(industry), pd.read_parquet(market), pd.read_parquet(macro)
 

@@ -1,0 +1,542 @@
+"""Pure per-unit computations of the Study 5 runs (PROTOCOL sections 6-9, 12).
+
+Every unit function is a deterministic function of the unit, the frozen configuration and the
+panel. Timing contract: a decision row uses inputs at its decision close only; the training rows
+of a fold come from `folds.make_folds` (or `allowed_rows` for a learning-curve size) and are
+separated from the first evaluation decision by the embargo; fold statistics (feature moments,
+regime medians, HAR coefficients) are fitted on the training rows only and applied unchanged to
+the evaluation rows. Labels (M4) and realised variances come from training rows only.
+"""
+
+from __future__ import annotations
+
+import functools
+from collections.abc import Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import torch
+from numpy.typing import NDArray
+
+from aatc.study5 import har
+from aatc.study5.config import StudyConfig, load_config, require_frozen, verify_freeze
+from aatc.study5.folds import (
+    Fold,
+    active_mask,
+    alloc_inputs,
+    allowed_rows,
+    direction_labels,
+    fit_stats,
+    forecaster_inputs,
+    make_folds,
+)
+from aatc.study5.losses import qlike_loss
+from aatc.study5.models import VARIANTS, ForecasterNet, StaticLogits, VariantSpec, make_variant
+from aatc.study5.panel import Panel, build_panel
+from aatc.study5.simulator import get_simulator
+from aatc.study5.trainer import (
+    Recipe,
+    Simulator,
+    State,
+    predict_forecast,
+    predict_weights,
+    train_allocator,
+    train_forecaster,
+    train_static,
+    validation_objective,
+)
+from aatc.study5.units import Unit
+
+__all__ = [
+    "ALLOCATOR_TASKS",
+    "TUNED_TASKS",
+    "Context",
+    "context",
+    "dispatch",
+    "fold_unit",
+    "learning_curve_unit",
+    "make_context",
+    "parse_tuning_size",
+    "recipe_for",
+    "tuning_size",
+    "tuning_unit",
+    "variant_spec",
+]
+
+CONFIG_PATH = "configs/study5.yaml"
+PROTOCOL_PATH = "docs/study5/PROTOCOL.md"
+LOCK_PATH = "configs/study5.lock"
+
+ALLOCATOR_TASKS: tuple[str, ...] = VARIANTS
+FORECAST_TASK = "F1"
+STATIC_TASK = "B2"
+TUNED_TASKS: tuple[str, ...] = ("A1", FORECAST_TASK, *VARIANTS[1:])
+PHASES = ("pretest", "test")
+BASIS_POINTS = 10_000
+
+Arrays = dict[str, NDArray[Any]]
+_Rows = NDArray[np.int_]
+
+
+@dataclass(frozen=True, eq=False)
+class Context:
+    """Frozen configuration, the panel, the three phases' folds and the 49-asset simulator."""
+
+    config: StudyConfig
+    panel: Panel
+    folds: dict[str, list[Fold]]
+    simulator: Simulator
+
+
+def make_context(config: StudyConfig, panel: Panel) -> Context:
+    """Assemble the context from an already built panel (also used for synthetic panels)."""
+    folds = {phase: make_folds(panel, config, phase) for phase in ("tuning", *PHASES)}
+    return Context(config, panel, folds, get_simulator(len(panel.industries)))
+
+
+@functools.cache
+def context(root: str = ".") -> Context:
+    """Load the frozen design, check the lock and build the panel once per process."""
+    base = Path(root)
+    config = load_config(base / CONFIG_PATH)
+    require_frozen(config)
+    verify_freeze(base / CONFIG_PATH, base / PROTOCOL_PATH, base / LOCK_PATH)
+    return make_context(config, build_panel(config, base))
+
+
+# ---------------------------------------------------------------------------------------------
+# Naming and recipes
+# ---------------------------------------------------------------------------------------------
+
+
+def _token(value: float) -> str:
+    """Encode a grid value as a simple identifier fragment (a dot is not allowed in a size)."""
+    return repr(float(value)).replace(".", "p")
+
+
+def tuning_size(lr: float, weight_decay: float) -> str:
+    """Unit size of a tuning unit, for example `lr0p001_wd0p0001`."""
+    return f"lr{_token(lr)}_wd{_token(weight_decay)}"
+
+
+def parse_tuning_size(size: str) -> tuple[float, float]:
+    """Invert `tuning_size`."""
+    head, separator, tail = size.partition("_wd")
+    if not separator or not head.startswith("lr"):
+        raise ValueError(f"not a tuning size: {size}")
+    return float(head[2:].replace("p", ".")), float(tail.replace("p", "."))
+
+
+def recipe_for(config: StudyConfig, task: str) -> Recipe:
+    """Frozen recipe of a task (B2 reuses A1); refuses unfilled Freeze B slots."""
+    slot = getattr(config.training.tuned, "A1" if task == STATIC_TASK else task)
+    if slot.lr is None or slot.weight_decay is None or slot.epochs is None:
+        raise ValueError(f"training.tuned.{task} is not filled (Freeze B)")
+    return Recipe(float(slot.lr), float(slot.weight_decay), int(slot.epochs))
+
+
+def variant_spec(config: StudyConfig, task: str, in_dim: int) -> VariantSpec:
+    """Hyperparameters of an allocator from `network` and `family_m`."""
+    family = config.family_m
+    sized = {"M5a": family.m5a_hidden, "M5b": family.m5b_hidden}
+    dropout = family.dropout if task in sized else 0.0
+    return make_variant(
+        task,
+        in_dim,
+        sized.get(task, config.network.hidden),
+        dropout,
+        config.network.epsilon,
+        family.momentum_mapping_c,
+    )
+
+
+def _kappa(config: StudyConfig) -> float:
+    return config.loss.kappa_bps / BASIS_POINTS
+
+
+def _f64(values: NDArray[Any]) -> torch.Tensor:
+    return torch.from_numpy(np.ascontiguousarray(values, dtype=np.float64))
+
+
+# ---------------------------------------------------------------------------------------------
+# Allocators
+# ---------------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class _Batch:
+    x: torch.Tensor
+    mask: torch.Tensor
+    ret: torch.Tensor
+
+
+@dataclass(frozen=True)
+class _AllocatorFit:
+    spec: VariantSpec
+    states: dict[int, State]
+    train: _Batch
+    evaluation: _Batch
+
+
+def _fit_allocator(
+    ctx: Context,
+    task: str,
+    train_rows: _Rows,
+    eval_rows: _Rows,
+    recipe: Recipe,
+    seed: int,
+    checkpoints: Sequence[int],
+) -> _AllocatorFit:
+    """Train one trajectory on the training rows; inputs of both row sets use training moments."""
+    config, panel = ctx.config, ctx.panel
+    stats = fit_stats(panel, train_rows)
+    regime = task == "M3"
+
+    def batch(rows: _Rows) -> _Batch:
+        return _Batch(
+            alloc_inputs(panel, rows, stats, regime),
+            active_mask(panel, rows),
+            _f64(panel.ret[rows]),
+        )
+
+    train, evaluation = batch(train_rows), batch(eval_rows)
+    spec = variant_spec(config, task, int(train.x.shape[-1]))
+    labels = direction_labels(panel, train_rows) if task == "M4" else None
+    states = train_allocator(
+        spec,
+        train.x,
+        train.mask,
+        train.ret,
+        _f64(panel.rf[train_rows]),
+        recipe,
+        seed,
+        checkpoints,
+        kappa=_kappa(config),
+        lam=config.loss.lambda_,
+        smooth_eps=config.training.smooth_abs_eps,
+        simulator=ctx.simulator,
+        gamma=config.family_m.turnover_penalty,
+        sharpe_eps=config.family_m.sharpe_epsilon,
+        annualization=float(config.calendar.annualization),
+        grad_clip=config.training.grad_clip_norm,
+        labels=labels,
+    )
+    return _AllocatorFit(spec, states, train, evaluation)
+
+
+def _allocator_value(ctx: Context, weights: torch.Tensor, ret: torch.Tensor) -> float:
+    """Primary objective: minus the certainty equivalent of exact-cost net returns."""
+    config = ctx.config
+    return validation_objective(
+        weights,
+        ret,
+        _kappa(config),
+        config.loss.lambda_,
+        float(config.calendar.annualization),
+        ctx.simulator,
+    )
+
+
+# ---------------------------------------------------------------------------------------------
+# Forecaster
+# ---------------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class _ForecastFit:
+    states: dict[int, State]
+    z_train: torch.Tensor
+    z_eval: torch.Tensor
+    har_train: torch.Tensor
+    har_eval: torch.Tensor
+    rv_train: torch.Tensor
+    rv_eval: torch.Tensor
+    mask_train: torch.Tensor
+    mask_eval: torch.Tensor
+
+
+def _har_terms(panel: Panel, rows: _Rows) -> NDArray[np.float64]:
+    """HAR terms of the supplied decisions; inactive industries (NaN terms) get 0."""
+    return np.where(panel.active[rows][..., None], panel.har_raw[rows], 0.0)
+
+
+def har_forecasts(ctx: Context, train_rows: _Rows, *row_sets: _Rows) -> list[NDArray[np.float64]]:
+    """Fit the HAR on the training rows only and forecast each row set (floor if inactive)."""
+    panel, floor = ctx.panel, ctx.config.forecaster.variance_floor
+    model = har.fit_har(
+        np.log(panel.rv[train_rows]),
+        _har_terms(panel, train_rows),
+        panel.active[train_rows],
+        floor,
+        ctx.config.forecaster.har_min_rows_intercept,
+    )
+    return [
+        np.where(panel.active[rows], har.har_variance(model, _har_terms(panel, rows)), floor)
+        for rows in row_sets
+    ]
+
+
+def _fit_forecaster(
+    ctx: Context,
+    train_rows: _Rows,
+    eval_rows: _Rows,
+    recipe: Recipe,
+    seed: int,
+    checkpoints: Sequence[int],
+) -> _ForecastFit:
+    config, panel = ctx.config, ctx.panel
+    stats = fit_stats(panel, train_rows)
+    z_train = forecaster_inputs(panel, train_rows, stats)
+    z_eval = forecaster_inputs(panel, eval_rows, stats)
+    har_train, har_eval = (_f64(h) for h in har_forecasts(ctx, train_rows, train_rows, eval_rows))
+    mask_train, mask_eval = active_mask(panel, train_rows), active_mask(panel, eval_rows)
+    rv_train, rv_eval = _f64(panel.rv[train_rows]), _f64(panel.rv[eval_rows])
+    net = ForecasterNet(int(z_train.shape[-1]), config.network.hidden)
+    states = train_forecaster(
+        net,
+        z_train,
+        mask_train,
+        rv_train,
+        har_train,
+        recipe,
+        seed,
+        checkpoints,
+        config.forecaster.variance_floor,
+        config.training.grad_clip_norm,
+    )
+    return _ForecastFit(
+        states, z_train, z_eval, har_train, har_eval, rv_train, rv_eval, mask_train, mask_eval
+    )
+
+
+def _qlike(
+    ctx: Context, state: State, z: torch.Tensor, h: torch.Tensor, rv: torch.Tensor, m: torch.Tensor
+) -> float:
+    forecast = predict_forecast(state, z, h)
+    return float(qlike_loss(rv, forecast, ctx.config.forecaster.variance_floor, m))
+
+
+# ---------------------------------------------------------------------------------------------
+# Tuning units
+# ---------------------------------------------------------------------------------------------
+
+
+def tuning_unit(unit: Unit, ctx: Context | None = None) -> tuple[Arrays, dict[str, Any]]:
+    """Train once to the largest epoch checkpoint on the inner training rows (data <= 1979).
+
+    Validation rows are the settled decisions of 1980-1989 (PROTOCOL section 8). Arrays:
+    `epochs`, `validation` and `train_value` at each checkpoint of `training.epochs_grid`.
+    """
+    ctx = ctx or context()
+    config = ctx.config
+    lr, weight_decay = parse_tuning_size(unit.size)
+    training = config.training
+    if (
+        unit.task not in TUNED_TASKS
+        or unit.fold != config.split.tuning.validation_first_year
+        or unit.seed not in training.tuning_seeds
+        or lr not in training.lr_grid
+        or weight_decay not in training.weight_decay_grid
+    ):
+        raise ValueError(f"not a tuning unit of the grid: {unit.unit_id}")
+    fold = ctx.folds["tuning"][0]
+    epochs = sorted(training.epochs_grid)
+    recipe = Recipe(lr, weight_decay, epochs[-1])
+    validation: list[float] = []
+    train_value: list[float] = []
+    if unit.task == FORECAST_TASK:
+        ff = _fit_forecaster(ctx, fold.train_rows, fold.eval_rows, recipe, unit.seed, epochs)
+        for epoch in epochs:
+            state = ff.states[epoch]
+            validation.append(_qlike(ctx, state, ff.z_eval, ff.har_eval, ff.rv_eval, ff.mask_eval))
+            train_value.append(
+                _qlike(ctx, state, ff.z_train, ff.har_train, ff.rv_train, ff.mask_train)
+            )
+    else:
+        af = _fit_allocator(
+            ctx, unit.task, fold.train_rows, fold.eval_rows, recipe, unit.seed, epochs
+        )
+        for epoch in epochs:
+            for batch, out in ((af.evaluation, validation), (af.train, train_value)):
+                weights = predict_weights(af.spec, af.states[epoch], batch.x, batch.mask)
+                out.append(_allocator_value(ctx, weights, batch.ret))
+    arrays: Arrays = {
+        "epochs": np.asarray(epochs, dtype=np.int64),
+        "validation": np.asarray(validation, dtype=np.float64),
+        "train_value": np.asarray(train_value, dtype=np.float64),
+    }
+    meta = {
+        "kind": "tuning",
+        "task": unit.task,
+        "seed": unit.seed,
+        "lr": lr,
+        "weight_decay": weight_decay,
+        "n_train": len(fold.train_rows),
+        "n_validation": len(fold.eval_rows),
+    }
+    return arrays, meta
+
+
+# ---------------------------------------------------------------------------------------------
+# Fold and learning-curve units
+# ---------------------------------------------------------------------------------------------
+
+
+def _checked_seed(unit: Unit, allowed: Sequence[int]) -> None:
+    if unit.seed not in allowed:
+        raise ValueError(f"seed not allowed for {unit.unit_id}")
+
+
+def _compute(
+    ctx: Context,
+    unit: Unit,
+    train_rows: _Rows,
+    eval_rows: _Rows,
+    *,
+    store_state: bool,
+    extra: dict[str, Any],
+) -> tuple[Arrays, dict[str, Any]]:
+    """Train the unit's task on `train_rows` with its frozen recipe and predict `eval_rows`."""
+    config, panel = ctx.config, ctx.panel
+    recipe = recipe_for(config, unit.task)
+    arrays: Arrays = {"rows": np.asarray(eval_rows, dtype=np.int64)}
+    if unit.task == FORECAST_TASK:
+        ff = _fit_forecaster(ctx, train_rows, eval_rows, recipe, unit.seed, [recipe.epochs])
+        state = ff.states[recipe.epochs]
+        floor = config.forecaster.variance_floor
+        h_net = predict_forecast(state, ff.z_eval, ff.har_eval).numpy()
+        arrays["h_har"] = ff.har_eval.numpy().copy()
+        arrays["h_net"] = np.where(panel.active[eval_rows], h_net, floor)
+        arrays["train_value"] = np.asarray(
+            [_qlike(ctx, state, ff.z_train, ff.har_train, ff.rv_train, ff.mask_train)]
+        )
+    elif unit.task == STATIC_TASK:
+        mask_train, mask_eval = active_mask(panel, train_rows), active_mask(panel, eval_rows)
+        ret_train = _f64(panel.ret[train_rows])
+        states = train_static(
+            mask_train,
+            ret_train,
+            recipe,
+            _kappa(config),
+            config.loss.lambda_,
+            config.training.smooth_abs_eps,
+            ctx.simulator,
+            [recipe.epochs],
+            grad_clip=config.training.grad_clip_norm,
+        )
+        model = StaticLogits(len(panel.industries))
+        model.load_state_dict(states[recipe.epochs])
+        model.eval()
+        with torch.no_grad():
+            arrays["weights"] = model.weights(mask_eval).numpy().copy()
+            train_weights = model.weights(mask_train)
+        arrays["train_value"] = np.asarray([_allocator_value(ctx, train_weights, ret_train)])
+    else:
+        af = _fit_allocator(
+            ctx, unit.task, train_rows, eval_rows, recipe, unit.seed, [recipe.epochs]
+        )
+        state = af.states[recipe.epochs]
+        weights = predict_weights(af.spec, state, af.evaluation.x, af.evaluation.mask)
+        arrays["weights"] = weights.numpy().copy()
+        train_weights = predict_weights(af.spec, state, af.train.x, af.train.mask)
+        arrays["train_value"] = np.asarray([_allocator_value(ctx, train_weights, af.train.ret)])
+        if store_state:
+            for key, value in state.items():
+                arrays[f"state__{key}"] = value.detach().numpy().copy()
+    active = panel.active[eval_rows]
+    meta = {
+        "task": unit.task,
+        "fold": unit.fold,
+        "size": unit.size,
+        "seed": unit.seed,
+        "lr": recipe.lr,
+        "weight_decay": recipe.weight_decay,
+        "epochs": recipe.epochs,
+        "n_train": len(train_rows),
+        "n_eval": len(eval_rows),
+        "train_first_row": int(train_rows[0]),
+        "train_last_row": int(train_rows[-1]),
+        "train_last_exit_day": int(panel.exit_day[train_rows].max()),
+        "eval_active_min": int(active.sum(axis=1).min()),
+        "eval_active_max": int(active.sum(axis=1).max()),
+        "eval_missing": int(panel.missing_count[eval_rows].sum()),
+        **extra,
+    }
+    return arrays, meta
+
+
+def _fold_of(ctx: Context, phase: str, year: int) -> Fold:
+    if phase not in PHASES:
+        raise ValueError(f"unknown phase: {phase}")
+    for fold in ctx.folds[phase]:
+        if fold.year == year:
+            return fold
+    raise ValueError(f"no {phase} fold for {year}")
+
+
+def fold_unit(unit: Unit, phase: str, ctx: Context | None = None) -> tuple[Arrays, dict[str, Any]]:
+    """Fit the frozen recipe on the fold's embargoed training rows; predict the fold's year.
+
+    `phase` is `pretest` or `test`. Arrays: `rows`, `weights` (allocators, B2) or `h_har` and
+    `h_net` (F1), and `train_value`. The A1 units of the test phase also store the network state
+    as `state__<key>` for the ETF continuity check. B2 is deterministic and uses seed 0 only.
+    """
+    ctx = ctx or context()
+    config = ctx.config
+    if unit.size != "all" or unit.task not in (*TUNED_TASKS, STATIC_TASK):
+        raise ValueError(f"not a fold unit: {unit.unit_id}")
+    _checked_seed(unit, (0,) if unit.task == STATIC_TASK else config.training.ensemble_seeds)
+    fold = _fold_of(ctx, phase, unit.fold)
+    if phase == "test":
+        active = ctx.panel.active[fold.eval_rows].sum(axis=1)
+        if (
+            ctx.panel.missing_count[fold.eval_rows].sum() != 0
+            or not (active == config.panel.min_active_assets).all()
+        ):
+            raise ValueError("test evaluation rows violate S5-4")
+    return _compute(
+        ctx,
+        unit,
+        fold.train_rows,
+        fold.eval_rows,
+        store_state=phase == "test" and unit.task == "A1",
+        extra={"kind": "fold", "phase": phase},
+    )
+
+
+def learning_curve_unit(unit: Unit, ctx: Context | None = None) -> tuple[Arrays, dict[str, Any]]:
+    """Train on the last `years * weeks_per_year` allowed weeks before the embargoed cut."""
+    ctx = ctx or context()
+    config = ctx.config
+    curve = config.learning_curve
+    if unit.task not in ("A1", FORECAST_TASK) or not unit.size.isdigit():
+        raise ValueError(f"not a learning-curve unit: {unit.unit_id}")
+    years = int(unit.size)
+    if years not in curve.sizes_years:
+        raise ValueError(f"size not in learning_curve.sizes_years: {unit.size}")
+    _checked_seed(unit, curve.seeds)
+    fold = _fold_of(ctx, "test", unit.fold)
+    rows = allowed_rows(
+        ctx.panel,
+        int(fold.eval_rows[0]),
+        config.split.embargo_trading_days,
+    )
+    rows = rows[ctx.panel.year[rows] >= config.split.first_train_year]
+    rows = rows[-years * curve.weeks_per_year :]
+    return _compute(
+        ctx, unit, rows, fold.eval_rows, store_state=False, extra={"kind": "learning_curve"}
+    )
+
+
+def dispatch(unit: Unit, kind: str, root: str = ".") -> tuple[Arrays, dict[str, Any]]:
+    """Picklable entry point used by the run specifications (one panel per worker process)."""
+    ctx = context(root)
+    if kind == "tuning":
+        return tuning_unit(unit, ctx)
+    if kind == "learning_curve":
+        return learning_curve_unit(unit, ctx)
+    if kind in PHASES:
+        return fold_unit(unit, kind, ctx)
+    raise ValueError(f"unknown unit kind: {kind}")
