@@ -643,7 +643,15 @@ def test_load_excluded_flat_verdict(tmp_path) -> None:
     path = tmp_path / "controls" / "verdict.json"
     path.parent.mkdir()
     path.write_text(json.dumps({"A1": {"passed": True}, "M1": {"passed": False}}), encoding="utf-8")
-    assert tables.load_excluded(tmp_path) == frozenset({*ev.FAMILY_M, "F1"})
+    lock = {"config_sha256": "c", "protocol_sha256": "p"}
+    with pytest.raises(ValueError, match="metadata"):
+        tables.load_excluded(tmp_path, lock)
+    meta = path.with_name("verdict_meta.json")
+    meta.write_text(json.dumps({"config_hash": "wrong", "protocol_hash": "p"}), encoding="utf-8")
+    with pytest.raises(ValueError, match="hashes"):
+        tables.load_excluded(tmp_path, lock)
+    meta.write_text(json.dumps({"config_hash": "c", "protocol_hash": "p"}), encoding="utf-8")
+    assert tables.load_excluded(tmp_path, lock) == frozenset({*ev.FAMILY_M, "F1"})
 
 
 def test_evaluate_all_shares_bootstrap_indices(world, tmp_path, monkeypatch) -> None:
@@ -692,7 +700,12 @@ def test_run_evaluation_synthetic(world, tmp_path, monkeypatch) -> None:
         json.dumps({name: {"passed": True} for name in ("A1", *ev.FAMILY_M, "F1")}),
         encoding="utf-8",
     )
-    monkeypatch.setattr(tables, "verify_freeze", lambda *args: None)
+    verdict.with_name("verdict_meta.json").write_text(
+        json.dumps({"config_hash": "c", "protocol_hash": "p"}), encoding="utf-8"
+    )
+    monkeypatch.setattr(
+        tables, "verify_freeze", lambda *args: {"config_sha256": "c", "protocol_sha256": "p"}
+    )
     monkeypatch.setattr(tables, "load_config", lambda path: config)
     monkeypatch.setattr(tables, "build_panel", lambda config, root: panel)
     out = tmp_path / "output"
@@ -715,7 +728,13 @@ def test_run_evaluation_success_and_stale_cleanup(world, tmp_path, monkeypatch) 
         json.dumps({name: {"passed": True} for name in ("A1", *ev.FAMILY_M, "F1")}),
         encoding="utf-8",
     )
-    monkeypatch.setattr(tables, "verify_freeze", lambda *args: None)
+    verdict.with_name("verdict_meta.json").write_text(
+        json.dumps({"config_hash": "c", "protocol_hash": "p"}), encoding="utf-8"
+    )
+    monkeypatch.setattr(
+        tables, "verify_freeze", lambda *args: {"config_sha256": "c", "protocol_sha256": "p"}
+    )
+    monkeypatch.setattr(tables, "run_etf_continuity", lambda *args: [{"model": "A1"}])
     monkeypatch.setattr(tables, "load_config", lambda path: config)
     monkeypatch.setattr(tables, "build_panel", lambda config, root: panel)
     out = tmp_path / "output"

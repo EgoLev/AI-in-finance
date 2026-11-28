@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 
 from aatc.study5.config import load_config, require_frozen, verify_freeze
-from aatc.study5.evaluate import FAMILY_M, evaluate_all
+from aatc.study5.evaluate import FAMILY_M, evaluate_all, run_etf_continuity
 from aatc.study5.panel import build_panel
 
 RUN_ROOT = Path("results/study5/runs")
@@ -114,11 +114,31 @@ def write_tables(results: Mapping[str, Any], out_dir: str | Path = FINAL_DIRS["t
     return sorted(written)
 
 
-def load_excluded(run_root: str | Path) -> frozenset[str]:
+def load_excluded(run_root: str | Path, lock: Mapping[str, Any] | None = None) -> frozenset[str]:
     """Models excluded by the flat controls verdict, including missing tasks."""
     path = Path(run_root) / "controls" / "verdict.json"
     if not path.exists():
         raise FileNotFoundError(f"controls verdict missing: {path}")
+    if lock is None:
+        base = Path(run_root).parents[2]
+        lock = verify_freeze(
+            base / "configs/study5.yaml",
+            base / "docs/study5/PROTOCOL.md",
+            base / "configs/study5.lock",
+        )
+    meta_path = path.with_name("verdict_meta.json")
+    try:
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise ValueError(f"missing or invalid controls verdict metadata: {meta_path}") from error
+    if not isinstance(meta, dict) or any(
+        meta.get(key) != lock[lock_key]
+        for key, lock_key in (
+            ("config_hash", "config_sha256"),
+            ("protocol_hash", "protocol_sha256"),
+        )
+    ):
+        raise ValueError("controls verdict metadata hashes differ from current lock")
     verdict = json.loads(path.read_text(encoding="utf-8"))
     return frozenset(
         task for task in ("A1", *FAMILY_M, "F1") if verdict.get(task, {}).get("passed") is not True
@@ -140,14 +160,14 @@ def run_evaluation(
     """
     base = Path(root)
     config_path = base / "configs" / "study5.yaml"
-    verify_freeze(
+    lock = verify_freeze(
         config_path, base / "docs" / "study5" / "PROTOCOL.md", base / "configs" / "study5.lock"
     )
     config = load_config(config_path)
     require_frozen(config)
     panel = build_panel(config, base)
     runs = base / RUN_ROOT
-    skipped = load_excluded(runs) if excluded is None else frozenset(excluded)
+    skipped = load_excluded(runs, lock) if excluded is None else frozenset(excluded)
     tuning = runs / "tuning"
     results = evaluate_all(
         config,
@@ -157,6 +177,13 @@ def run_evaluation(
         excluded=skipped,
         tuning_dir=tuning if tuning.exists() else None,
     )
+    if (
+        phase == "test"
+        and "A1" not in skipped
+        and results["hard_stops"]["s5_2"]["ok"]
+        and results["hard_stops"]["s5_4"]["ok"]
+    ):
+        results["etf_continuity"] = run_etf_continuity(base, config, panel)
     target = base / FINAL_DIRS[phase] if out_dir is None else Path(out_dir)
     write_tables(results, target)
     return results

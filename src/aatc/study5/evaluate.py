@@ -19,12 +19,22 @@ import pandas as pd
 import torch
 from numpy.typing import NDArray
 
+from aatc.data.returns import close_to_close
+from aatc.data.snapshot import load_snapshot
 from aatc.portfolio.simulator import SimResult
 from aatc.study5 import har, inference, trainer
-from aatc.study5.config import StudyConfig
-from aatc.study5.folds import allowed_rows, direction_labels, fit_stats, make_folds
-from aatc.study5.panel import Panel
+from aatc.study5.config import StudyConfig, load_config, require_frozen, verify_freeze
+from aatc.study5.folds import (
+    active_mask,
+    alloc_inputs,
+    allowed_rows,
+    direction_labels,
+    fit_stats,
+    make_folds,
+)
+from aatc.study5.panel import Panel, build_panel_from_frames, load_inputs
 from aatc.study5.simulator import get_simulator
+from aatc.study5.tasks import variant_spec
 from aatc.study5.units import Unit, UnitStore
 
 Array = NDArray[np.float64]
@@ -101,6 +111,8 @@ def load_task(
         rows_parts.append(rows)
         year_parts.append(np.full(len(rows), year, dtype=np.int64))
         for key in ("weights", "prob"):
+            if any((key in a) != (key in arrays[0]) for a in arrays):
+                raise ValueError(f"{task} {year}: seeds disagree on {key} availability")
             if key in arrays[0]:
                 parts[key].append(_ensemble([a[key] for a in arrays], trainer.ensemble_weights))
         if "h_net" in arrays[0]:
@@ -118,6 +130,8 @@ def load_task(
     rows_all = np.concatenate(rows_parts)
     if rows_all.size > 1 and not np.all(np.diff(rows_all) > 0):
         raise ValueError("fold rows overlap or are not chronological")
+    if parts["prob"] and len(parts["prob"]) != len(ordered):
+        raise ValueError(f"{task}: probability arrays missing for some folds")
     stacked = {k: (np.concatenate(v) if v else None) for k, v in parts.items()}
     return TaskOutputs(
         task,
@@ -590,6 +604,12 @@ def direction_metrics(panel: Panel, rows: IntArray, prob: Array) -> dict[str, fl
     (generous to the benchmark, hence conservative for the model).
     """
     active = panel.active[rows]
+    if (
+        prob.shape != active.shape
+        or not np.isfinite(prob[active]).all()
+        or np.any((prob[active] < 0) | (prob[active] > 1))
+    ):
+        raise ValueError("invalid active direction probabilities")
     y = direction_labels(panel, rows).numpy()[active]
     p = prob[active]
     prevalence = float(y.mean())
@@ -599,6 +619,7 @@ def direction_metrics(panel: Panel, rows: IntArray, prob: Array) -> dict[str, fl
         "accuracy": float(np.mean((p > 0.5) == (y > 0.5))),
         "accuracy_prevalence": float(max(prevalence, 1 - prevalence)),
         "auc": _auc(p, y),
+        "auc_prevalence": _auc(np.full_like(p, prevalence), y),
         "prevalence": prevalence,
     }
 
@@ -720,8 +741,10 @@ def family_m(
                     "weeks": int(mask.sum()),
                     "share": float(mask.mean()),
                     **{
-                        f"ceq_{label}": ceq_of(config, p.net[mask]) if mask.sum() > 1 else math.nan
-                        for label, p in (("M3", paths["M3"]), ("A1", a1 or b0), ("B0", b0))
+                        f"ceq_{label}": ceq_of(config, p.net[mask])
+                        if p is not None and mask.sum() > 1
+                        else math.nan
+                        for label, p in (("M3", paths["M3"]), ("A1", a1), ("B0", b0))
                     },
                 }
             )
@@ -746,7 +769,7 @@ def too_good(
     sharpe_limit = config.too_good.delta_sharpe_vs_equal_weight
     r2_limit = config.too_good.r2_oos_log_variance_vs_har
     flagged = [n for n, v in delta_sharpe.items() if not np.isfinite(v) or v > sharpe_limit]
-    if r2_f1 is not None and r2_f1 > r2_limit:
+    if r2_f1 is not None and (not np.isfinite(r2_f1) or r2_f1 > r2_limit):
         flagged.append("F1")
     flagged.sort()
     return {
@@ -763,7 +786,7 @@ def active_counts_by_year(panel: Panel, config: StudyConfig, phase: str = "test"
     expected = config.data.industry_count
     rows = np.flatnonzero((panel.year >= period.first_year) & (panel.year <= period.last_year))
     counts = panel.active[rows].sum(axis=1)
-    missing = panel.missing_count[rows].sum(axis=1)
+    missing = np.where(panel.active[rows], panel.missing_count[rows], 0).sum(axis=1)
     bad = (counts != expected) | (missing > 0)
     table = []
     for y in range(period.first_year, period.last_year + 1):
@@ -797,6 +820,146 @@ def _require_rows(out: TaskOutputs, rows: IntArray) -> None:
 def _w(out: TaskOutputs) -> Array:
     assert out.weights is not None
     return out.weights
+
+
+def pretest_check(root: str | Path = ".") -> dict[str, Any]:
+    """Check only the finished pretest folds, including verified input hashes (S5-2--4)."""
+    from aatc.study5.tables import load_excluded
+
+    base = Path(root)
+    lock = verify_freeze(
+        base / "configs/study5.yaml", base / "docs/study5/PROTOCOL.md", base / "configs/study5.lock"
+    )
+    result: dict[str, Any] = {
+        "passed": False,
+        "hard_stops": [],
+        "config_hash": str(lock["config_sha256"]),
+        "protocol_hash": str(lock["protocol_sha256"]),
+    }
+    config = load_config(base / "configs/study5.yaml")
+    require_frozen(config)
+    try:
+        panel = build_panel_from_frames(*load_inputs(config, base), config, phase="pretest")
+    except (ValueError, OSError) as error:
+        result["hard_stops"].append(f"S5-3/S5-4 data verification failed: {error}")
+        return result
+    runs = base / "results/study5/runs"
+    excluded = load_excluded(runs, lock)
+    years, rows = _eval_rows(panel, config, "pretest")
+    counts = active_counts_by_year(panel, config, "pretest")
+    if not counts["ok"]:
+        result["hard_stops"].append("S5-4: active industry counts or missing holding returns")
+    weights = {}
+    for task in ("A1", *FAMILY_M):
+        if task not in excluded:
+            out = load_task(runs / "pretest", task, years, config.training.ensemble_seeds)
+            _require_rows(out, rows)
+            weights[task] = _w(out)
+    paths = build_paths(panel, config, rows, weights)
+    rf = panel.rf[rows]
+    delta = {
+        name: sharpe_of(config, value.net, rf) - sharpe_of(config, paths["B0"].net, rf)
+        for name, value in paths.items()
+        if name in weights
+    }
+    r2 = None
+    if "F1" not in excluded:
+        out = load_task(runs / "pretest", "F1", years, config.training.ensemble_seeds)
+        _require_rows(out, rows)
+        if out.h_net is None or out.h_har is None:
+            raise ValueError("F1 forecasts missing")
+        active = panel.active[rows]
+        floor = config.forecaster.variance_floor
+        r2 = inference.r2_oos_log_variance(
+            np.log(panel.rv[rows][active]),
+            np.log(np.maximum(out.h_net[active], floor)),
+            np.log(np.maximum(out.h_har[active], floor)),
+        )
+    check = too_good(config, delta, r2)
+    if not check["ok"]:
+        result["hard_stops"].append(f"S5-2: too-good results: {', '.join(check['violations'])}")
+    result["passed"] = not result["hard_stops"]
+    return result
+
+
+def etf_continuity(
+    config: StudyConfig, industry_panel: Panel, etf_panel: Panel, run_dir: str | Path
+) -> list[dict[str, Any]]:
+    """Score ETF decision closes with each year's saved industry model and training moments.
+
+    The protocol does not specify a separate ETF normalizer: use the exact embargoed
+    industry-fold training moments, with French market and macro inputs on ETF dates.
+    Require all four ETFs active; never train or fit statistics on ETF outcomes.
+    """
+    store = UnitStore(Path(run_dir))
+    weights, all_rows = [], []
+    covered = []
+    for fold in make_folds(industry_panel, config, "test"):
+        if not config.etf_check.first_year <= fold.year <= config.etf_check.last_year:
+            continue
+        rows = np.flatnonzero(etf_panel.year == fold.year).astype(np.int64)
+        if not rows.size or not etf_panel.active[rows].all():
+            raise ValueError(f"ETF continuity has missing or inactive rows in {fold.year}")
+        if np.any(etf_panel.missing_count[rows] != 0):
+            raise ValueError(f"ETF continuity has missing holding returns in {fold.year}")
+        covered.append(fold.year)
+        stats = fit_stats(industry_panel, fold.train_rows)
+        x = alloc_inputs(etf_panel, rows, stats)
+        spec = variant_spec(config, "A1", x.shape[-1])
+        predictions = []
+        for seed in config.training.ensemble_seeds:
+            arrays, _ = store.read(Unit("A1", fold.year, "all", seed))
+            state = {
+                key[7:]: torch.from_numpy(value)
+                for key, value in arrays.items()
+                if key.startswith("state__")
+            }
+            if not state:
+                raise ValueError(f"A1 {fold.year} seed {seed}: saved state missing")
+            predictions.append(
+                trainer.predict_weights(spec, state, x, active_mask(etf_panel, rows))
+            )
+        weights.append(trainer.ensemble_weights(predictions).numpy())
+        all_rows.append(rows)
+    if covered != list(range(config.etf_check.first_year, config.etf_check.last_year + 1)):
+        raise ValueError("ETF continuity is missing configured test folds")
+    rows = np.concatenate(all_rows)
+    if etf_panel.industries != tuple(config.etf_check.assets):
+        raise ValueError("ETF panel assets do not match configuration")
+    sixty = np.zeros((len(rows), len(etf_panel.industries)), dtype=np.float64)
+    sixty[:, etf_panel.industries.index("SPY")] = 0.6
+    sixty[:, etf_panel.industries.index("IEF")] = 0.4
+    paths = build_paths(etf_panel, config, rows, {"A1": np.concatenate(weights), "60/40": sixty})
+    return [
+        {
+            "label": "continuity check, period previously observed",
+            "model": name,
+            **path_metrics_of(config, paths[name], etf_panel.rf[rows]),
+        }
+        for name in ("A1", "B0", "60/40")
+    ]
+
+
+def run_etf_continuity(
+    root: str | Path, config: StudyConfig, industry_panel: Panel
+) -> list[dict[str, Any]]:
+    """Build hash-verified ETF returns and evaluate saved test-year models without training."""
+    base = Path(root)
+    snapshot = load_snapshot(base / config.data.etf_snapshot)
+    daily = pd.DataFrame(
+        {asset: close_to_close(snapshot.frame(asset)) for asset in config.etf_check.assets}
+    )
+    _, market, macro = load_inputs(config, base)
+    market = market.reindex(daily.index)
+    etf_config = config.model_copy(
+        update={
+            "panel": config.panel.model_copy(
+                update={"min_active_assets": len(config.etf_check.assets)}
+            )
+        }
+    )
+    panel = build_panel_from_frames(daily, market, macro, etf_config)
+    return etf_continuity(config, industry_panel, panel, base / "results/study5/runs/walkforward")
 
 
 def evaluate_all(
