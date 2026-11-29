@@ -328,7 +328,9 @@ if ($backupItems.Count -gt 0) {
     $target = Join-Path $BackupPath "aatc-local-backup-$stamp"
     New-Item -ItemType Directory -Path $target | Out-Null
     foreach ($item in $backupItems) {
-        $label = ($item.Path.Substring(([System.IO.Path]::GetPathRoot($item.Path)).Length) -replace '[\\/:]', '_')
+        $anchor = if (Test-IsSameOrInside $item.Path $RepoRoot) { $RepoRoot } else { $SiblingRoot }
+        $label = ($item.Path.Substring($anchor.Length).TrimStart('\') -replace '[\\/:]', '_').TrimStart('.')
+        if ($anchor -eq $RepoRoot) { $label = 'repo_' + $label } else { $label = 'sibling_' + $label }
         $zip = Join-Path $target ($label + '.zip')
         Write-Host "Backing up $($item.Path) ..."
         $count = New-VerifiedArchive $item.Path $zip
