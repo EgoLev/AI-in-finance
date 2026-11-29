@@ -1,0 +1,19 @@
+{
+  "combined_lock_sha256": "524a548e8dcfda99f40c0ff248eae6a0fcd2a9349aa2a1d5c295c20e5de2fedb",
+  "config_hash": "f3d9701102d05f528376550620b562e5f584b912a71b4dd14c12c4f222d25551",
+  "core_lock_sha256": "c584331d4011bf068d1e517c9ae5dfc6789323832259b9738e03b67082417ba4",
+  "family_l_config_hash": "0ba398b0292abb31be6fec624dd4468ba6bf01d159bea7fdb5786f4912dc3257",
+  "family_l_lock_sha256": "ccca1274698ba718fd29e076d3692ccfe90d56432b739413f320553278e9281d",
+  "family_l_protocol_hash": "cbc6f3ffd7cc310117996087fb18931bcbe143b5f53f4a51680c934ef439a68e",
+  "git_sha": "fbf254efb18d5135d02e2adc3976dd33a1e93f12",
+  "hard_stops": [],
+  "input_hashes": {
+    "data/study2/french/industry49.parquet": "ca60280b3f3918eedd33586686987337323885cfab7d407beaa06582e8c68ec8",
+    "data/study2/french/market.parquet": "f3c9bf5eed7e961a099fa8e2514eb6ccf23709ccde3746b4d77700332926151b",
+    "data/study4/macro/goyal_monthly_derived.parquet": "996504094f8c724322c817d811b700e27d719b8e4b46e8523aa4f1adbf308c02"
+  },
+  "lock_sha256": "524a548e8dcfda99f40c0ff248eae6a0fcd2a9349aa2a1d5c295c20e5de2fedb",
+  "manifest_sha256": "7934cadf875a42c6ef224f98b195a6ea93268c033af86f499c1522f2f4eda6a1",
+  "passed": true,
+  "protocol_hash": "3101951f9f78e8753aa86b9f8387cef326b0c9aea851d028359d488636fca5be"
+}

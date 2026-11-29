@@ -1,0 +1,29 @@
+{
+  "L1": {
+    "noise_mean": -0.01684821025213666,
+    "noise_passed": true,
+    "noise_rejections": 0,
+    "noise_se": 0.003013494583127583,
+    "passed": true,
+    "positive_passed": true,
+    "positive_rate": 1.0
+  },
+  "L2": {
+    "noise_mean": -0.024168987689207742,
+    "noise_passed": true,
+    "noise_rejections": 0,
+    "noise_se": 0.001954965262604695,
+    "passed": true,
+    "positive_passed": true,
+    "positive_rate": 1.0
+  },
+  "L3": {
+    "noise_mean": -0.017274756772596565,
+    "noise_passed": true,
+    "noise_rejections": 0,
+    "noise_se": 0.002101535165363637,
+    "passed": true,
+    "positive_passed": true,
+    "positive_rate": 1.0
+  }
+}

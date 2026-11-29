@@ -1,0 +1,13 @@
+{
+  "dirty": false,
+  "git_sha": "4f7d0d60f762277d5b5af7e617d1dabe39f679eb",
+  "lock_sha256": "c584331d4011bf068d1e517c9ae5dfc6789323832259b9738e03b67082417ba4",
+  "max_rss_mib": 79.0,
+  "sessions": 1,
+  "time": "2026-11-28T16:35:30.500411+00:00",
+  "total_units": 360,
+  "total_wall_seconds": 8225.593,
+  "workers_by_session": [
+    3
+  ]
+}

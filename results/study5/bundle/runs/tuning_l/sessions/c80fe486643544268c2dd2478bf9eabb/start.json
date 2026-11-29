@@ -1,0 +1,12 @@
+{
+  "dirty": false,
+  "git_sha": "b29486c03139319d03f0551056274397d513bf17",
+  "lock_sha256": "6dc41c10b5d34635747d041c7177775f1e73c4d19e986b9790db577dabe15a75",
+  "peak_bytes": 629145600,
+  "pending": 59,
+  "reason": "started",
+  "rss_mib": 287.43,
+  "time": "2026-11-28T17:48:57.475199+00:00",
+  "units_done": 0,
+  "workers": 1
+}

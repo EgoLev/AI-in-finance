@@ -1,0 +1,24 @@
+{
+  "config_hash": "191238b4312802453e52d36acb83d3cf0348294e2a5e88572f034274ab76b6b7",
+  "device": "cpu",
+  "dirty": false,
+  "dtype": "float64",
+  "git_sha": "9802723b5e9dbefc7550a62be01ba68eb3911ba5",
+  "input_hashes": {
+    "data/study2/french/industry49.parquet": "ca60280b3f3918eedd33586686987337323885cfab7d407beaa06582e8c68ec8",
+    "data/study2/french/market.parquet": "f3c9bf5eed7e961a099fa8e2514eb6ccf23709ccde3746b4d77700332926151b",
+    "data/study4/macro/goyal_monthly_derived.parquet": "996504094f8c724322c817d811b700e27d719b8e4b46e8523aa4f1adbf308c02"
+  },
+  "numpy": "2.5.5",
+  "protocol_hash": "5f4bad0e96265097ee14e50e8cf564ee1c67f13682542dca3bcd9eb5770077d0",
+  "python": "3.12.14",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "torch": "2.15.0+cpu",
+  "workers": 8
+}

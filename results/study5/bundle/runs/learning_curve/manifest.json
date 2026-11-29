@@ -1,0 +1,40 @@
+{
+  "config_hash": "f3d9701102d05f528376550620b562e5f584b912a71b4dd14c12c4f222d25551",
+  "device": "cpu",
+  "dirty": false,
+  "dtype": "float64",
+  "family_l_env_lock_sha256": "d92da3a0cea80a249f16942ec4c1c6fd5a9f227533d1d7549710f62ecc48c6d8",
+  "git_sha": "fbf254efb18d5135d02e2adc3976dd33a1e93f12",
+  "input_hashes": {
+    "data/study2/french/industry49.parquet": "ca60280b3f3918eedd33586686987337323885cfab7d407beaa06582e8c68ec8",
+    "data/study2/french/market.parquet": "f3c9bf5eed7e961a099fa8e2514eb6ccf23709ccde3746b4d77700332926151b",
+    "data/study4/macro/goyal_monthly_derived.parquet": "996504094f8c724322c817d811b700e27d719b8e4b46e8523aa4f1adbf308c02"
+  },
+  "lock_sha256": "c584331d4011bf068d1e517c9ae5dfc6789323832259b9738e03b67082417ba4",
+  "numpy": "2.5.5",
+  "packages": {
+    "joblib": "1.6.0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "psutil": "7.2.2",
+    "pydantic": "2.14.4",
+    "python": "3.12.14",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "threadpoolctl": "3.8.0",
+    "torch": "2.15.0"
+  },
+  "peak_bytes": 629145600,
+  "protocol_hash": "3101951f9f78e8753aa86b9f8387cef326b0c9aea851d028359d488636fca5be",
+  "python": "3.12.14",
+  "scratch": false,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "torch": "2.15.0",
+  "workers": 10
+}
