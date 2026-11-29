@@ -1,0 +1,184 @@
+{
+  "excluded": [],
+  "family_l": {
+    "HA1_L1": {
+      "p": 0.34153169366126773,
+      "p_holm": 1.0,
+      "reject": false,
+      "testable": true
+    },
+    "HA1_L2": {
+      "p": 0.28374325134973005,
+      "p_holm": 1.0,
+      "reject": false,
+      "testable": true
+    },
+    "HA1_L3": {
+      "p": 0.33773245350929815,
+      "p_holm": 1.0,
+      "reject": false,
+      "testable": true
+    },
+    "HL1_B0": {
+      "p": 0.16236752649470107,
+      "p_holm": 0.8122375524895021,
+      "reject": false,
+      "testable": true
+    },
+    "HL2_B0": {
+      "p": 0.3635272945410918,
+      "p_holm": 1.0,
+      "reject": false,
+      "testable": true
+    },
+    "HL3_B0": {
+      "p": 0.13537292541491702,
+      "p_holm": 0.8122375524895021,
+      "reject": false,
+      "testable": true
+    }
+  },
+  "family_m": {
+    "M1": {
+      "p": 0.39852029594081184,
+      "p_holm": 1.0,
+      "reject": false,
+      "testable": true
+    },
+    "M2": {
+      "p": 0.788242351529694,
+      "p_holm": 1.0,
+      "reject": false,
+      "testable": true
+    },
+    "M3": {
+      "p": 0.20595880823835233,
+      "p_holm": 1.0,
+      "reject": false,
+      "testable": true
+    },
+    "M4": {
+      "p": 0.7308538292341532,
+      "p_holm": 1.0,
+      "reject": false,
+      "testable": true
+    },
+    "M5a": {
+      "p": 0.1311737652469506,
+      "p_holm": 0.7870425914817036,
+      "reject": false,
+      "testable": true
+    },
+    "M5b": {
+      "p": 0.4339132173565287,
+      "p_holm": 1.0,
+      "reject": false,
+      "testable": true
+    }
+  },
+  "h4": {
+    "p": 0.025994801039792043,
+    "positive": false,
+    "statistic": -0.0023572249974097245
+  },
+  "hard_stops": {
+    "s5_2_ok": true,
+    "s5_2_violations": [],
+    "s5_4_ok": true
+  },
+  "phase": "test",
+  "primary": {
+    "H1": {
+      "p": 0.2669466106778644,
+      "p_holm": 0.8008398320335932,
+      "reject": false,
+      "testable": true
+    },
+    "H2": {
+      "p": 0.4972243178943613,
+      "p_holm": 0.8008398320335932,
+      "reject": false,
+      "testable": true
+    },
+    "H3": {
+      "p": 0.3629274145170966,
+      "p_holm": 0.8008398320335932,
+      "reject": false,
+      "testable": true
+    }
+  },
+  "secondary": {
+    "HS1": {
+      "arm": "secondary (pre-registered, D-115)",
+      "baseline": "B0",
+      "ceq_a1s": 0.13188663676708454,
+      "ceq_b0": 0.09777041036485219,
+      "ceq_draws_dropped": 0,
+      "ci_high": 0.08198969422484052,
+      "ci_low": -0.014593885922912164,
+      "delta_ceq": 0.034116226402232344,
+      "delta_sharpe": 0.05913466812851709,
+      "delta_sharpe_ci_high": 0.2755293246353274,
+      "delta_sharpe_ci_low": -0.14394521573992386,
+      "draws": 5000,
+      "p": 0.08038392321535692,
+      "p_holm": 0.16076784643071385,
+      "reject": false,
+      "sharpe_a1s": 0.5587319226186226,
+      "sharpe_b0": 0.4995972544901055,
+      "sharpe_draws_dropped": 0,
+      "testable": true,
+      "weeks": 1356
+    },
+    "HS2": {
+      "arm": "secondary (pre-registered, D-115)",
+      "baseline": "A1",
+      "ceq_a1": 0.12378475257964255,
+      "ceq_a1s": 0.13188663676708454,
+      "ceq_draws_dropped": 0,
+      "ci_high": 0.07406096017060071,
+      "ci_low": -0.059439792292352966,
+      "delta_ceq": 0.008101884187441982,
+      "delta_sharpe": 0.07616714475355918,
+      "delta_sharpe_ci_high": 0.2968632884924347,
+      "delta_sharpe_ci_low": -0.12552937637654585,
+      "draws": 5000,
+      "p": 0.40931813637272546,
+      "p_holm": 0.40931813637272546,
+      "reject": false,
+      "sharpe_a1": 0.4825647778650634,
+      "sharpe_a1s": 0.5587319226186226,
+      "sharpe_draws_dropped": 0,
+      "testable": true,
+      "weeks": 1356
+    }
+  },
+  "years": [
+    2000,
+    2001,
+    2002,
+    2003,
+    2004,
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ]
+}

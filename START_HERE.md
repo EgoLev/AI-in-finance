@@ -1,69 +1,72 @@
-# START HERE — AATC kit v2 (plný autopilot)
+# Start here
 
-Codex prejde celý projekt sám: dáta → simulátor → stratégie → modely → zmrazenie protokolu →
-walk-forward → evaluácia → report. Ty spravíš 4 kroky a potom zasiahneš len vtedy, keď sa Codex
-zastaví s `⛔ BLOCKED`.
+Open the main report, [02_final_report.html](02_final_report.html) (source: [02_final_report.ipynb](02_final_report.ipynb), executed offline from committed files in about 15 s). Then read [the current summary](docs/FINAL.md), [Study 5 results](docs/study5/RESULTS.md),
+[the iteration record](docs/ITERATION.md), [documentation index](docs/INDEX.md),
+[architecture guide](docs/ARCHITECTURE.md), and [CHANGELOG](CHANGELOG.md). [The v2.0 summary as of `68acec8` (v2.0 plus the D-096 archive link)](docs/FINAL_v2.0.md)
+is archived with later link-target corrections (D-128). Locked protocols record freeze-time decisions; later
+corrections are listed in [STATUS](docs/study5/STATUS.md).
 
-## 1. Nový priečinok
+Choose the level of reproduction you need:
 
-Rozbaľ kit do **nového prázdneho priečinka bez medzier v ceste**, napríklad
-`C:\_Programming\_GitHub\aatc`. Starý repozitár nechaj tak, ako je; tento ho nahrádza.
+| Goal | Action | Fits models? |
+|---|---|---|
+| Inspect evidence | Open committed tables under `results/study5/final*/`, `posthoc/`, and the linked study reports | No |
+| Verify/rebuild Study 5 tables | Use the committed bundle and commands below | No |
+| Regenerate exploratory diagnostics | Follow [POSTHOC](docs/study5/POSTHOC.md); declared HAR/Ridge/static refits use training rows only | Some diagnostic refits |
+| Full historical retraining | Follow frozen environment/launcher/run-order documentation; original raw inputs and receipts are needed | Yes; many hours |
 
-Na GitHube si môžeš vytvoriť **nový prázdny** repozitár (bez README, bez .gitignore) a skopírovať jeho
-URL. Je to voliteľné: bez neho Codex pracuje lokálne.
+For bundle evaluation, work from the repository root. The commands below select Python
+`3.12.14` through `uv`, install the pinned environment from `environments/study5-family-l/`
+(`pyproject.toml` and `uv.lock`), and call that environment's interpreter with `src` on
+`PYTHONPATH`.
 
-## 2. Setup (PowerShell v tom priečinku)
+Windows (PowerShell):
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\setup.ps1
+uv python install 3.12.14
+uv sync --project environments/study5-family-l --locked --python 3.12.14
+$env:PYTHONPATH = "src"
+$py = ".\environments\study5-family-l\.venv\Scripts\python.exe"
+& $py --version   # must print Python 3.12.14
+& $py -m aatc.study5 bundle-verify --bundle results/study5/bundle
+& $py -m aatc.study5 bundle-evaluate --phase test --out .pytest_tmp/bundle-test
+& $py -m aatc.study5 bundle-evaluate --phase pretest --out .pytest_tmp/bundle-pretest
 ```
 
-Skript skontroluje git a uv, nastaví tvoje meno a e-mail pre commity (ak chýbajú), nainštaluje
-prostredie, spustí rovnaké kontroly, aké bude používať Codex, vytvorí git repozitár s prvým commitom
-a voliteľne ho pošle na GitHub. Ak čokoľvek zlyhá, skončí s chybou. Vtedy mi pošli výstup.
+macOS / Linux (bash or zsh):
 
-## 3. Codex vo VS Code
-
-1. **File → Open Folder** → tento priečinok.
-2. V Codexe nastav režim **Agent (full access)**. Codex tak môže commitovať, sťahovať dáta a spúšťať
-   testy bez prerušení.
-3. Ak sa aj tak pýta na povolenia, pridaj do `%USERPROFILE%\.codex\config.toml` tieto riadky a reštartuj VS Code:
-   ```toml
-   sandbox_mode = "danger-full-access"
-   approval_policy = "never"
-   ```
-   Po skončení projektu tieto dva riadky zmaž.
-
-**Riziko, ktoré berieš na vedomie:** v tomto režime Codex beží s tvojimi právami bez sandboxu.
-AGENTS.md mu zakazuje pracovať mimo priečinka projektu a používať internet na niečo iné než balíčky
-a dáta. Je to však pravidlo pre agenta, nie technická zábrana. Nenechávaj v tomto priečinku žiadne heslá ani kľúče.
-
-## 4. Hlavný prompt (nové vlákno v Codexe)
-
-```text
-FULL AUTOPILOT.
-
-Read AGENTS.md, HANDOVER.md, docs/TASKS.md, docs/PROTOCOL.md, docs/TEST_PLAN.md and docs/DECISIONS.md.
-Then execute the tasks in docs/TASKS.md in order, starting with the first task that HANDOVER.md does not
-mark as done, exactly as AGENTS.md "Operating mode: full autopilot" describes: plan file, implementation,
-acceptance checks, self-review, commit, HANDOVER update, push if a remote exists — then immediately the
-next task. Do not ask me for confirmation between tasks. Stop only on a hard stop from AGENTS.md; then
-write the ⛔ BLOCKED section at the top of HANDOVER.md, commit it, and summarize.
-If this thread ends before the project is complete, I will paste this same prompt into a new thread;
-keep HANDOVER.md current enough for that.
+```bash
+uv python install 3.12.14
+uv sync --project environments/study5-family-l --locked --python 3.12.14
+export PYTHONPATH=src
+PY=./environments/study5-family-l/.venv/bin/python
+"$PY" --version   # must print Python 3.12.14
+"$PY" -m aatc.study5 bundle-verify --bundle results/study5/bundle
+"$PY" -m aatc.study5 bundle-evaluate --phase test --out .pytest_tmp/bundle-test
+"$PY" -m aatc.study5 bundle-evaluate --phase pretest --out .pytest_tmp/bundle-pretest
 ```
 
-## Počas behu
+Output directories must be new or empty. The post-hoc diagnostics have their own
+copy-paste commands in [POSTHOC](docs/study5/POSTHOC.md).
 
-- **Kde vidíš postup:** v `HANDOVER.md` (tabuľka úloh) a v `git log --oneline`.
-- **Keď vlákno skončí skôr, než je projekt hotový:** otvor nové vlákno a vlož **ten istý** prompt.
-  Codex pokračuje podľa HANDOVER.md.
-- **Keď HANDOVER.md začína `⛔ BLOCKED`:** pošli mi ten blok. Po vyriešení vlož do nového vlákna ten
-  istý prompt a pridaj jednu vetu, napríklad `The blocker is resolved: <čo sa urobilo>.`
-- **Počítač nech nezaspí:** walk-forward môže bežať niekoľko hodín.
+See [the bundle README](results/study5/bundle/README.md) for exact scope and
+provenance validation. These commands write separate evaluation directories. They
+do not resume training. The Python CLI is cross-platform; `scripts/run_study5.ps1`
+is the Windows PowerShell wrapper for original full runs (core and Family L).
 
-## Na konci (pred prezentáciou)
+For the course material, use [the course handover](docs/COURSE_HANDOFF.md) and
+[research record](docs/COURSE_RESEARCH.md). Read saved notebook outputs first.
+`course/presentation_export/02_allocation_project.ipynb` is a historical export: use the repository root as working directory
+and `course/presentation_export/requirements.txt`; its validation-boundary
+limitation is disclosed in the notebook and adjacent README. Executing it fits
+models and is not necessary for inspecting the report.
 
-Prečítaj si všetky záznamy `[auto]` v `docs/DECISIONS.md` (rozhodnutia, ktoré Codex urobil sám),
-`results/final/` a `notebooks/report.ipynb`. `docs/LLM_USE.md` je podklad pre povinnú deklaráciu
-použitia LLM.
+Fast project tests run with `"$PY" -m pytest -m "not slow" -q --no-cov` (bash) or
+`& $py -m pytest -m "not slow" -q --no-cov` (PowerShell), using the variables defined above.
+The measured suite runtime is several minutes, exceeding the historical minute
+budget; see [runtime](docs/study5/RUNTIME.md). Course tests are separate:
+`pytest course/regularisation` with the same interpreter. Earlier studies have separate raw-cache
+and environment requirements; table inspection is not full retraining.
+
+Read [the LLM declaration](docs/LLM_USE_PROJECT.md), including the team and
+human-verification statement, before submission.

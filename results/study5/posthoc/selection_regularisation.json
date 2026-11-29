@@ -1,0 +1,21 @@
+{
+  "a1_direct_decay_fraction": 0.0023971258939760043,
+  "a1_epochs": 800,
+  "a1_learning_rate": 0.003,
+  "a1_weight_decay": 0.001,
+  "label": "post-hoc, exploratory, unadjusted",
+  "m1_extra_turnover_cost_bp": 1.0,
+  "raw_forecast_sha256": {},
+  "requires_refit": false,
+  "rho_delta_in_se": {
+    "0.001": 0.8446981584378892,
+    "0.003": 0.722192793740943,
+    "0.01": 0.8600818383478889,
+    "0.03": 0.7811642189846933,
+    "0.1": 0.9583877541981396
+  },
+  "selection_period": "through 1989; no new fit or selection",
+  "source": "results/study5/diagnostics/rho_table/rho_table.json",
+  "source_sha256": "248db7aa866fe323c4e615a6444d24f0d5c34b186457b0f90f78a9bf0bb5cba8",
+  "source_sha256_normalisation": "LF line endings"
+}

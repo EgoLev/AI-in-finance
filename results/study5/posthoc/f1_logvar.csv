@@ -1,0 +1,28 @@
+label,row_type,weeks,active_industry_weeks,r2_f1_vs_smeared,mean_weekly_qlike_smeared,mean_weekly_qlike_f1,r2_definition,verification,r2_f1_vs_unsmeared,r2_smeared_vs_unsmeared,mean_weekly_qlike_unsmeared,dm_lag,dm_difference,dm_mean,dm_hac_se,dm_t,dm_p,fold_year,mean_log_smearing,max_relative_refit_error
+"post-hoc, exploratory, unadjusted",summary,1356,66444.0,0.058036003291912386,0.42893957273321004,0.42891547989394735,1 - pooled active-cell SSE(log RV - log forecast) / SSE(log RV - log benchmark); forecasts floored before log,verified,-0.14888467086325297,-0.21966940868047802,0.5807670001721768,4.0,QLIKE(unsmeared HAR) minus QLIKE(F1),0.1518515202782294,0.02033891681414612,7.466057394591124,4.131665754433583e-14,,,
+"post-hoc, exploratory, unadjusted",fold,52,,,,,,verified,,,,,,,,,,2000.0,0.5343209385828313,0.0
+"post-hoc, exploratory, unadjusted",fold,52,,,,,,verified,,,,,,,,,,2001.0,0.5326479639619954,0.0
+"post-hoc, exploratory, unadjusted",fold,52,,,,,,verified,,,,,,,,,,2002.0,0.5317100476212537,0.0
+"post-hoc, exploratory, unadjusted",fold,52,,,,,,verified,,,,,,,,,,2003.0,0.5358277349448516,0.0
+"post-hoc, exploratory, unadjusted",fold,53,,,,,,verified,,,,,,,,,,2004.0,0.5333994832335488,0.0
+"post-hoc, exploratory, unadjusted",fold,52,,,,,,verified,,,,,,,,,,2005.0,0.5304463305417805,0.0
+"post-hoc, exploratory, unadjusted",fold,52,,,,,,verified,,,,,,,,,,2006.0,0.5282006369834793,0.0
+"post-hoc, exploratory, unadjusted",fold,52,,,,,,verified,,,,,,,,,,2007.0,0.5260287218570586,0.0
+"post-hoc, exploratory, unadjusted",fold,52,,,,,,verified,,,,,,,,,,2008.0,0.5236232639655078,0.0
+"post-hoc, exploratory, unadjusted",fold,53,,,,,,verified,,,,,,,,,,2009.0,0.5213648603407476,0.0
+"post-hoc, exploratory, unadjusted",fold,52,,,,,,verified,,,,,,,,,,2010.0,0.5197295433874513,0.0
+"post-hoc, exploratory, unadjusted",fold,52,,,,,,verified,,,,,,,,,,2011.0,0.51652187702404,0.0
+"post-hoc, exploratory, unadjusted",fold,52,,,,,,verified,,,,,,,,,,2012.0,0.51497467303271,0.0
+"post-hoc, exploratory, unadjusted",fold,52,,,,,,verified,,,,,,,,,,2013.0,0.5136384277007657,0.0
+"post-hoc, exploratory, unadjusted",fold,52,,,,,,verified,,,,,,,,,,2014.0,0.5117810974699284,0.0
+"post-hoc, exploratory, unadjusted",fold,53,,,,,,verified,,,,,,,,,,2015.0,0.510577576236644,0.0
+"post-hoc, exploratory, unadjusted",fold,52,,,,,,verified,,,,,,,,,,2016.0,0.5095020327015927,0.0
+"post-hoc, exploratory, unadjusted",fold,52,,,,,,verified,,,,,,,,,,2017.0,0.5081385915373391,0.0
+"post-hoc, exploratory, unadjusted",fold,52,,,,,,verified,,,,,,,,,,2018.0,0.508202663973672,0.0
+"post-hoc, exploratory, unadjusted",fold,52,,,,,,verified,,,,,,,,,,2019.0,0.5074612017573679,0.0
+"post-hoc, exploratory, unadjusted",fold,53,,,,,,verified,,,,,,,,,,2020.0,0.5073350428895126,0.0
+"post-hoc, exploratory, unadjusted",fold,52,,,,,,verified,,,,,,,,,,2021.0,0.5065904820398631,0.0
+"post-hoc, exploratory, unadjusted",fold,52,,,,,,verified,,,,,,,,,,2022.0,0.5087876182592467,0.0
+"post-hoc, exploratory, unadjusted",fold,52,,,,,,verified,,,,,,,,,,2023.0,0.5077994344275267,0.0
+"post-hoc, exploratory, unadjusted",fold,52,,,,,,verified,,,,,,,,,,2024.0,0.5058326000241022,0.0
+"post-hoc, exploratory, unadjusted",fold,52,,,,,,verified,,,,,,,,,,2025.0,0.5044525803978426,0.0

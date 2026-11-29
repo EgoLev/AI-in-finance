@@ -11,7 +11,8 @@
       },
       "scale": 1,
       "format": "d",
-      "text": "14"
+      "text": "14",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 23,
@@ -23,7 +24,8 @@
       },
       "scale": 1,
       "format": "d",
-      "text": "722"
+      "text": "722",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 25,
@@ -37,7 +39,8 @@
       },
       "scale": 1,
       "format": ".1f",
-      "text": "0.5"
+      "text": "0.5",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 25,
@@ -50,7 +53,8 @@
       },
       "scale": 1,
       "format": "d",
-      "text": "10"
+      "text": "10",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 25,
@@ -64,7 +68,8 @@
       },
       "scale": 1,
       "format": ".0f",
-      "text": "5"
+      "text": "5",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 26,
@@ -78,7 +83,8 @@
       },
       "scale": 1,
       "format": "s",
-      "text": "float64"
+      "text": "float64",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 26,
@@ -91,7 +97,8 @@
       },
       "scale": 1,
       "format": "d",
-      "text": "8"
+      "text": "8",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 30,
@@ -104,7 +111,8 @@
       },
       "scale": 1,
       "format": "d",
-      "text": "10"
+      "text": "10",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 31,
@@ -116,7 +124,8 @@
       },
       "scale": 1,
       "format": "+.3f",
-      "text": "+0.032"
+      "text": "+0.032",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 31,
@@ -126,7 +135,8 @@
       },
       "scale": 0.01,
       "format": ".0%",
-      "text": "95%"
+      "text": "95%",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 31,
@@ -140,7 +150,8 @@
       },
       "scale": 1,
       "format": "+.3f",
-      "text": "-0.076"
+      "text": "-0.076",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 31,
@@ -154,7 +165,8 @@
       },
       "scale": 1,
       "format": "+.3f",
-      "text": "+0.138"
+      "text": "+0.138",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 31,
@@ -167,7 +179,8 @@
       },
       "scale": 1,
       "format": ".1f",
-      "text": "86.5"
+      "text": "86.5",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 31,
@@ -179,7 +192,8 @@
       },
       "scale": 100,
       "format": "+.3f",
-      "text": "+0.340"
+      "text": "+0.340",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 32,
@@ -189,7 +203,8 @@
       },
       "scale": 0.01,
       "format": ".0%",
-      "text": "95%"
+      "text": "95%",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 32,
@@ -203,7 +218,8 @@
       },
       "scale": 100,
       "format": "+.3f",
-      "text": "-1.237"
+      "text": "-1.237",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 32,
@@ -217,7 +233,8 @@
       },
       "scale": 100,
       "format": "+.3f",
-      "text": "+1.803"
+      "text": "+1.803",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 32,
@@ -230,7 +247,8 @@
       },
       "scale": 1,
       "format": ".1f",
-      "text": "97.5"
+      "text": "97.5",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 35,
@@ -243,7 +261,8 @@
       },
       "scale": 1,
       "format": ".3f",
-      "text": "0.800"
+      "text": "0.800",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 35,
@@ -256,7 +275,8 @@
       },
       "scale": 1,
       "format": ".3f",
-      "text": "0.615"
+      "text": "0.615",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 36,
@@ -269,7 +289,8 @@
       },
       "scale": 1,
       "format": ".3f",
-      "text": "0.647"
+      "text": "0.647",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 36,
@@ -282,7 +303,8 @@
       },
       "scale": 1,
       "format": ".3f",
-      "text": "0.811"
+      "text": "0.811",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 38,
@@ -297,7 +319,8 @@
       },
       "scale": 1,
       "format": ".3f",
-      "text": "-0.086"
+      "text": "-0.086",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 38,
@@ -312,7 +335,8 @@
       },
       "scale": 1,
       "format": ".3f",
-      "text": "0.036"
+      "text": "0.036",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 39,
@@ -327,7 +351,8 @@
       },
       "scale": 1,
       "format": "+.3f",
-      "text": "+2.085"
+      "text": "+2.085",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 39,
@@ -342,7 +367,8 @@
       },
       "scale": 1,
       "format": ".6f",
-      "text": "-0.000024"
+      "text": "-0.000024",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 54,
@@ -356,7 +382,8 @@
       },
       "scale": 1,
       "format": "d",
-      "text": "0"
+      "text": "0",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 54,
@@ -370,7 +397,8 @@
       },
       "scale": 1,
       "format": "d",
-      "text": "4"
+      "text": "4",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 56,
@@ -385,7 +413,8 @@
       },
       "scale": 1,
       "format": "s",
-      "text": "ten"
+      "text": "ten",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 56,
@@ -395,7 +424,8 @@
       },
       "scale": 1,
       "format": "d",
-      "text": "99"
+      "text": "99",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 57,
@@ -409,7 +439,8 @@
       },
       "scale": 1,
       "format": "d",
-      "text": "14"
+      "text": "14",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 57,
@@ -423,7 +454,8 @@
       },
       "scale": 1,
       "format": "d",
-      "text": "140"
+      "text": "140",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 58,
@@ -436,7 +468,8 @@
       },
       "scale": 1,
       "format": "d",
-      "text": "722"
+      "text": "722",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 61,
@@ -451,7 +484,8 @@
       },
       "scale": 0.01,
       "format": ".0%",
-      "text": "95%"
+      "text": "95%",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 63,
@@ -464,7 +498,8 @@
       },
       "scale": 1,
       "format": "+.3f",
-      "text": "-0.131"
+      "text": "-0.131",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 63,
@@ -480,7 +515,8 @@
       },
       "scale": 1,
       "format": "+.3f",
-      "text": "-0.373"
+      "text": "-0.373",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 63,
@@ -496,7 +532,8 @@
       },
       "scale": 1,
       "format": "+.3f",
-      "text": "+0.121"
+      "text": "+0.121",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 63,
@@ -511,7 +548,8 @@
       },
       "scale": 1,
       "format": ".3f",
-      "text": "0.303"
+      "text": "0.303",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 64,
@@ -524,7 +562,8 @@
       },
       "scale": 1,
       "format": "+.3f",
-      "text": "+0.019"
+      "text": "+0.019",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 64,
@@ -540,7 +579,8 @@
       },
       "scale": 1,
       "format": "+.3f",
-      "text": "-0.018"
+      "text": "-0.018",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 64,
@@ -556,7 +596,8 @@
       },
       "scale": 1,
       "format": "+.3f",
-      "text": "+0.052"
+      "text": "+0.052",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 64,
@@ -571,7 +612,8 @@
       },
       "scale": 1,
       "format": ".3f",
-      "text": "0.297"
+      "text": "0.297",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 65,
@@ -586,7 +628,8 @@
       },
       "scale": 1,
       "format": "d",
-      "text": "0"
+      "text": "0",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 65,
@@ -601,7 +644,8 @@
       },
       "scale": 1,
       "format": "d",
-      "text": "4"
+      "text": "4",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 65,
@@ -615,7 +659,8 @@
       },
       "scale": 1,
       "format": "+.3f",
-      "text": "+0.004"
+      "text": "+0.004",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 65,
@@ -632,7 +677,8 @@
       },
       "scale": 1,
       "format": "+.3f",
-      "text": "-0.146"
+      "text": "-0.146",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 65,
@@ -649,7 +695,8 @@
       },
       "scale": 1,
       "format": "+.3f",
-      "text": "+0.178"
+      "text": "+0.178",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 65,
@@ -662,7 +709,8 @@
       },
       "scale": 1,
       "format": "d",
-      "text": "26"
+      "text": "26",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 65,
@@ -677,7 +725,8 @@
       },
       "scale": 1,
       "format": ".1f",
-      "text": "1.0"
+      "text": "1.0",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 66,
@@ -692,7 +741,8 @@
       },
       "scale": 1,
       "format": "d",
-      "text": "0"
+      "text": "0",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 66,
@@ -707,7 +757,8 @@
       },
       "scale": 1,
       "format": "d",
-      "text": "4"
+      "text": "4",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 66,
@@ -721,7 +772,8 @@
       },
       "scale": 1,
       "format": "+.3f",
-      "text": "-0.004"
+      "text": "-0.004",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 66,
@@ -738,7 +790,8 @@
       },
       "scale": 1,
       "format": "+.3f",
-      "text": "-0.027"
+      "text": "-0.027",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 66,
@@ -755,7 +808,8 @@
       },
       "scale": 1,
       "format": "+.3f",
-      "text": "+0.020"
+      "text": "+0.020",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 66,
@@ -768,7 +822,8 @@
       },
       "scale": 1,
       "format": "d",
-      "text": "26"
+      "text": "26",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 66,
@@ -783,7 +838,8 @@
       },
       "scale": 1,
       "format": ".1f",
-      "text": "1.0"
+      "text": "1.0",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 71,
@@ -797,7 +853,8 @@
       },
       "scale": 1,
       "format": ".2f",
-      "text": "0.25"
+      "text": "0.25",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 71,
@@ -811,7 +868,8 @@
       },
       "scale": 1,
       "format": ".1f",
-      "text": "0.5"
+      "text": "0.5",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 74,
@@ -825,7 +883,8 @@
       },
       "scale": 1,
       "format": ".3f",
-      "text": "-0.282"
+      "text": "-0.282",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 74,
@@ -841,7 +900,8 @@
       },
       "scale": 0.01,
       "format": ".0%",
-      "text": "95%"
+      "text": "95%",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 74,
@@ -858,7 +918,8 @@
       },
       "scale": 1,
       "format": "+.3f",
-      "text": "-0.532"
+      "text": "-0.532",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 74,
@@ -875,7 +936,8 @@
       },
       "scale": 1,
       "format": "+.3f",
-      "text": "+0.022"
+      "text": "+0.022",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 74,
@@ -888,7 +950,8 @@
       },
       "scale": 1,
       "format": "d",
-      "text": "2"
+      "text": "2",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 74,
@@ -902,7 +965,8 @@
       },
       "scale": 1,
       "format": ".3f",
-      "text": "0.096"
+      "text": "0.096",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 75,
@@ -916,7 +980,8 @@
       },
       "scale": 1,
       "format": ".3f",
-      "text": "-0.019"
+      "text": "-0.019",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 75,
@@ -932,7 +997,8 @@
       },
       "scale": 0.01,
       "format": ".0%",
-      "text": "95%"
+      "text": "95%",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 75,
@@ -949,7 +1015,8 @@
       },
       "scale": 1,
       "format": "+.3f",
-      "text": "-0.061"
+      "text": "-0.061",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 75,
@@ -966,7 +1033,8 @@
       },
       "scale": 1,
       "format": "+.3f",
-      "text": "+0.016"
+      "text": "+0.016",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 75,
@@ -980,7 +1048,8 @@
       },
       "scale": 1,
       "format": ".3f",
-      "text": "0.335"
+      "text": "0.335",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 79,
@@ -994,7 +1063,8 @@
       },
       "scale": 1,
       "format": ".3f",
-      "text": "0.413"
+      "text": "0.413",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 79,
@@ -1008,7 +1078,8 @@
       },
       "scale": 1,
       "format": ".3f",
-      "text": "0.433"
+      "text": "0.433",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 79,
@@ -1022,7 +1093,8 @@
       },
       "scale": 1,
       "format": ".3f",
-      "text": "0.520"
+      "text": "0.520",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 80,
@@ -1036,7 +1108,8 @@
       },
       "scale": 1,
       "format": "s",
-      "text": "three"
+      "text": "three",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 80,
@@ -1049,7 +1122,8 @@
       },
       "scale": 1,
       "format": "d",
-      "text": "12"
+      "text": "12",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 80,
@@ -1064,7 +1138,8 @@
       },
       "scale": 1,
       "format": ".3f",
-      "text": "0.025"
+      "text": "0.025",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 80,
@@ -1079,7 +1154,8 @@
       },
       "scale": 1,
       "format": ".1e",
-      "text": "6.7e-19"
+      "text": "6.7e-19",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 80,
@@ -1094,7 +1170,8 @@
       },
       "scale": 1,
       "format": ".1e",
-      "text": "1.5e-4"
+      "text": "1.5e-4",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 81,
@@ -1107,7 +1184,8 @@
       },
       "scale": 1,
       "format": ".4f",
-      "text": "-7.5066"
+      "text": "-7.5066",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 82,
@@ -1120,7 +1198,8 @@
       },
       "scale": 1,
       "format": "d",
-      "text": "10"
+      "text": "10",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 82,
@@ -1133,7 +1212,8 @@
       },
       "scale": 1,
       "format": "d",
-      "text": "975"
+      "text": "975",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 86,
@@ -1143,7 +1223,8 @@
       },
       "scale": 1,
       "format": ".1f",
-      "text": "0.5"
+      "text": "0.5",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 87,
@@ -1157,7 +1238,8 @@
       },
       "scale": 1,
       "format": ".0f",
-      "text": "1"
+      "text": "1",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 89,
@@ -1170,7 +1252,8 @@
       },
       "scale": 1,
       "format": "d",
-      "text": "93"
+      "text": "93",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 89,
@@ -1182,7 +1265,8 @@
       },
       "scale": 1,
       "format": "d",
-      "text": "96"
+      "text": "96",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 89,
@@ -1195,7 +1279,8 @@
       },
       "scale": 1,
       "format": "s",
-      "text": "three"
+      "text": "three",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 92,
@@ -1208,7 +1293,8 @@
       },
       "scale": 1,
       "format": ".1e",
-      "text": "2.4e-17"
+      "text": "2.4e-17",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 93,
@@ -1225,7 +1311,8 @@
       },
       "scale": 1,
       "format": ".1f",
-      "text": "0.0"
+      "text": "0.0",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 100,
@@ -1243,7 +1330,8 @@
       },
       "scale": 1,
       "format": ".2f",
-      "text": "0.68"
+      "text": "0.68",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 100,
@@ -1261,7 +1349,8 @@
       },
       "scale": 1,
       "format": ".2f",
-      "text": "0.70"
+      "text": "0.70",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 101,
@@ -1279,7 +1368,8 @@
       },
       "scale": 1,
       "format": ".2f",
-      "text": "0.15"
+      "text": "0.15",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 101,
@@ -1297,7 +1387,8 @@
       },
       "scale": 1,
       "format": ".2f",
-      "text": "0.18"
+      "text": "0.18",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 100,
@@ -1310,7 +1401,8 @@
       },
       "scale": 1,
       "format": ".2f",
-      "text": "0.81"
+      "text": "0.81",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 101,
@@ -1323,7 +1415,8 @@
       },
       "scale": 1,
       "format": ".2f",
-      "text": "0.32"
+      "text": "0.32",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 102,
@@ -1339,7 +1432,8 @@
       },
       "scale": 0.01,
       "format": ".0%",
-      "text": "95%"
+      "text": "95%",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 103,
@@ -1352,7 +1446,8 @@
       },
       "scale": 1,
       "format": ".3f",
-      "text": "0.800"
+      "text": "0.800",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 103,
@@ -1365,7 +1460,8 @@
       },
       "scale": 1,
       "format": ".3f",
-      "text": "0.097"
+      "text": "0.097",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 104,
@@ -1380,7 +1476,8 @@
       },
       "scale": 1,
       "format": ".1f",
-      "text": "5.5"
+      "text": "5.5",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 104,
@@ -1390,7 +1487,8 @@
       },
       "scale": 1,
       "format": ".1f",
-      "text": "6.1"
+      "text": "6.1",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 104,
@@ -1406,7 +1504,8 @@
       },
       "scale": 1,
       "format": "s",
-      "text": "one"
+      "text": "one",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 115,
@@ -1421,7 +1520,8 @@
       },
       "scale": 1,
       "format": "d",
-      "text": "350"
+      "text": "350",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 115,
@@ -1435,7 +1535,8 @@
       },
       "scale": 1,
       "format": ",d",
-      "text": "1,029"
+      "text": "1,029",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 115,
@@ -1448,7 +1549,8 @@
       },
       "scale": 1,
       "format": ",d",
-      "text": "12,771"
+      "text": "12,771",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 139,
@@ -1463,7 +1565,8 @@
       },
       "scale": 1,
       "format": "s",
-      "text": "five"
+      "text": "five",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 139,
@@ -1477,7 +1580,8 @@
       },
       "scale": 1,
       "format": "s",
-      "text": "ten"
+      "text": "ten",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 171,
@@ -1491,18 +1595,384 @@
       },
       "scale": 1,
       "format": "d",
-      "text": "49"
+      "text": "49",
+      "document": "docs/FINAL_v2.0.md"
     },
     {
       "line": 173,
-      "source": "docs/study5/PROTOCOL.md",
+      "source": "docs/archive/study5-deep-hedging/PROTOCOL.md",
       "selector": {
         "regex": "^.*The hedger is short one (\\d+)-session at-the-money call on an SPY-like$"
       },
       "scale": 1,
       "format": "d",
-      "text": "30"
+      "text": "30",
+      "document": "docs/FINAL_v2.0.md"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 14,
+      "text": "95%",
+      "source": "results/study2/evaluation/primary.json",
+      "selector": {
+        "path": [
+          "primary",
+          "bootstrap",
+          "method"
+        ],
+        "regex": "^paired stationary, percentile (\\d+)%$"
+      },
+      "scale": 0.01,
+      "format": ".0%"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 16,
+      "text": "+0.340",
+      "source": "results/final/primary.json",
+      "selector": {
+        "path": [
+          "delta_ceq"
+        ]
+      },
+      "scale": 100,
+      "format": "+.3f"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 16,
+      "text": "-1.237",
+      "source": "results/final/primary.json",
+      "selector": {
+        "path": [
+          "primary_cis",
+          1,
+          "lower"
+        ]
+      },
+      "scale": 100,
+      "format": "+.3f"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 16,
+      "text": "+1.803",
+      "source": "results/final/primary.json",
+      "selector": {
+        "path": [
+          "primary_cis",
+          1,
+          "upper"
+        ]
+      },
+      "scale": 100,
+      "format": "+.3f"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 17,
+      "text": "+0.019",
+      "source": "results/study2/evaluation/primary.json",
+      "selector": {
+        "path": [
+          "primary",
+          "delta_ceq"
+        ]
+      },
+      "scale": 1,
+      "format": "+.3f"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 17,
+      "text": "-0.018",
+      "source": "results/study2/evaluation/primary.json",
+      "selector": {
+        "path": [
+          "primary",
+          "blocks",
+          "8",
+          "ci95_ceq",
+          0
+        ]
+      },
+      "scale": 1,
+      "format": "+.3f"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 17,
+      "text": "+0.052",
+      "source": "results/study2/evaluation/primary.json",
+      "selector": {
+        "path": [
+          "primary",
+          "blocks",
+          "8",
+          "ci95_ceq",
+          1
+        ]
+      },
+      "scale": 1,
+      "format": "+.3f"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 18,
+      "text": "+2.60",
+      "source": "results/study5/final/h1.json",
+      "selector": {
+        "path": [
+          "delta_ceq"
+        ]
+      },
+      "scale": 100,
+      "format": "+.2f"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 18,
+      "text": "-5.57",
+      "source": "results/study5/final/h1.json",
+      "selector": {
+        "path": [
+          "ci_low"
+        ]
+      },
+      "scale": 100,
+      "format": ".2f"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 18,
+      "text": "+11.03",
+      "source": "results/study5/final/h1.json",
+      "selector": {
+        "path": [
+          "ci_high"
+        ]
+      },
+      "scale": 100,
+      "format": "+.2f"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 57,
+      "text": "0.8008",
+      "source": "results/study5/final/primary_holm.json",
+      "selector": {
+        "path": [
+          "H1",
+          "p_holm"
+        ]
+      },
+      "scale": 1,
+      "format": ".4f"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 58,
+      "text": "0.8008",
+      "source": "results/study5/final/primary_holm.json",
+      "selector": {
+        "path": [
+          "H2",
+          "p_holm"
+        ]
+      },
+      "scale": 1,
+      "format": ".4f"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 72,
+      "text": "12.54",
+      "source": "results/study5/posthoc/precision.csv",
+      "selector": {
+        "row": {
+          "contrast": "H1"
+        },
+        "column": "mde_holm_first_step"
+      },
+      "scale": 100,
+      "format": ".2f"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 72,
+      "text": "3.28",
+      "source": "results/study5/posthoc/precision.csv",
+      "selector": {
+        "row": {
+          "contrast": "HL1_B0"
+        },
+        "column": "mde_holm_first_step"
+      },
+      "scale": 100,
+      "format": ".2f"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 81,
+      "text": "12.38%",
+      "source": "results/study5/posthoc/risk_aversion.csv",
+      "selector": {
+        "row": {
+          "model": "A1"
+        },
+        "column": "ceq_gamma_1"
+      },
+      "scale": 1,
+      "format": ".2%"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 81,
+      "text": "12.95%",
+      "source": "results/study5/posthoc/risk_aversion.csv",
+      "selector": {
+        "row": {
+          "model": "B0_levered_to_A1"
+        },
+        "column": "ceq_gamma_1"
+      },
+      "scale": 1,
+      "format": ".2%"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 83,
+      "text": "59.3%",
+      "source": "results/study5/posthoc/gross_vs_net.csv",
+      "selector": {
+        "row": {
+          "phase": "test",
+          "model": "A1"
+        },
+        "column": "gross_edge_share_consumed"
+      },
+      "scale": 1,
+      "format": ".1%"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 85,
+      "text": "3.90%",
+      "source": "results/study5/posthoc/seed_dispersion.csv",
+      "selector": {
+        "row": {
+          "model": "A1",
+          "row_type": "seed_summary"
+        },
+        "column": "ceq_min"
+      },
+      "scale": 1,
+      "format": ".2%"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 85,
+      "text": "16.09%",
+      "source": "results/study5/posthoc/seed_dispersion.csv",
+      "selector": {
+        "row": {
+          "model": "A1",
+          "row_type": "seed_summary"
+        },
+        "column": "ceq_max"
+      },
+      "scale": 1,
+      "format": ".2%"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 107,
+      "text": "216",
+      "source": "results/study5/bundle/runs/tuning/units_index.json",
+      "selector": {
+        "count": true
+      },
+      "scale": 1,
+      "format": "d"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 109,
+      "text": "189",
+      "source": "results/study5/bundle/runs/tuning_ext/units_index.json",
+      "selector": {
+        "count": true
+      },
+      "scale": 1,
+      "format": "d"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 109,
+      "text": "54",
+      "source": "results/study5/bundle/runs/tuning_ext/units_index.json",
+      "selector": {
+        "count_matching": "^(M1|M2)/"
+      },
+      "scale": 1,
+      "format": "d"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 109,
+      "text": "135",
+      "source": "results/study5/bundle/runs/tuning_ext/units_index.json",
+      "selector": {
+        "count_matching": "^A1/"
+      },
+      "scale": 1,
+      "format": "d"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 110,
+      "text": "59",
+      "source": "results/study5/bundle/runs/tuning_l/units_index.json",
+      "selector": {
+        "count": true
+      },
+      "scale": 1,
+      "format": "d"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 110,
+      "text": "5",
+      "source": "results/study5/bundle/runs/tuning_l/units_index.json",
+      "selector": {
+        "count_matching": "^L1/"
+      },
+      "scale": 1,
+      "format": "d"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 111,
+      "text": "36",
+      "source": "results/study5/bundle/runs/tuning_l/units_index.json",
+      "selector": {
+        "count_matching": "^L2/"
+      },
+      "scale": 1,
+      "format": "d"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 111,
+      "text": "18",
+      "source": "results/study5/bundle/runs/tuning_l/units_index.json",
+      "selector": {
+        "count_matching": "^L3/"
+      },
+      "scale": 1,
+      "format": "d"
     }
   ],
-  "unresolved": []
+  "unresolved": [],
+  "scope": "Current all-study summary and unchanged v2.0 archive; every quantitative occurrence resolved"
 }

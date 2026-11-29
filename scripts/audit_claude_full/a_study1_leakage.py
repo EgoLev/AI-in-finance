@@ -1,4 +1,6 @@
-"""Study-1 leakage probes (audit): future poisoning of fold inputs, anchor reproduction, fold bookkeeping.
+"""Study-1 leakage probes (audit).
+
+Covers future poisoning of fold inputs, anchor reproduction and fold bookkeeping.
 
 Read-only: uses aatc code on the committed snapshot + saved run; writes only a JSON next to itself.
 Run from repo root:  .venv/Scripts/python.exe scripts/audit_claude_full/a_study1_leakage.py
@@ -39,7 +41,12 @@ def poison(m: MarketData, after: pd.Timestamp, seed: int) -> MarketData:
                 if c in f:
                     f.loc[mask, c] = f.loc[mask, c].to_numpy() * fac
             if "Dividends" in f:
-                f.loc[mask, "Dividends"] = rng.uniform(0, 0.5, n) * (rng.random(n) < 0.05) * f.loc[mask, "Close"].to_numpy() * 0.01
+                f.loc[mask, "Dividends"] = (
+                    rng.uniform(0, 0.5, n)
+                    * (rng.random(n) < 0.05)
+                    * f.loc[mask, "Close"].to_numpy()
+                    * 0.01
+                )
         frames[t] = f
     return MarketData(frames)
 
@@ -55,7 +62,9 @@ for year in (2013, 2020):
     same_x = torch.equal(fold.train[0], pfold.train[0])
     same_Q = torch.equal(fold.train[1], pfold.train[1])
     same_R = torch.equal(fold.train[2], pfold.train[2])
-    same_norm = fold.normalizer.mean.equals(pfold.normalizer.mean) and fold.normalizer.std.equals(pfold.normalizer.std)
+    same_norm = fold.normalizer.mean.equals(pfold.normalizer.mean) and fold.normalizer.std.equals(
+        pfold.normalizer.std
+    )
     test_changed = not torch.equal(fold.test[2], pfold.test[2])
     out[f"fold{year}_poison_after_train_end"] = {
         "train_end": str(fold.train_end.date()),
@@ -64,7 +73,7 @@ for year in (2013, 2020):
         "train_R_equal": same_R,
         "normalizer_equal": same_norm,
         "poison_actually_changed_test_R": test_changed,
-        "train_rows": int(len(fold.train[0])),
+        "train_rows": len(fold.train[0]),
         "train_last_exit": str(fold.train_schedule["exit"].max().date()),
         "train_end_le_Dec31": str(fold.train_end.date()) <= str(train_end_prev.date()),
     }
@@ -96,4 +105,6 @@ for year in range(2013, 2027):
     )
 out["folds"] = rows
 print(json.dumps(out, indent=1, default=str))
-(ROOT / "scripts/audit_claude_full/out_a_leakage.json").write_text(json.dumps(out, indent=1, default=str))
+(ROOT / "scripts/audit_claude_full/out_a_leakage.json").write_text(
+    json.dumps(out, indent=1, default=str)
+)

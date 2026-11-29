@@ -1,0 +1,163 @@
+# Study 5 research parameters (docs/study5/PROTOCOL.md). Every number in the protocol and in
+# src/aatc/study5 comes from this file; tests/test_protocol_lock.py rejects the spellings 126, 63, 0.60 and 5e-4
+# in Python source outside files named config.py.
+# Freeze A (design) fixes everything except the `tuned` block; Freeze B fills `tuned` from the
+# pre-1990 tuning only. D-118 is a documented post-Freeze-B amendment (pre-test and test unopened)
+# updating controls (planted_ic=0.10 calibrated on the oracle, uniform Freeze B recipes) and schema.
+version: "5.0-freeze-b-d118"
+frozen: true
+
+data:
+  industries: data/study2/french/industry49.parquet # 49 value-weighted industries, daily, decimal
+  market: data/study2/french/market.parquet # Mkt-RF, SMB, HML, RF, daily, decimal
+  macro: data/study4/macro/goyal_monthly_derived.parquet # dp, ep, tms, dfy, monthly
+  etf_snapshot: data/snapshot # SPY, IEF, GLD, SHY (continuity check only)
+  industry_count: 49
+  data_end_french: "2026-09-30"
+
+calendar:
+  decision: last_trading_day_of_week # information set: data timestamped <= decision close
+  execution_lag_trading_days: 1 # trade at the close of the next trading day (deviation, D-101)
+  holding: execution_close_to_next_execution_close
+  annualization: 52
+
+panel:
+  # An industry is active at decision D_w only if its last `valid_lookback_days` daily returns up to and
+  # including D_w are valid (not NaN); nothing after D_w is used. A missing return inside the holding window is
+  # set to 0, counted, and is a hard stop in the test. Inactive industries get weight 0 and are not part of 1/N
+  # or of the pooled network for that week.
+  valid_lookback_days: 252
+  min_active_assets: 20
+
+features:
+  return_windows: [5, 21, 63, 126] # trailing cumulative return, trading days
+  momentum_long: { window: 252, skip: 21 } # return from t-252 to t-21
+  volatility_windows: [21, 63] # std of daily returns
+  max_lookback_days: 252 # longest window; also the training embargo
+  cross_section: rank # per-week rank to [-0.5, 0.5] over active assets
+  rank_ties: average
+  market: { return_window: 63, volatility_window: 21 } # French market Mkt-RF + RF
+  har_windows: [1, 5, 22] # mean of squared daily returns over the last k days
+
+macro:
+  variables: [tms, dfy, dp]
+  publication_lag_months: { tms: 1, dfy: 1, dp: 4 }
+  standardize: fold_fixed_allowed_training_rows # mean/sd once per fit, also for market state and HAR terms
+  availability: truncate_test_end # no forward fill beyond the lag; see PROTOCOL section 3.3
+
+split:
+  first_train_year: 1927
+  tuning: { inner_train_last_year: 1979, validation_first_year: 1980, validation_last_year: 1989 }
+  pretest: { first_year: 1990, last_year: 1999, annual_refits: true } # report only, selects nothing
+  test: { first_year: 2000, last_year: 2025 } # annual refits, expanding window
+  embargo_trading_days: 252 # training exits must precede the first input of the evaluated block
+
+learning_curve:
+  sizes_years: [5, 10, 20, 40] # plus "all" = every allowed training week before the embargo
+  weeks_per_year: 52
+  seeds: [0, 1, 2, 3, 4]
+
+loss:
+  lambda: 0.5 # -mean + lambda * variance of net weekly returns (Study 1 objective)
+  kappa_bps: 5 # one-way cost per unit turnover
+  kappa_sensitivity_bps: [0, 5, 10, 25]
+
+network:
+  hidden: [16, 16]
+  activation: tanh
+  epsilon: 1.0 # allocator: a = (1 - epsilon)/N + epsilon * softmax(score); epsilon=1 is pure softmax
+
+training:
+  optimizer: adamw
+  grad_clip_norm: 1.0
+  smooth_abs_eps: 1.0e-12 # smoothed |x| in the turnover of training losses only
+  early_stopping: validation_checkpoint # best checkpoint (<= 800, <= 1600 for extension_tasks) chosen in tuning, then frozen
+  dtype: float64
+  threads_per_worker: 1
+  deterministic: true
+  epochs_grid: [50, 100, 200, 400, 800]
+  # D-109 boundary rule: a task whose best checkpoint is 800 and whose 400->800 improvement is >= 1 bootstrap SE gets ONE extra
+  # checkpoint (epochs_extension) on the same lr x weight_decay grid, data <= 1989. No further extension (PROTOCOL 8.1).
+  epochs_extension: 1600
+  extension_tasks: [M1, M2] # diagnosis of 2026-11-28 (PROTOCOL 8.1): ratio 1.67 (M1) and 1.03 (M2)
+  # D-111: shrinkage penalty rho * mean_t sum_i m (a - 1/N)^2 on the training loss, A1 only (rho 0 = no penalty); selected in tuning, never for M1-M5b, B2, F1.
+  rho_grid: [0.0, 0.001, 0.003, 0.01, 0.03, 0.1] # D-113: 0.1 x to 10 x the break-even rho0 = 0.0118 measured on the training weeks
+  lr_grid: [0.001, 0.003, 0.01]
+  weight_decay_grid: [0.0, 0.0001, 0.001]
+  tuning_seeds: [0, 1, 2]
+  ensemble_seeds: [0, 1, 2, 3, 4]
+  # D-115: pre-registered secondary arm, fixed recipe, not tuned.
+  a1s: { lr: 0.01, weight_decay: 0.0001, epochs: 100, rho: 0.01 }
+  # Freeze B fills these from the pre-1990 tuning (mean validation loss over tuning_seeds).
+  # Ties: fewer epochs, then smaller lr, then smaller weight decay. Best checkpoint 800 is frozen as 800.
+  tuned:
+    A1: { lr: 0.003, weight_decay: 0.001, epochs: 800, rho: 0.0 }
+    F1: { lr: 0.001, weight_decay: 0.001, epochs: 50 }
+    M1: { lr: 0.001, weight_decay: 0.001, epochs: 1600 }
+    M2: { lr: 0.001, weight_decay: 0.001, epochs: 1600 }
+    M3: { lr: 0.003, weight_decay: 0.001, epochs: 200 }
+    M4: { lr: 0.003, weight_decay: 0.0, epochs: 800 }
+    M5a: { lr: 0.01, weight_decay: 0.001, epochs: 400 }
+    M5b: { lr: 0.01, weight_decay: 0.0, epochs: 800 }
+
+forecaster:
+  horizon_trading_days: 5
+  rv_normalise_to_days: 5 # holiday weeks: RV = (5 / n_days) * sum r^2
+  variance_floor: 1.0e-12
+  har_min_rows_intercept: 104 # industry intercept needs this many weekly rows, else pooled intercept
+  ewma_decay: 0.94 # secondary benchmark
+
+inference:
+  alpha: 0.05
+  holm_family: [H1, H2, H3]
+  holm_family_m: [M1, M2, M3, M4, M5a, M5b]
+  holm_family_s: [HS1, HS2]
+  bootstrap: { mean_block: 8, draws: 5000, seed: 12345 } # H3: within each year, seed + year
+  untestable_p: 1.0 # excluded model or hypothesis, and zero standard error in the DM test
+  dm_lag: 4
+
+controls:
+  variants: [A1, F1, M1, M2, M3, M4, M5a, M5b, A1S]
+  replicates: 20
+  seed_start: 100
+  assets: 20
+  weeks: 1560
+  train_weeks: 1040
+  test_weeks: 520
+  seeds: [0, 1, 2, 3, 4] # every task uses its frozen Freeze B recipe (D-118)
+  generator:
+    daily_vol: 0.01
+    planted_ic: 0.10 # D-118: calibrated strictly on exact CEQ-simplex oracle (docs/study5/oracle-power-D118.json)
+    vol_persistence: 0.95 # latent log-variance AR(1), weekly
+    vol_innovation_sd: 0.25
+    planted_variance_share: 0.15 # share of the variance of log variance driven by the hidden series
+    innovation_law: gaussian
+    planting: constant_daily_drift_over_holding_window
+    warmup_weeks: 260
+    days_per_week: 5
+    macro_driver_persistence: 0.9 # hidden series u, AR(1) weekly, enters the macro dfy slot with lag 0
+  noise_allocator_max_mean_delta_ceq_se: 2.0
+  noise_forecaster_max_rejections: 3
+  positive_min_pass_fraction: 0.8
+
+too_good:
+  delta_sharpe_vs_equal_weight: 0.5
+  r2_oos_log_variance_vs_har: 0.20
+
+etf_check:
+  first_year: 2013
+  last_year: 2025
+  assets: [SPY, IEF, GLD, SHY]
+
+family_m: # Matthieu's course ideas as variants of A1 (PROTOCOL sections 2.1 and 6.1)
+  turnover_penalty: 0.0001 # M1, his pre-registered coefficient
+  sharpe_epsilon: 1.0e-12 # M2
+  momentum_mapping_c: 0.75 # M4, a = (1 + c s) / sum, s = 2p - 1
+  m5a_hidden: [8, 8]
+  m5b_hidden: [32, 32]
+  dropout: 0.1
+  regime: { indicators: [dfy, tms], threshold: training_median } # M3, 2 x 2 = 4 states
+
+runtime:
+  max_workers: 11
+  worker_peak_mib: 600 # planning default per worker; the measured value goes to the run manifest, not here

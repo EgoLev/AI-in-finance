@@ -1,0 +1,115 @@
+{
+  "folds": [
+    {
+      "evaluation": {
+        "active_cells": 2548,
+        "between_week_share_of_total_variance": 0.982873108777975,
+        "common_variance_share_of_between_week": 1.0000000000000009,
+        "common_variance_share_of_total": 0.9828731087779758,
+        "spearman_defined_weeks": 52,
+        "spearman_full_vs_asset_mean": 1.0,
+        "spearman_full_vs_asset_min": 1.0,
+        "twice_between_week_asset_common_covariance": -4.5729446392389666e-27,
+        "variance_between_week": 7.0348565553129575e-09,
+        "variance_between_week_asset_means": 3.4426421062376667e-44,
+        "variance_common_between_week": 7.034856555312963e-09,
+        "variance_common_within_week": 0.0,
+        "variance_total": 7.157441273431043e-09,
+        "variance_within_week": 1.2258471811808546e-10,
+        "weeks": 52,
+        "weeks_identical_ranks": 52,
+        "within_week_share_of_total_variance": 0.017126891222024983
+      },
+      "fold": 2000,
+      "max_abs_stored_weight_difference": 0.0,
+      "recipe": {
+        "alpha_per_obs": 10.0
+      },
+      "training": {
+        "active_cells": 169724,
+        "between_week_share_of_total_variance": 0.9967577628656759,
+        "common_variance_share_of_between_week": 1.0,
+        "common_variance_share_of_total": 0.9967577628656759,
+        "spearman_defined_weeks": 3738,
+        "spearman_full_vs_asset_mean": 1.0,
+        "spearman_full_vs_asset_min": 1.0,
+        "twice_between_week_asset_common_covariance": 1.1374364437738709e-26,
+        "variance_between_week": 3.746080578139435e-08,
+        "variance_between_week_asset_means": 5.215156903222279e-44,
+        "variance_common_between_week": 3.746080578139435e-08,
+        "variance_common_within_week": 0.0,
+        "variance_total": 3.758265766969763e-08,
+        "variance_within_week": 1.2185188830328637e-10,
+        "weeks": 3738,
+        "weeks_identical_ranks": 3738,
+        "within_week_share_of_total_variance": 0.00324223713432416
+      }
+    },
+    {
+      "evaluation": {
+        "active_cells": 2548,
+        "between_week_share_of_total_variance": 0.7326368897763176,
+        "common_variance_share_of_between_week": 0.9999999999999954,
+        "common_variance_share_of_total": 0.7326368897763142,
+        "spearman_defined_weeks": 52,
+        "spearman_full_vs_asset_mean": 1.0,
+        "spearman_full_vs_asset_min": 1.0,
+        "twice_between_week_asset_common_covariance": -2.194935520630201e-27,
+        "variance_between_week": 2.871116696621627e-10,
+        "variance_between_week_asset_means": 7.152293060136217e-44,
+        "variance_common_between_week": 2.871116696621614e-10,
+        "variance_common_within_week": 0.0,
+        "variance_total": 3.918880876307241e-10,
+        "variance_within_week": 1.0477641796856138e-10,
+        "weeks": 52,
+        "weeks_identical_ranks": 52,
+        "within_week_share_of_total_variance": 0.26736311022368237
+      },
+      "fold": 2013,
+      "max_abs_stored_weight_difference": 0.0,
+      "recipe": {
+        "alpha_per_obs": 10.0
+      },
+      "training": {
+        "active_cells": 202897,
+        "between_week_share_of_total_variance": 0.9957131082292155,
+        "common_variance_share_of_between_week": 1.0,
+        "common_variance_share_of_total": 0.9957131082292155,
+        "spearman_defined_weeks": 4415,
+        "spearman_full_vs_asset_mean": 1.0,
+        "spearman_full_vs_asset_min": 1.0,
+        "twice_between_week_asset_common_covariance": 6.55777944682808e-27,
+        "variance_between_week": 2.4041815853105858e-08,
+        "variance_between_week_asset_means": 4.2326296579197143e-44,
+        "variance_common_between_week": 2.4041815853105858e-08,
+        "variance_common_within_week": 0.0,
+        "variance_total": 2.4145324244914302e-08,
+        "variance_within_week": 1.0350839180844365e-10,
+        "weeks": 4415,
+        "weeks_identical_ranks": 4415,
+        "within_week_share_of_total_variance": 0.004286891770784378
+      }
+    }
+  ],
+  "label": "post-hoc, exploratory, unadjusted",
+  "requires_refit": true,
+  "synthetic": {
+    "active_cells": 6,
+    "between_week_share_of_total_variance": 0.37499999999999994,
+    "common_variance_share_of_between_week": 1.0,
+    "common_variance_share_of_total": 0.37499999999999994,
+    "spearman_defined_weeks": 2,
+    "spearman_full_vs_asset_mean": 1.0,
+    "spearman_full_vs_asset_min": 1.0,
+    "twice_between_week_asset_common_covariance": 0.0,
+    "variance_between_week": 1.0,
+    "variance_between_week_asset_means": 0.0,
+    "variance_common_between_week": 1.0,
+    "variance_common_within_week": 0.0,
+    "variance_total": 2.666666666666667,
+    "variance_within_week": 1.6666666666666667,
+    "weeks": 2,
+    "weeks_identical_ranks": 2,
+    "within_week_share_of_total_variance": 0.625
+  }
+}

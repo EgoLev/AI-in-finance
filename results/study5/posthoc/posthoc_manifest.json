@@ -1,0 +1,99 @@
+{
+  "bundle_manifest_sha256": "64bd085975aec7f34d5ddc7ae1b8308cb818a586c7931130ab3fa9ef5e10b7af",
+  "config_hashes": {
+    "configs/study5.yaml": "f3d9701102d05f528376550620b562e5f584b912a71b4dd14c12c4f222d25551",
+    "configs/study5_family_l.yaml": "0ba398b0292abb31be6fec624dd4468ba6bf01d159bea7fdb5786f4912dc3257"
+  },
+  "files": {
+    "README.md": {
+      "requires_refit": false,
+      "sha256": "0fdc0e9d9591e7ccfd712fceaa036e031e9c1dfab80d0c72074ce97f68906fb6"
+    },
+    "b2_convergence.json": {
+      "requires_refit": true,
+      "scope": "training data of fold 2000 only",
+      "sha256": "b9865d6882f2951eeadbe5091f393d72a461b6f99a0b722abdbdb7db9262ed2b"
+    },
+    "f1_crash_weeks.csv": {
+      "requires_refit": false,
+      "sha256": "b75cbeb8281750f63e49255c400750da9d5ad3a5461d13f215eb4a12d3ab8ac9"
+    },
+    "f1_ensemble_diagnostics.json": {
+      "requires_refit": false,
+      "scope": "saved forecasts or frozen development metadata; no fitting",
+      "sha256": "26eeb9a799debe46c39a27402d200a6d86723955b6e9e0994f24a7cbd8ecd7aa"
+    },
+    "f1_logvar.csv": {
+      "requires_refit": true,
+      "scope": "HAR OLS, embargoed training data of each test fold",
+      "sha256": "f95732786304c1ba5b7a50799d9149ce877248be9d9fe27fa94b66ea2e1816aa"
+    },
+    "family_l_mapping.csv": {
+      "requires_refit": false,
+      "sha256": "df8b6b07bb019f119d81337691417c665029d437c1983b579f262353a33791f3"
+    },
+    "family_l_ridge_cancellation.json": {
+      "requires_refit": true,
+      "scope": "L1 Ridge, embargoed training data of folds 2000 and 2013",
+      "sha256": "1be4acef763bf3147aea4b7044db99b6e55d19f62c01d2a7081adaf72b2c11ca"
+    },
+    "gross_vs_net.csv": {
+      "requires_refit": false,
+      "sha256": "828c7e44bb3601a02125d02a3f7a14c09333d4a95f79b6d96bc4a126d3de479b"
+    },
+    "h4_sensitivity.json": {
+      "requires_refit": false,
+      "sha256": "b6ecca79eb81fb15a0af8a9c38bb785d55bdc099220b5bc1238f7d5e111addeb"
+    },
+    "har_input_diagnostics.json": {
+      "requires_refit": true,
+      "scope": "fold-2000 embargoed training rows only",
+      "sha256": "57fd6d8ed7ca74d9fac4f4d63fed5a02d8618f621a8297562a25da58e064ae6c"
+    },
+    "precision.csv": {
+      "requires_refit": false,
+      "sha256": "8b5707540d971b6e0e88fb4c22d4159030218234e0ab477909036de5fa115e92"
+    },
+    "pretest_vs_test.csv": {
+      "requires_refit": false,
+      "sha256": "935c34c9cca0956011615ef31ce1e814c08ae5edfd74308cdad1cee7ea9109c8"
+    },
+    "risk_aversion.csv": {
+      "requires_refit": false,
+      "sha256": "095bde8778f771b5b71ce58a7089407ac1637581cccb3e303926283b87c9bf4f"
+    },
+    "seed_dispersion.csv": {
+      "requires_refit": false,
+      "sha256": "ce00001eb74c027802e45505a9716a2845c12b937901ac6081e3b3eb84c6135a"
+    },
+    "selection_regularisation.json": {
+      "requires_refit": false,
+      "scope": "saved forecasts or frozen development metadata; no fitting",
+      "sha256": "dc0f1e201967442ab9bbcfeeb626e4299816b8a7fa1481dcd83ddc8f4fffb6f3"
+    },
+    "train_val_pretest_test.csv": {
+      "requires_refit": false,
+      "sha256": "4da0a85740ddde6c7630da5967511df9fe035f223e31336c8ef1930179c6d326"
+    },
+    "tuning_curves.csv": {
+      "requires_refit": false,
+      "scope": "read from local uncommitted tuning runs, 1980-1989 development folds only, no fitting; tuning_ext git 9802723b5e9dbefc7550a62be01ba68eb3911ba5; tuning_l git b29486c03139319d03f0551056274397d513bf17",
+      "sha256": "5af82aa675b8dcb4b804cf2be4d9676440c39e7debb9df69a054319ff7be36f8"
+    },
+    "yearly_vs_equal.csv": {
+      "requires_refit": false,
+      "sha256": "f3d8a9275cfc02d2db1e84a3cc2240ca5ff08e5316776592c0ed75865dcdcdf0"
+    },
+    "yearly_vs_equal_summary.csv": {
+      "requires_refit": false,
+      "sha256": "8762f6cb77ddd1ffa4ad89fe4f1267efc82f2ad1ee1c81ebdf2233b8a5817d8d"
+    }
+  },
+  "label": "post-hoc, exploratory, unadjusted",
+  "lock_hashes": {
+    "combined_lock_sha256": "524a548e8dcfda99f40c0ff248eae6a0fcd2a9349aa2a1d5c295c20e5de2fedb",
+    "core_lock_sha256": "c584331d4011bf068d1e517c9ae5dfc6789323832259b9738e03b67082417ba4",
+    "family_l_lock_sha256": "ccca1274698ba718fd29e076d3692ccfe90d56432b739413f320553278e9281d"
+  },
+  "schema": "study5-posthoc-1"
+}

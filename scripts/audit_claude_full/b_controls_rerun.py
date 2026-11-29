@@ -17,8 +17,8 @@ import numpy as np
 import torch
 
 from aatc.config import load_protocol
-from aatc.study2.policy import Policy, fit_policy, fresh_static
 from aatc.study2.accounting import engine
+from aatc.study2.policy import Policy, fresh_static
 from aatc.study2.workflow import control_data, normalized_control, policy_control
 from aatc.training.trainer import seed_everything
 
@@ -35,8 +35,13 @@ def evaluate(model, batch, split, signal):
         anchor = torch.full_like(a, 1 / q.shape[1])
         learned = sim((a.unsqueeze(-1) * q).sum(1), r, KAPPA).net_returns
         base = sim((anchor.unsqueeze(-1) * q).sum(1), r, KAPPA).net_returns
-        d = float(learned.mean() / learned.std(correction=1) - base.mean() / base.std(correction=1)) * math.sqrt(52)
-        gain = float(loss(anchor, q, r, CONFIG, 0.5, training=False) - loss(a, q, r, CONFIG, 0.5, training=False))
+        d = float(
+            learned.mean() / learned.std(correction=1) - base.mean() / base.std(correction=1)
+        ) * math.sqrt(52)
+        gain = float(
+            loss(anchor, q, r, CONFIG, 0.5, training=False)
+            - loss(a, q, r, CONFIG, 0.5, training=False)
+        )
     return d, gain, a
 
 
@@ -70,7 +75,12 @@ def run(name, signal, seed, lr, wd, epochs, anchor="uniform"):
         a = b.softmax(-1)
     model = fit_with_anchor(name, train, a, epochs, lr, wd)
     d, gain, alloc = evaluate(model, batch, split, signal)
-    return d, gain, (a.tolist() if a is not None else None), float((alloc.max(-1).values > 0.999).double().mean())
+    return (
+        d,
+        gain,
+        (a.tolist() if a is not None else None),
+        float((alloc.max(-1).values > 0.999).double().mean()),
+    )
 
 
 def reproduce():
@@ -79,7 +89,10 @@ def reproduce():
         ev = json.loads((ROOT / f"docs/study2/evidence/{tag}.json").read_text())
         rows = []
         pick = [u for u in ev["units"] if u["unit"]["control"] == "noise"] + [
-            u for u in ev["units"] if u["unit"]["id"] in ("sequence-transformer", "sequence-mlp", "last-linear", "last-mlp", "overfit-linear")
+            u
+            for u in ev["units"]
+            if u["unit"]["id"]
+            in ("sequence-transformer", "sequence-mlp", "last-linear", "last-mlp", "overfit-linear")
         ]
         for rec in pick:
             unit = dict(rec["unit"])
@@ -98,7 +111,9 @@ def reproduce():
             )
             print(rows[-1], flush=True)
         out[tag] = rows
-    (ROOT / "scripts/audit_claude_full/out_b_controls_reproduce.json").write_text(json.dumps(out, indent=1))
+    (ROOT / "scripts/audit_claude_full/out_b_controls_reproduce.json").write_text(
+        json.dumps(out, indent=1)
+    )
 
 
 def attribute():
@@ -118,7 +133,11 @@ def attribute():
             vals.append(d)
             share.append(vs)
         v = np.array(vals)
-        out[f"noise-linear::{tag}"] = dict(mean=float(v.mean()), se=float(v.std(ddof=1) / math.sqrt(20)), vertex_share=float(np.mean(share)))
+        out[f"noise-linear::{tag}"] = dict(
+            mean=float(v.mean()),
+            se=float(v.std(ddof=1) / math.sqrt(20)),
+            vertex_share=float(np.mean(share)),
+        )
         print("noise-linear", tag, out[f"noise-linear::{tag}"], flush=True)
     # last-day signal, linear
     for tag, (anc, lr, wd, ep) in configs.items():
@@ -136,7 +155,9 @@ def attribute():
     for tag, (anc, lr, wd, ep) in seq.items():
         t = time.time()
         d, g, a, vs = run("transformer", "sequence", 19, lr, wd, ep, anc)
-        out[f"sequence-transformer::{tag}"] = dict(delta_sharpe=d, gain=g, anchor=a, vertex_share=vs, sec=round(time.time() - t, 1))
+        out[f"sequence-transformer::{tag}"] = dict(
+            delta_sharpe=d, gain=g, anchor=a, vertex_share=vs, sec=round(time.time() - t, 1)
+        )
         print("sequence-transformer", tag, out[f"sequence-transformer::{tag}"], flush=True)
     d, g, a, vs = run("mlp", "sequence", 19, 1e-3, 1e-2, 1000, "static")
     out["sequence-mlp::static_lr1e-3_wd1e-2_ep1000"] = dict(delta_sharpe=d)
@@ -146,9 +167,15 @@ def attribute():
     r = b[2].numpy()
     pick = np.where(obs > 0, r[:, 0], r[:, 1])
     base = r[:, :3].mean(1)
-    out["oracle_last_annual_sharpe_no_cost"] = float(pick[160:].mean() / pick[160:].std(ddof=1) * math.sqrt(52))
-    out["uniform_anchor_annual_sharpe_no_cost"] = float(base[160:].mean() / base[160:].std(ddof=1) * math.sqrt(52))
-    (ROOT / "scripts/audit_claude_full/out_b_controls_attribute.json").write_text(json.dumps(out, indent=1))
+    out["oracle_last_annual_sharpe_no_cost"] = float(
+        pick[160:].mean() / pick[160:].std(ddof=1) * math.sqrt(52)
+    )
+    out["uniform_anchor_annual_sharpe_no_cost"] = float(
+        base[160:].mean() / base[160:].std(ddof=1) * math.sqrt(52)
+    )
+    (ROOT / "scripts/audit_claude_full/out_b_controls_attribute.json").write_text(
+        json.dumps(out, indent=1)
+    )
 
 
 if __name__ == "__main__":

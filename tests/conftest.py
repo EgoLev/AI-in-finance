@@ -5,6 +5,8 @@ Task T00 adds the `synthetic_market` fixture (docs/TEST_PLAN.md §0) to this fil
 
 from __future__ import annotations
 
+import hashlib
+import os
 import re
 import shutil
 from pathlib import Path
@@ -18,7 +20,12 @@ from aatc.config import CPU_THREADS
 from aatc.data.view import MarketData
 
 ROOT = Path(__file__).resolve().parents[1]
-TMP_ROOT = ROOT / ".pytest_tmp"
+TMP_ROOT = ROOT / ".pytest_tmp" / str(os.getpid())
+
+
+def _tmp_dir_name(nodeid: str) -> str:
+    sanitized = re.sub(r"[^A-Za-z0-9_-]", "_", nodeid)
+    return f"{sanitized[-32:]}_{hashlib.sha1(nodeid.encode('utf-8')).hexdigest()[:10]}"
 
 
 def pytest_addoption(parser):
@@ -48,8 +55,9 @@ def tmp_path(request: pytest.FixtureRequest) -> Path:
     temp dirs) an owner-only ACL, which sandboxed agents cannot access. This fixture uses
     plain ``Path.mkdir`` (default mode) inside the repository instead (decision D-017).
     The directory is recreated for every run and kept afterwards for inspection.
+    Short names reduce the risk of exceeding Windows path length limits.
     """
-    name = re.sub(r"[^A-Za-z0-9_-]", "_", request.node.nodeid)[-150:]
+    name = _tmp_dir_name(request.node.nodeid)
     directory = TMP_ROOT / name
     if directory.resolve().parent != TMP_ROOT.resolve():
         raise ValueError("test temp directory must stay inside .pytest_tmp")

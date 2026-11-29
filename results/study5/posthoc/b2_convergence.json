@@ -1,0 +1,73 @@
+{
+  "adam_training_trajectory": {
+    "2000": {
+      "max_weight": 0.5488421905852305,
+      "mean_effective_holdings": 2.5216490423711373,
+      "mean_l1_from_equal": 1.7885768978859586,
+      "mean_l1_from_frozen": 0.9228931322376227,
+      "mean_max_weight": 0.5316345637694216,
+      "mean_top3_weight": 0.9467834964811821,
+      "training_negative_ceq_exact_cost": -0.14210391428002597,
+      "training_negative_ceq_smoothed_cost": -0.1421039142799327
+    },
+    "5000": {
+      "max_weight": 0.6115526232843526,
+      "mean_effective_holdings": 2.068786829454676,
+      "mean_l1_from_equal": 1.8626340892720596,
+      "mean_l1_from_frozen": 1.1191501173436222,
+      "mean_max_weight": 0.5970952564210096,
+      "mean_top3_weight": 0.9937653558654418,
+      "training_negative_ceq_exact_cost": -0.14302841942530753,
+      "training_negative_ceq_smoothed_cost": -0.14302841942521402
+    },
+    "800": {
+      "max_weight": 0.29365764719198306,
+      "mean_effective_holdings": 6.558088612821851,
+      "mean_l1_from_equal": 1.4454778561306032,
+      "mean_l1_from_frozen": 0.0,
+      "mean_max_weight": 0.25223196016413724,
+      "mean_top3_weight": 0.614978279689142,
+      "training_negative_ceq_exact_cost": -0.135606920013748,
+      "training_negative_ceq_smoothed_cost": -0.1356069200136545
+    }
+  },
+  "converged": {
+    "max_weight": 0.6215979078401698,
+    "mean_effective_holdings": 2.0241123650828357,
+    "mean_l1_from_equal": 1.8869010558009751,
+    "mean_l1_from_frozen": 1.1415145531738502,
+    "mean_max_weight": 0.6038104232308908,
+    "mean_top3_weight": 0.9999999921173005,
+    "training_negative_ceq_exact_cost": -0.14315127553157297,
+    "training_negative_ceq_smoothed_cost": -0.14315127553041046
+  },
+  "fold": 2000,
+  "frozen": {
+    "max_weight": 0.29365764719198306,
+    "mean_effective_holdings": 6.558088612821851,
+    "mean_l1_from_equal": 1.4454778561306032,
+    "mean_l1_from_frozen": 0.0,
+    "mean_max_weight": 0.25223196016413724,
+    "mean_top3_weight": 0.614978279689142,
+    "training_negative_ceq_exact_cost": -0.135606920013748,
+    "training_negative_ceq_smoothed_cost": -0.1356069200136545
+  },
+  "gradient_l2_norm_target": 1e-08,
+  "gradient_target_met": true,
+  "label": "post-hoc, exploratory, unadjusted",
+  "lbfgs_closure_evaluations": 61,
+  "lbfgs_max_evaluations": 625,
+  "lbfgs_max_iterations": 500,
+  "lbfgs_start_epoch": 5000,
+  "max_abs_stored_weight_difference": 0.0,
+  "objective_definition": "L-BFGS minimizes the registered smooth-cost weekly mean-variance loss; negative CEQ is annualized. Registered B2 AdamW decay applies to the frozen fit and Adam continuation.",
+  "recipe": {
+    "epochs": 800,
+    "lr": 0.003,
+    "weight_decay": 0.001
+  },
+  "requires_refit": true,
+  "scope": "training data of fold 2000 only",
+  "training_weeks": 3738,
+  "weekly_smoothed_objective_gradient_l2_norm": 1.308451407155527e-10
+}

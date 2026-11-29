@@ -14,12 +14,17 @@ import pytest
 pytestmark = pytest.mark.integration
 
 ROOT = Path(__file__).resolve().parents[2]
-FINAL = ROOT / "docs/FINAL.md"
+DOCUMENTS = ("docs/FINAL.md", "docs/FINAL_v2.0.md")
 REGISTRY = ROOT / "docs/final_claims.json"
 
 FENCES = re.compile(r"(?ms)^ {0,3}(\x60{3,}|~{3,})[^\n]*\n.*?(?:^ {0,3}\1[\x60~]*[ \t]*$|\Z)")
 CODE_SPANS = re.compile(r"(?s)(?<!\x60)(\x60+)(?!\x60).*?(?<!\x60)\1(?!\x60)")
 LINK_TARGETS = re.compile(r"(?<=\])\((?:[^()\n]|\([^()\n]*\))*\)")
+# Bibliographic details are citations, so retain only surrounding prose for claim checks.
+REFERENCES = re.compile(r"(?ms)^ {0,3}##[ \t]+References[ \t]*$\n.*?(?=^ {0,3}#{1,2}[ \t]+|\Z)")
+CITATIONS = re.compile(
+    r"\([A-Z][A-Za-z'’-]+(?:(?:, | & )[A-Z][A-Za-z'’-]+| et al\.)*(?:, (?:19|20)\d{2})+\)"
+)
 IDENTIFIERS = re.compile(
     r"\b(?:D-\d+|v\d+(?:\.\d+)+|(?:Study|Phase|section)\s+\d+|A\d+[a-z]?|"
     r"T\d+|[1-9]\d*[AB]|1/N)\b",
@@ -45,16 +50,25 @@ QUANTITY = re.compile(
 NUMBER_WORDS = {1: "one", 3: "three", 5: "five", 10: "ten"}
 
 
-def _prose_quantities(markdown: str) -> Counter[tuple[int, str]]:
+def _ordered_quantities(markdown: str) -> dict[int, list[str]]:
+    """Prose quantities by line number, in the order they appear on each line."""
     # Preserve line numbers when removing a multiline Markdown construct.
-    for pattern in (FENCES, CODE_SPANS, LINK_TARGETS, IDENTIFIERS, DATES):
+    for pattern in (FENCES, CODE_SPANS, LINK_TARGETS, REFERENCES, CITATIONS, IDENTIFIERS, DATES):
         markdown = pattern.sub(lambda match: "\n" * match[0].count("\n") or " ", markdown)
-    quantities = Counter()
+    ordered: dict[int, list[str]] = {}
     for line_number, line in enumerate(markdown.splitlines(), start=1):
         for pattern in STRUCTURAL_INTEGERS:
             line = re.sub(pattern, " ", line)
-        quantities.update((line_number, match[0]) for match in QUANTITY.finditer(line))
-    return quantities
+        tokens = [match[0] for match in QUANTITY.finditer(line)]
+        if tokens:
+            ordered[line_number] = tokens
+    return ordered
+
+
+def _prose_quantities(markdown: str) -> Counter[tuple[int, str]]:
+    return Counter(
+        (line, token) for line, tokens in _ordered_quantities(markdown).items() for token in tokens
+    )
 
 
 @cache
@@ -135,7 +149,7 @@ def _resolve(claim: dict[str, Any]) -> str:
 def test_final_claim_values() -> None:
     registry = json.loads(REGISTRY.read_text(encoding="utf-8"), parse_float=Decimal)
     for claim in registry["claims"]:
-        label = f"FINAL.md:{claim['line']} {claim['text']!r} from {claim['source']}"
+        label = f"{claim['document']}:{claim['line']} {claim['text']!r} from {claim['source']}"
         try:
             resolved = _resolve(claim)
         except (AssertionError, LookupError, OSError, TypeError, ValueError) as error:
@@ -143,23 +157,77 @@ def test_final_claim_values() -> None:
         assert resolved == claim["text"], f"{label}: artifact formats as {resolved!r}"
 
 
+def test_bibliography_does_not_hide_prose_quantities() -> None:
+    markdown = (
+        "A +2.60 pp contrast (Welch & Goyal, 2008) and 3 estimates (Bailey et al., 2014, 2017).\n"
+        "## References\n"
+        "A paper from 2008, volume 21.\n"
+        "### Course notes\n"
+        "Page 14.\n"
+        "## Appendix\n"
+        "A 95% interval.\n"
+    )
+    assert _ordered_quantities(markdown) == {1: ["+2.60", "3"], 7: ["95%"]}
+
+
 def test_final_claim_coverage() -> None:
     registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
-    occurrences = _prose_quantities(FINAL.read_text(encoding="utf-8"))
-    indexed = Counter((item["line"], item["text"]) for item in registry["claims"])
-    unresolved = Counter((item["line"], item["text"]) for item in registry["unresolved"])
+    occurrences = Counter(
+        {
+            (document, line, token): count
+            for document in DOCUMENTS
+            for (line, token), count in _prose_quantities(
+                (ROOT / document).read_text(encoding="utf-8")
+            ).items()
+        }
+    )
+    indexed = Counter((item["document"], item["line"], item["text"]) for item in registry["claims"])
+    unresolved = Counter(
+        (item["document"], item["line"], item["text"]) for item in registry["unresolved"]
+    )
     missing = occurrences - (indexed + unresolved)
     unused = (indexed + unresolved) - occurrences
     assert not (missing or unused), (
-        f"FINAL.md uncovered occurrences (line, text): {dict(missing)}\n"
+        f"Uncovered occurrences (document, line, text): {dict(missing)}\n"
         f"Unused or duplicate registry entries (line, text): {dict(unused)}"
     )
+
+
+def test_final_claim_tokens_follow_document_order() -> None:
+    """Registry entries on one line must list its quantities in the order the prose has them."""
+    registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    registered: dict[tuple[str, int], list[str]] = {}
+    for item in [*registry["claims"], *registry["unresolved"]]:
+        registered.setdefault((item["document"], item["line"]), []).append(item["text"])
+    for document in DOCUMENTS:
+        ordered = _ordered_quantities((ROOT / document).read_text(encoding="utf-8"))
+        for line, tokens in ordered.items():
+            assert registered.get((document, line)) == tokens, (
+                f"{document}:{line} registry order {registered.get((document, line))!r} "
+                f"differs from prose order {tokens!r}"
+            )
 
 
 def test_final_claims_all_resolved() -> None:
     registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
     details = "\n".join(
-        f"FINAL.md:{item['line']} {item['text']!r}: {item['evidence']}"
+        f"{item['document']}:{item['line']} {item['text']!r}: {item['evidence']}"
         for item in registry["unresolved"]
     )
     assert not details, f"Unresolved FINAL.md claims:\n{details}"
+
+
+def test_current_study5_claims_include_registered_and_exploratory_evidence() -> None:
+    registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    claims = [item for item in registry["claims"] if item["document"] == "docs/FINAL.md"]
+    sources = {item["source"] for item in claims}
+    assert any(source.startswith("results/study5/final/") for source in sources)
+    assert any(source.startswith("results/study5/posthoc/") for source in sources)
+    other_study_sources = {"results/final/primary.json", "results/study2/evaluation/primary.json"}
+    assert all(
+        source.startswith("results/study5/") or source in other_study_sources for source in sources
+    )
+    # Keep interval endpoints and the reported contrast together, beyond token coverage.
+    h1 = [item for item in claims if item["source"] == "results/study5/final/h1.json"]
+    selectors = {tuple(item["selector"].get("path", [])) for item in h1}
+    assert {("delta_ceq",), ("ci_low",), ("ci_high",)} <= selectors

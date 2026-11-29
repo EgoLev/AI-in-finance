@@ -1,0 +1,222 @@
+{
+  "s5_2": {
+    "delta_sharpe_limit": 0.5,
+    "ok": true,
+    "r2_limit": 0.2,
+    "violations": []
+  },
+  "s5_4": {
+    "expected": 49,
+    "ok": true,
+    "table": [
+      {
+        "bad_weeks": 0,
+        "max_active": 49,
+        "min_active": 49,
+        "missing_holding_returns": 0,
+        "weeks": 52,
+        "year": 2000
+      },
+      {
+        "bad_weeks": 0,
+        "max_active": 49,
+        "min_active": 49,
+        "missing_holding_returns": 0,
+        "weeks": 52,
+        "year": 2001
+      },
+      {
+        "bad_weeks": 0,
+        "max_active": 49,
+        "min_active": 49,
+        "missing_holding_returns": 0,
+        "weeks": 52,
+        "year": 2002
+      },
+      {
+        "bad_weeks": 0,
+        "max_active": 49,
+        "min_active": 49,
+        "missing_holding_returns": 0,
+        "weeks": 52,
+        "year": 2003
+      },
+      {
+        "bad_weeks": 0,
+        "max_active": 49,
+        "min_active": 49,
+        "missing_holding_returns": 0,
+        "weeks": 53,
+        "year": 2004
+      },
+      {
+        "bad_weeks": 0,
+        "max_active": 49,
+        "min_active": 49,
+        "missing_holding_returns": 0,
+        "weeks": 52,
+        "year": 2005
+      },
+      {
+        "bad_weeks": 0,
+        "max_active": 49,
+        "min_active": 49,
+        "missing_holding_returns": 0,
+        "weeks": 52,
+        "year": 2006
+      },
+      {
+        "bad_weeks": 0,
+        "max_active": 49,
+        "min_active": 49,
+        "missing_holding_returns": 0,
+        "weeks": 52,
+        "year": 2007
+      },
+      {
+        "bad_weeks": 0,
+        "max_active": 49,
+        "min_active": 49,
+        "missing_holding_returns": 0,
+        "weeks": 52,
+        "year": 2008
+      },
+      {
+        "bad_weeks": 0,
+        "max_active": 49,
+        "min_active": 49,
+        "missing_holding_returns": 0,
+        "weeks": 53,
+        "year": 2009
+      },
+      {
+        "bad_weeks": 0,
+        "max_active": 49,
+        "min_active": 49,
+        "missing_holding_returns": 0,
+        "weeks": 52,
+        "year": 2010
+      },
+      {
+        "bad_weeks": 0,
+        "max_active": 49,
+        "min_active": 49,
+        "missing_holding_returns": 0,
+        "weeks": 52,
+        "year": 2011
+      },
+      {
+        "bad_weeks": 0,
+        "max_active": 49,
+        "min_active": 49,
+        "missing_holding_returns": 0,
+        "weeks": 52,
+        "year": 2012
+      },
+      {
+        "bad_weeks": 0,
+        "max_active": 49,
+        "min_active": 49,
+        "missing_holding_returns": 0,
+        "weeks": 52,
+        "year": 2013
+      },
+      {
+        "bad_weeks": 0,
+        "max_active": 49,
+        "min_active": 49,
+        "missing_holding_returns": 0,
+        "weeks": 52,
+        "year": 2014
+      },
+      {
+        "bad_weeks": 0,
+        "max_active": 49,
+        "min_active": 49,
+        "missing_holding_returns": 0,
+        "weeks": 53,
+        "year": 2015
+      },
+      {
+        "bad_weeks": 0,
+        "max_active": 49,
+        "min_active": 49,
+        "missing_holding_returns": 0,
+        "weeks": 52,
+        "year": 2016
+      },
+      {
+        "bad_weeks": 0,
+        "max_active": 49,
+        "min_active": 49,
+        "missing_holding_returns": 0,
+        "weeks": 52,
+        "year": 2017
+      },
+      {
+        "bad_weeks": 0,
+        "max_active": 49,
+        "min_active": 49,
+        "missing_holding_returns": 0,
+        "weeks": 52,
+        "year": 2018
+      },
+      {
+        "bad_weeks": 0,
+        "max_active": 49,
+        "min_active": 49,
+        "missing_holding_returns": 0,
+        "weeks": 52,
+        "year": 2019
+      },
+      {
+        "bad_weeks": 0,
+        "max_active": 49,
+        "min_active": 49,
+        "missing_holding_returns": 0,
+        "weeks": 53,
+        "year": 2020
+      },
+      {
+        "bad_weeks": 0,
+        "max_active": 49,
+        "min_active": 49,
+        "missing_holding_returns": 0,
+        "weeks": 52,
+        "year": 2021
+      },
+      {
+        "bad_weeks": 0,
+        "max_active": 49,
+        "min_active": 49,
+        "missing_holding_returns": 0,
+        "weeks": 52,
+        "year": 2022
+      },
+      {
+        "bad_weeks": 0,
+        "max_active": 49,
+        "min_active": 49,
+        "missing_holding_returns": 0,
+        "weeks": 52,
+        "year": 2023
+      },
+      {
+        "bad_weeks": 0,
+        "max_active": 49,
+        "min_active": 49,
+        "missing_holding_returns": 0,
+        "weeks": 52,
+        "year": 2024
+      },
+      {
+        "bad_weeks": 0,
+        "max_active": 49,
+        "min_active": 49,
+        "missing_holding_returns": 0,
+        "weeks": 52,
+        "year": 2025
+      }
+    ]
+  }
+}

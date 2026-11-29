@@ -1,0 +1,94 @@
+{
+  "s5_2": {
+    "delta_sharpe_limit": 0.5,
+    "ok": true,
+    "r2_limit": 0.2,
+    "violations": []
+  },
+  "s5_4": {
+    "expected": 49,
+    "ok": true,
+    "table": [
+      {
+        "bad_weeks": 0,
+        "max_active": 49,
+        "min_active": 49,
+        "missing_holding_returns": 0,
+        "weeks": 52,
+        "year": 1990
+      },
+      {
+        "bad_weeks": 0,
+        "max_active": 49,
+        "min_active": 49,
+        "missing_holding_returns": 0,
+        "weeks": 52,
+        "year": 1991
+      },
+      {
+        "bad_weeks": 0,
+        "max_active": 49,
+        "min_active": 49,
+        "missing_holding_returns": 0,
+        "weeks": 53,
+        "year": 1992
+      },
+      {
+        "bad_weeks": 0,
+        "max_active": 49,
+        "min_active": 49,
+        "missing_holding_returns": 0,
+        "weeks": 52,
+        "year": 1993
+      },
+      {
+        "bad_weeks": 0,
+        "max_active": 49,
+        "min_active": 49,
+        "missing_holding_returns": 0,
+        "weeks": 52,
+        "year": 1994
+      },
+      {
+        "bad_weeks": 0,
+        "max_active": 49,
+        "min_active": 49,
+        "missing_holding_returns": 0,
+        "weeks": 52,
+        "year": 1995
+      },
+      {
+        "bad_weeks": 0,
+        "max_active": 49,
+        "min_active": 49,
+        "missing_holding_returns": 0,
+        "weeks": 52,
+        "year": 1996
+      },
+      {
+        "bad_weeks": 0,
+        "max_active": 49,
+        "min_active": 49,
+        "missing_holding_returns": 0,
+        "weeks": 52,
+        "year": 1997
+      },
+      {
+        "bad_weeks": 0,
+        "max_active": 49,
+        "min_active": 49,
+        "missing_holding_returns": 0,
+        "weeks": 53,
+        "year": 1998
+      },
+      {
+        "bad_weeks": 0,
+        "max_active": 49,
+        "min_active": 49,
+        "missing_holding_returns": 0,
+        "weeks": 50,
+        "year": 1999
+      }
+    ]
+  }
+}
