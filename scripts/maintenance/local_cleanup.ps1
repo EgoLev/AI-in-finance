@@ -59,7 +59,7 @@ function Test-IsSameOrInside([string]$Path, [string]$Parent) {
 function Invoke-Git([string]$Dir, [string[]]$GitArgs) {
     $out = & git -C $Dir @GitArgs 2>$null
     if ($LASTEXITCODE -ne 0) { return $null }
-    return $out
+    return , @($out)
 }
 
 function Get-TreeSize([string]$Path) {
