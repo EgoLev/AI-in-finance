@@ -5,6 +5,8 @@ All notable releases and research milestones of this project, keyed to recorded 
 
 ---
 
+v3.0.1 — CI-only fix (Ubuntu mypy platform, CI terminal formatting); no code, data or result changes
+
 ## [v3.0] — Release Candidate (`egor/audit-fixes`, upcoming tag on `main`)
 
 - **Local cleanup and merge plan (D-128 era):** `scripts/maintenance/local_cleanup.ps1` (dry run by default; `-Apply`; `-BackupPath` with verified zip backups; refuses on a dirty `git status`, a missing backup folder, tracked files, registered worktrees or venvs) and the ordered owner merge plan in `HANDOVER.md` (push, PR, CI, merge, `v3.0` tag, archive tags, worktree removal, branch deletion, cleanup, fresh-clone check).

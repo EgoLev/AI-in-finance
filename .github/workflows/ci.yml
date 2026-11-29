@@ -62,6 +62,10 @@ jobs:
         shell: pwsh
         env:
           PYTHONPATH: src
+          NO_COLOR: "1"
+          TERM: dumb
+          COLUMNS: "200"
+          TYPER_USE_RICH: "0"
         run: |
           .\environments\study5-family-l\.venv\Scripts\python.exe -m pytest -q --no-cov tests/integration/test_final_claims.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -74,6 +78,10 @@ jobs:
         shell: pwsh
         env:
           PYTHONPATH: src
+          NO_COLOR: "1"
+          TERM: dumb
+          COLUMNS: "200"
+          TYPER_USE_RICH: "0"
         run: |
           .\environments\study5-family-l\.venv\Scripts\python.exe -m pytest -m slow -q --no-cov tests/integration/test_final_report_notebook.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -101,7 +109,8 @@ jobs:
         run: |
           ./environments/study5-family-l/.venv/bin/python -m ruff format --check .
           ./environments/study5-family-l/.venv/bin/python -m ruff check .
-          ./environments/study5-family-l/.venv/bin/python -m mypy src
+          # The frozen Windows launcher uses msvcrt; check its Windows stubs on both runners.
+          ./environments/study5-family-l/.venv/bin/python -m mypy src --platform win32
 
       - name: Verify Study 5 locks, bundle, and course share
         env:
@@ -115,6 +124,10 @@ jobs:
       - name: Run cross-platform tests (excluding Windows-only supervisor test modules)
         env:
           PYTHONPATH: src
+          NO_COLOR: "1"
+          TERM: dumb
+          COLUMNS: "200"
+          TYPER_USE_RICH: "0"
         run: |
           ./environments/study5-family-l/.venv/bin/python -m pytest -q --no-cov tests/integration/test_final_claims.py
           ./environments/study5-family-l/.venv/bin/python -m pytest -q --no-cov course/regularisation
