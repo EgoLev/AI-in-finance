@@ -2,6 +2,8 @@
 
 post-hoc, exploratory, unadjusted
 
+`posthoc_manifest.json` records output provenance and hashes.
+
 - **precision.csv**. Registered contrasts, precision, intervals and detectable effects. H2's registered interval estimates log-variance R2. The QLIKE estimate has its own normal HAC interval. H4 uses m=1 for the standalone calculation and is descriptive. Family M intervals use the percentile rule on the registered draws.
 - **risk_aversion.csv**. CEQ at gamma 1, 3 and 5, exposures and arithmetic B0 volatility scaling.
 - **yearly_vs_equal.csv**. Annual CEQ differences against B0, sliced from continuous paths.
@@ -19,4 +21,4 @@ post-hoc, exploratory, unadjusted
 
 ## Additional audit diagnostics
 
-Regenerate with `python scripts/study5_posthoc.py --audit-diagnostics`. HAR input sensitivities refit OLS on fold-2000 training rows only; F1 ensemble diagnostics score saved individual forecasts without fitting and are skipped when the individual F1 units are absent. Selection/regularisation metadata uses frozen settings and saved development scores. See docs/study5/POSTHOC.md for scope and limitations.
+Regenerate with `python scripts/study5_posthoc.py --audit-diagnostics`. HAR input sensitivities refit OLS on fold-2000 training rows only; F1 ensemble diagnostics score saved individual forecasts without fitting and are skipped when the individual F1 units are absent. Selection/regularisation metadata uses frozen settings and saved development scores. Files: `har_input_diagnostics.json`, `f1_ensemble_diagnostics.json`, and `selection_regularisation.json`. See docs/study5/POSTHOC.md for scope and limitations.

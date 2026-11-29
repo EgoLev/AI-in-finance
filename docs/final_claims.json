@@ -1611,7 +1611,114 @@
     },
     {
       "document": "docs/FINAL.md",
-      "line": 20,
+      "line": 14,
+      "text": "95%",
+      "source": "results/study2/evaluation/primary.json",
+      "selector": {
+        "path": [
+          "primary",
+          "bootstrap",
+          "method"
+        ],
+        "regex": "^paired stationary, percentile (\\d+)%$"
+      },
+      "scale": 0.01,
+      "format": ".0%"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 16,
+      "text": "+0.340",
+      "source": "results/final/primary.json",
+      "selector": {
+        "path": [
+          "delta_ceq"
+        ]
+      },
+      "scale": 100,
+      "format": "+.3f"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 16,
+      "text": "-1.237",
+      "source": "results/final/primary.json",
+      "selector": {
+        "path": [
+          "primary_cis",
+          1,
+          "lower"
+        ]
+      },
+      "scale": 100,
+      "format": "+.3f"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 16,
+      "text": "+1.803",
+      "source": "results/final/primary.json",
+      "selector": {
+        "path": [
+          "primary_cis",
+          1,
+          "upper"
+        ]
+      },
+      "scale": 100,
+      "format": "+.3f"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 17,
+      "text": "+0.019",
+      "source": "results/study2/evaluation/primary.json",
+      "selector": {
+        "path": [
+          "primary",
+          "delta_ceq"
+        ]
+      },
+      "scale": 1,
+      "format": "+.3f"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 17,
+      "text": "-0.018",
+      "source": "results/study2/evaluation/primary.json",
+      "selector": {
+        "path": [
+          "primary",
+          "blocks",
+          "8",
+          "ci95_ceq",
+          0
+        ]
+      },
+      "scale": 1,
+      "format": "+.3f"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 17,
+      "text": "+0.052",
+      "source": "results/study2/evaluation/primary.json",
+      "selector": {
+        "path": [
+          "primary",
+          "blocks",
+          "8",
+          "ci95_ceq",
+          1
+        ]
+      },
+      "scale": 1,
+      "format": "+.3f"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 18,
       "text": "+2.60",
       "source": "results/study5/final/h1.json",
       "selector": {
@@ -1624,7 +1731,7 @@
     },
     {
       "document": "docs/FINAL.md",
-      "line": 20,
+      "line": 18,
       "text": "-5.57",
       "source": "results/study5/final/h1.json",
       "selector": {
@@ -1637,7 +1744,7 @@
     },
     {
       "document": "docs/FINAL.md",
-      "line": 20,
+      "line": 18,
       "text": "+11.03",
       "source": "results/study5/final/h1.json",
       "selector": {
@@ -1650,7 +1757,7 @@
     },
     {
       "document": "docs/FINAL.md",
-      "line": 21,
+      "line": 57,
       "text": "0.8008",
       "source": "results/study5/final/primary_holm.json",
       "selector": {
@@ -1664,7 +1771,7 @@
     },
     {
       "document": "docs/FINAL.md",
-      "line": 22,
+      "line": 58,
       "text": "0.8008",
       "source": "results/study5/final/primary_holm.json",
       "selector": {
@@ -1678,7 +1785,7 @@
     },
     {
       "document": "docs/FINAL.md",
-      "line": 26,
+      "line": 72,
       "text": "12.54",
       "source": "results/study5/posthoc/precision.csv",
       "selector": {
@@ -1692,7 +1799,7 @@
     },
     {
       "document": "docs/FINAL.md",
-      "line": 26,
+      "line": 72,
       "text": "3.28",
       "source": "results/study5/posthoc/precision.csv",
       "selector": {
@@ -1706,7 +1813,7 @@
     },
     {
       "document": "docs/FINAL.md",
-      "line": 35,
+      "line": 81,
       "text": "12.38%",
       "source": "results/study5/posthoc/risk_aversion.csv",
       "selector": {
@@ -1720,7 +1827,7 @@
     },
     {
       "document": "docs/FINAL.md",
-      "line": 35,
+      "line": 81,
       "text": "12.95%",
       "source": "results/study5/posthoc/risk_aversion.csv",
       "selector": {
@@ -1734,7 +1841,7 @@
     },
     {
       "document": "docs/FINAL.md",
-      "line": 37,
+      "line": 83,
       "text": "59.3%",
       "source": "results/study5/posthoc/gross_vs_net.csv",
       "selector": {
@@ -1749,7 +1856,7 @@
     },
     {
       "document": "docs/FINAL.md",
-      "line": 39,
+      "line": 85,
       "text": "3.90%",
       "source": "results/study5/posthoc/seed_dispersion.csv",
       "selector": {
@@ -1764,7 +1871,7 @@
     },
     {
       "document": "docs/FINAL.md",
-      "line": 39,
+      "line": 85,
       "text": "16.09%",
       "source": "results/study5/posthoc/seed_dispersion.csv",
       "selector": {
@@ -1776,6 +1883,94 @@
       },
       "scale": 1,
       "format": ".2%"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 107,
+      "text": "216",
+      "source": "results/study5/bundle/runs/tuning/units_index.json",
+      "selector": {
+        "count": true
+      },
+      "scale": 1,
+      "format": "d"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 109,
+      "text": "189",
+      "source": "results/study5/bundle/runs/tuning_ext/units_index.json",
+      "selector": {
+        "count": true
+      },
+      "scale": 1,
+      "format": "d"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 109,
+      "text": "54",
+      "source": "results/study5/bundle/runs/tuning_ext/units_index.json",
+      "selector": {
+        "count_matching": "^(M1|M2)/"
+      },
+      "scale": 1,
+      "format": "d"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 109,
+      "text": "135",
+      "source": "results/study5/bundle/runs/tuning_ext/units_index.json",
+      "selector": {
+        "count_matching": "^A1/"
+      },
+      "scale": 1,
+      "format": "d"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 110,
+      "text": "59",
+      "source": "results/study5/bundle/runs/tuning_l/units_index.json",
+      "selector": {
+        "count": true
+      },
+      "scale": 1,
+      "format": "d"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 110,
+      "text": "5",
+      "source": "results/study5/bundle/runs/tuning_l/units_index.json",
+      "selector": {
+        "count_matching": "^L1/"
+      },
+      "scale": 1,
+      "format": "d"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 111,
+      "text": "36",
+      "source": "results/study5/bundle/runs/tuning_l/units_index.json",
+      "selector": {
+        "count_matching": "^L2/"
+      },
+      "scale": 1,
+      "format": "d"
+    },
+    {
+      "document": "docs/FINAL.md",
+      "line": 111,
+      "text": "18",
+      "source": "results/study5/bundle/runs/tuning_l/units_index.json",
+      "selector": {
+        "count_matching": "^L3/"
+      },
+      "scale": 1,
+      "format": "d"
     }
   ],
   "unresolved": [],

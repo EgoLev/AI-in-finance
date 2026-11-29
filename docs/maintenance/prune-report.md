@@ -59,10 +59,10 @@ under-counts a literal mention. A file generated under a computed name (a loop w
 | `course/regularisation/results/test_allocations.csv` | 676 KB | Teammate: course experiment outputs (cited by docs/COURSE_*.md) | scripts:1, course:1 | keep |
 | `data/study2/french10/industry10.parquet` | 633 KB | Study 2 acquired market data (hash-locked in per-folder manifests and freeze.json) | src:2 | keep |
 | `docs/study2/feasibility.json` | 550 KB | Study 2 evidence and feasibility records (hash-locked / test inputs) | tests:1, scripts:1, claims/locks:1, docs:3 | keep |
-| `data/study4/french49m/49_Industry_Portfolios_CSV.zip` | 490 KB | Study 4 stage-1 data (French monthly, Goyal-Welch); read by tests and the Study 5 plan | tests:2, scripts:2, docs:3 | keep |
-| `data/study4/macro/PredictorData2025.xlsx` | 485 KB | Study 4 stage-1 data (French monthly, Goyal-Welch); read by tests and the Study 5 plan | tests:1, docs:2 | keep |
+| `data/study4/french49m/49_Industry_Portfolios_CSV.zip` | 490 KB | Study 4 stage-1 data (French monthly, Welch & Goyal (2008)); read by tests and the Study 5 plan | tests:2, scripts:2, docs:3 | keep |
+| `data/study4/macro/PredictorData2025.xlsx` | 485 KB | Study 4 stage-1 data (French monthly, Welch & Goyal (2008)); read by tests and the Study 5 plan | tests:1, docs:2 | keep |
 | `course/regularisation/results/epoch_losses.png` | 480 KB | Teammate: course experiment outputs (cited by docs/COURSE_*.md) | course:2, docs:1 | keep |
-| `data/study4/french49m/industry49m.parquet` | 375 KB | Study 4 stage-1 data (French monthly, Goyal-Welch); read by tests and the Study 5 plan | tests:1, scripts:2, claims/locks:1, docs:2 | keep |
+| `data/study4/french49m/industry49m.parquet` | 375 KB | Study 4 stage-1 data (French monthly, Welch & Goyal (2008)); read by tests and the Study 5 plan | tests:1, scripts:2, claims/locks:1, docs:2 | keep |
 | `docs/presentation/design.png` | 369 KB | Slide images and sources listed in artifacts.json / slides_outline.md | scripts:2, notebooks:1, docs:2 | keep |
 | `results/final/posthoc/wealth.png` | 355 KB | Study 1 final tables and figures; read by tests, report and course scripts | src:2, scripts:3, notebooks:1, docs:2 | keep |
 | `docs/presentation/static_anchor.png` | 352 KB | Slide images and sources listed in artifacts.json / slides_outline.md | docs:2 | keep |
@@ -97,7 +97,7 @@ under-counts a literal mention. A file generated under a computed name (a loop w
 | `data/study2/breadth/DBC.parquet` | 180 KB | Study 2 acquired market data (hash-locked in per-folder manifests and freeze.json) | docs:1 | keep |
 | `data/study2/french/F-F_Research_Data_Factors_daily_CSV.zip` | 178 KB | Study 2 acquired market data (hash-locked in per-folder manifests and freeze.json) | src:1 | keep |
 | `results/final/allocations_linear_ensemble.png` | 177 KB | Study 1 final tables and figures; read by tests, report and course scripts | notebooks:1 | keep |
-| `data/study4/macro/goyal_monthly.parquet` | 175 KB | Study 4 stage-1 data (French monthly, Goyal-Welch); read by tests and the Study 5 plan | tests:1, scripts:1, docs:1 | keep |
+| `data/study4/macro/goyal_monthly.parquet` | 175 KB | Study 4 stage-1 data (French monthly, Welch & Goyal (2008)); read by tests and the Study 5 plan | tests:1, scripts:1, docs:1 | keep |
 | `docs/presentation/wealth.svg` | 173 KB | Slide images and sources listed in artifacts.json / slides_outline.md | docs:1 | keep |
 | `results/final/wealth.png` | 168 KB | Study 1 final tables and figures; read by tests, report and course scripts | src:2, scripts:3, notebooks:1, docs:2 | keep |
 | `results/final/posthoc/wealth.csv` | 160 KB | Study 1 final tables and figures; read by tests, report and course scripts | src:1, scripts:2, notebooks:1 | keep |

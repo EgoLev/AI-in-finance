@@ -40,8 +40,10 @@
 | [`results/study5/bundle/`](results/study5/bundle/README.md) | Hashed 18.4 MB evaluation bundle for clean-clone byte-exact re-evaluation without training |
 | [`data/`](data/snapshot/manifest.json) | Committed verified snapshots (`snapshot/`, `study2/`, `study4/`) with SHA-256 manifests |
 | [`01_foundation.ipynb`](01_foundation.ipynb), [`course/`](course/regularisation/README.md) | Teaching notebook (buffered splits) and Matthieu's course experiments + archived presentation export |
-| [`docs/FINAL_v2.0.md`](docs/FINAL_v2.0.md), [`notebooks/report.html`](notebooks/report.html), [`results/final/`](results/final/artifacts.json), [`results/study2/`](results/study2/evaluation/integrity.json) | Frozen Study 1 (`v1.1`) and Study 2 (`v2.0`) archives and executed Study 1 report |
+| [`docs/FINAL_v2.0.md`](docs/FINAL_v2.0.md), [`notebooks/report.html`](notebooks/report.html), [`results/final/`](results/final/artifacts.json), [`results/study2/`](results/study2/evaluation/integrity.json) | v2.0 summary as of `68acec8` (v2.0 plus the D-096 archive link), archived results and executed Study 1 report |
 | [`docs/governance/AGENTS.md`](docs/governance/AGENTS.md), [`docs/maintenance/release-cleanup.md`](docs/maintenance/release-cleanup.md), [`docs/history/HANDOVER_LOG.md`](docs/history/HANDOVER_LOG.md) | Governance policy (`R1`–`R10`), tracked-file cleanup audit, and historical handover log |
+
+The Study 5 ladder is a reduced ladder inspired by Gu, Kelly & Xiu (2020), who used about 30,000 monthly US stocks, 94 characteristics, and OLS/ENet/PCR/PLS/GLM/RF/GBRT/NN. Study 5 uses 49 industries and weekly data. Its macro predictor context follows Welch & Goyal (2008); its volatility benchmark uses HAR (Corsi, 2009) and smearing (Duan, 1983), and its equal-weight benchmark follows DeMiguel et al. (2009).
 
 ---
 
@@ -154,32 +156,40 @@ python -m pytest -m "not slow" -q --no-cov
 
 - **Consistent naming:** `Study 1` (ETF sleeves `v1.0`/`v1.1`), `Study 2` (`1/N` anchor + sealed `EWC` + daily vol forecaster `v2.0`), `Matthieu / course work` (`course/foundation`), `Study 5` (French 49 industries + Family L `v3.0`). `Study 3`, `Study 4`, and deep-hedging `Study 5` are **archived unexecuted designs**. Study 5 models: `B0`–`B2`, `L1`–`L3`, `A1`, `A1-S` (code ID `A1S`), `F1`, `M1`–`M5b`. Annualized CEQ is explicitly tagged as decimal (`+0.0260`) or percentage points (`+2.60 pp`).
 - **Locked protocols:** [`docs/study5/PROTOCOL.md`](docs/study5/PROTOCOL.md) and [`PROTOCOL_FAMILY_L.md`](docs/study5/PROTOCOL_FAMILY_L.md) are freeze-time snapshots; read them alongside [`docs/study5/STATUS.md`](docs/study5/STATUS.md) and [`docs/course/DECISIONS.md`](docs/course/DECISIONS.md).
-- **AI/LLM-use disclosure:** See [`docs/LLM_USE_PROJECT.md`](docs/LLM_USE_PROJECT.md) for full tool/model attribution across all phases (including Matthieu's 14 `Codex`-authored commits) and explicit human-verification placeholders to be completed by the team before submission. (Root [`llm_use.md`](llm_use.md) and [`docs/LLM_USE.md`](docs/LLM_USE.md) are hash-locked Study 1 `v1.1` archives.)
+- **AI/LLM-use disclosure:** See [`docs/LLM_USE_PROJECT.md`](docs/LLM_USE_PROJECT.md) for full tool/model attribution across all phases (including Matthieu's 14 `Codex`-authored commits) and the team and human-verification statement. (Root [`llm_use.md`](llm_use.md) and [`docs/LLM_USE.md`](docs/LLM_USE.md) are hash-locked Study 1 `v1.1` archives.)
 
 ---
 
-## Key Academic References
+## References
 
-- Bailey, D. H., Borwein, J. M., Lopez de Prado, M., & Zhu, Q. J. (2014). Pseudo-mathematics and financial charlatanism: The effects of backtest overfitting on out-of-sample performance. *Notices of the AMS*, 61(5), 458–471.
-- Bailey, D. H., Borwein, J., Lopez de Prado, M., & Zhu, Q. J. (2017). The probability of backtest overfitting. *Journal of Computational Finance*, 20(4), 39–69.
-- Clark, T. E., & West, K. D. (2007). Approximately normal tests for equal predictive accuracy in nested models. *Journal of Econometrics*, 138(1), 291–311.
-- Corsi, F. (2009). A simple approximate long-memory model of realized volatility. *Journal of Financial Econometrics*, 7(2), 174–196.
-- DeMiguel, V., Garlappi, L., & Uppal, R. (2009). Optimal versus naive diversification: How inefficient is the 1/N portfolio strategy? *Review of Financial Studies*, 22(5), 1915–1953.
-- Diebold, F. X., & Mariano, R. S. (1995). Comparing predictive accuracy. *Journal of Business & Economic Statistics*, 13(3), 253–263.
-- Duan, N. (1983). Smearing estimate: A nonparametric retransformation method. *Journal of the American Statistical Association*, 78(383), 605–610.
-- Duchi, J., Shalev-Shwartz, S., Singer, Y., & Chandra, T. (2008). Efficient projections onto the l1-ball for learning in high dimensions. *ICML*.
-- Gu, S., Kelly, B., & Xiu, D. (2020). Empirical asset pricing via machine learning. *Review of Financial Studies*, 33(5), 2223–2273.
-- Holm, S. (1979). A simple sequentially rejective multiple test procedure. *Scandinavian Journal of Statistics*, 6(2), 65–70.
-- Newey, W. K., & West, K. D. (1987). A simple, positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix. *Econometrica*, 55(3), 703–708.
-- Patton, A. J. (2011). Volatility forecast comparison using imperfect volatility proxies. *Journal of Econometrics*, 160(1), 246–256.
-- Politis, D. N., & Romano, J. P. (1994). The stationary bootstrap. *Journal of the American Statistical Association*, 89(428), 1303–1313.
-- Welch, I., & Goyal, A. (2008). A comprehensive look at the empirical performance of equity premium prediction. *Review of Financial Studies*, 21(4), 1455–1508.
+- Bailey, D. H., Borwein, J. M., López de Prado, M., & Zhu, Q. J. (2014). Pseudo-mathematics and financial charlatanism: The effects of backtest overfitting on out-of-sample performance. Notices of the AMS, 61(5), 458–471.
+- Bailey, D. H., Borwein, J. M., López de Prado, M., & Zhu, Q. J. (2017). The probability of backtest overfitting. Journal of Computational Finance, 20(4), 39–69.
+- Breiman, L. (2001). Random forests. Machine Learning, 45(1), 5–32.
+- Clark, T. E., & McCracken, M. W. (2001). Tests of equal forecast accuracy and encompassing for nested models. Journal of Econometrics, 105(1), 85–110.
+- Clark, T. E., & West, K. D. (2007). Approximately normal tests for equal predictive accuracy in nested models. Journal of Econometrics, 138(1), 291–311.
+- Corsi, F. (2009). A simple approximate long-memory model of realized volatility. Journal of Financial Econometrics, 7(2), 174–196.
+- DeMiguel, V., Garlappi, L., & Uppal, R. (2009). Optimal versus naive diversification: How inefficient is the 1/N portfolio strategy? Review of Financial Studies, 22(5), 1915–1953.
+- Diebold, F. X., & Mariano, R. S. (1995). Comparing predictive accuracy. Journal of Business & Economic Statistics, 13(3), 253–263.
+- Duan, N. (1983). Smearing estimate: A nonparametric retransformation method. Journal of the American Statistical Association, 78(383), 605–610.
+- Duchi, J., Shalev-Shwartz, S., Singer, Y., & Chandra, T. (2008). Efficient projections onto the ℓ1-ball for learning in high dimensions. Proceedings of the 25th ICML, 272–279.
+- French, K. R. Data Library (US research returns incl. 49 industry portfolios). Tuck School of Business, Dartmouth. https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html
+- Friedman, J. H. (2001). Greedy function approximation: A gradient boosting machine. Annals of Statistics, 29(5), 1189–1232.
+- Gonon, L. Course lecture framework for machine learning in finance (six-step recipe: Problem, Model, Data, Challenges, Pipeline, Robustness). Lecture material, university course.
+- Gu, S., Kelly, B., & Xiu, D. (2020). Empirical asset pricing via machine learning. Review of Financial Studies, 33(5), 2223–2273.
+- Holm, S. (1979). A simple sequentially rejective multiple test procedure. Scandinavian Journal of Statistics, 6(2), 65–70.
+- Ledoit, O., & Wolf, M. (2004). A well-conditioned estimator for large-dimensional covariance matrices. Journal of Multivariate Analysis, 88(2), 365–411.
+- Loshchilov, I., & Hutter, F. (2019). Decoupled weight decay regularization. ICLR 2019.
+- Moreira, A., & Muir, T. (2017). Volatility-managed portfolios. Journal of Finance, 72(4), 1611–1644.
+- Newey, W. K., & West, K. D. (1987). A simple, positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix. Econometrica, 55(3), 703–708.
+- Patton, A. J. (2011). Volatility forecast comparison using imperfect volatility proxies. Journal of Econometrics, 160(1), 246–256.
+- Politis, D. N., & Romano, J. P. (1994). The stationary bootstrap. Journal of the American Statistical Association, 89(428), 1303–1313.
+- Welch, I., & Goyal, A. (2008). A comprehensive look at the empirical performance of equity premium prediction. Review of Financial Studies, 21(4), 1455–1508.
 
 ---
 
 ## Archive: Study 1 (`v1.0` / `v1.1`), Study 2 (`v2.0`) & Course Foundation
 
-The [earlier Study 1 + Study 2 summary](docs/FINAL_v2.0.md), [executed Study 1 HTML report](notebooks/report.html), [teaching notebook](01_foundation.ipynb), and [course handover](docs/COURSE_HANDOFF.md) / [course research record](docs/COURSE_RESEARCH.md) remain preserved on this branch.
+The [v2.0 summary as of `68acec8` (v2.0 plus the D-096 archive link)](docs/FINAL_v2.0.md), [executed Study 1 HTML report](notebooks/report.html), [teaching notebook](01_foundation.ipynb), and [course handover](docs/COURSE_HANDOFF.md) / [course research record](docs/COURSE_RESEARCH.md) remain preserved on this branch.
 
 Study 1 (`v1.0`, 722 weeks, January 2013 – November 2026) primary contrast: Transformer minus static-optimal Sharpe `+0.032` (95% CI `-0.076` to `+0.138`), annualized CEQ `+0.340 pp` (interval spanning zero). The archived Study 1 `v1.1` expanded benchmark table is labelled **Post-hoc exploratory (not pre-registered)**:
 

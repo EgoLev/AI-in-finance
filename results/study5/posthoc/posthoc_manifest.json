@@ -7,7 +7,7 @@
   "files": {
     "README.md": {
       "requires_refit": false,
-      "sha256": "954ba818560f3050585f332ed97e68eb8da380436e2170d1e2c544dd7acb76dc"
+      "sha256": "38353ceb040685e77a8d33d42ddf649cf72e6217d9c8e16f945f44cbe408ada1"
     },
     "b2_convergence.json": {
       "requires_refit": true,

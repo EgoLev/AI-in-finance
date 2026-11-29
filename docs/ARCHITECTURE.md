@@ -3,6 +3,12 @@
 This document describes the package layout, end-to-end data and evaluation flow, CLI and
 launcher architecture, cryptographic lock/provenance/bundle design, and automated test suite.
 
+STEP 0b (D-126) corrects D-118/D-120 timing, the v2.0 summary label,
+attribution and results; adds references, course/status/launch wording and the post-hoc
+output inventory; and restructures FINAL with the research question, study and six-step
+tables, overfitting and provenance. The claims registry and test exclude references and
+citation years.
+
 ---
 
 ## 1. Package Layout (`src/aatc/`)
@@ -30,7 +36,7 @@ src/aatc/
 └── study5/                     # Study 5 pooled 49-industry study + Family L classical ML ladder:
     ├── config.py               # Validated core Study 5 YAML schema + Freeze A/B lock verification
     ├── family_l_config.py      # Validated Family L YAML schema + Freeze L-A/L-B lock verification
-    ├── panel.py                # Causal weekly panel builder (French 49 + market + lagged Welch-Goyal macro)
+    ├── panel.py                # Causal weekly panel builder (French 49 + market + lagged Welch & Goyal macro)
     ├── folds.py                # 252-day embargoed expanding-window folds, fold-fixed standardization, M3/M4 targets
     ├── har.py                  # Pooled HAR-RV OLS with industry intercepts, Duan smearing, and EWMA benchmark
     ├── models.py               # PooledMLP, Allocator (A1, M1–M5b), StaticLogits (B2), ForecasterNet (F1)

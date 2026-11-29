@@ -38,7 +38,10 @@ LABEL = "post-hoc, exploratory, unadjusted"
 DEFAULT_OUT = Path("results/study5/posthoc")
 POSTHOC_MANIFEST = "posthoc_manifest.json"
 _MANIFEST_FIELDS = {"schema": "study5-posthoc-1", "label": LABEL}
-_README_HEADER = f"# Study 5 post-hoc analyses\n\n{LABEL}\n"
+_README_HEADER = (
+    f"# Study 5 post-hoc analyses\n\n{LABEL}\n\n"
+    "`posthoc_manifest.json` records output provenance and hashes.\n"
+)
 _AUDIT_SECTION = (
     "\n## Additional audit diagnostics\n\n"
     "Regenerate with `python scripts/study5_posthoc.py --audit-diagnostics`. "
@@ -46,6 +49,8 @@ _AUDIT_SECTION = (
     "F1 ensemble diagnostics score saved individual forecasts without fitting and are skipped "
     "when the individual F1 units are absent. "
     "Selection/regularisation metadata uses frozen settings and saved development scores. "
+    "Files: `har_input_diagnostics.json`, `f1_ensemble_diagnostics.json`, "
+    "and `selection_regularisation.json`. "
     "See docs/study5/POSTHOC.md for scope and limitations.\n"
 )
 _HAR_DIAGNOSTIC = "har_input_diagnostics.json"

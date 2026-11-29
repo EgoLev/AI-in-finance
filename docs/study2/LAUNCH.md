@@ -1,5 +1,7 @@
 # Study 2 human launch guide (D-066; D-067 audit handling)
 
+> Historical launch instructions. Later decisions D-072 and D-100 supersede the status described here; see the [course decisions](../course/DECISIONS.md) and [current summary](../FINAL.md).
+
 Ready on branch `study2`, tag `study2-freeze` (89cf82c), frozen source 253abc4.
 A1a is equal-three A/B/C, all four models, seeds 0–4, lambda 0.5. K is the same design
 with C=EWJ, Linear and Transformer, seeds 0–4. A1b/A1c are withdrawn: registered,

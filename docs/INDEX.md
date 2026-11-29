@@ -3,6 +3,11 @@
 Complete map of current and archived documentation across the project. All Study 1, Study 2,
 and Study 5 locked protocols are preserved as freeze-time snapshots.
 
+STEP 0b (D-126) updates the D-118/D-120 chronology, v2.0 label, references,
+attribution, results, course and launch wording, and post-hoc output inventory.
+The current FINAL summary includes the research question, study and six-step tables,
+overfitting and provenance; its claims registry and test exclude references and citation years.
+
 ---
 
 ## Current Grader-Facing Entry Points
@@ -62,7 +67,7 @@ and Study 5 locked protocols are preserved as freeze-time snapshots.
 
 | Document | Status | Purpose |
 |---|---|---|
-| [`docs/FINAL_v2.0.md`](FINAL_v2.0.md) | Archived | Preserved pre-D-123 Study 1 + Study 2 presentation summary (v2.0 + D-096 archive note) |
+| [`docs/FINAL_v2.0.md`](FINAL_v2.0.md) | Archived | v2.0 summary as of `68acec8` (v2.0 plus the D-096 archive link) |
 | [`docs/study2/RESULTS.md`](study2/RESULTS.md) | Archived | Study 2 registered evaluation report (A1a, K = EWC, daily HAR vs LSTM forecaster, integrity) |
 | [`docs/study2/POSTHOC.md`](study2/POSTHOC.md) | Archived | Study 2 post-hoc analyses (2A volatility-managed SPY, 2B robust static anchors) |
 | [`docs/study2/PROTOCOL.md`](study2/PROTOCOL.md) | **Locked archive** | Study 2 frozen protocol (`D-066`, hash-locked in `docs/study2/freeze.json`) |

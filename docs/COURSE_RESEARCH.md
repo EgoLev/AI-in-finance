@@ -1,5 +1,7 @@
 # Course research record
 
+> Historical record: this predates the Study 5 industry study. See the [current summary](FINAL.md).
+
 ## Question and provenance
 
 Can a learned weekly controller improve portfolio timing after costs by
@@ -72,7 +74,7 @@ interval −0.076 to +0.138). The annualized CEQ increment was +0.340
 percentage points (−1.237 to +1.803). Both intervals span zero.
 The registered non-neural weekday and cost sensitivities, the 2022 case
 study, seed results and the exploratory v1.1 extensions remain in the
-original report. [Original group summary](FINAL.md) ·
+original report. [v2.0 summary as of `68acec8` (v2.0 plus the D-096 archive link)](FINAL_v2.0.md) ·
 [Study 1 report](../notebooks/report.html)
 
 The archived Study 2 changed the anchor and examined the same historical

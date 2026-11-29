@@ -6,7 +6,7 @@ commit `906d274`) on the branch `origin/course/foundation`. It is the starting p
 which of our earlier claims are affected. Nothing here changes v2.0.
 
 Conventions: 1 bp = 0.0001 (one hundredth of a percent). The weekly objective used
-everywhere in this project is `net mean return - 0.5 x variance` (5 bp trading cost), to be
+as the main portfolio scoring objective is `net mean return - 0.5 x variance` (5 bp trading cost), to be
 maximised. The "loss" is its negative, so a more negative loss is better. "Test" means the out-of-sample weeks 2013-2026 (722 weekly decisions).
 "Development" means data up to 2012-12-31.
 
@@ -20,8 +20,7 @@ maximised. The "loss" is its negative, so a more negative loss is better. "Test"
   mix, equal sleeves or SPY on Sharpe. Three later experiments were stopped on the validation
   period because their pre-set gates failed, so no test data was opened for them.
 - The conclusion ("no reliable economic case for weekly neural timing") agrees with Study 1 and
-  Study 2. It is not new evidence against v2.0; it is a second, partly independent look at the same
-  test period.
+  Study 2. It is not new evidence against v2.0; it is additional exploratory analysis of the same history.
 - Researcher leakage is a real limitation (section 6): the test period was already visible when the
   candidate models were chosen.
 - On Windows with full git history, the fast suite shows 2 failures on this branch. Both also fail
@@ -133,7 +132,7 @@ include zero.
 
 ### B. Priority screen (`2d9b7d1` plan, `4f2fb8e` result)
 
-*Question:* do eight cheap modifications improve the validation loss? Validation folds 2011 and
+*Question:* do five cheap modifications improve the validation loss? Validation folds 2011 and
 2012, seed 0, 80-epoch cap. Gate: lower loss in both folds and a mean gain of at least 0.5 bp.
 
 Stage 1 gains (bp): restricted residual -4.0, turnover penalty -0.3, negative Sharpe +1.4, reduced
@@ -186,7 +185,7 @@ What the numbers show:
   Transformer, seed 0: -60 bp against -18 bp).
 
 **Wording we use (decision of 2026-11-27, for this note and the presentation):** moderate within-run
-overfitting, controlled by early stopping and dropout; the drop in Sharpe from validation to test is
+overfitting, mitigated using checkpoint selection/dropout without isolating their effect; the drop in Sharpe from validation to test is
 shared by all benchmarks and is a property of the period, not of one model.
 
 **How much weight this evidence can carry.** The teammate writes "overfitting appears within these
@@ -279,6 +278,8 @@ repository has; here only the failures above remain.
 The last point is the starting idea for the new Study 5 (`docs/study5/PROTOCOL.md`).
 
 ## 9. Things to fix on this branch (carried into later phases)
+
+This list is historical and records the phase E to-dos as they stood then.
 
 - The teammate's `README.md` replaced the v2.0 one and the v1.1 export hash lock now fails
   (phase E: reconcile the README with `docs/FINAL.md`).

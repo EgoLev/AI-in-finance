@@ -7,6 +7,8 @@ All notable releases and research milestones of this project, keyed to recorded 
 
 ## [v3.0] — Release Candidate (`egor/audit-fixes`, upcoming tag on `main`)
 
+- **STEP 0b (D-126):** Corrected D-118/D-120 timing, the v2.0 summary label, attribution and results; added references to the current summary and Study 5 results. Restructured FINAL around the research question, study comparison, six-step recipe, overfitting and provenance; updated the claims registry and test so references and citation years are not claims. Clarified course, status and launch wording and listed all post-hoc outputs.
+
 ### Study 5: Pooled 49-Industry Allocation, HAR-Residual Volatility Forecasting & Classical ML Ladder
 - **Pre-registered core design (`D-096`–`D-106`, Freeze A):** Archived deep-hedging Study 5 draft (`D-096`), launched pooled French 49-industry study (`1926–2025`, 26 test years `2000–2025`, 252-day embargo, close-to-close 1-trading-day lag, `D-101`), added Matthieu-inspired Family M variants (`M1`–`M5b`, `D-102`), and locked Freeze A after two Codex and three Claude review rounds (`D-103`–`D-106`).
 - **Pre-1990 tuning & Freeze B (`D-109`–`D-117`):** Ran `tuning` (216 units) and `tuning_ext` (189 units: 1600-epoch extension for `M1`/`M2` per `D-109`/`D-110`, `rho` shrinkage grid per `D-111`–`D-114`), added post-`tuning_ext` secondary arm `A1-S` (`rho = 0.01`, `D-115`/`D-116`), and applied Freeze B (`D-117`).
