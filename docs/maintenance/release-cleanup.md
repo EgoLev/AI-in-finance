@@ -63,23 +63,7 @@ Added the following ignore rules to root `.gitignore` (preserving every Study 1/
 
 ### Untracked Local Leftovers to Delete Manually (Owner Commands)
 
-Run these PowerShell commands from `C:\_Programming\_GitHub` (or repo root as noted) **after** confirming no background jobs are running:
-
-```powershell
-# 1. Remove active secondary worktrees and prune git worktree metadata (run from repo root)
-git worktree remove --force ".wt/cdiag"
-git worktree remove --force ".wt/ext"
-git worktree remove --force ".wt/rho"
-git worktree remove --force "..\AI-in-finance-L"
-git worktree prune
-Remove-Item -Recurse -Force ".wt" -ErrorAction SilentlyContinue
-
-# 2. Remove sibling audit/review clone folders outside the repo (if present)
-Get-ChildItem ".." -Directory | Where-Object { $_.Name -like "final-review-*" -or $_.Name -like "AI-finance-audit-*" } | Remove-Item -Recurse -Force
-
-# 3. Optional: clean local pytest/ruff/mypy caches inside repo
-Remove-Item -Recurse -Force ".pytest_tmp", ".pytest_cache", ".mypy_cache", ".ruff_cache", ".coverage" -ErrorAction SilentlyContinue
-```
+Superseded by [`scripts/maintenance/local_cleanup.ps1`](../../scripts/maintenance/local_cleanup.ps1) (D-128 era) and the ordered command list in the "Owner merge plan" of [`HANDOVER.md`](../../HANDOVER.md). The script classifies every local leftover as `DELETE` (regenerable caches, `__pycache__`, `.pytest_tmp`, `.uv-cache`, standalone clones left in `.wt`), `BACKUP-THEN-DELETE` (raw runs in `results/study5/runs`, `results/runs`, `results/cache`, Study 2 local runs, review leftovers) or `KEEP` (`.venv`, `environments\*\.venv`, tracked files, `.git`). It is a dry run by default, refuses to run on a dirty `git status`, never uses `--force`, and with `-Apply -BackupPath <existing folder>` zips and verifies each `BACKUP-THEN-DELETE` item (file by file, SHA-256) before removing it. Registered worktrees (`.wt/cdiag`, `.wt/ext`, `.wt/rho`, `..\AI-in-finance-L`) are removed with `git worktree remove` (no `--force`) as listed in the merge plan.
 
 ---
 

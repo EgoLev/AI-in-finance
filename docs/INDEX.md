@@ -44,6 +44,7 @@ overfitting and provenance; its claims registry and test exclude references and 
 | [`docs/study5/PLAN.md`](study5/PLAN.md) | Historical | Original pre-execution Study 5 implementation plan (superseded CLI notes flagged in top banner) |
 | [`results/study5/bundle/README.md`](../results/study5/bundle/README.md) | Current | Instructions for clean-clone byte-exact verification and re-evaluation from the 18.4 MB bundle |
 | [`results/study5/posthoc/README.md`](../results/study5/posthoc/README.md) | Current | Inventory and exploratory labelling of `results/study5/posthoc/` outputs |
+| [`scripts/maintenance/local_cleanup.ps1`](../scripts/maintenance/local_cleanup.ps1) | Current | Local cleanup of caches, raw runs and review leftovers: dry run by default, `-Apply`, verified `-BackupPath` backups; see the owner merge plan in `HANDOVER.md` |
 | [`results/README.md`](../results/README.md), [`results/study5/README.md`](../results/study5/README.md) | Current | Inventory of every results folder, the study it belongs to and which folders are local-only caches (D-128) |
 | [`results/study5/posthoc/tuning_curves.csv`](../results/study5/posthoc/tuning_curves.csv) | Current | Development-fold tuning curves (validation/train value per epoch) exported read-only from the local tuning runs; used by the final report |
 | [`docs/course/DECISIONS.md`](course/DECISIONS.md) | Current | Decision log `D-096` through `D-125` covering branch `egor/continue` and `egor/audit-fixes` |

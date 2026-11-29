@@ -85,7 +85,11 @@ def test_final_report_has_saved_outputs() -> None:
 
 
 @pytest.mark.slow
-def test_final_report_executes_from_clean_checkout(tmp_path: Path) -> None:
+def test_final_report_executes_from_clean_checkout(
+    tmp_path_factory: pytest.TempPathFactory,
+) -> None:
+    # A short directory name keeps the copied tree below the Windows 260-character path limit.
+    tmp_path = tmp_path_factory.mktemp("rep")
     inventory = subprocess.check_output(
         ["git", "ls-files", "-z", "--cached"],
         cwd=ROOT,
