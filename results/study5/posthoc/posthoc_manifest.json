@@ -1,5 +1,5 @@
 {
-  "bundle_manifest_sha256": "2d377fdcc42d9423cc4151702ca30df8ab3cf6dae628a5de3db35b765fcd5448",
+  "bundle_manifest_sha256": "64bd085975aec7f34d5ddc7ae1b8308cb818a586c7931130ab3fa9ef5e10b7af",
   "config_hashes": {
     "configs/study5.yaml": "f3d9701102d05f528376550620b562e5f584b912a71b4dd14c12c4f222d25551",
     "configs/study5_family_l.yaml": "0ba398b0292abb31be6fec624dd4468ba6bf01d159bea7fdb5786f4912dc3257"
@@ -7,7 +7,7 @@
   "files": {
     "README.md": {
       "requires_refit": false,
-      "sha256": "ed4dab2f67396720479a4f21469a34b8043983759fc29d1657c2780e329bce5d"
+      "sha256": "954ba818560f3050585f332ed97e68eb8da380436e2170d1e2c544dd7acb76dc"
     },
     "b2_convergence.json": {
       "requires_refit": true,
@@ -48,7 +48,7 @@
     "har_input_diagnostics.json": {
       "requires_refit": true,
       "scope": "fold-2000 embargoed training rows only",
-      "sha256": "11f1201ac898bdccd810f5721c3a8a9c36dc07eaa977c75732235f6db176d79b"
+      "sha256": "57fd6d8ed7ca74d9fac4f4d63fed5a02d8618f621a8297562a25da58e064ae6c"
     },
     "precision.csv": {
       "requires_refit": false,
@@ -69,7 +69,7 @@
     "selection_regularisation.json": {
       "requires_refit": false,
       "scope": "saved forecasts or frozen development metadata; no fitting",
-      "sha256": "8f3916f7c67dc084912b7c755b48d24e3319e9aadacdd313f95c4c6bb98c18c4"
+      "sha256": "dc0f1e201967442ab9bbcfeeb626e4299816b8a7fa1481dcd83ddc8f4fffb6f3"
     },
     "train_val_pretest_test.csv": {
       "requires_refit": false,

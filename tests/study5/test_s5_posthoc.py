@@ -14,8 +14,10 @@ from aatc.study5 import bundle
 from aatc.study5 import evaluate as ev
 from aatc.study5 import posthoc as p
 from aatc.study5.bundle import TuningValues
+from aatc.study5.config import StudyConfig
 from aatc.study5.family_l_config import load_family_l_config
 from aatc.study5.folds import Fold
+from aatc.study5.panel import Panel
 
 pytestmark = pytest.mark.unit
 ROOT = Path(__file__).resolve().parents[2]
@@ -72,7 +74,7 @@ def test_precision_draws_and_mde(config, l_config):
     assert rows[3]["mde_holm_first_step"] == rows[3]["mde_alpha"]
 
 
-def test_har_diagnostic_fits_are_training_only(config, panel):
+def test_har_diagnostic_fits_are_training_only(config: StudyConfig, panel: Panel) -> None:
     split = len(panel.year) // 2
     train = np.flatnonzero(panel.exit_day < panel.decision_day[split])
     fold = Fold(2000, train, np.arange(split, len(panel.year)))
@@ -80,23 +82,49 @@ def test_har_diagnostic_fits_are_training_only(config, panel):
         panel,
         daily_returns=panel.daily_returns.copy(),
         har_raw=panel.har_raw.copy(),
-        missing_count=panel.missing_count.copy(),
+        missing_count=np.zeros_like(panel.missing_count),
+        rv=panel.rv.copy(),
     )
-    relative_row, industry = np.argwhere(panel.active[train])[0]
-    row = train[relative_row]
+    (relative_row, industry), (relative_floor_row, floor_industry) = np.argwhere(
+        panel.active[train]
+    )[:2]
+    row, floor_row = train[relative_row], train[relative_floor_row]
     panel.daily_returns[panel.decision_day[row], industry] = 0
     panel.har_raw[row, industry, 0] = math.log(config.forecaster.variance_floor)
     panel.missing_count[row, industry] = 1
+    panel.rv[floor_row, floor_industry] = config.forecaster.variance_floor
+    eval_row, eval_industry = np.argwhere(panel.active[fold.eval_rows])[0]
+    panel.missing_count[fold.eval_rows[eval_row], eval_industry] = 3
+
     result = p.har_input_diagnostics(config, panel, fold)
     assert result["training"]["zero_cells"] == 1
     assert result["missing_active_cells_training"] == 1
     assert result["missing_days_training"] == 1
+    assert result["missing_active_cells_1990_2025_training"] == 1
+    assert result["floor_or_missing_active_cells_training"] == 2
+    assert result["variant_missing_gt0"]["cells"] == 1
+    assert result["variant_missing_or_floor"]["cells"] == 2
+    assert result["missing_active_cells"] == [
+        {
+            "decision_date": str(panel.decision_date[row])[:10],
+            "industry": panel.industries[industry],
+            "missing_days": 1,
+            "missing": True,
+            "rv_at_floor": False,
+        },
+        {
+            "decision_date": str(panel.decision_date[floor_row])[:10],
+            "industry": panel.industries[floor_industry],
+            "missing_days": 0,
+            "missing": False,
+            "rv_at_floor": True,
+        },
+    ]
     assert result["log_floor"] == pytest.approx(math.log(config.forecaster.variance_floor))
-    poisoned = replace(panel, rv=panel.rv.copy())
+    poisoned = replace(panel, rv=panel.rv.copy(), missing_count=panel.missing_count.copy())
     poisoned.rv[fold.eval_rows] *= 100
-    changed = p.har_input_diagnostics(config, poisoned, fold)
-    for key in ("original_beta", "floor_1e8_beta", "excluding_missing_beta", "original_smearing"):
-        assert result[key] == changed[key]
+    poisoned.missing_count[fold.eval_rows] += 10
+    assert p.har_input_diagnostics(config, poisoned, fold) == result
     assert result["training_only"]
     assert result["training"]["zero_cells"] <= result["training"]["active_cells"]
     with pytest.raises(ValueError, match="overlap"):

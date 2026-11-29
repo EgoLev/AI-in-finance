@@ -367,12 +367,17 @@ Exact zero decision-day returns occur in 1,905/169,724 active fold-2000 training
 cells (1.122%) and 271/66,444 test cells (0.408%). The one-day term maps them to
 log(1e-12)=-27.63. Raising all HAR input floors to 1e-8 on training data, retaining
 original targets, changes the one-day coefficient from 0.00419 to 0.00857. Downstream
-forecast impact was not measured. Seventeen active industry-weeks before 1972 have
+forecast impact was not measured. Seventeen active fold-2000 training industry-weeks before 1972 have
 26 missing holding days; none occurs in 1990–2025. The RV sum omits missing returns
 but divides by the full window. Two all-missing windows hit the floor (1935-10-26
-Paper, 1943-06-26 Rubbr). Excluding those affected cells in the training-only fit
-changes smearing by -0.000388 and coefficients by at most 0.00298, differing from
-the external audit's rough values. No test-period fitting was performed.
+Paper, 1943-06-26 Rubbr). A third training cell is at the floor without missing days
+(1929-03-28 PerSv). The scan covers fold-2000 training rows only and reports two
+exclusion variants. Excluding the 17 cells with missing days changes smearing by
+-0.000388 and coefficients by at most 0.00298. Excluding the 18 cells with missing
+days or RV at the floor changes smearing by -0.000607 and coefficients by at most
+0.00730. The 18-cell variant reproduces the external audit's values; they are not
+rough approximations, and the 17-cell count is the narrower definition. No
+test-period fitting was performed.
 
 ### Data vintage and implementability
 

@@ -111,8 +111,9 @@ Before 1972, 17 active industry-weeks contain 26 missing holding days. RV uses a
 nan-omitting sum with the full holding-window denominator, downward-biased relative
 to observed-day scaling where observations remain. Two all-missing windows hit the
 floor: Paper on 1935-10-26 and Rubbr on 1943-06-26. No affected active cells occur in
-1990–2025. Excluding affected training cells changes HAR smearing by -0.000388 and
-the largest coefficient by 0.00298. This measured training-input sensitivity is
+1990–2025. Excluding those 17 training cells changes HAR smearing by -0.000388 and
+the largest coefficient by 0.00298; also excluding the floor-only cell 1929-03-28 PerSv
+(18 cells) gives -0.000607 and 0.00730. This measured training-input sensitivity is
 small; downstream test performance was not recomputed. The frozen pipeline remains
 unchanged. In `panel.py`, the missing-count array returned by `realised_variance`
 is immediately allocated again and recomputed in the holding-window loop. This is

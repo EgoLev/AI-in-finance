@@ -42,16 +42,32 @@ TUNING_EXT_FREEZE_A = "1d3fc0a62199954e79c78e15dea1d0851fd10997f86bf1cc15f8487f0
 
 _README = """# Study 5 evaluation bundle
 
-Run these commands from the repository root with the pinned Family L environment active.
+Run these commands from the repository root. First create the pinned environment (Python
+3.12.14): `uv python install 3.12.14`, then
+`uv sync --project environments/study5-family-l --locked --python 3.12.14`.
+
+Windows (PowerShell):
 
 ```powershell
-python -m aatc.study5 bundle-export --out results/study5/bundle
-python -m aatc.study5 bundle-verify --bundle results/study5/bundle
-python -m aatc.study5 bundle-evaluate --phase test --out .pytest_tmp/bundle-test
-python -m aatc.study5 bundle-evaluate --phase pretest --out .pytest_tmp/bundle-pretest
+$env:PYTHONPATH = "src"
+$py = ".\\environments\\study5-family-l\\.venv\\Scripts\\python.exe"
+& $py -m aatc.study5 bundle-verify --bundle results/study5/bundle
+& $py -m aatc.study5 bundle-evaluate --phase test --out .pytest_tmp/bundle-test
+& $py -m aatc.study5 bundle-evaluate --phase pretest --out .pytest_tmp/bundle-pretest
 ```
 
-Export requires the original completed runs. Verify and evaluate work in a clean clone using
+macOS / Linux (bash):
+
+```bash
+export PYTHONPATH=src
+PY=./environments/study5-family-l/.venv/bin/python
+"$PY" -m aatc.study5 bundle-verify --bundle results/study5/bundle
+"$PY" -m aatc.study5 bundle-evaluate --phase test --out .pytest_tmp/bundle-test
+"$PY" -m aatc.study5 bundle-evaluate --phase pretest --out .pytest_tmp/bundle-pretest
+```
+
+`bundle-export --out results/study5/bundle` (same interpreter and `PYTHONPATH`) regenerates the
+bundle. Export requires the original completed runs. Verify and evaluate work in a clean clone using
 the bundle, committed locks, and committed inputs under `data/study2/french`,
 `data/study4/macro`, and `data/snapshot`. Evaluation reproduces `results/study5/final/` and
 `results/study5/final_pretest/`, including their table manifests.

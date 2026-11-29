@@ -1,6 +1,13 @@
 """Write the exploratory Study 5 tables from the committed evaluation bundle.
 
-Usage: python scripts/study5_posthoc.py [--audit-diagnostics | --refresh-precision] [--out DIR]
+Usage: python scripts/study5_posthoc.py [--bundle DIR] [--out DIR]
+                                      [--audit-diagnostics | --refresh-precision]
+
+--out DIR            Use any clean scratch directory outside the input directories for
+                     non-destructive verification.
+--audit-diagnostics  Run audit diagnostics on a clean clone. Skip the F1 ensemble diagnostic
+                     if results/study5/runs/forecaster is absent.
+--refresh-precision  Update the existing precision export's interval labels.
 """
 
 import argparse
@@ -25,7 +32,13 @@ for var in (
     os.environ[var] = "1"
 
 from aatc.study5.bundle import DEFAULT_BUNDLE  # noqa: E402
-from aatc.study5.posthoc import DEFAULT_OUT, run_audit_diagnostics, run_posthoc  # noqa: E402
+from aatc.study5.posthoc import (  # noqa: E402
+    _TABLE_DESCRIPTIONS,
+    DEFAULT_OUT,
+    POSTHOC_MANIFEST,
+    run_audit_diagnostics,
+    run_posthoc,
+)
 from aatc.study5.tables import _atomic_write, _write_json  # noqa: E402
 
 
@@ -72,26 +85,36 @@ def refresh_precision(out: Path) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawTextHelpFormatter
+    )
     parser.add_argument("--bundle", type=Path, default=ROOT / DEFAULT_BUNDLE)
-    parser.add_argument("--out", type=Path, default=ROOT / DEFAULT_OUT)
+    parser.add_argument("--out", type=Path, default=ROOT / DEFAULT_OUT, help="Output directory")
     parser.add_argument(
         "--refresh-precision", action="store_true", help="Fix existing CI labels; no fits"
     )
     parser.add_argument(
         "--audit-diagnostics",
         action="store_true",
-        help="Append HAR training-input and saved F1 seed diagnostics",
+        help="Write HAR training-input and selection diagnostics, plus F1 when available",
     )
     args = parser.parse_args()
     if args.refresh_precision and args.audit_diagnostics:
         parser.error("choose one diagnostic operation")
     if args.audit_diagnostics:
-        run_audit_diagnostics(ROOT, args.bundle, args.out)
+        written = run_audit_diagnostics(ROOT, args.bundle, args.out)
     elif args.refresh_precision:
         refresh_precision(args.out)
+        written = ["precision.csv", POSTHOC_MANIFEST]
     else:
-        run_posthoc(ROOT, args.bundle, args.out)
+        manifest = run_posthoc(ROOT, args.bundle, args.out)
+        written = [
+            *(name for name in manifest["files"] if name in _TABLE_DESCRIPTIONS),
+            "README.md",
+            POSTHOC_MANIFEST,
+        ]
+    for name in sorted(written):
+        print(f"wrote {name}")
 
 
 if __name__ == "__main__":

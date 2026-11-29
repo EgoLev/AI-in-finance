@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import sys
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from pathlib import Path
@@ -35,6 +36,22 @@ from aatc.study5.trainer import train_static, validation_objective
 
 LABEL = "post-hoc, exploratory, unadjusted"
 DEFAULT_OUT = Path("results/study5/posthoc")
+POSTHOC_MANIFEST = "posthoc_manifest.json"
+_MANIFEST_FIELDS = {"schema": "study5-posthoc-1", "label": LABEL}
+_README_HEADER = f"# Study 5 post-hoc analyses\n\n{LABEL}\n"
+_AUDIT_SECTION = (
+    "\n## Additional audit diagnostics\n\n"
+    "Regenerate with `python scripts/study5_posthoc.py --audit-diagnostics`. "
+    "HAR input sensitivities refit OLS on fold-2000 training rows only; "
+    "F1 ensemble diagnostics score saved individual forecasts without fitting and are skipped "
+    "when the individual F1 units are absent. "
+    "Selection/regularisation metadata uses frozen settings and saved development scores. "
+    "See docs/study5/POSTHOC.md for scope and limitations.\n"
+)
+_HAR_DIAGNOSTIC = "har_input_diagnostics.json"
+_F1_DIAGNOSTIC = "f1_ensemble_diagnostics.json"
+_SELECTION_DIAGNOSTIC = "selection_regularisation.json"
+_AUDIT_FILES = {_HAR_DIAGNOSTIC, _F1_DIAGNOSTIC, _SELECTION_DIAGNOSTIC}
 MODELS = tuple(name for name, _ in ev.LADDER_ORDER)
 REFIT_SCOPES = {
     "f1_logvar.csv": "HAR OLS, embargoed training data of each test fold",
@@ -57,7 +74,8 @@ def har_input_diagnostics(config: StudyConfig, panel: Panel, fold: folds.Fold) -
     floor = config.forecaster.variance_floor
     active = panel.active[train]
     terms = panel.har_raw[train]
-    y = np.log(panel.rv[train])
+    rv = panel.rv[train]
+    y = np.log(rv)
 
     def fit(mask: Bools, x: Array) -> har.HarModel:
         return har.fit_har(y, x, mask, floor, config.forecaster.har_min_rows_intercept)
@@ -65,19 +83,41 @@ def har_input_diagnostics(config: StudyConfig, panel: Panel, fold: folds.Fold) -
     original = fit(active, terms)
     # Change the floor of every HAR input term, keeping targets and all other settings fixed.
     alternative = fit(active, np.maximum(terms, math.log(1e-8)))
-    missing = panel.missing_count > 0
-    affected = active & missing[train]
-    excluded = fit(active & ~missing[train], terms)
-    affected_rows, industries = np.nonzero(panel.active & missing)
-    details = [
+    missing_days = panel.missing_count[train]
+    missing = missing_days > 0
+    at_floor = rv <= floor
+    affected = active & missing
+    affected_or_floor = active & (missing | at_floor)
+
+    def variant(excluded: Bools, definition: str) -> Row:
+        model = fit(active & ~excluded, terms)
+        return {
+            "definition": definition,
+            "cells": int(excluded.sum()),
+            "missing_days": int(missing_days[excluded].sum()),
+            "smearing": model.smearing,
+            "smearing_change": model.smearing - original.smearing,
+            "beta": model.beta.tolist(),
+            "max_absolute_beta_change": float(np.max(np.abs(model.beta - original.beta))),
+        }
+
+    missing_variant = variant(affected, "active training cells with missing holding days > 0")
+    floor_variant = variant(
+        affected_or_floor,
+        "active training cells with missing holding days > 0 OR rv <= variance floor",
+    )
+    affected_rows, industries = np.nonzero(affected_or_floor)
+    details: Table = [
         {
-            "decision_date": str(panel.decision_date[row])[:10],
+            "decision_date": str(panel.decision_date[train[row]])[:10],
             "industry": panel.industries[industry],
-            "missing_days": int(panel.missing_count[row, industry]),
-            "rv_at_floor": bool(panel.rv[row, industry] <= floor),
+            "missing_days": int(missing_days[row, industry]),
+            "missing": bool(missing[row, industry]),
+            "rv_at_floor": bool(at_floor[row, industry]),
         }
         for row, industry in zip(affected_rows, industries, strict=True)
     ]
+    details.sort(key=lambda cell: (cell["decision_date"], cell["industry"]))
 
     def zero_counts(rows: Ints) -> Row:
         mask = panel.active[rows]
@@ -100,17 +140,20 @@ def har_input_diagnostics(config: StudyConfig, panel: Panel, fold: folds.Fold) -
         "original_beta": original.beta.tolist(),
         "floor_1e8_beta": alternative.beta.tolist(),
         "floor_sensitivity": "all HAR input terms floored at 1e-8; original RV targets retained",
-        "missing_active_cells_training": int(affected.sum()),
-        "missing_days_training": int(panel.missing_count[train][affected].sum()),
-        "missing_active_cells_1990_2025": int(
-            (panel.active & missing & (panel.year >= 1990)[:, None]).sum()
+        "missing_active_cells_training": missing_variant["cells"],
+        "missing_days_training": missing_variant["missing_days"],
+        "missing_active_cells_1990_2025_training": int(
+            (affected & (panel.year[train] >= 1990)[:, None]).sum()
         ),
+        "floor_or_missing_active_cells_training": floor_variant["cells"],
         "missing_active_cells": details,
         "original_smearing": original.smearing,
-        "excluding_missing_smearing": excluded.smearing,
-        "smearing_change": excluded.smearing - original.smearing,
-        "excluding_missing_beta": excluded.beta.tolist(),
-        "max_absolute_beta_change": float(np.max(np.abs(excluded.beta - original.beta))),
+        "excluding_missing_smearing": missing_variant["smearing"],
+        "smearing_change": missing_variant["smearing_change"],
+        "excluding_missing_beta": missing_variant["beta"],
+        "max_absolute_beta_change": missing_variant["max_absolute_beta_change"],
+        "variant_missing_gt0": missing_variant,
+        "variant_missing_or_floor": floor_variant,
     }
 
 
@@ -149,55 +192,74 @@ def forecast_ensemble_diagnostics(
     }
 
 
-def run_audit_diagnostics(root: Path, bundle: Path, out: Path) -> None:
-    """Append owner-authorized exploratory diagnostics without rerunning registered pipelines."""
-    root, out = root.resolve(), out.resolve()
-    if out != (root / DEFAULT_OUT).resolve():
-        raise ValueError("audit diagnostics append only to the dedicated posthoc directory")
-    manifest_path = out / "posthoc_manifest.json"
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    for name, info in manifest["files"].items():
-        if _sha256(out / name) != info["sha256"]:
-            raise ValueError(f"post-hoc inventory mismatch: {name}")
+def _f1_available(root: Path) -> bool:
+    return (root / tables.RUN_ROOT / "forecaster").is_dir()
+
+
+def run_audit_diagnostics(root: Path, bundle: Path, out: Path) -> list[str]:
+    """Write exploratory diagnostics and return all filenames written, including metadata."""
+    root, bundle, out = root.resolve(), bundle.resolve(), out.resolve()
+    _check_output_dir(root, bundle, out)
+    manifest_path = out / POSTHOC_MANIFEST
+    manifest = _read_posthoc_manifest(out)
+    if manifest is not None:
+        for name, info in manifest["files"].items():
+            _verify_posthoc_file(out / name, info)
     source = BundleSource(bundle, root=root)
     config, lock, l_config, l_lock = tables.evaluation_config(root)
     source.validate(root, "test", config, lock, set(), l_config, l_lock)
-    # Raw F1 seed forecasts are not in the ensemble-only bundle. Validate the original
-    # consumed runs, including all unit stamps/completions, before reading them.
-    runs.validate_consumed_runs(
-        root, root / tables.RUN_ROOT, "test", config, lock, set(), l_config=l_config, l_lock=l_lock
-    )
+    if manifest is None:
+        manifest = {**_posthoc_provenance(root, bundle), **_MANIFEST_FIELDS, "files": {}}
     panel = build_panel_from_frames(*load_inputs(config, root), config, phase="test")
     test_folds = folds.make_folds(panel, config, "test")
-    years = tuple(fold.year for fold in test_folds)
-    seeds = config.training.ensemble_seeds
-    stored = source.task("forecaster", "F1", years, seeds)
-    per_seed = [
-        ev.load_task(root / tables.RUN_ROOT / "forecaster", "F1", years, (seed,)) for seed in seeds
-    ]
-    arrays = []
-    for record in per_seed:
-        if record.h_net is None:
-            raise ValueError("missing individual F1 forecast")
-        arrays.append(record.h_net)
-    forecasts = np.stack(arrays)
-    if any(not np.array_equal(record.rows, stored.rows) for record in per_seed):
-        raise ValueError("F1 seed rows differ from bundle")
-    assert stored.h_net is not None
-    np.testing.assert_allclose(
-        np.exp(np.log(forecasts).mean(axis=0)), stored.h_net, rtol=1e-14, atol=0
-    )
-    assert stored.h_har is not None
     results = {
-        "har_input_diagnostics.json": har_input_diagnostics(config, panel, test_folds[0]),
-        "f1_ensemble_diagnostics.json": forecast_ensemble_diagnostics(
-            config, panel, stored.rows, forecasts, stored.h_har
-        ),
+        _HAR_DIAGNOSTIC: har_input_diagnostics(config, panel, test_folds[0]),
     }
+    raw_hashes = {}
+    if _f1_available(root):
+        # Validate consumed runs and their unit stamps/completions before reading the F1 seeds.
+        run_root = root / tables.RUN_ROOT
+        runs.validate_consumed_runs(
+            root, run_root, "test", config, lock, set(), l_config=l_config, l_lock=l_lock
+        )
+        raw = run_root / "forecaster"
+        years = tuple(fold.year for fold in test_folds)
+        seeds = config.training.ensemble_seeds
+        stored = source.task("forecaster", "F1", years, seeds)
+        per_seed = [ev.load_task(raw, "F1", years, (seed,)) for seed in seeds]
+        arrays = []
+        for record in per_seed:
+            if record.h_net is None:
+                raise ValueError("missing individual F1 forecast")
+            arrays.append(record.h_net)
+        forecasts = np.stack(arrays)
+        if any(not np.array_equal(record.rows, stored.rows) for record in per_seed):
+            raise ValueError("F1 seed rows differ from bundle")
+        assert stored.h_net is not None
+        np.testing.assert_allclose(
+            np.exp(np.log(forecasts).mean(axis=0)), stored.h_net, rtol=1e-14, atol=0
+        )
+        assert stored.h_har is not None
+        results[_F1_DIAGNOSTIC] = forecast_ensemble_diagnostics(
+            config, panel, stored.rows, forecasts, stored.h_har
+        )
+        raw_hashes = {
+            path.relative_to(root).as_posix(): _sha256(path)
+            for path in sorted((raw / "units" / "F1").rglob("*"))
+            if path.is_file()
+        }
+    else:
+        print(
+            f"skipped {_F1_DIAGNOSTIC}: requires individual F1 seed units in "
+            "results/study5/runs/forecaster (absent in a clean clone)",
+            file=sys.stderr,
+        )
+
     recipe = recipe_for(config, "A1")
     rho_path = root / "results/study5/diagnostics/rho_table/rho_table.json"
-    rho = json.loads(rho_path.read_text(encoding="utf-8"))
-    results["selection_regularisation.json"] = {
+    rho_bytes = rho_path.read_bytes()
+    rho = json.loads(rho_bytes)
+    results[_SELECTION_DIAGNOSTIC] = {
         "a1_direct_decay_fraction": 1 - (1 - recipe.lr * recipe.weight_decay) ** recipe.epochs,
         "a1_learning_rate": recipe.lr,
         "a1_weight_decay": recipe.weight_decay,
@@ -209,27 +271,25 @@ def run_audit_diagnostics(root: Path, bundle: Path, out: Path) -> None:
             if row["se_vs_rho0"] > 0
         },
         "source": rho_path.relative_to(root).as_posix(),
-        "source_sha256": _sha256(rho_path),
+        "source_sha256": _sha256_lf(rho_bytes),
+        "source_sha256_normalisation": "LF line endings",
         "selection_period": "through 1989; no new fit or selection",
     }
-    raw = root / tables.RUN_ROOT / "forecaster"
-    raw_hashes = {
-        path.relative_to(root).as_posix(): _sha256(path)
-        for path in sorted((raw / "units" / "F1").rglob("*"))
-        if path.is_file()
-    }
+    out.mkdir(parents=True, exist_ok=True)
+    files = manifest["files"]
+    written = list(results)
     for name, result in results.items():
-        refit = name.startswith("har_")
+        refit = name == _HAR_DIAGNOSTIC
         tables._write_json(
             out / name,
             {
                 "label": LABEL,
                 "requires_refit": refit,
-                "raw_forecast_sha256": raw_hashes if name.startswith("f1_") else {},
+                "raw_forecast_sha256": raw_hashes if name == _F1_DIAGNOSTIC else {},
                 **result,
             },
         )
-        manifest["files"][name] = {
+        files[name] = {
             "sha256": _sha256(out / name),
             "requires_refit": refit,
             "scope": "fold-2000 embargoed training rows only"
@@ -237,20 +297,14 @@ def run_audit_diagnostics(root: Path, bundle: Path, out: Path) -> None:
             else "saved forecasts or frozen development metadata; no fitting",
         }
     readme = out / "README.md"
-    description = (
-        "\n## Additional audit diagnostics\n\n"
-        "Regenerate with `python scripts/study5_posthoc.py --audit-diagnostics`. "
-        "HAR input sensitivities refit OLS on fold-2000 training rows only; "
-        "F1 ensemble diagnostics score saved individual forecasts without fitting. "
-        "Individual F1 units are required in addition to the ensemble-only bundle. "
-        "Selection/regularisation metadata uses frozen settings and saved development scores. "
-        "See docs/study5/POSTHOC.md for scope and limitations.\n"
-    )
-    current = readme.read_text(encoding="utf-8")
+    current = readme.read_text(encoding="utf-8") if readme.name in files else _README_HEADER
     if "## Additional audit diagnostics" not in current:
-        tables._atomic_write(readme, lambda handle: handle.write(current + description))
-    manifest["files"]["README.md"]["sha256"] = _sha256(readme)
+        tables._atomic_write(readme, lambda handle: handle.write(current + _AUDIT_SECTION))
+        written.append(readme.name)
+    files.setdefault(readme.name, {"requires_refit": False})["sha256"] = _sha256(readme)
     tables._write_json(manifest_path, manifest)
+    written.append(manifest_path.name)
+    return written
 
 
 def _ceq_draws(config: StudyConfig, a: Array, b: Array, indices: Ints) -> Array:
@@ -1169,12 +1223,49 @@ def _sha256(path: Path) -> str:
         return hashlib.file_digest(handle, "sha256").hexdigest()
 
 
+def _sha256_lf(path: Path | bytes) -> str:
+    """Hash a file or its already-read bytes with LF line endings."""
+    data = path if isinstance(path, bytes) else path.read_bytes()
+    return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
+
+
+def _posthoc_provenance(root: Path, bundle: Path) -> Row:
+    return {
+        "bundle_manifest_sha256": _sha256(bundle / MANIFEST),
+        "config_hashes": {
+            path: _sha256(root / path) for path in (CONFIG_PATH, FAMILY_L_CONFIG_PATH)
+        },
+        "lock_hashes": tables.evaluation_locks(root, family_l=True),
+    }
+
+
+def _read_posthoc_manifest(out: Path) -> Row | None:
+    path = out / POSTHOC_MANIFEST
+    if not path.exists():
+        return None
+    manifest: Row = json.loads(path.read_bytes())
+    return manifest
+
+
+def _verify_posthoc_file(path: Path, info: Row) -> None:
+    if not path.is_file() or _sha256(path) != info["sha256"]:
+        raise ValueError(f"post-hoc inventory mismatch: {path.name}")
+
+
 def write_posthoc(
     out: Path, results: Mapping[str, Table | Row], provenance: Mapping[str, Any]
 ) -> Row:
     """Write byte-stable tables and their inventory, publishing the manifest last."""
+    files: dict[str, Row] = {}
+    previous = _read_posthoc_manifest(out)
+    if previous is not None:
+        for name, info in previous["files"].items():
+            path = out / name
+            if name not in results and name != "README.md" and path.exists():
+                _verify_posthoc_file(path, info)
+                files[name] = info
+
     out.mkdir(parents=True, exist_ok=True)
-    files = {}
     for name, value in results.items():
         path = out / name
         scope = REFIT_SCOPES.get(name)
@@ -1187,20 +1278,21 @@ def write_posthoc(
         if scope is not None:
             files[name]["scope"] = scope
     readme = (
-        "# Study 5 post-hoc analyses\n\n"
-        + LABEL
-        + "\n\n"
+        _README_HEADER
+        + "\n"
         + "".join(f"- **{name}**. {_TABLE_DESCRIPTIONS[name]}\n" for name in results)
     )
+    if _AUDIT_FILES.intersection(files):
+        readme += _AUDIT_SECTION
     tables._atomic_write(out / "README.md", lambda handle: handle.write(readme))
     files["README.md"] = {"sha256": _sha256(out / "README.md"), "requires_refit": False}
-    manifest = {**provenance, "schema": "study5-posthoc-1", "label": LABEL, "files": files}
-    tables._write_json(out / "posthoc_manifest.json", manifest)
+    manifest = {**provenance, **_MANIFEST_FIELDS, "files": files}
+    tables._write_json(out / POSTHOC_MANIFEST, manifest)
     return manifest
 
 
-def run_posthoc(root: Path, bundle: Path, out: Path) -> Row:
-    """Read the verified bundle and committed study inputs, and write post-hoc tables."""
+def _check_output_dir(root: Path, bundle: Path, out: Path) -> None:
+    """Require an empty or post-hoc output directory disjoint from the inputs."""
     root, bundle, out = root.resolve(), bundle.resolve(), out.resolve()
     study_results = root / "results/study5"
     protected = (
@@ -1218,14 +1310,24 @@ def run_posthoc(root: Path, bundle: Path, out: Path) -> Row:
         and out.relative_to(study_results).parts[0].lower().startswith("final")
     )
     if (
-        not out.is_relative_to(root)
+        root.is_relative_to(out)
         or reserved_final
         or any(
             out.is_relative_to(path.resolve()) or path.resolve().is_relative_to(out)
             for path in protected
         )
     ):
-        raise ValueError("post-hoc output must be inside the repository and separate from inputs")
+        raise ValueError("post-hoc output must be separate from inputs")
+    if out.exists() and (
+        not out.is_dir() or (not (out / POSTHOC_MANIFEST).is_file() and any(out.iterdir()))
+    ):
+        raise ValueError("post-hoc output must be empty or contain a post-hoc manifest")
+
+
+def run_posthoc(root: Path, bundle: Path, out: Path) -> Row:
+    """Read the verified bundle and committed study inputs, and write post-hoc tables."""
+    root, bundle, out = root.resolve(), bundle.resolve(), out.resolve()
+    _check_output_dir(root, bundle, out)
     source = BundleSource(bundle, root=root)
     config, lock, l_config, l_lock = tables.evaluation_config(root)
     if l_config is None or l_lock is None:
@@ -1357,14 +1459,4 @@ def run_posthoc(root: Path, bundle: Path, out: Path) -> Row:
         first,
         weights["B2"][panel.year[rows] == first.year],
     )
-    return write_posthoc(
-        out,
-        results,
-        {
-            "bundle_manifest_sha256": _sha256(bundle / MANIFEST),
-            "config_hashes": {
-                path: _sha256(root / path) for path in (CONFIG_PATH, FAMILY_L_CONFIG_PATH)
-            },
-            "lock_hashes": tables.evaluation_locks(root, family_l=True),
-        },
-    )
+    return write_posthoc(out, results, _posthoc_provenance(root, bundle))

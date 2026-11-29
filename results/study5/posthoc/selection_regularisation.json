@@ -16,5 +16,6 @@
   },
   "selection_period": "through 1989; no new fit or selection",
   "source": "results/study5/diagnostics/rho_table/rho_table.json",
-  "source_sha256": "5e4e84e2ed3e951b5539b7fb01e0c10e63e94c71deef0c07260a89043a2fb008"
+  "source_sha256": "248db7aa866fe323c4e615a6444d24f0d5c34b186457b0f90f78a9bf0bb5cba8",
+  "source_sha256_normalisation": "LF line endings"
 }

@@ -12,6 +12,7 @@
     0.14379080967626803,
     0.6406337410592763
   ],
+  "floor_or_missing_active_cells_training": 18,
   "floor_sensitivity": "all HAR input terms floored at 1e-8; original RV targets retained",
   "fold_year": 2000,
   "label": "post-hoc, exploratory, unadjusted",
@@ -21,107 +22,131 @@
     {
       "decision_date": "1927-05-14",
       "industry": "Books",
+      "missing": true,
       "missing_days": 1,
       "rv_at_floor": false
     },
     {
+      "decision_date": "1929-03-28",
+      "industry": "PerSv",
+      "missing": false,
+      "missing_days": 0,
+      "rv_at_floor": true
+    },
+    {
       "decision_date": "1929-04-27",
       "industry": "PerSv",
+      "missing": true,
       "missing_days": 1,
       "rv_at_floor": false
     },
     {
       "decision_date": "1930-08-16",
       "industry": "Toys",
+      "missing": true,
       "missing_days": 1,
       "rv_at_floor": false
     },
     {
       "decision_date": "1931-07-11",
       "industry": "Paper",
+      "missing": true,
       "missing_days": 1,
       "rv_at_floor": false
     },
     {
       "decision_date": "1932-05-21",
       "industry": "Paper",
+      "missing": true,
       "missing_days": 1,
       "rv_at_floor": false
     },
     {
       "decision_date": "1932-11-12",
       "industry": "Rubbr",
+      "missing": true,
       "missing_days": 1,
       "rv_at_floor": false
     },
     {
       "decision_date": "1933-07-28",
       "industry": "MedEq",
+      "missing": true,
       "missing_days": 1,
       "rv_at_floor": false
     },
     {
       "decision_date": "1933-08-25",
       "industry": "Paper",
+      "missing": true,
       "missing_days": 1,
       "rv_at_floor": false
     },
     {
       "decision_date": "1935-10-19",
       "industry": "Paper",
+      "missing": true,
       "missing_days": 1,
       "rv_at_floor": false
     },
     {
       "decision_date": "1935-10-26",
       "industry": "Paper",
+      "missing": true,
       "missing_days": 6,
       "rv_at_floor": true
     },
     {
       "decision_date": "1939-02-18",
       "industry": "Rubbr",
+      "missing": true,
       "missing_days": 1,
       "rv_at_floor": false
     },
     {
       "decision_date": "1940-08-03",
       "industry": "Rubbr",
+      "missing": true,
       "missing_days": 1,
       "rv_at_floor": false
     },
     {
       "decision_date": "1941-07-05",
       "industry": "Toys",
+      "missing": true,
       "missing_days": 1,
       "rv_at_floor": false
     },
     {
       "decision_date": "1943-06-26",
       "industry": "Rubbr",
+      "missing": true,
       "missing_days": 5,
       "rv_at_floor": true
     },
     {
       "decision_date": "1945-06-23",
       "industry": "LabEq",
+      "missing": true,
       "missing_days": 1,
       "rv_at_floor": false
     },
     {
       "decision_date": "1945-09-08",
       "industry": "Rubbr",
+      "missing": true,
       "missing_days": 1,
       "rv_at_floor": false
     },
     {
       "decision_date": "1971-03-05",
       "industry": "Softw",
+      "missing": true,
       "missing_days": 1,
       "rv_at_floor": false
     }
   ],
-  "missing_active_cells_1990_2025": 0,
+  "missing_active_cells_1990_2025_training": 0,
   "missing_active_cells_training": 17,
   "missing_days_training": 26,
   "original_beta": [
@@ -147,5 +172,33 @@
   "training_last_exit": "1999-01-04",
   "training_only": true,
   "training_rows": 3738,
+  "variant_missing_gt0": {
+    "beta": [
+      -0.5000465118883315,
+      0.0042395258349187115,
+      0.14658425992415783,
+      0.6419177000013279
+    ],
+    "cells": 17,
+    "definition": "active training cells with missing holding days > 0",
+    "max_absolute_beta_change": 0.002980914524933209,
+    "missing_days": 26,
+    "smearing": 1.705901365192649,
+    "smearing_change": -0.00038780842237118307
+  },
+  "variant_missing_or_floor": {
+    "beta": [
+      -0.49572933121914514,
+      0.00427830214064262,
+      0.14693453977529175,
+      0.6419655066014509
+    ],
+    "cells": 18,
+    "definition": "active training cells with missing holding days > 0 OR rv <= variance floor",
+    "max_absolute_beta_change": 0.007298095194119558,
+    "missing_days": 26,
+    "smearing": 1.7056817012976904,
+    "smearing_change": -0.0006074723173297158
+  },
   "zero_return_definition": "exactly zero decision-day daily return, active industry cells"
 }
