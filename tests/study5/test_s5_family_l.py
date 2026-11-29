@@ -580,9 +580,9 @@ def test_dual_lock_pretest_receipt_and_unit_stamps_verified_by_walkforward(
     validated = []
     original_validate = provenance.validate_run
 
-    def count_validation(run_dir, *args):
+    def count_validation(run_dir, *args, **kwargs):
         validated.append(run_dir)
-        return original_validate(run_dir, *args)
+        return original_validate(run_dir, *args, **kwargs)
 
     monkeypatch.setattr(provenance, "validate_run", count_validation)
     assert runs.prerequisites("walkforward", root).excluded == frozenset()

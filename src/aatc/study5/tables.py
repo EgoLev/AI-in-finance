@@ -20,13 +20,15 @@ import pandas as pd
 
 from aatc.data.snapshot import file_sha256
 from aatc.study5 import provenance
-from aatc.study5.config import load_config, require_frozen, verify_freeze
+from aatc.study5.bundle import BundleSource, DirectorySource, RunSource
+from aatc.study5.config import StudyConfig, load_config, require_frozen, verify_freeze
 from aatc.study5.evaluate import evaluate_all, run_etf_continuity, tuning_source
 from aatc.study5.family_l_config import (
     FAMILY_L_CONFIG_PATH,
     FAMILY_L_LOCK_PATH,
     FAMILY_L_PROTOCOL_PATH,
     FAMILY_L_TASKS,
+    FamilyLConfig,
     combined_lock_sha256,
     family_l_lock_sha256,
     load_family_l_config,
@@ -239,16 +241,26 @@ def _check_verdict_meta(
 
 
 def load_excluded(
-    run_root: str | Path,
+    run_root: str | Path = RUN_ROOT,
     lock: Mapping[str, Any] | None = None,
     *,
     l_lock: Mapping[str, Any] | None = None,
+    source: RunSource | None = None,
+    root: str | Path | None = None,
 ) -> frozenset[str]:
     """Models excluded by core `controls` and (when locked) `controls_l` verdicts."""
-    path = Path(run_root) / "controls" / "verdict.json"
+    reader = DirectorySource(run_root) if source is None else source
+    directory = reader.run_root
+    path = directory / "controls" / "verdict.json"
     if not path.exists():
         raise FileNotFoundError(f"controls verdict missing: {path}")
-    base = Path(run_root).parents[2] if len(Path(run_root).parents) >= 3 else Path(".")
+    if root is None and isinstance(source, BundleSource):
+        root = source.root
+    base = (
+        Path(root)
+        if root is not None
+        else (directory.parents[2] if len(directory.parents) >= 3 else Path("."))
+    )
     if lock is None:
         lock = verify_freeze(
             base / "configs/study5.yaml",
@@ -264,7 +276,7 @@ def load_excluded(
     )
     if l_lock is None:
         return excluded_core
-    l_path = Path(run_root) / "controls_l" / "verdict.json"
+    l_path = directory / "controls_l" / "verdict.json"
     if not l_path.exists():
         raise FileNotFoundError(f"controls_l verdict missing: {l_path}")
     extra: dict[str, Any] = {
@@ -287,20 +299,10 @@ def load_excluded(
     return excluded_core | excluded_l
 
 
-def run_evaluation(
-    root: str | Path,
-    out_dir: str | Path | None = None,
-    *,
-    phase: str = "test",
-    excluded: Collection[str] | None = None,
-) -> dict[str, Any]:
-    """Verify the freeze, rebuild the panel, evaluate the finished runs and write the tables.
-
-    `root` is the repository root. `out_dir` defaults to `results/study5/final` (test) or
-    `results/study5/final_pretest` (pretest) under `root`. Without `excluded` the controls
-    verdict file is required.
-    """
-    base = Path(root)
+def evaluation_config(
+    base: Path,
+) -> tuple[StudyConfig, dict[str, Any], FamilyLConfig | None, dict[str, Any] | None]:
+    """Read and verify the committed core and optional Family L freezes."""
     config_path = base / "configs" / "study5.yaml"
     lock = verify_freeze(
         config_path, base / "docs" / "study5" / "PROTOCOL.md", base / "configs" / "study5.lock"
@@ -317,28 +319,56 @@ def run_evaluation(
         )
         l_config = load_family_l_config(base / FAMILY_L_CONFIG_PATH)
         require_family_l_frozen(l_config)
-    runs = base / RUN_ROOT
-    if excluded is None:
-        skipped = (
-            load_excluded(runs, lock, l_lock=l_lock)
-            if l_lock is not None
-            else load_excluded(runs, lock)
-        )
-    else:
+    return config, lock, l_config, l_lock
+
+
+def evaluation_locks(base: Path, *, family_l: bool) -> dict[str, str | None]:
+    return {
+        "core_lock_sha256": provenance.lock_sha256(base),
+        "family_l_lock_sha256": family_l_lock_sha256(base) if family_l else None,
+        "combined_lock_sha256": combined_lock_sha256(base) if family_l else None,
+    }
+
+
+def run_evaluation(
+    root: str | Path,
+    out_dir: str | Path | None = None,
+    *,
+    phase: str = "test",
+    excluded: Collection[str] | None = None,
+    source: RunSource | None = None,
+) -> dict[str, Any]:
+    """Verify the freeze, rebuild the panel, evaluate the finished runs and write the tables.
+
+    `root` is the repository root. `out_dir` defaults to `results/study5/final` (test) or
+    `results/study5/final_pretest` (pretest) under `root`. Without `excluded` the controls
+    verdict file is required.
+    """
+    base = Path(root)
+    config, lock, l_config, l_lock = evaluation_config(base)
+    reader = DirectorySource(base / RUN_ROOT) if source is None else source
+    runs = reader.run_root
+    source_arg = {} if source is None else {"source": source}
+    if excluded is not None:
         skipped = frozenset(excluded)
-    manifests = validate_consumed_runs(
-        base, runs, phase, config, lock, skipped, l_config=l_config, l_lock=l_lock
-    )
+    elif source is not None:
+        skipped = load_excluded(runs, lock, l_lock=l_lock, source=source, root=base)
+    elif l_lock is not None:
+        skipped = load_excluded(runs, lock, l_lock=l_lock)
+    else:
+        skipped = load_excluded(runs, lock)
+    if isinstance(source, BundleSource):
+        manifests = source.validate(base, phase, config, lock, skipped, l_config, l_lock)
+    else:
+        manifests = validate_consumed_runs(
+            base, runs, phase, config, lock, skipped, l_config=l_config, l_lock=l_lock
+        )
     stamps = {name: (data["git_sha"], data["lock_sha256"]) for name, data in manifests.items()}
     sources = {name: _source(runs / name, data) for name, data in manifests.items()}
     for name in ("controls", "controls_l") if l_lock is not None else ("controls",):
         if (runs / name / "verdict.json").exists():
             sources[name] = _source(runs / name)
-    locks = {
-        "core_lock_sha256": provenance.lock_sha256(base),
-        "family_l_lock_sha256": family_l_lock_sha256(base) if l_lock is not None else None,
-        "combined_lock_sha256": combined_lock_sha256(base) if l_lock is not None else None,
-    }
+    locks = evaluation_locks(base, family_l=l_lock is not None)
     panel = build_panel(config, base, phase=phase)  # type: ignore[arg-type]
     tuning = runs / "tuning"
     results = evaluate_all(
@@ -350,6 +380,7 @@ def run_evaluation(
         tuning_dir=tuning if tuning.exists() else None,
         l_config=l_config,
         run_stamps=stamps,
+        **source_arg,
     )
     for task in results["family_m"].get("m5_gap", {}):
         directory = tuning_source(config, tuning, task)
@@ -362,7 +393,7 @@ def run_evaluation(
         and results["hard_stops"]["s5_4"]["ok"]
     ):
         results["etf_continuity"] = run_etf_continuity(
-            base, config, panel, expected_stamp=stamps["walkforward"]
+            base, config, panel, expected_stamp=stamps["walkforward"], **source_arg
         )
     target = base / FINAL_DIRS[phase] if out_dir is None else Path(out_dir)
     write_tables(results, target, sources=sources, locks=locks)

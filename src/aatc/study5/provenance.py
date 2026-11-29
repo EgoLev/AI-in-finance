@@ -3,7 +3,7 @@
 import hashlib
 import json
 import re
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any
 
@@ -52,7 +52,7 @@ def last_session_completed(run_dir: Path) -> bool:
 
 
 def check_unit_stamp(
-    run_dir: Path, unit: Unit, meta: dict[str, Any], expected: tuple[str, str | None]
+    run_dir: Path, unit: Unit, meta: dict[str, Any], expected: tuple[str | None, str | None]
 ) -> None:
     """Refuse unit metadata that does not match the validated run identity."""
     if not isinstance(meta, dict) or (meta.get("git_sha"), meta.get("lock_sha256")) != expected:
@@ -61,7 +61,17 @@ def check_unit_stamp(
         )
 
 
-def validate_run(run_dir: Path, units: Iterable[Unit], binding: dict[str, Any]) -> dict[str, Any]:
+UnitCheck = Callable[[Path, Iterable[Unit], tuple[str | None, str | None]], None]
+
+
+def validate_run(
+    run_dir: Path,
+    units: Iterable[Unit],
+    binding: dict[str, Any],
+    *,
+    unit_check: UnitCheck | None = None,
+    legacy_sessions: bool = False,
+) -> dict[str, Any]:
     """Validate a clean manifest and every planned unit before using saved outputs."""
     try:
         manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
@@ -79,15 +89,21 @@ def validate_run(run_dir: Path, units: Iterable[Unit], binding: dict[str, Any]) 
                 raise ValueError(f"manifest mismatch: {key} differs")
         for start in sorted((run_dir / "sessions").glob("*/start.json")):
             session = json.loads(start.read_text(encoding="utf-8"))
-            if not isinstance(session, dict) or session.get("dirty") is not False:
+            if (
+                not isinstance(session, dict)
+                or session.get("dirty", not legacy_sessions) is not False
+            ):
                 raise ValueError(f"dirty or unstamped session: {start.parent.name}")
-        store = UnitStore(run_dir)
         stamp = (manifest["git_sha"], manifest.get("lock_sha256"))
-        for unit in units:
-            if not store.done(unit):
-                raise ValueError(f"missing unit {unit.unit_id}")
-            _, meta = store.read(unit)
-            check_unit_stamp(run_dir, unit, meta, stamp)
+        if unit_check is None:
+            store = UnitStore(run_dir)
+            for unit in units:
+                if not store.done(unit):
+                    raise ValueError(f"missing unit {unit.unit_id}")
+                _, meta = store.read(unit)
+                check_unit_stamp(run_dir, unit, meta, stamp)
+        else:
+            unit_check(run_dir, units, stamp)
     except ProvenanceError:
         raise
     except (OSError, ValueError, TypeError, KeyError) as error:

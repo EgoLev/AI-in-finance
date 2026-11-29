@@ -5,7 +5,13 @@ Code and post-hoc work only (D-121); no training/tuning/controls/pre-test/test r
 Done: (1) hermetic Study 5 tests (deterministic RAM probe, short temp dir names; full fast suite passes with 1.5 GiB free RAM simulated);
 (2) `run_evaluation` validates every consumed run (manifest, scratch, completion, locks, unit stamps, pretest receipt) before evaluating;
 (3) pre-test subperiod table omitted (was mislabelled 2000-2012); (4) hashed table manifests (no HEAD sha, byte-reproducible).
-Next: evaluation bundle (`results/study5/bundle/`), post-hoc script (`results/study5/posthoc/`, exploratory, unadjusted).
+The evaluation bundle is ready for review in `results/study5/bundle/` (18,378,936 bytes).
+Two exports from the same runs matched across all 177 files. Both evaluation sources reproduced
+all 22 test files and all 18 pre-test files byte for byte, including the table manifests.
+The bundle README gives the commands for clean-clone evaluation. Codex (GPT-6) implemented the
+bundle readers, exporter, verification, CLI and regression tests. Ruff, mypy, compilation and
+real artifact verification passed. The task caller will run pytest and commit.
+Next: post-hoc script (`results/study5/posthoc/`, exploratory, unadjusted).
 Verified after each commit: ruff format/check, mypy src, fast pytest (794 passed), both lock checks.
 
 ## Study 5 Official Test Evaluation Complete (2026-11-29, branch `egor/continue`)

@@ -23,6 +23,7 @@ from aatc.data.returns import close_to_close
 from aatc.data.snapshot import load_snapshot
 from aatc.portfolio.simulator import SimResult
 from aatc.study5 import har, inference, provenance, trainer
+from aatc.study5.bundle import DirectorySource, RunSource, TuningValues
 from aatc.study5.config import StudyConfig, load_config, require_frozen, verify_freeze
 from aatc.study5.folds import (
     active_mask,
@@ -48,6 +49,7 @@ RUN_NAMES = {
     "test": ("walkforward", "forecaster", "learning_curve"),
     "pretest": ("pretest", "pretest", None),
 }
+GAP_TASKS = ("A1", "M5a", "M5b")
 
 
 @dataclass(frozen=True)
@@ -809,24 +811,40 @@ def tuning_source(config: StudyConfig, tuning_dir: str | Path, task: str) -> Pat
     return directory
 
 
-def tuning_gap(config: StudyConfig, tuning_dir: str | Path, task: str) -> dict[str, float] | None:
+def tuning_gap(
+    config: StudyConfig, tuning_dir: str | Path, task: str, *, source: RunSource | None = None
+) -> dict[str, float] | None:
     """Mean over tuning seeds of validation minus training objective at the frozen epochs.
 
     Reads the tuning unit of the tuned (lr, weight decay); the size string is matched
     tolerantly (`lr<value>_wd<value>`, a decimal point may be written as `p`).
     """
-    recipe = getattr(config.training.tuned, task)
+    directory = Path(tuning_dir)
+    reader = source if source is not None else DirectorySource(directory.parent)
+    values = reader.tuning_values(config, directory, task)
+    return None if values is None else values.gap()
+
+
+def read_tuning_values(config: StudyConfig, tuning_dir: Path, task: str) -> TuningValues | None:
+    """Read the saved selected checkpoint for each seed without selecting or fitting a recipe."""
+    recipe = config.training.a1s if task == "A1S" else getattr(config.training.tuned, task)
     if recipe.lr is None or recipe.weight_decay is None or recipe.epochs is None:
         return None
-    rho = config.training.tuned.A1.rho if task == "A1" else 0.0
+    rho = recipe.rho if task in ("A1", "A1S") else 0.0
     if rho is None:
         return None
-    store = UnitStore(tuning_source(config, tuning_dir, task))
+    directory = (
+        tuning_dir.parent / "tuning_ext"
+        if task == "A1S"
+        else tuning_source(config, tuning_dir, task)
+    )
+    unit_task = "A1" if task == "A1S" else task
+    store = UnitStore(directory)
     fold = config.split.tuning.validation_first_year
     size = None
     for unit in sorted(store.completed(), key=lambda u: u.size):
         match = re.fullmatch(r"lr(.+?)_wd(.+?)(?:_rho(.+))?", unit.size)
-        if unit.task == task and unit.fold == fold and match:
+        if unit.task == unit_task and unit.fold == fold and match:
             try:
                 lr, wd = _parse_token(match.group(1)), _parse_token(match.group(2))
                 unit_rho = _parse_token(match.group(3)) if match.group(3) else 0.0
@@ -842,17 +860,13 @@ def tuning_gap(config: StudyConfig, tuning_dir: str | Path, task: str) -> dict[s
     if size is None:
         return None
     val, train = [], []
-    for seed in sorted(config.training.tuning_seeds):
-        arrays, _ = store.read(Unit(task, fold, size, seed))
+    seeds = tuple(sorted(config.training.tuning_seeds))
+    for seed in seeds:
+        arrays, _ = store.read(Unit(unit_task, fold, size, seed))
         k = int(np.flatnonzero(arrays["epochs"] == recipe.epochs)[0])
         val.append(float(arrays["validation"][k]))
         train.append(float(arrays["train_value"][k]))
-    return {
-        "epochs": float(recipe.epochs),
-        "validation": float(np.mean(val)),
-        "train": float(np.mean(train)),
-        "gap": float(np.mean(val) - np.mean(train)),
-    }
+    return TuningValues(directory.name, size, seeds, tuple(val), tuple(train), recipe.epochs)
 
 
 def family_m(
@@ -866,6 +880,7 @@ def family_m(
     *,
     phase: str = "test",
     tuning_dir: str | Path | None = None,
+    source: RunSource | None = None,
 ) -> dict[str, Any]:
     """Six paired contrasts Delta_V = CEQ(V) - CEQ(A1) with the bootstrap indices of H1.
 
@@ -941,8 +956,8 @@ def family_m(
         extras["m4"] = direction_metrics(panel, rows, m4.prob, config, phase)
     if tuning_dir is not None:
         gaps = {}
-        for task in ("A1", "M5a", "M5b"):
-            gap = tuning_gap(config, tuning_dir, task)
+        for task in GAP_TASKS:
+            gap = tuning_gap(config, tuning_dir, task, source=source)
             if gap is not None:
                 gaps[task] = gap
         extras["m5_gap"] = gaps
@@ -1143,9 +1158,10 @@ def etf_continuity(
     config: StudyConfig,
     industry_panel: Panel,
     etf_panel: Panel,
-    run_dir: str | Path,
+    run_dir: str | Path = "results/study5/runs/walkforward",
     *,
     expected_stamp: tuple[str, str] | None = None,
+    source: RunSource | None = None,
 ) -> list[dict[str, Any]]:
     """Score ETF decision closes with each year's saved industry model and training moments.
 
@@ -1153,7 +1169,8 @@ def etf_continuity(
     industry-fold training moments, with French market and macro inputs on ETF dates.
     Require all four ETFs active; never train or fit statistics on ETF outcomes.
     """
-    store = UnitStore(Path(run_dir))
+    directory = Path(run_dir)
+    reader = source if source is not None else DirectorySource(directory.parent)
     weights, all_rows = [], []
     covered = []
     for fold in make_folds(industry_panel, config, "test"):
@@ -1170,12 +1187,8 @@ def etf_continuity(
         spec = variant_spec(config, "A1", x.shape[-1])
         predictions = []
         for seed in config.training.ensemble_seeds:
-            arrays = _read_unit(store, Unit("A1", fold.year, "all", seed), expected_stamp)
-            state = {
-                key[7:]: torch.from_numpy(value)
-                for key, value in arrays.items()
-                if key.startswith("state__")
-            }
+            arrays = reader.a1_state(directory.name, fold.year, seed, expected_stamp=expected_stamp)
+            state = {key[7:]: torch.from_numpy(value) for key, value in arrays.items()}
             if not state:
                 raise ValueError(f"A1 {fold.year} seed {seed}: saved state missing")
             predictions.append(
@@ -1208,6 +1221,7 @@ def run_etf_continuity(
     industry_panel: Panel,
     *,
     expected_stamp: tuple[str, str] | None = None,
+    source: RunSource | None = None,
 ) -> list[dict[str, Any]]:
     """Build hash-verified ETF returns and evaluate saved test-year models without training."""
     base = Path(root)
@@ -1250,12 +1264,14 @@ def run_etf_continuity(
     last_exit = pd.Timestamp(panel.calendar[panel.exit_day[evaluated]].max())
     if last_exit > end:
         raise ValueError("ETF continuity holding window exceeds common coverage")
+    source_arg = {} if source is None else {"source": source}
     result = etf_continuity(
         config,
         industry_panel,
         panel,
         base / "results/study5/runs/walkforward",
         expected_stamp=expected_stamp,
+        **source_arg,
     )
     for row in result:
         row["weeks_dropped_after_common_coverage"] = dropped
@@ -1266,19 +1282,22 @@ def run_etf_continuity(
 def evaluate_all(
     config: StudyConfig,
     panel: Panel,
-    run_root: str | Path,
+    run_root: str | Path = "results/study5/runs",
     *,
     phase: str = "test",
     excluded: Collection[str] = (),
     tuning_dir: str | Path | None = None,
     l_config: Any | None = None,
     run_stamps: Mapping[str, tuple[str, str]] | None = None,
+    source: RunSource | None = None,
 ) -> dict[str, Any]:
     """Compute every table of PROTOCOL sections 2, 2.1, 9 and 11 (plus Family L) from runs.
 
     Plain results: a list of dicts is a table, a dict is a JSON document.
     """
-    root = Path(run_root)
+    reader = source if source is not None else DirectorySource(Path(run_root))
+    if source is not None and tuning_dir is None and (reader.run_root / "tuning").exists():
+        tuning_dir = reader.run_root / "tuning"
     excluded = frozenset(excluded)
     years, rows = _eval_rows(panel, config, phase)
     wf_name, fc_name, lc_name = RUN_NAMES[phase]
@@ -1292,9 +1311,7 @@ def evaluate_all(
     for task in ("A1", "B2", *FAMILY_M, "A1S"):
         if task in excluded:
             continue
-        outputs[task] = load_task(
-            root / wf_name, task, years, ens, expected_stamp=stamps.get(wf_name)
-        )
+        outputs[task] = reader.task(wf_name, task, years, ens, expected_stamp=stamps.get(wf_name))
         _require_rows(outputs[task], rows)
     if l_config is not None:
         from aatc.study5.family_l import seeds_for_family_l
@@ -1302,8 +1319,8 @@ def evaluate_all(
         for l_task in l_config.tasks:
             if l_task in excluded:
                 continue
-            outputs[l_task] = load_task(
-                root / wf_name,
+            outputs[l_task] = reader.task(
+                wf_name,
                 l_task,
                 years,
                 seeds_for_family_l(l_config, l_task, tuning=False),
@@ -1312,7 +1329,7 @@ def evaluate_all(
             _require_rows(outputs[l_task], rows)
     f1: TaskOutputs | None = None
     if "F1" not in excluded:
-        f1 = load_task(root / fc_name, "F1", years, ens, expected_stamp=stamps.get(fc_name))
+        f1 = reader.task(fc_name, "F1", years, ens, expected_stamp=stamps.get(fc_name))
         _require_rows(f1, rows)
 
     weights = {k: _w(v) for k, v in outputs.items()}
@@ -1345,8 +1362,8 @@ def evaluate_all(
         if "A1" in outputs:
             nets = []
             for size in lc.sizes_years:
-                a = load_task(
-                    root / lc_name,
+                a = reader.task(
+                    lc_name,
                     "A1",
                     years,
                     lc.seeds,
@@ -1362,8 +1379,8 @@ def evaluate_all(
             active = panel.active[rows]
             dq = []
             for years_label in map(str, lc.sizes_years):
-                f = load_task(
-                    root / lc_name,
+                f = reader.task(
+                    lc_name,
                     "F1",
                     years,
                     lc.seeds,
@@ -1394,7 +1411,16 @@ def evaluate_all(
     )
     fm_paths = {k: v for k, v in paths.items() if k in ("B0", "A1", *FAMILY_M)}
     results["family_m"] = family_m(
-        panel, config, rows, fm_paths, outputs, excluded, idx, phase=phase, tuning_dir=tuning_dir
+        panel,
+        config,
+        rows,
+        fm_paths,
+        outputs,
+        excluded,
+        idx,
+        phase=phase,
+        tuning_dir=tuning_dir,
+        source=reader,
     )
 
     s5_2_tasks: tuple[str, ...] = (

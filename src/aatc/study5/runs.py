@@ -182,9 +182,14 @@ def _run_binding(base: Path, config: StudyConfig, lock: Mapping[str, Any]) -> di
 
 
 def _validate_bound_run(
-    base: Path, run_dir: Path, units: Iterable[Unit], binding: dict[str, Any]
+    base: Path,
+    run_dir: Path,
+    units: Iterable[Unit],
+    binding: dict[str, Any],
+    *,
+    unit_check: provenance.UnitCheck | None = None,
 ) -> dict[str, Any]:
-    manifest = provenance.validate_run(run_dir, units, binding)
+    manifest = provenance.validate_run(run_dir, units, binding, unit_check=unit_check)
     if "family_l_lock_sha256" in binding:
         try:
             validate_l_environment(manifest, family_l_env_lock_sha256(base))
@@ -503,6 +508,7 @@ def validate_consumed_runs(
     *,
     l_config: FamilyLConfig | None = None,
     l_lock: Mapping[str, Any] | None = None,
+    unit_check: provenance.UnitCheck | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Validate the official forecast, allocation and learning-curve inputs for evaluation."""
     if phase not in ("test", "pretest"):
@@ -529,7 +535,7 @@ def validate_consumed_runs(
             if name == "pretest":
                 raise provenance.ProvenanceError(f"provenance: {folder}: empty pretest plan")
             continue
-        manifest = _validate_bound_run(base, folder, units, binding)
+        manifest = _validate_bound_run(base, folder, units, binding, unit_check=unit_check)
         _require_completion(folder, manifest, len(units))
         manifests[name] = manifest
     if phase == "test":

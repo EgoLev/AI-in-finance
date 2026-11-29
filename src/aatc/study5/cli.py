@@ -6,7 +6,7 @@ import json
 from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
 import typer
 
@@ -89,3 +89,46 @@ def status_command(name: str) -> None:
 def stop_command(name: str) -> None:
     _ensure_registered(name)
     request_stop(RUN_ROOT / name)
+
+
+@app.command(name="bundle-export")
+def bundle_export_command(
+    out: Annotated[Path, typer.Option()] = Path("results/study5/bundle"),
+) -> None:
+    """Export evaluation inputs from the completed official runs."""
+    from aatc.study5.bundle import export_bundle
+
+    manifest = export_bundle(out_dir=out)
+    typer.echo(f"{out}: {manifest['total_bytes']:,} bytes")
+
+
+@app.command(name="bundle-verify")
+def bundle_verify_command(
+    bundle: Annotated[Path, typer.Option()] = Path("results/study5/bundle"),
+) -> None:
+    """Verify the bundle's files and frozen run provenance."""
+    from aatc.study5.bundle import verify_bundle
+
+    manifest = verify_bundle(bundle_dir=bundle)
+    typer.echo(f"Verified {bundle}: {manifest['total_bytes']:,} bytes")
+
+
+@app.command(name="bundle-evaluate")
+def bundle_evaluate_command(
+    phase: Annotated[Literal["test", "pretest"], typer.Option()],
+    out: Annotated[Path, typer.Option()],
+    bundle: Annotated[Path, typer.Option()] = Path("results/study5/bundle"),
+) -> None:
+    """Write registered evaluation tables from a verified bundle."""
+    from aatc.study5.bundle import BundleSource
+    from aatc.study5.tables import FINAL_DIRS, run_evaluation
+
+    target = out.resolve()
+    for directory in (bundle, RUN_ROOT, *FINAL_DIRS.values()):
+        protected = directory.resolve()
+        if target.is_relative_to(protected) or protected.is_relative_to(target):
+            raise typer.BadParameter(
+                "choose an output directory separate from the bundle and results"
+            )
+    run_evaluation(".", out, phase=phase, source=BundleSource(bundle))
+    typer.echo(str(out))
