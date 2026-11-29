@@ -380,6 +380,44 @@ def test_qlike_matches_torch_loss(world) -> None:
         assert weekly[i] == pytest.approx(float(expected), rel=1e-12)
 
 
+def test_qlike_validates_targets_and_forecast_domain(world) -> None:
+    config, panel = world
+    rows = eval_rows(panel, config)[2021]
+    rv, active = panel.rv[rows].copy(), panel.active[rows]
+    floor = config.forecaster.variance_floor
+    h = np.maximum(rv, floor)
+    baseline = ev.weekly_qlike(rv, h, active, floor)
+    # Inactive cells are never validated.
+    h_inactive = h.copy()
+    h_inactive[~active] = -1.0
+    rv_inactive = rv.copy()
+    rv_inactive[~active] = np.nan
+    np.testing.assert_array_equal(ev.weekly_qlike(rv_inactive, h_inactive, active, floor), baseline)
+    # Zero forecasts and zero realizations are floored, not rejected.
+    zero_h = h.copy()
+    zero_h[active] = 0.0
+    assert np.isfinite(ev.weekly_qlike(rv, zero_h, active, floor)).all()
+    cell = tuple(np.argwhere(active)[0])
+    for bad_rv in (np.nan, np.inf, -1e-4):
+        bad = rv.copy()
+        bad[cell] = bad_rv
+        with pytest.raises(ValueError, match="realized variance"):
+            ev.weekly_qlike(bad, h, active, floor)
+    negative = h.copy()
+    negative[cell] = -1e-4
+    with pytest.raises(ValueError, match="negative variance forecast"):
+        ev.weekly_qlike(rv, negative, active, floor)
+    with pytest.raises(ValueError, match="negative variance forecast"):
+        ev.weekly_qlike(rv, negative, active, floor, allow_missing=True)
+    missing = h.copy()
+    missing[cell] = np.nan
+    with pytest.raises(ValueError, match="non-finite forecast"):
+        ev.weekly_qlike(rv, missing, active, floor)
+    assert np.isfinite(ev.weekly_qlike(rv, missing, active, floor, allow_missing=True)).any()
+    with pytest.raises(ValueError, match="same shape"):
+        ev.weekly_qlike(rv, h[:, :-1], active, floor)
+
+
 def test_h2_sign_of_better_and_worse_forecaster(world) -> None:
     config, panel = world
     rows = np.concatenate(list(eval_rows(panel, config).values()))

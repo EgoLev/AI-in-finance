@@ -304,9 +304,21 @@ def h1(
 def weekly_qlike(
     rv: Array, h: Array, active: NDArray[np.bool_], floor: float, *, allow_missing: bool = False
 ) -> Array:
-    """Weekly cross-industry mean QLIKE over the active (and finite) cells; NaN if none."""
+    """Weekly cross-industry mean QLIKE over the active (and finite) cells; NaN if none.
+
+    Realized variance must be finite and non-negative in every active cell, and no active
+    forecast may be negative; zero forecasts and realizations are floored. Non-finite forecasts
+    are an error unless ``allow_missing`` is set, which scores only the finite cells.
+    """
+    if rv.shape != h.shape or rv.shape != active.shape:
+        raise ValueError("rv, forecasts and the active mask must have the same shape")
+    if np.any(active & ~(np.isfinite(rv) & (rv >= 0))):
+        raise ValueError("realized variance must be finite and non-negative in active cells")
     if not allow_missing and np.any(active & ~np.isfinite(h)):
         raise ValueError("non-finite forecast in active cell")
+    with np.errstate(invalid="ignore"):
+        if np.any(active & np.isfinite(h) & (h < 0)):
+            raise ValueError("negative variance forecast in active cell")
     with np.errstate(all="ignore"):
         ratio = np.maximum(rv, floor) / np.maximum(h, floor)
         values = ratio - np.log(ratio) - 1

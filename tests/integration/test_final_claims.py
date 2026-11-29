@@ -45,16 +45,25 @@ QUANTITY = re.compile(
 NUMBER_WORDS = {1: "one", 3: "three", 5: "five", 10: "ten"}
 
 
-def _prose_quantities(markdown: str) -> Counter[tuple[int, str]]:
+def _ordered_quantities(markdown: str) -> dict[int, list[str]]:
+    """Prose quantities by line number, in the order they appear on each line."""
     # Preserve line numbers when removing a multiline Markdown construct.
     for pattern in (FENCES, CODE_SPANS, LINK_TARGETS, IDENTIFIERS, DATES):
         markdown = pattern.sub(lambda match: "\n" * match[0].count("\n") or " ", markdown)
-    quantities = Counter()
+    ordered: dict[int, list[str]] = {}
     for line_number, line in enumerate(markdown.splitlines(), start=1):
         for pattern in STRUCTURAL_INTEGERS:
             line = re.sub(pattern, " ", line)
-        quantities.update((line_number, match[0]) for match in QUANTITY.finditer(line))
-    return quantities
+        tokens = [match[0] for match in QUANTITY.finditer(line)]
+        if tokens:
+            ordered[line_number] = tokens
+    return ordered
+
+
+def _prose_quantities(markdown: str) -> Counter[tuple[int, str]]:
+    return Counter(
+        (line, token) for line, tokens in _ordered_quantities(markdown).items() for token in tokens
+    )
 
 
 @cache
@@ -164,6 +173,21 @@ def test_final_claim_coverage() -> None:
         f"Uncovered occurrences (document, line, text): {dict(missing)}\n"
         f"Unused or duplicate registry entries (line, text): {dict(unused)}"
     )
+
+
+def test_final_claim_tokens_follow_document_order() -> None:
+    """Registry entries on one line must list its quantities in the order the prose has them."""
+    registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    registered: dict[tuple[str, int], list[str]] = {}
+    for item in [*registry["claims"], *registry["unresolved"]]:
+        registered.setdefault((item["document"], item["line"]), []).append(item["text"])
+    for document in DOCUMENTS:
+        ordered = _ordered_quantities((ROOT / document).read_text(encoding="utf-8"))
+        for line, tokens in ordered.items():
+            assert registered.get((document, line)) == tokens, (
+                f"{document}:{line} registry order {registered.get((document, line))!r} "
+                f"differs from prose order {tokens!r}"
+            )
 
 
 def test_final_claims_all_resolved() -> None:
