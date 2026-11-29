@@ -458,6 +458,27 @@ def h4(
     years_by_size: Array,
 ) -> dict[str, Any]:
     """H4: the H3 slope statistic on weekly dQ = QLIKE(F1_s) - QLIKE(HAR_s) (not in Holm)."""
+    slopes, draws, delta = h4_slope_draws(config, year_ids, dq_by_size, years_by_size)
+    ids = np.unique(year_ids)
+    lo, hi = _interval(config, draws)
+    statistic = float(slopes.mean())
+    return {
+        "statistic": statistic,
+        "p": inference.percentile_p_ge(draws),
+        "ci_low": lo,
+        "ci_high": hi,
+        "draws_dropped": int(np.count_nonzero(~np.isfinite(draws))),
+        "years": len(ids),
+        "positive": bool(statistic >= 0),
+        "yearly_slopes": {int(y): float(s) for y, s in zip(ids, slopes, strict=True)},
+        "table": _curve_rows(year_ids, delta, years_by_size, curve_labels(config), "dQ"),
+    }
+
+
+def h4_slope_draws(
+    config: StudyConfig, year_ids: IntArray, dq_by_size: Array, years_by_size: Array
+) -> tuple[Array, Array, Array]:
+    """Return H4 yearly slopes, paired bootstrap draws and yearly mean loss differences."""
     b = config.inference.bootstrap
     log2_years = np.log2(years_by_size)
     ids = np.unique(year_ids)
@@ -473,20 +494,7 @@ def h4(
         )
         x = log2_years[i] - log2_years[i].mean()
         boot[i] = x @ d[:, idx].mean(axis=-1) / (x @ x)
-    draws = boot.mean(axis=0)
-    lo, hi = _interval(config, draws)
-    statistic = float(slopes.mean())
-    return {
-        "statistic": statistic,
-        "p": inference.percentile_p_ge(draws),
-        "ci_low": lo,
-        "ci_high": hi,
-        "draws_dropped": int(np.count_nonzero(~np.isfinite(draws))),
-        "years": len(ids),
-        "positive": bool(statistic >= 0),
-        "yearly_slopes": {int(y): float(s) for y, s in zip(ids, slopes, strict=True)},
-        "table": _curve_rows(year_ids, delta, years_by_size, curve_labels(config), "dQ"),
-    }
+    return slopes, boot.mean(axis=0), delta
 
 
 def _holm_block(

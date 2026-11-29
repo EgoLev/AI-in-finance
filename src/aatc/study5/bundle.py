@@ -319,6 +319,18 @@ class BundleSource:
             record["epochs"],
         )
 
+    def seed_series(self, run: str, outputs: TaskOutputs) -> dict[str, NDArray[np.float64]]:
+        """Read the continuous 5 bp weekly diagnostics in task seed and row order."""
+        series = _read_arrays(self.bundle_dir / _seed_path(run, outputs.task))
+        keys = {"net_return", "turnover", "max_weight", "top3_weight", "effective_n"}
+        shape = (len(outputs.seeds), len(outputs.rows))
+        if series.keys() != keys or any(
+            values.shape != shape or values.dtype != np.float64 or not np.isfinite(values).all()
+            for values in series.values()
+        ):
+            raise ValueError(f"{run}/{outputs.task}: invalid seed diagnostics")
+        return series
+
     def _check_units(
         self, directory: Path, units: Iterable[Unit], stamp: tuple[str | None, str | None]
     ) -> None:

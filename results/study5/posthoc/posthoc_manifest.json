@@ -1,0 +1,79 @@
+{
+  "bundle_manifest_sha256": "2d377fdcc42d9423cc4151702ca30df8ab3cf6dae628a5de3db35b765fcd5448",
+  "config_hashes": {
+    "configs/study5.yaml": "f3d9701102d05f528376550620b562e5f584b912a71b4dd14c12c4f222d25551",
+    "configs/study5_family_l.yaml": "0ba398b0292abb31be6fec624dd4468ba6bf01d159bea7fdb5786f4912dc3257"
+  },
+  "files": {
+    "README.md": {
+      "requires_refit": false,
+      "sha256": "311b9a8023edabca0fc28812b9b4dc63b08342549e3832138f1c4d9c2804296d"
+    },
+    "b2_convergence.json": {
+      "requires_refit": true,
+      "scope": "training data of fold 2000 only",
+      "sha256": "b9865d6882f2951eeadbe5091f393d72a461b6f99a0b722abdbdb7db9262ed2b"
+    },
+    "f1_crash_weeks.csv": {
+      "requires_refit": false,
+      "sha256": "b75cbeb8281750f63e49255c400750da9d5ad3a5461d13f215eb4a12d3ab8ac9"
+    },
+    "f1_logvar.csv": {
+      "requires_refit": true,
+      "scope": "HAR OLS, embargoed training data of each test fold",
+      "sha256": "f95732786304c1ba5b7a50799d9149ce877248be9d9fe27fa94b66ea2e1816aa"
+    },
+    "family_l_mapping.csv": {
+      "requires_refit": false,
+      "sha256": "df8b6b07bb019f119d81337691417c665029d437c1983b579f262353a33791f3"
+    },
+    "family_l_ridge_cancellation.json": {
+      "requires_refit": true,
+      "scope": "L1 Ridge, embargoed training data of folds 2000 and 2013",
+      "sha256": "1be4acef763bf3147aea4b7044db99b6e55d19f62c01d2a7081adaf72b2c11ca"
+    },
+    "gross_vs_net.csv": {
+      "requires_refit": false,
+      "sha256": "828c7e44bb3601a02125d02a3f7a14c09333d4a95f79b6d96bc4a126d3de479b"
+    },
+    "h4_sensitivity.json": {
+      "requires_refit": false,
+      "sha256": "b6ecca79eb81fb15a0af8a9c38bb785d55bdc099220b5bc1238f7d5e111addeb"
+    },
+    "precision.csv": {
+      "requires_refit": false,
+      "sha256": "851f7cac14064703d3728334b325b5daa500c5f6fef69bcb19a269c55e047dd4"
+    },
+    "pretest_vs_test.csv": {
+      "requires_refit": false,
+      "sha256": "935c34c9cca0956011615ef31ce1e814c08ae5edfd74308cdad1cee7ea9109c8"
+    },
+    "risk_aversion.csv": {
+      "requires_refit": false,
+      "sha256": "095bde8778f771b5b71ce58a7089407ac1637581cccb3e303926283b87c9bf4f"
+    },
+    "seed_dispersion.csv": {
+      "requires_refit": false,
+      "sha256": "ce00001eb74c027802e45505a9716a2845c12b937901ac6081e3b3eb84c6135a"
+    },
+    "train_val_pretest_test.csv": {
+      "requires_refit": false,
+      "sha256": "4da0a85740ddde6c7630da5967511df9fe035f223e31336c8ef1930179c6d326"
+    },
+    "yearly_vs_equal.csv": {
+      "requires_refit": false,
+      "sha256": "f3d8a9275cfc02d2db1e84a3cc2240ca5ff08e5316776592c0ed75865dcdcdf0"
+    },
+    "yearly_vs_equal_summary.csv": {
+      "requires_refit": false,
+      "sha256": "8762f6cb77ddd1ffa4ad89fe4f1267efc82f2ad1ee1c81ebdf2233b8a5817d8d"
+    }
+  },
+  "label": "post-hoc, exploratory, unadjusted",
+  "lock_hashes": {
+    "combined_lock_sha256": "524a548e8dcfda99f40c0ff248eae6a0fcd2a9349aa2a1d5c295c20e5de2fedb",
+    "core_lock_sha256": "c584331d4011bf068d1e517c9ae5dfc6789323832259b9738e03b67082417ba4",
+    "family_l_lock_sha256": "ccca1274698ba718fd29e076d3692ccfe90d56432b739413f320553278e9281d"
+  },
+  "schema": "study5-posthoc-1"
+}

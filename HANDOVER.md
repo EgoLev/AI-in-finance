@@ -11,7 +11,16 @@ all 22 test files and all 18 pre-test files byte for byte, including the table m
 The bundle README gives the commands for clean-clone evaluation. Codex (GPT-6) implemented the
 bundle readers, exporter, verification, CLI and regression tests. Ruff, mypy, compilation and
 real artifact verification passed. The task caller will run pytest and commit.
-Next: post-hoc script (`results/study5/posthoc/`, exploratory, unadjusted).
+Task F done: `scripts/study5_posthoc.py` builds the labelled post-hoc tables and manifest from
+the bundle and committed Study 5 panel inputs. HAR OLS reproduced the stored forecasts exactly.
+F1 log-variance R² was +0.05804 against smeared HAR and −0.14888 against unsmeared HAR.
+The frozen L1 Ridge and fold-2000 B2 refits exactly reproduced their stored weights.
+The B2 convergence fit used training data only.
+Codex (GPT-6) implemented the analyses, bundle seed-series reader, CLI and targeted tests.
+All 16 targeted tests passed with the Family L venv. Ruff and mypy passed. The generated statistics
+and file hashes were checked against the registered tables and the post-hoc manifest, respectively.
+Two executions produced all 16 files byte-for-byte in 59.94 s and 129.21 s.
+Next: caller review and commit of Task F.
 Verified after each commit: ruff format/check, mypy src, fast pytest (794 passed), both lock checks.
 
 ## Study 5 Official Test Evaluation Complete (2026-11-29, branch `egor/continue`)
