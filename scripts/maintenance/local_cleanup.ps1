@@ -90,7 +90,7 @@ if ($BackupPath) {
 }
 
 # --- KEEP paths and registered worktrees -----------------------------------------------------
-$Keep = @((Join-Path $RepoRoot '.venv'), (Join-Path $RepoRoot '.git'), $RepoRoot)
+$Keep = @((Join-Path $RepoRoot '.venv'), (Join-Path $RepoRoot '.git'))
 $envDir = Join-Path $RepoRoot 'environments'
 if (Test-Path -LiteralPath $envDir) {
     Get-ChildItem -LiteralPath $envDir -Directory -Force | ForEach-Object {
@@ -129,8 +129,7 @@ Add-Item (Join-Path $RepoRoot 'results\study2\K-data-check.json') 'BACKUP-THEN-D
 Add-Item (Join-Path $RepoRoot 'results\cache') 'BACKUP-THEN-DELETE' 'launcher state, progress logs and diagnosis scratch of earlier runs (ignored)'
 
 # __pycache__ folders outside KEEP, .uv-cache and .wt.
-$skipRoots = @((Join-Path $RepoRoot '.uv-cache'), (Join-Path $RepoRoot '.wt'), (Join-Path $RepoRoot '.git'))
-foreach ($k in $Keep) { if ($k -ne $RepoRoot) { $skipRoots += $k } }
+$skipRoots = @((Join-Path $RepoRoot '.wt')) + $Keep + @($Items | ForEach-Object { $_.Path })
 Get-ChildItem -LiteralPath $RepoRoot -Recurse -Force -Directory -Filter '__pycache__' -ErrorAction SilentlyContinue |
     Where-Object {
         $p = $_.FullName
