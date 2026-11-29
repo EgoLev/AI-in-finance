@@ -17,7 +17,6 @@ names are reported labels, not independently authenticated provider logs.
 | D-127 team declaration | AI agent (tool/version not recorded) drafted the team roles and human-verification statement from recorded work. | [D-127](course/DECISIONS.md) distinguishes recorded approvals from independent human verification. |
 | D-128 archive and navigation | AI agent (tool/version not recorded) moved unexecuted drafts, corrected navigation and exported saved tuning curves without fitting. | [D-128](course/DECISIONS.md) records the moves and artifact checks. |
 | D-129 final report and release tooling | AI agent (tool/version not recorded) generated the final notebook/HTML, its execution test, CI changes and local cleanup tooling. | [D-129](course/DECISIONS.md) and the commit history record automated verification; the owner executed cleanup on 2026-11-29 and the tool was removed under D-130. |
-| Final examinations and D-130 corrections | The owner reports final examinations by Codex, Claude Code Opus and Gemini (versions not recorded). Codex (version not recorded) verified the reported defects and corrected the confirmed release-candidate issues. | [D-130](course/DECISIONS.md) records this round; examinations are AI reviews, not independent human verification. |
 
 Review used code inspection, frozen-source and result hashes, leakage/poisoning tests,
 stored-output re-evaluation, artifact-to-claim checks and agent red-team reports.
