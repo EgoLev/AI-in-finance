@@ -1,3 +1,13 @@
+## Audit-fix branch `egor/audit-fixes` (2026-11-29, from `egor/continue` 68acec8) — IN PROGRESS
+
+Code and post-hoc work only (D-121); no training/tuning/controls/pre-test/test runs; no locked file and no registered table of
+`results/study5/final/` changed (only `tables_manifest.json`, now with sha256 of every table and source-run provenance).
+Done: (1) hermetic Study 5 tests (deterministic RAM probe, short temp dir names; full fast suite passes with 1.5 GiB free RAM simulated);
+(2) `run_evaluation` validates every consumed run (manifest, scratch, completion, locks, unit stamps, pretest receipt) before evaluating;
+(3) pre-test subperiod table omitted (was mislabelled 2000-2012); (4) hashed table manifests (no HEAD sha, byte-reproducible).
+Next: evaluation bundle (`results/study5/bundle/`), post-hoc script (`results/study5/posthoc/`, exploratory, unadjusted).
+Verified after each commit: ruff format/check, mypy src, fast pytest (794 passed), both lock checks.
+
 ## Study 5 Official Test Evaluation Complete (2026-11-29, branch `egor/continue`)
 
 All pre-registered Study 5 runs on French 49 industries (`1926–2025`, commit `fbf254efb18d5135d02e2adc3976dd33a1e93f12`, Freeze B + D-118 core lock + Freeze L-B Family L lock) have completed cleanly with zero exclusions (`9/9` core + `3/3` Family L controls passed) and zero hard stops (`S5-1`, `S5-2`, `S5-4` clear):

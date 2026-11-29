@@ -51,6 +51,16 @@ def last_session_completed(run_dir: Path) -> bool:
         return False
 
 
+def check_unit_stamp(
+    run_dir: Path, unit: Unit, meta: dict[str, Any], expected: tuple[str, str | None]
+) -> None:
+    """Refuse unit metadata that does not match the validated run identity."""
+    if not isinstance(meta, dict) or (meta.get("git_sha"), meta.get("lock_sha256")) != expected:
+        raise ProvenanceError(
+            f"provenance: {run_dir}: unit {unit.unit_id} provenance stamp mismatch"
+        )
+
+
 def validate_run(run_dir: Path, units: Iterable[Unit], binding: dict[str, Any]) -> dict[str, Any]:
     """Validate a clean manifest and every planned unit before using saved outputs."""
     try:
@@ -60,22 +70,26 @@ def validate_run(run_dir: Path, units: Iterable[Unit], binding: dict[str, Any]) 
             or manifest.get("dirty") is not False
             or not isinstance(manifest.get("git_sha"), str)
             or re.fullmatch(r"[0-9a-f]{40}", manifest["git_sha"]) is None
-            or any(manifest.get(key) != value for key, value in binding.items())
         ):
             raise ValueError("invalid, dirty or mismatching manifest")
+        if manifest.get("scratch", False) is not False:
+            raise ValueError("scratch run manifest")
+        for key, value in binding.items():
+            if manifest.get(key) != value:
+                raise ValueError(f"manifest mismatch: {key} differs")
         for start in sorted((run_dir / "sessions").glob("*/start.json")):
             session = json.loads(start.read_text(encoding="utf-8"))
             if not isinstance(session, dict) or session.get("dirty") is not False:
                 raise ValueError(f"dirty or unstamped session: {start.parent.name}")
         store = UnitStore(run_dir)
+        stamp = (manifest["git_sha"], manifest.get("lock_sha256"))
         for unit in units:
             if not store.done(unit):
                 raise ValueError(f"missing unit {unit.unit_id}")
             _, meta = store.read(unit)
-            if meta.get("git_sha") != manifest["git_sha"] or meta.get(
-                "lock_sha256"
-            ) != manifest.get("lock_sha256"):
-                raise ValueError(f"unit {unit.unit_id} provenance stamp mismatch")
+            check_unit_stamp(run_dir, unit, meta, stamp)
+    except ProvenanceError:
+        raise
     except (OSError, ValueError, TypeError, KeyError) as error:
         raise ProvenanceError(f"provenance: {run_dir}: {error}") from error
     return manifest

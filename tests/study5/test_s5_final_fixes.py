@@ -79,14 +79,23 @@ def test_pretest_report_ignores_poisoned_test_returns(tmp_path, monkeypatch):
     monkeypatch.setattr(tables, "verify_freeze", lambda *args: {})
     monkeypatch.setattr(tables, "load_config", lambda *args: config)
     monkeypatch.setattr(tables, "require_frozen", lambda *args: None)
+    monkeypatch.setattr(tables, "validate_consumed_runs", lambda *args, **kwargs: {})
+    monkeypatch.setattr(tables.provenance, "lock_sha256", lambda *args: "synthetic")
     monkeypatch.setattr(
         tables,
         "build_panel",
         lambda cfg, root, phase: build_panel_from_frames(industry, market, macro, cfg, phase=phase),
     )
-    monkeypatch.setattr(tables, "evaluate_all", lambda *args, **kwargs: {"phase": kwargs["phase"]})
-    monkeypatch.setattr(tables, "write_tables", lambda *args: [])
-    assert tables.run_evaluation(tmp_path, phase="pretest", excluded=[]) == {"phase": "pretest"}
+
+    def evaluate_stub(*args, phase, **kwargs):
+        return {"phase": phase, "family_m": {}}
+
+    monkeypatch.setattr(tables, "evaluate_all", evaluate_stub)
+    monkeypatch.setattr(tables, "write_tables", lambda *args, **kwargs: [])
+    assert tables.run_evaluation(tmp_path, phase="pretest", excluded=[]) == {
+        "phase": "pretest",
+        "family_m": {},
+    }
     with pytest.raises(ValueError, match="non-finite"):
         build_panel_from_frames(industry, market, macro, config, phase="test")
 
@@ -134,7 +143,7 @@ def test_etf_common_calendar_clipped_and_gap_rejected(monkeypatch, tmp_path):
         )
 
     monkeypatch.setattr(evaluate, "build_panel_from_frames", build)
-    monkeypatch.setattr(evaluate, "etf_continuity", lambda *args: [{"model": "A1"}])
+    monkeypatch.setattr(evaluate, "etf_continuity", lambda *args, **kwargs: [{"model": "A1"}])
     result = evaluate.run_etf_continuity(tmp_path, config, object())
     assert result[0]["weeks_dropped_after_common_coverage"] > 0
     market = market.drop(market.index[10])
@@ -165,7 +174,7 @@ def test_etf_continuity_keeps_december_week_settling_next_year(monkeypatch, tmp_
     monkeypatch.setattr(evaluate, "load_inputs", lambda *args: (None, market, macro))
     seen_panels = []
 
-    def capture_continuity(_cfg, _ind, etf_panel, _wf):
+    def capture_continuity(_cfg, _ind, etf_panel, _wf, *, expected_stamp=None):
         seen_panels.append(etf_panel)
         return [{"model": "A1"}]
 

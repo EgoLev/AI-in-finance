@@ -11,13 +11,14 @@ import hashlib
 import importlib
 import importlib.util
 import json
-from collections.abc import Collection, Iterable
+from collections.abc import Collection, Iterable, Mapping
 from contextlib import suppress
 from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
 from typing import Any
 
+from aatc.data.snapshot import file_sha256
 from aatc.study5 import provenance
 from aatc.study5.cli import RUN_ROOT, register_run
 from aatc.study5.config import StudyConfig, load_config, require_frozen
@@ -40,7 +41,7 @@ from aatc.study5.family_l_config import (
     require_family_l_frozen,
     verify_family_l_freeze,
 )
-from aatc.study5.runner import RunSpec, family_l_env_lock_sha256
+from aatc.study5.runner import RunSpec, family_l_env_lock_sha256, validate_l_environment
 from aatc.study5.tasks import (
     ALLOCATOR_TASKS,
     CONFIG_PATH,
@@ -63,6 +64,7 @@ __all__ = [
     "tuning_ext_run",
     "tuning_l_run",
     "tuning_run",
+    "validate_consumed_runs",
     "walkforward_run",
 ]
 
@@ -127,7 +129,7 @@ def _combined_lock_hash(base: Path) -> str:
 
 
 def _dual_lock_binding(
-    base: Path, core_lock: dict[str, Any], l_lock: dict[str, Any]
+    base: Path, core_lock: Mapping[str, Any], l_lock: Mapping[str, Any]
 ) -> dict[str, str]:
     comb = combined_lock_sha256(base)
     return {
@@ -160,23 +162,41 @@ def validate_pretest_provenance(
     l_lock: dict[str, Any] | None,
 ) -> dict[str, Any]:
     """Validate manifest bindings before issuing or consuming a pre-test receipt."""
-    binding: dict[str, Any] = {
+    binding = _run_binding(base, config, lock)
+    if l_lock is not None:
+        binding.update(_dual_lock_binding(base, lock, l_lock))
+        binding["lock_sha256"] = binding["combined_lock_sha256"]
+    manifest = _validate_bound_run(base, run_dir, units, binding)
+    return _pretest_identity(run_dir, manifest)
+
+
+def _run_binding(base: Path, config: StudyConfig, lock: Mapping[str, Any]) -> dict[str, Any]:
+    """The core bindings shared by the launcher plans."""
+    return {
         "config_hash": lock["config_sha256"],
         "scratch": False,
         "protocol_hash": lock["protocol_sha256"],
-        "lock_sha256": _combined_lock_hash(base),
+        "lock_sha256": provenance.lock_sha256(base),
         "input_hashes": input_hashes(config, base),
     }
-    if l_lock is not None:
-        binding.update(_dual_lock_binding(base, lock, l_lock))
-    manifest = provenance.validate_run(run_dir, units, binding)
-    if l_lock is not None:
-        from aatc.study5.runner import validate_l_environment
 
-        validate_l_environment(manifest, family_l_env_lock_sha256(base))
+
+def _validate_bound_run(
+    base: Path, run_dir: Path, units: Iterable[Unit], binding: dict[str, Any]
+) -> dict[str, Any]:
+    manifest = provenance.validate_run(run_dir, units, binding)
+    if "family_l_lock_sha256" in binding:
+        try:
+            validate_l_environment(manifest, family_l_env_lock_sha256(base))
+        except (OSError, ValueError) as error:
+            raise provenance.ProvenanceError(f"provenance: {run_dir}: {error}") from error
+    return manifest
+
+
+def _pretest_identity(run_dir: Path, manifest: Mapping[str, Any]) -> dict[str, Any]:
     return {
         "git_sha": manifest["git_sha"],
-        "manifest_sha256": hashlib.sha256((run_dir / "manifest.json").read_bytes()).hexdigest(),
+        "manifest_sha256": file_sha256(run_dir / "manifest.json"),
     }
 
 
@@ -236,7 +256,7 @@ def write_pretest_receipt(root: str | Path = ".") -> Path:
 
 def _matching_receipt(
     path: Path,
-    lock: dict[str, Any],
+    lock: Mapping[str, Any],
     require_pass: bool = False,
     expected_inputs: dict[str, str] | None = None,
     expected_extra: dict[str, Any] | None = None,
@@ -257,6 +277,29 @@ def _matching_receipt(
             raise ValueError("failed or hashes differ")
     except (OSError, ValueError, KeyError, TypeError) as error:
         raise RuntimeError(f"invalid or missing receipt/meta: {path}: {error}") from error
+
+
+def _require_pretest_receipt(
+    run_dir: Path,
+    lock: Mapping[str, Any],
+    binding: Mapping[str, Any],
+    identity: Mapping[str, Any],
+) -> None:
+    keys = (
+        "lock_sha256",
+        "combined_lock_sha256",
+        "core_lock_sha256",
+        "family_l_config_hash",
+        "family_l_lock_sha256",
+        "family_l_protocol_hash",
+    )
+    _matching_receipt(
+        run_dir / "receipt.json",
+        lock,
+        require_pass=True,
+        expected_inputs=binding["input_hashes"],
+        expected_extra={**identity, **{key: binding[key] for key in keys if key in binding}},
+    )
 
 
 def _plan_complete(run_dir: Path, units: Iterable[Unit], expected: int) -> bool:
@@ -357,31 +400,19 @@ def prerequisites(
         plan = pretest_units(config, excluded, l_config=l_cfg_opt)
         if not _plan_complete(runs / "pretest", plan, config.data.industry_count):
             raise RuntimeError(f"{run_name}: pretest is not complete and error-free")
-        expected_pretest_lock = _combined_lock_hash(base)
-        pretest_extra: dict[str, Any] = {"lock_sha256": expected_pretest_lock}
         try:
-            pretest_extra.update(
-                validate_pretest_provenance(base, runs / "pretest", plan, config, lock, l_lock_opt)
+            identity = validate_pretest_provenance(
+                base, runs / "pretest", plan, config, lock, l_lock_opt
             )
         except ValueError as error:
             raise RuntimeError(f"{run_name}: pretest provenance: {error}") from error
+        binding: dict[str, Any] = {
+            "lock_sha256": _combined_lock_hash(base),
+            "input_hashes": input_hashes(config, base),
+        }
         if l_lock_opt is not None:
-            pretest_extra.update(
-                {
-                    "combined_lock_sha256": expected_pretest_lock,
-                    "core_lock_sha256": provenance.lock_sha256(base),
-                    "family_l_config_hash": str(l_lock_opt["config_sha256"]),
-                    "family_l_lock_sha256": family_l_lock_sha256(base),
-                    "family_l_protocol_hash": str(l_lock_opt["protocol_sha256"]),
-                }
-            )
-        _matching_receipt(
-            runs / "pretest" / "receipt.json",
-            lock,
-            require_pass=True,
-            expected_inputs=input_hashes(config, base),
-            expected_extra=pretest_extra,
-        )
+            binding.update(_dual_lock_binding(base, lock, l_lock_opt))
+        _require_pretest_receipt(runs / "pretest", lock, binding, identity)
     return Checked(config, lock, excluded)
 
 
@@ -460,6 +491,79 @@ def learning_curve_units(config: StudyConfig, excluded: Collection[str] = ()) ->
         for years in curve.sizes_years
         for seed in curve.seeds
     ]
+
+
+def validate_consumed_runs(
+    base: Path,
+    run_root: Path,
+    phase: str,
+    config: StudyConfig,
+    lock: Mapping[str, Any],
+    excluded: Collection[str],
+    *,
+    l_config: FamilyLConfig | None = None,
+    l_lock: Mapping[str, Any] | None = None,
+) -> dict[str, dict[str, Any]]:
+    """Validate the official forecast, allocation and learning-curve inputs for evaluation."""
+    if phase not in ("test", "pretest"):
+        raise ValueError(f"unknown evaluation phase: {phase}")
+    if (l_config is None) != (l_lock is None):
+        raise ValueError("evaluation requires both the Family L config and lock")
+    core = _run_binding(base, config, lock)
+    dual = core
+    if l_lock is not None:
+        extra = _dual_lock_binding(base, lock, l_lock)
+        dual = {**core, **extra, "lock_sha256": extra["combined_lock_sha256"]}
+    plans = {"pretest": (pretest_units(config, excluded, l_config=l_config), dual)}
+    if phase == "test":
+        plans.update(
+            walkforward=(walkforward_units(config, excluded, l_config=l_config), dual),
+            forecaster=(forecaster_units(config, excluded), core),
+            learning_curve=(learning_curve_units(config, excluded), core),
+        )
+    manifests = {}
+    for name, (units, binding) in plans.items():
+        folder = run_root / name
+        # The launcher does not create a run for an empty plan, e.g. an excluded F1.
+        if not units:
+            if name == "pretest":
+                raise provenance.ProvenanceError(f"provenance: {folder}: empty pretest plan")
+            continue
+        manifest = _validate_bound_run(base, folder, units, binding)
+        _require_completion(folder, manifest, len(units))
+        manifests[name] = manifest
+    if phase == "test":
+        folder = run_root / "pretest"
+        try:
+            _require_pretest_receipt(
+                folder, lock, dual, _pretest_identity(folder, manifests["pretest"])
+            )
+        except (OSError, RuntimeError) as error:
+            raise provenance.ProvenanceError(f"provenance: {folder}: {error}") from error
+    return manifests
+
+
+def _require_completion(run_dir: Path, manifest: Mapping[str, Any], planned: int) -> None:
+    """A launcher completion attests the run stamp after its last session succeeds."""
+    try:
+        # The launcher writes the record only on success and omits a separate pass flag.
+        completion = json.loads((run_dir / "completion.json").read_bytes())
+        if (
+            not isinstance(completion, dict)
+            or completion.get("passed", True) is not True
+            or completion.get("dirty") is not False
+            or completion.get("git_sha") != manifest["git_sha"]
+            or completion.get("lock_sha256") != manifest["lock_sha256"]
+            or type(completion.get("total_units")) is not int
+            or completion["total_units"] < planned
+        ):
+            raise ValueError(
+                "completion.json does not attest a completed run with matching provenance"
+            )
+        if not provenance.last_session_completed(run_dir):
+            raise ValueError("last session did not complete")
+    except (OSError, ValueError) as error:
+        raise provenance.ProvenanceError(f"provenance: {run_dir}: {error}") from error
 
 
 def status_units(

@@ -22,7 +22,7 @@ from numpy.typing import NDArray
 from aatc.data.returns import close_to_close
 from aatc.data.snapshot import load_snapshot
 from aatc.portfolio.simulator import SimResult
-from aatc.study5 import har, inference, trainer
+from aatc.study5 import har, inference, provenance, trainer
 from aatc.study5.config import StudyConfig, load_config, require_frozen, verify_freeze
 from aatc.study5.folds import (
     active_mask,
@@ -83,16 +83,29 @@ def _ensemble(
     return np.asarray(fn(tensors).numpy(), dtype=np.float64)
 
 
+def _read_unit(
+    store: UnitStore, unit: Unit, expected_stamp: tuple[str, str] | None
+) -> dict[str, NDArray[Any]]:
+    arrays, meta = store.read(unit)
+    if expected_stamp is not None:
+        provenance.check_unit_stamp(store.run_dir, unit, meta, expected_stamp)
+    return arrays
+
+
 def load_task(
     run_dir: str | Path,
     task: str,
     years: Sequence[int],
     seeds: Sequence[int],
     size: str = "all",
+    *,
+    expected_stamp: tuple[str, str] | None = None,
 ) -> TaskOutputs:
     """Read the units of a task and average the seeds (allocators: mean of weights; F1:
     exp of the mean log variance; B2: seed 0 only). Years and seeds are processed in sorted
     order, so the result does not depend on the order of files or arguments.
+
+    When supplied, the expected stamp is checked for each saved unit before use.
     """
     ordered = tuple(sorted(set(int(y) for y in years)))
     used = (0,) if task == "B2" else tuple(sorted(set(int(s) for s in seeds)))
@@ -104,7 +117,7 @@ def load_task(
     parts: dict[str, list[Array]] = {"weights": [], "h_net": [], "h_har": [], "prob": []}
     train_value: dict[int, float] = {}
     for year in ordered:
-        arrays = [store.read(Unit(task, year, size, seed))[0] for seed in used]
+        arrays = [_read_unit(store, Unit(task, year, size, seed), expected_stamp) for seed in used]
         rows = np.asarray(arrays[0]["rows"], dtype=np.int64)
         for other in arrays[1:]:
             if not np.array_equal(other["rows"], rows):
@@ -663,22 +676,25 @@ def secondary(
     rows: IntArray,
     weights: Mapping[str, Array],
     simulator: Simulator | None = None,
+    *,
+    phase: str = "test",
 ) -> dict[str, list[dict[str, Any]]]:
     """Descriptive tables for B0, B1 and the supplied weights (B2, A1, ...), no tests.
 
-    Subperiods and years slice the one continuous path, so costs and turnover include the
-    boundary trades. Cost sensitivity re-simulates the SAME weights at other kappas.
+    Years and test subperiods slice the continuous path, including boundary trades.
+    Cost sensitivity re-simulates the same weights at other kappas.
     """
     sim = get_simulator(panel.active.shape[1]) if simulator is None else simulator
     rf = panel.rf[rows]
     year = panel.year[rows]
-    test = config.split.test
-    split_year = (test.first_year + test.last_year + 1) // 2
-    periods = [
-        ("all", np.ones(len(rows), dtype=bool)),
-        (f"{test.first_year}-{split_year - 1}", year < split_year),
-        (f"{split_year}-{test.last_year}", year >= split_year),
-    ]
+    periods = []
+    if phase == "test":
+        test = config.split.test
+        split_year = (test.first_year + test.last_year + 1) // 2
+        periods = [
+            (f"{test.first_year}-{split_year - 1}", year < split_year),
+            (f"{split_year}-{test.last_year}", year >= split_year),
+        ]
     base = build_paths(panel, config, rows, weights)
     equal = b0_weights(panel, rows)
     weight_paths = {"B0": equal, **weights}
@@ -694,7 +710,7 @@ def secondary(
                 np.abs(weight_paths[name] - equal).sum(axis=1).mean()
             )
         summary.append({**info, **metrics})
-        for label, mask in periods[1:]:
+        for label, mask in periods:
             subperiods.append({**info, "period": label, **path_metrics_of(config, p, rf, mask)})
         for y in np.unique(year):
             by_year.append({**info, "year": int(y), **path_metrics_of(config, p, rf, year == y)})
@@ -784,6 +800,15 @@ def _parse_token(token: str) -> float:
     return float(re.sub(r"(?<=\d)p(?=\d)", ".", token))
 
 
+def tuning_source(config: StudyConfig, tuning_dir: str | Path, task: str) -> Path:
+    """Return the run directory supplying a task's tuning diagnostics."""
+    directory = Path(tuning_dir)
+    rho = config.training.tuned.A1.rho if task == "A1" else None
+    if task in config.training.extension_tasks or (rho is not None and rho > 0):
+        return directory.parent / "tuning_ext"
+    return directory
+
+
 def tuning_gap(config: StudyConfig, tuning_dir: str | Path, task: str) -> dict[str, float] | None:
     """Mean over tuning seeds of validation minus training objective at the frozen epochs.
 
@@ -793,13 +818,10 @@ def tuning_gap(config: StudyConfig, tuning_dir: str | Path, task: str) -> dict[s
     recipe = getattr(config.training.tuned, task)
     if recipe.lr is None or recipe.weight_decay is None or recipe.epochs is None:
         return None
-    directory = Path(tuning_dir)
     rho = config.training.tuned.A1.rho if task == "A1" else 0.0
     if rho is None:
         return None
-    if task in config.training.extension_tasks or rho > 0:
-        directory = directory.parent / "tuning_ext"
-    store = UnitStore(directory)
+    store = UnitStore(tuning_source(config, tuning_dir, task))
     fold = config.split.tuning.validation_first_year
     size = None
     for unit in sorted(store.completed(), key=lambda u: u.size):
@@ -1118,7 +1140,12 @@ def pretest_check(root: str | Path = ".") -> dict[str, Any]:
 
 
 def etf_continuity(
-    config: StudyConfig, industry_panel: Panel, etf_panel: Panel, run_dir: str | Path
+    config: StudyConfig,
+    industry_panel: Panel,
+    etf_panel: Panel,
+    run_dir: str | Path,
+    *,
+    expected_stamp: tuple[str, str] | None = None,
 ) -> list[dict[str, Any]]:
     """Score ETF decision closes with each year's saved industry model and training moments.
 
@@ -1143,7 +1170,7 @@ def etf_continuity(
         spec = variant_spec(config, "A1", x.shape[-1])
         predictions = []
         for seed in config.training.ensemble_seeds:
-            arrays, _ = store.read(Unit("A1", fold.year, "all", seed))
+            arrays = _read_unit(store, Unit("A1", fold.year, "all", seed), expected_stamp)
             state = {
                 key[7:]: torch.from_numpy(value)
                 for key, value in arrays.items()
@@ -1176,7 +1203,11 @@ def etf_continuity(
 
 
 def run_etf_continuity(
-    root: str | Path, config: StudyConfig, industry_panel: Panel
+    root: str | Path,
+    config: StudyConfig,
+    industry_panel: Panel,
+    *,
+    expected_stamp: tuple[str, str] | None = None,
 ) -> list[dict[str, Any]]:
     """Build hash-verified ETF returns and evaluate saved test-year models without training."""
     base = Path(root)
@@ -1219,7 +1250,13 @@ def run_etf_continuity(
     last_exit = pd.Timestamp(panel.calendar[panel.exit_day[evaluated]].max())
     if last_exit > end:
         raise ValueError("ETF continuity holding window exceeds common coverage")
-    result = etf_continuity(config, industry_panel, panel, base / "results/study5/runs/walkforward")
+    result = etf_continuity(
+        config,
+        industry_panel,
+        panel,
+        base / "results/study5/runs/walkforward",
+        expected_stamp=expected_stamp,
+    )
     for row in result:
         row["weeks_dropped_after_common_coverage"] = dropped
         row["last_holding_exit"] = last_exit.date().isoformat()
@@ -1235,6 +1272,7 @@ def evaluate_all(
     excluded: Collection[str] = (),
     tuning_dir: str | Path | None = None,
     l_config: Any | None = None,
+    run_stamps: Mapping[str, tuple[str, str]] | None = None,
 ) -> dict[str, Any]:
     """Compute every table of PROTOCOL sections 2, 2.1, 9 and 11 (plus Family L) from runs.
 
@@ -1244,6 +1282,7 @@ def evaluate_all(
     excluded = frozenset(excluded)
     years, rows = _eval_rows(panel, config, phase)
     wf_name, fc_name, lc_name = RUN_NAMES[phase]
+    stamps = run_stamps or {}
     ens = config.training.ensemble_seeds
     rf = panel.rf[rows]
     year_ids = panel.year[rows].astype(np.int64)
@@ -1253,7 +1292,9 @@ def evaluate_all(
     for task in ("A1", "B2", *FAMILY_M, "A1S"):
         if task in excluded:
             continue
-        outputs[task] = load_task(root / wf_name, task, years, ens)
+        outputs[task] = load_task(
+            root / wf_name, task, years, ens, expected_stamp=stamps.get(wf_name)
+        )
         _require_rows(outputs[task], rows)
     if l_config is not None:
         from aatc.study5.family_l import seeds_for_family_l
@@ -1266,11 +1307,12 @@ def evaluate_all(
                 l_task,
                 years,
                 seeds_for_family_l(l_config, l_task, tuning=False),
+                expected_stamp=stamps.get(wf_name),
             )
             _require_rows(outputs[l_task], rows)
     f1: TaskOutputs | None = None
     if "F1" not in excluded:
-        f1 = load_task(root / fc_name, "F1", years, ens)
+        f1 = load_task(root / fc_name, "F1", years, ens, expected_stamp=stamps.get(fc_name))
         _require_rows(f1, rows)
 
     weights = {k: _w(v) for k, v in outputs.items()}
@@ -1303,7 +1345,14 @@ def evaluate_all(
         if "A1" in outputs:
             nets = []
             for size in lc.sizes_years:
-                a = load_task(root / lc_name, "A1", years, lc.seeds, str(size))
+                a = load_task(
+                    root / lc_name,
+                    "A1",
+                    years,
+                    lc.seeds,
+                    str(size),
+                    expected_stamp=stamps.get(lc_name),
+                )
                 _require_rows(a, rows)
                 nets.append(build_paths(panel, config, rows, {"A1": _w(a)})["A1"].net)
             nets.append(paths["A1"].net)
@@ -1313,7 +1362,14 @@ def evaluate_all(
             active = panel.active[rows]
             dq = []
             for years_label in map(str, lc.sizes_years):
-                f = load_task(root / lc_name, "F1", years, lc.seeds, years_label)
+                f = load_task(
+                    root / lc_name,
+                    "F1",
+                    years,
+                    lc.seeds,
+                    years_label,
+                    expected_stamp=stamps.get(lc_name),
+                )
                 _require_rows(f, rows)
                 assert f.h_net is not None and f.h_har is not None
                 dq.append(
@@ -1353,7 +1409,7 @@ def evaluate_all(
         "s5_2": too_good(config, delta_sharpe, r2.get("r2_oos_log_variance")),
         "s5_4": active_counts_by_year(panel, config, phase),
     }
-    sec = secondary(panel, config, rows, weights)
+    sec = secondary(panel, config, rows, weights, phase=phase)
     results["secondary"] = {
         **sec,
         **family_s(config, paths, rf, idx),

@@ -1,5 +1,6 @@
 """Evaluation of finished runs on a small synthetic panel with synthetic unit files."""
 
+import hashlib
 import json
 import math
 from dataclasses import replace
@@ -14,10 +15,12 @@ from test_s5_panel import small_config
 
 from aatc.evaluation.metrics import path_metrics
 from aatc.study5 import evaluate as ev
-from aatc.study5 import inference, losses, tables
+from aatc.study5 import inference, losses, provenance, tables
+from aatc.study5 import runs as run_plans
 from aatc.study5.config import StudyConfig
 from aatc.study5.folds import fit_stats, make_folds
 from aatc.study5.panel import Panel, build_panel_from_frames
+from aatc.study5.runner import _package_versions, family_l_env_lock_sha256
 from aatc.study5.simulator import get_simulator
 from aatc.study5.tables import _plain, summary_of, write_tables
 from aatc.study5.units import Unit, UnitStore
@@ -27,6 +30,98 @@ pytestmark = pytest.mark.unit
 N = 6
 TEST_YEARS = (2021, 2022)
 LC_SIZES = ("1", "2")
+GIT_SHA = "a" * 40
+CORE_LOCK = {"config_sha256": "c", "protocol_sha256": "p"}
+
+
+def write_json(path: Path, doc: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(doc), encoding="utf-8")
+
+
+def write_evaluation_provenance(root, config, excluded=(), *, l_config=None, l_lock=None):
+    """Stamp synthetic payloads and supply launcher-shaped manifests, sessions and receipts."""
+    write_json(root / "configs" / "study5.lock", CORE_LOCK)
+    inputs = {}
+    for name in (config.data.industries, config.data.market, config.data.macro):
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(path.name.encode("utf-8"))
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        inputs[str(name)] = digest
+        manifest = path.with_name("manifest.json")
+        data = json.loads(manifest.read_bytes()) if manifest.exists() else {"files": {}}
+        data["files"][path.name] = {"sha256": digest}
+        write_json(manifest, data)
+    lock_hash = provenance.lock_sha256(root)
+    dual = {}
+    if l_lock is not None:
+        dual = run_plans._dual_lock_binding(root, CORE_LOCK, l_lock)
+    run_root = root / tables.RUN_ROOT
+    plans = {
+        "pretest": run_plans.pretest_units(config, excluded, l_config=l_config),
+        "walkforward": run_plans.walkforward_units(config, excluded, l_config=l_config),
+        "forecaster": run_plans.forecaster_units(config, excluded),
+        "learning_curve": run_plans.learning_curve_units(config, excluded),
+    }
+    for name, plan in plans.items():
+        if not plan:
+            continue
+        directory = run_root / name
+        extra = dual if name in ("pretest", "walkforward") else {}
+        stamp = {"git_sha": GIT_SHA, "lock_sha256": extra.get("combined_lock_sha256", lock_hash)}
+        store = UnitStore(directory)
+        for unit in plan:
+            path = directory / unit.relative_path
+            if path.exists():
+                arrays, meta = store.read(unit)
+                path.unlink()
+            else:
+                arrays, meta = {"rows": np.array([0])}, {}
+            store.write(
+                unit,
+                arrays,
+                {
+                    **meta,
+                    **stamp,
+                    "eval_missing": 0,
+                    "eval_active_min": config.data.industry_count,
+                    "eval_active_max": config.data.industry_count,
+                },
+            )
+        binding = {
+            "config_hash": CORE_LOCK["config_sha256"],
+            "protocol_hash": CORE_LOCK["protocol_sha256"],
+            "input_hashes": inputs,
+            **stamp,
+            **extra,
+        }
+        manifest = directory / "manifest.json"
+        write_json(
+            manifest,
+            {
+                **binding,
+                "dirty": False,
+                "scratch": False,
+                "packages": _package_versions() if extra else {},
+                "family_l_env_lock_sha256": family_l_env_lock_sha256(root),
+            },
+        )
+        session = directory / "sessions" / "a"
+        write_json(session / "start.json", {"time": "2020-01-01", "dirty": False})
+        write_json(session / "end.json", {"reason": "completed"})
+        write_json(
+            directory / "completion.json", {**stamp, "dirty": False, "total_units": len(plan)}
+        )
+        if name == "pretest":
+            write_json(
+                directory / "receipt.json",
+                {
+                    **binding,
+                    "passed": True,
+                    "manifest_sha256": hashlib.sha256(manifest.read_bytes()).hexdigest(),
+                },
+            )
 
 
 def make_config() -> StudyConfig:
@@ -615,6 +710,8 @@ def test_write_tables_utf8_lf_and_summary(world, tmp_path) -> None:
     assert "summary.json" in names and "h1.json" in names and "secondary_summary.csv" in names
     assert "family_m_tests.csv" in names and "h3_table.csv" in names
     assert sorted(p.name for p in out.iterdir()) == sorted([*names, "tables_manifest.json"])
+    manifest = json.loads((out / "tables_manifest.json").read_bytes())
+    assert sorted(manifest["files"]) == names
     for path in out.iterdir():
         raw = path.read_bytes()
         assert b"\r" not in raw and raw.endswith(b"\n")
@@ -697,6 +794,7 @@ def test_run_evaluation_synthetic(world, tmp_path, monkeypatch) -> None:
     config, panel = world
     runs = tmp_path / tables.RUN_ROOT
     build_runs(runs, config, panel)
+    write_evaluation_provenance(tmp_path, config, {"A1S"})
     verdict = runs / "controls" / "verdict.json"
     verdict.parent.mkdir(parents=True)
     verdict.write_text(
@@ -725,6 +823,7 @@ def test_run_evaluation_success_and_stale_cleanup(world, tmp_path, monkeypatch) 
     config = StudyConfig.model_validate(data)
     runs = tmp_path / tables.RUN_ROOT
     build_runs(runs, config, panel)
+    write_evaluation_provenance(tmp_path, config, {"A1S"})
     verdict = runs / "controls" / "verdict.json"
     verdict.parent.mkdir(parents=True)
     verdict.write_text(
@@ -737,7 +836,7 @@ def test_run_evaluation_success_and_stale_cleanup(world, tmp_path, monkeypatch) 
     monkeypatch.setattr(
         tables, "verify_freeze", lambda *args: {"config_sha256": "c", "protocol_sha256": "p"}
     )
-    monkeypatch.setattr(tables, "run_etf_continuity", lambda *args: [{"model": "A1"}])
+    monkeypatch.setattr(tables, "run_etf_continuity", lambda *args, **kwargs: [{"model": "A1"}])
     monkeypatch.setattr(tables, "load_config", lambda path: config)
     monkeypatch.setattr(tables, "build_panel", lambda config, root, phase: panel)
     out = tmp_path / "output"

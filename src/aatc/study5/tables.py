@@ -6,6 +6,7 @@ never trains. Nothing is written unless a caller passes (or accepts) an output f
 
 from __future__ import annotations
 
+import hashlib
 import json
 import math
 import os
@@ -17,9 +18,10 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
+from aatc.data.snapshot import file_sha256
 from aatc.study5 import provenance
 from aatc.study5.config import load_config, require_frozen, verify_freeze
-from aatc.study5.evaluate import evaluate_all, run_etf_continuity
+from aatc.study5.evaluate import evaluate_all, run_etf_continuity, tuning_source
 from aatc.study5.family_l_config import (
     FAMILY_L_CONFIG_PATH,
     FAMILY_L_LOCK_PATH,
@@ -32,6 +34,7 @@ from aatc.study5.family_l_config import (
     verify_family_l_freeze,
 )
 from aatc.study5.panel import build_panel
+from aatc.study5.runs import validate_consumed_runs
 from aatc.study5.tasks import ALLOCATOR_TASKS, FORECAST_TASK
 
 RUN_ROOT = Path("results/study5/runs")
@@ -79,8 +82,9 @@ def _atomic_write(path: Path, write: Any) -> None:
 def _emit(out: Path, name: str, value: Any, written: list[str]) -> None:
     """A table becomes `name.csv`; a dict becomes `name.json` with its tables split off."""
     if _is_table(value):
-        _write_csv(out / f"{name}.csv", value)
-        written.append(f"{name}.csv")
+        if value:
+            _write_csv(out / f"{name}.csv", value)
+            written.append(f"{name}.csv")
     elif isinstance(value, Mapping):
         rest: dict[str, Any] = {}
         for key, item in value.items():
@@ -117,14 +121,22 @@ def summary_of(results: Mapping[str, Any]) -> dict[str, Any]:
     return out
 
 
-def write_tables(results: Mapping[str, Any], out_dir: str | Path = FINAL_DIRS["test"]) -> list[str]:
-    """Write one table or document per result plus `summary.json`; returns the file names."""
+def write_tables(
+    results: Mapping[str, Any],
+    out_dir: str | Path = FINAL_DIRS["test"],
+    *,
+    sources: Mapping[str, Any] | None = None,
+    locks: Mapping[str, str | None] | None = None,
+    repository_git_sha: str | None = None,
+) -> list[str]:
+    """Write the tables, summary and deterministic manifest of output file hashes."""
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     manifest = out / "tables_manifest.json"
     if manifest.exists():
-        for name in json.loads(manifest.read_text(encoding="utf-8")):
-            if isinstance(name, str) and Path(name).name == name:
+        previous = json.loads(manifest.read_text(encoding="utf-8"))
+        for name in previous.get("files", {}) if isinstance(previous, dict) else previous:
+            if isinstance(name, str) and Path(name).name == name and name != manifest.name:
                 (out / name).unlink(missing_ok=True)
         manifest.unlink()
     stops = results["hard_stops"]
@@ -135,12 +147,72 @@ def write_tables(results: Mapping[str, Any], out_dir: str | Path = FINAL_DIRS["t
     written: list[str] = []
     for name in sorted(results):
         value = results[name]
-        if isinstance(value, Mapping | list) and not (isinstance(value, list) and not value):
+        if isinstance(value, Mapping | list):
             _emit(out, name, value, written)
     _write_json(out / "summary.json", summary_of(results))
     written.append("summary.json")
-    _write_json(manifest, sorted(written))
+    _write_json(
+        manifest,
+        {
+            "schema": "study5-tables-manifest-1",
+            "phase": results["phase"],
+            "files": {
+                name: file_sha256(out / name) for name in sorted(written) if name != manifest.name
+            },
+            "sources": sources or {},
+            "locks": locks or {},
+            "excluded": sorted(results["excluded"]) if sources is not None else [],
+            "repository_git_sha": repository_git_sha,
+        },
+    )
     return sorted(written)
+
+
+def _file_sha256_if_present(path: Path) -> str | None:
+    try:
+        return file_sha256(path)
+    except FileNotFoundError:
+        return None
+
+
+def _source(run_dir: Path, manifest: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    """Record the available identity fields and hash the source files as stored."""
+    path = run_dir / "manifest.json"
+    completion = run_dir / "completion.json"
+    if manifest is None:
+        try:
+            raw = path.read_bytes()
+        except FileNotFoundError:
+            manifest, digest = {}, None
+        else:
+            manifest = json.loads(raw)
+            if not isinstance(manifest, dict):
+                raise ValueError(f"invalid source manifest: {path}")
+            digest = hashlib.sha256(raw).hexdigest()
+        completion_digest = _file_sha256_if_present(completion)
+    else:
+        digest = file_sha256(path)
+        completion_digest = file_sha256(completion)
+    source = {
+        key: manifest.get(key)
+        for key in (
+            "git_sha",
+            "dirty",
+            "scratch",
+            "lock_sha256",
+            "core_lock_sha256",
+            "family_l_lock_sha256",
+            "combined_lock_sha256",
+        )
+    }
+    source.update(
+        manifest_sha256=digest,
+        sessions=sorted(path.name for path in (run_dir / "sessions").glob("*") if path.is_dir()),
+        completion_sha256=completion_digest,
+    )
+    if run_dir.name in ("controls", "controls_l"):
+        source["verdict_sha256"] = _file_sha256_if_present(run_dir / "verdict.json")
+    return source
 
 
 def _check_verdict_meta(
@@ -245,7 +317,6 @@ def run_evaluation(
         )
         l_config = load_family_l_config(base / FAMILY_L_CONFIG_PATH)
         require_family_l_frozen(l_config)
-    panel = build_panel(config, base, phase=phase)  # type: ignore[arg-type]
     runs = base / RUN_ROOT
     if excluded is None:
         skipped = (
@@ -255,6 +326,20 @@ def run_evaluation(
         )
     else:
         skipped = frozenset(excluded)
+    manifests = validate_consumed_runs(
+        base, runs, phase, config, lock, skipped, l_config=l_config, l_lock=l_lock
+    )
+    stamps = {name: (data["git_sha"], data["lock_sha256"]) for name, data in manifests.items()}
+    sources = {name: _source(runs / name, data) for name, data in manifests.items()}
+    for name in ("controls", "controls_l") if l_lock is not None else ("controls",):
+        if (runs / name / "verdict.json").exists():
+            sources[name] = _source(runs / name)
+    locks = {
+        "core_lock_sha256": provenance.lock_sha256(base),
+        "family_l_lock_sha256": family_l_lock_sha256(base) if l_lock is not None else None,
+        "combined_lock_sha256": combined_lock_sha256(base) if l_lock is not None else None,
+    }
+    panel = build_panel(config, base, phase=phase)  # type: ignore[arg-type]
     tuning = runs / "tuning"
     results = evaluate_all(
         config,
@@ -264,14 +349,21 @@ def run_evaluation(
         excluded=skipped,
         tuning_dir=tuning if tuning.exists() else None,
         l_config=l_config,
+        run_stamps=stamps,
     )
+    for task in results["family_m"].get("m5_gap", {}):
+        directory = tuning_source(config, tuning, task)
+        if directory.name not in sources:
+            sources[directory.name] = _source(directory)
     if (
         phase == "test"
         and "A1" not in skipped
         and results["hard_stops"]["s5_2"]["ok"]
         and results["hard_stops"]["s5_4"]["ok"]
     ):
-        results["etf_continuity"] = run_etf_continuity(base, config, panel)
+        results["etf_continuity"] = run_etf_continuity(
+            base, config, panel, expected_stamp=stamps["walkforward"]
+        )
     target = base / FINAL_DIRS[phase] if out_dir is None else Path(out_dir)
-    write_tables(results, target)
+    write_tables(results, target, sources=sources, locks=locks)
     return results
