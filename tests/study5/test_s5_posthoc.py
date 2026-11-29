@@ -64,8 +64,10 @@ def test_precision_draws_and_mde(config, l_config):
         (1.6449 + 0.8416) * 0.2, abs=1e-5
     )
     assert rows[1]["se"] == 0.2
-    assert rows[1]["ci_estimand"] == "R2 OOS log variance"
-    assert rows[1]["estimate_ci_low"] == pytest.approx(0.1 - 1.959964 * 0.2)
+    assert rows[1]["ci_estimand"] == rows[1]["estimand"]
+    assert rows[1]["ci_low"] == pytest.approx(0.1 - 1.959964 * 0.2)
+    assert rows[1]["registered_r2_ci_low"] == -0.1
+    assert rows[1]["registered_r2_ci_high"] == 0.2
     assert rows[2]["se"] == pytest.approx(0.02 / math.sqrt(2))
     assert rows[3]["mde_holm_first_step"] == rows[3]["mde_alpha"]
 

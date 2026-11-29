@@ -308,3 +308,13 @@ Raising `planted_ic` to `0.10` in D-118 is disclosed honestly in `docs/study5/D-
 **D-121 · 2026-11-29 · [auto] Audit-fix branch `egor/audit-fixes`: hermetic tests, evaluation provenance, evaluation bundle, post-hoc analyses.** Three independent audits of Study 5 (Codex, Claude Code, Gemini) found no leakage and no post-test change; the findings concern interpretation, disclosure and reproducibility. This branch changes code and adds post-hoc material only. No training, tuning, controls, pre-test or test run is made, no locked file or registered result (`results/study5/final/` tables other than `tables_manifest.json`) changes, and everything new in `results/study5/posthoc/` is labelled post-hoc, exploratory, unadjusted. Test infrastructure: `tests/study5/conftest.py` gives every Study 5 test a deterministic free-RAM probe (the production reserve and memory-gate tests are unchanged), and `tests/conftest.py`, a file that existed at v1.1, shortens its temporary directory names with a stable digest so Windows clones with long paths pass; the change is limited to the name computation.
 Evaluation: `run_evaluation` validates every consumed run before evaluating; the pre-test subperiod table (mislabelled 2000-2012) is omitted; `tables_manifest.json` carries sha256 of every table and the source-run provenance (the only change in `results/study5/final/`). `results/study5/bundle/` (18.4 MB, hashed) lets a clean clone reproduce `results/study5/final*` byte for byte without training (`python -m aatc.study5 bundle-evaluate`). `results/study5/posthoc/` holds post-hoc, exploratory, unadjusted analyses (`scripts/study5_posthoc.py`); three of them re-compute closed-form or training-data-only versions of existing estimators (HAR OLS, Ridge, static B2 on fold-2000 training rows) and are flagged `requires_refit`.
 - authorizes `tests/conftest.py` at blob `3e05a518b9af97cbe5a3de741b895882c55809ff`
+
+**D-122 · 2026-11-29 · [human] Text audit implementation and precise post-hoc H2 columns.**
+The owner authorizes the text/disclosure work after the completed code/post-hoc commits
+`4241202` through `1c3b695`. H2's generic precision CI columns must describe its QLIKE
+estimand; the existing log-variance R-squared interval gets explicit separate columns.
+`scripts/study5_posthoc.py --refresh-precision` deterministically migrates the saved export
+and its digest without any fit or new calculation. The normal generator emits that same
+schema. Earlier post-hoc HAR, Ridge and B2 training-only refits remain disclosed as historical
+diagnostics, not new fits authorized in this text session. No locked design, recipe,
+registered result, bundle, research run or original numerical evidence is changed.

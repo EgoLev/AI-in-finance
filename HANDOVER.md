@@ -1,4 +1,8 @@
-## Audit-fix branch `egor/audit-fixes` (2026-11-29, from `egor/continue` 68acec8) — IN PROGRESS
+## Audit-fix branch `egor/audit-fixes` (2026-11-29, from `egor/continue` 68acec8) — TEXT IN PROGRESS
+
+Code/post-hoc prerequisites `4241202` through `1c3b695` are committed. Codex / GPT-6
+is implementing the owner's text audit. D-122 corrects the H2 precision-column labels
+from existing exports without refitting. Required checks are run after each commit.
 
 Code and post-hoc work only (D-121); no training/tuning/controls/pre-test/test runs; no locked file and no registered table of
 `results/study5/final/` changed (only `tables_manifest.json`, now with sha256 of every table and source-run provenance).

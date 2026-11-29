@@ -130,12 +130,12 @@ def precision(
             h2_mean,
             h2_se,
             "Newey-West HAC",
-            (h2["r2_ci_low"], h2["r2_ci_high"]),
-            "R2 OOS log variance",
+            (h2_mean - half_width, h2_mean + half_width),
+            "weekly QLIKE(HAR) minus QLIKE(F1)",
         )
         | {
-            "estimate_ci_low": h2_mean - half_width,
-            "estimate_ci_high": h2_mean + half_width,
+            "registered_r2_ci_low": h2["r2_ci_low"],
+            "registered_r2_ci_high": h2["r2_ci_high"],
             "registered_r2_estimate": h2["r2_oos_log_variance"],
             "candidate": "F1",
             "baseline": "HAR",

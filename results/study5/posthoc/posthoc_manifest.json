@@ -42,7 +42,7 @@
     },
     "precision.csv": {
       "requires_refit": false,
-      "sha256": "851f7cac14064703d3728334b325b5daa500c5f6fef69bcb19a269c55e047dd4"
+      "sha256": "8b5707540d971b6e0e88fb4c22d4159030218234e0ab477909036de5fa115e92"
     },
     "pretest_vs_test.csv": {
       "requires_refit": false,
