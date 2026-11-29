@@ -378,7 +378,7 @@ deterministic L2 fit seed-dependent in larger folds. The first test fold over th
 threshold is 2012 (200,398 active industry-weeks in the frozen panel and embargoed
 training split), which is also the first with differences in the saved per-seed metrics
 in `results/study5/bundle/seeds/walkforward/L2.npz`. See [Family L protocol §2](PROTOCOL_FAMILY_L.md#2-inputs-timing-and-models),
-[`_build_estimator` in `family_l.py`](../../src/aatc/study5/family_l.py#L204), and
+[`_build_estimator` in `family_l.py`](../../src/aatc/study5/family_l.py#L206), and
 the Family L venv file `sklearn/ensemble/_hist_gradient_boosting/binning.py` (`_BinMapper.fit`).
 
 Family L fits raw next-week returns, then applies a fixed rank tilt with Euclidean

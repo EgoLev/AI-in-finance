@@ -56,18 +56,48 @@ function Test-IsSameOrInside([string]$Path, [string]$Parent) {
     return ($p -eq $q) -or $p.StartsWith($q + '\')
 }
 
-function Invoke-Git([string]$Dir, [string[]]$GitArgs) {
+function Invoke-Git([string]$Dir, [string[]]$GitArgs, [switch]$Soft) {
     $out = & git -C $Dir @GitArgs 2>$null
-    if ($LASTEXITCODE -ne 0) { return $null }
-    return , @($out)
+    if ($LASTEXITCODE -ne 0) {
+        if ($Soft) { return $null }
+        throw "git $($GitArgs -join ' ') failed in $Dir; refusing to continue."
+    }
+    $lines = New-Object System.Collections.Generic.List[string]
+    foreach ($l in $out) { if ($null -ne $l -and "$l" -ne '') { $lines.Add("$l") } }
+    return , $lines.ToArray()
+}
+
+function Test-HasReparsePoint([string]$Path, [string]$StopAt) {
+    # True when the path, one of its ancestors below $StopAt, or anything inside it is a junction/symlink.
+    $current = Get-NormalPath $Path
+    $stop = Get-NormalPath $StopAt
+    while ($current.Length -gt $stop.Length -and (Test-IsSameOrInside $current $stop)) {
+        if ((Get-Item -LiteralPath $current -Force).Attributes -band [System.IO.FileAttributes]::ReparsePoint) { return $true }
+        $current = Split-Path -Parent $current
+    }
+    if (Test-Path -LiteralPath $Path -PathType Container) {
+        $inner = Get-ChildItem -LiteralPath $Path -Recurse -Force -Attributes ReparsePoint | Select-Object -First 1
+        if ($null -ne $inner) { return $true }
+    }
+    return $false
+}
+
+function Get-Inventory([string]$Path) {
+    if (Test-Path -LiteralPath $Path -PathType Leaf) {
+        $f = Get-Item -LiteralPath $Path -Force
+        return [pscustomobject]@{ Files = 1L; Dirs = 0L; Bytes = $f.Length; Newest = $f.LastWriteTimeUtc.Ticks }
+    }
+    $files = 0L; $dirs = 0L; $bytes = 0L; $newest = 0L
+    foreach ($e in (Get-ChildItem -LiteralPath $Path -Recurse -Force)) {
+        if ($e.PSIsContainer) { $dirs++ }
+        else { $files++; $bytes += $e.Length }
+        if ($e.LastWriteTimeUtc.Ticks -gt $newest) { $newest = $e.LastWriteTimeUtc.Ticks }
+    }
+    return [pscustomobject]@{ Files = $files; Dirs = $dirs; Bytes = $bytes; Newest = $newest }
 }
 
 function Get-TreeSize([string]$Path) {
-    if (Test-Path -LiteralPath $Path -PathType Leaf) { return (Get-Item -LiteralPath $Path -Force).Length }
-    $sum = 0L
-    Get-ChildItem -LiteralPath $Path -Recurse -Force -File -ErrorAction SilentlyContinue |
-        ForEach-Object { $sum += $_.Length }
-    return $sum
+    return (Get-Inventory $Path).Bytes
 }
 
 function Format-Size([long]$Bytes) {
@@ -77,8 +107,7 @@ function Format-Size([long]$Bytes) {
 
 # --- Preconditions ---------------------------------------------------------------------------
 $status = Invoke-Git $RepoRoot @('status', '--porcelain')
-if ($null -eq $status) { throw "Not a git repository: $RepoRoot" }
-if (@($status).Count -gt 0) {
+if ($status.Count -gt 0) {
     throw "git status is not clean; commit or stash first. Nothing was changed."
 }
 if ($BackupPath) {
@@ -108,7 +137,7 @@ $Items = New-Object System.Collections.Generic.List[object]
 function Add-Item([string]$Path, [string]$Class, [string]$Reason) {
     $full = Get-NormalPath $Path
     if (-not (Test-Path -LiteralPath $full)) { return }
-    $Items.Add([pscustomobject]@{ Path = $full; Class = $Class; Reason = $Reason; Size = 0L; Skip = $null })
+    $Items.Add([pscustomobject]@{ Path = $full; Class = $Class; Reason = $Reason; Size = 0L; Skip = $null; Inventory = $null })
 }
 
 # Regenerable caches and scratch inside the repository.
@@ -130,26 +159,47 @@ Add-Item (Join-Path $RepoRoot 'results\cache') 'BACKUP-THEN-DELETE' 'launcher st
 
 # __pycache__ folders outside KEEP, .uv-cache and .wt.
 $skipRoots = @((Join-Path $RepoRoot '.wt')) + $Keep + @($Items | ForEach-Object { $_.Path })
-Get-ChildItem -LiteralPath $RepoRoot -Recurse -Force -Directory -Filter '__pycache__' -ErrorAction SilentlyContinue |
+Get-ChildItem -LiteralPath $RepoRoot -Recurse -Force -Directory -Filter '__pycache__' |
     Where-Object {
         $p = $_.FullName
         -not ($skipRoots | Where-Object { Test-IsSameOrInside $p $_ })
     } | ForEach-Object { Add-Item $_.FullName 'DELETE' 'Python bytecode cache' }
 
 # Leftover clones and review folders (never registered worktrees: those need `git worktree remove`).
+# A sibling is only a candidate when it is positively identified: a git clone that shares a root commit
+# with this repository, or a folder on the explicit allowlist below.
+$ExactNameAllowlist = @('AI-finance-audit-68acec8')
+$repoRoots = Invoke-Git $RepoRoot @('rev-list', '--max-parents=0', 'HEAD')
+function Add-SkippedItem([string]$Path, [string]$Reason, [string]$Why) {
+    $Items.Add([pscustomobject]@{ Path = $Path; Class = 'DELETE'; Reason = $Reason; Size = 0L; Skip = $Why; Inventory = $null })
+}
 function Add-CloneItem([string]$Path, [string]$Reason) {
     $full = Get-NormalPath $Path
     if (-not (Test-Path -LiteralPath $full)) { return }
+    $name = Split-Path -Leaf $full
+    if (-not (Test-Path -LiteralPath (Join-Path $full '.git'))) {
+        if ($ExactNameAllowlist -contains $name) { Add-Item $full 'DELETE' "$Reason (explicit allowlist, not a git clone)" }
+        else { Add-SkippedItem $full $Reason 'not identified as a clone of this repository (no .git, not on the allowlist)' }
+        return
+    }
+    $theirRoots = Invoke-Git $full @('rev-list', '--max-parents=0', 'HEAD') -Soft
+    $shared = $false
+    if ($null -ne $theirRoots) { foreach ($r in $theirRoots) { if ($repoRoots -contains $r) { $shared = $true } } }
+    if (-not $shared) {
+        Add-SkippedItem $full $Reason 'git repository without a root commit shared with this repository'
+        return
+    }
     $class = 'DELETE'
     $why = $Reason
-    if (Test-Path -LiteralPath (Join-Path $full '.git')) {
-        $dirty = Invoke-Git $full @('status', '--porcelain')
-        if ($null -eq $dirty -or @($dirty).Count -gt 0) {
-            $class = 'BACKUP-THEN-DELETE'; $why = "$Reason; has uncommitted or untracked files"
-        }
+    $dirty = Invoke-Git $full @('status', '--porcelain') -Soft
+    if ($null -eq $dirty -or $dirty.Count -gt 0) {
+        $class = 'BACKUP-THEN-DELETE'; $why = "$Reason; has uncommitted or untracked files"
+    }
+    else {
+        $refs = Invoke-Git $full @('for-each-ref', '--format=%(objectname)') -Soft
+        if ($null -eq $refs) { $class = 'BACKUP-THEN-DELETE'; $why = "$Reason; refs unreadable" }
         else {
-            $refs = Invoke-Git $full @('for-each-ref', '--format=%(objectname)')
-            foreach ($sha in @($refs)) {
+            foreach ($sha in $refs) {
                 & git -C $RepoRoot cat-file -e $sha 2>$null
                 if ($LASTEXITCODE -ne 0) { $class = 'BACKUP-THEN-DELETE'; $why = "$Reason; has commits unknown to this repository"; break }
             }
@@ -159,13 +209,14 @@ function Add-CloneItem([string]$Path, [string]$Reason) {
 }
 Add-CloneItem (Join-Path $RepoRoot '.wt\cc') 'standalone clone left in .wt (not a registered worktree)'
 foreach ($pattern in 'AI-finance-audit-*', 'final-review-*') {
-    Get-ChildItem -LiteralPath $SiblingRoot -Directory -Filter $pattern -Force -ErrorAction SilentlyContinue |
+    Get-ChildItem -LiteralPath $SiblingRoot -Directory -Filter $pattern -Force |
         ForEach-Object { Add-CloneItem $_.FullName 'sibling audit or final-review copy of this project' }
 }
 Add-CloneItem (Join-Path $SiblingRoot 'AI-in-finance-L') 'leftover Family L worktree folder'
 
 # --- Validate items --------------------------------------------------------------------------
 foreach ($item in $Items) {
+    if ($item.Skip) { continue }
     if ($Worktrees -contains $item.Path) { $item.Skip = 'registered git worktree: run `git worktree remove` first'; continue }
     foreach ($w in $Worktrees) {
         if ($w -ne $RepoRoot -and (Test-IsSameOrInside $w $item.Path)) { $item.Skip = "contains registered worktree $w"; break }
@@ -175,13 +226,16 @@ foreach ($item in $Items) {
         if ((Test-IsSameOrInside $item.Path $k) -or (Test-IsSameOrInside $k $item.Path)) { $item.Skip = "overlaps KEEP path $k"; break }
     }
     if ($item.Skip) { continue }
+    $stopAt = if (Test-IsSameOrInside $item.Path $RepoRoot) { $RepoRoot } else { $SiblingRoot }
+    if (Test-HasReparsePoint $item.Path $stopAt) { $item.Skip = 'contains or sits behind a junction/symlink'; continue }
     if (Test-IsSameOrInside $item.Path $RepoRoot) {
         $rel = $item.Path.Substring($RepoRoot.Length).TrimStart('\') -replace '\\', '/'
         $tracked = Invoke-Git $RepoRoot @('ls-files', '--', $rel)
-        if ($null -ne $tracked -and @($tracked).Count -gt 0) { $item.Skip = 'contains tracked files'; continue }
+        if ($tracked.Count -gt 0) { $item.Skip = 'contains tracked files'; continue }
     }
     elseif (Test-IsSameOrInside $RepoRoot $item.Path) { $item.Skip = 'contains the repository'; continue }
-    $item.Size = Get-TreeSize $item.Path
+    $item.Inventory = Get-Inventory $item.Path
+    $item.Size = $item.Inventory.Bytes
 }
 
 # --- Report ----------------------------------------------------------------------------------
@@ -215,6 +269,14 @@ $backupItems = @($active | Where-Object { $_.Class -eq 'BACKUP-THEN-DELETE' })
 if ($backupItems.Count -gt 0 -and -not $BackupPath) {
     throw 'BACKUP-THEN-DELETE items exist: pass -BackupPath <existing folder>. Nothing was changed.'
 }
+if ($BackupPath) {
+    if (Test-HasReparsePoint $BackupPath ([System.IO.Path]::GetPathRoot($BackupPath))) { throw 'BackupPath sits behind a junction/symlink.' }
+    foreach ($i in $active) {
+        if ((Test-IsSameOrInside $BackupPath $i.Path) -or (Test-IsSameOrInside $i.Path $BackupPath)) {
+            throw "BackupPath overlaps a removal candidate ($($i.Path)); choose another folder. Nothing was changed."
+        }
+    }
+}
 
 function Get-FileSha256([string]$File) {
     $sha = [System.Security.Cryptography.SHA256]::Create()
@@ -224,23 +286,29 @@ function Get-FileSha256([string]$File) {
 }
 
 function New-VerifiedArchive([string]$Source, [string]$Zip) {
-    $base = if (Test-Path -LiteralPath $Source -PathType Leaf) { Split-Path -Parent $Source } else { $Source }
-    $files = if (Test-Path -LiteralPath $Source -PathType Leaf) { @(Get-Item -LiteralPath $Source -Force) }
-             else { @(Get-ChildItem -LiteralPath $Source -Recurse -Force -File) }
+    $isLeaf = Test-Path -LiteralPath $Source -PathType Leaf
+    $base = if ($isLeaf) { Split-Path -Parent $Source } else { $Source }
+    $entries = if ($isLeaf) { @(Get-Item -LiteralPath $Source -Force) } else { @(Get-ChildItem -LiteralPath $Source -Recurse -Force) }
+    $files = @($entries | Where-Object { -not $_.PSIsContainer })
+    $dirs = @($entries | Where-Object { $_.PSIsContainer })
+    function Get-EntryName($item) { return ($item.FullName.Substring($base.Length).TrimStart('\') -replace '\\', '/') }
     $archive = [System.IO.Compression.ZipFile]::Open($Zip, 'Create')
     try {
+        foreach ($d in $dirs) { [void]$archive.CreateEntry((Get-EntryName $d) + '/') }
         foreach ($f in $files) {
-            $name = $f.FullName.Substring($base.Length).TrimStart('\') -replace '\\', '/'
-            [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $f.FullName, $name, 'Optimal')
+            [void][System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $f.FullName, (Get-EntryName $f), 'Optimal')
         }
     }
     finally { $archive.Dispose() }
     $read = [System.IO.Compression.ZipFile]::OpenRead($Zip)
     try {
-        if ($read.Entries.Count -ne $files.Count) { throw "archive entry count differs for $Source" }
+        if ($read.Entries.Count -ne ($files.Count + $dirs.Count)) { throw "archive entry count differs for $Source" }
+        foreach ($d in $dirs) {
+            if ($null -eq $read.GetEntry((Get-EntryName $d) + '/')) { throw "archive directory entry missing: $(Get-EntryName $d)" }
+        }
         $sha = [System.Security.Cryptography.SHA256]::Create()
         foreach ($f in $files) {
-            $name = $f.FullName.Substring($base.Length).TrimStart('\') -replace '\\', '/'
+            $name = Get-EntryName $f
             $entry = $read.GetEntry($name)
             if ($null -eq $entry -or $entry.Length -ne $f.Length) { throw "archive entry missing or wrong size: $name" }
             $stream = $entry.Open()
@@ -251,7 +319,7 @@ function New-VerifiedArchive([string]$Source, [string]$Zip) {
         $sha.Dispose()
     }
     finally { $read.Dispose() }
-    return $files.Count
+    return ($files.Count + $dirs.Count)
 }
 
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
@@ -268,6 +336,15 @@ if ($backupItems.Count -gt 0) {
         Write-Host "  verified $count files -> $zip"
     }
     $manifest | ConvertTo-Json -Depth 3 | Set-Content -LiteralPath (Join-Path $target 'backup_manifest.json') -Encoding UTF8
+}
+
+# Abort before any deletion when a backed-up item changed after it was inventoried and archived.
+foreach ($item in $backupItems) {
+    $now = Get-Inventory $item.Path
+    $was = $item.Inventory
+    if ($now.Files -ne $was.Files -or $now.Dirs -ne $was.Dirs -or $now.Bytes -ne $was.Bytes -or $now.Newest -ne $was.Newest) {
+        throw "$($item.Path) changed while it was being backed up; nothing was deleted. Close programs using it and run again."
+    }
 }
 
 foreach ($item in ($active | Sort-Object { $_.Path.Length } -Descending)) {
