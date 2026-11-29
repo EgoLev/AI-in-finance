@@ -56,7 +56,26 @@ def _check_outputs(notebook: NotebookNode) -> None:
         assert cell.execution_count == count, f"Missing or out-of-order execution in {cell.id}"
         assert cell.outputs, f"Missing saved outputs in {cell.id}"
         assert all(output.output_type != "error" for output in cell.outputs), cell.id
-    assert any("image/png" in output.get("data", {}) for cell in cells for output in cell.outputs)
+    assert (
+        sum("image/png" in output.get("data", {}) for cell in cells for output in cell.outputs)
+        == 13
+    )
+
+
+def _saved_text(notebook: NotebookNode) -> list[list[tuple[str, str]]]:
+    result = []
+    for cell in notebook.cells:
+        if cell.cell_type != "code":
+            continue
+        entries = []
+        for output in cell.outputs:
+            for mime in ("text/plain", "text/markdown"):
+                if mime in output.get("data", {}):
+                    value = output.data[mime]
+                    # Object representations can contain process-specific memory addresses.
+                    entries.append((mime, re.sub(r"0x[0-9a-fA-F]+", "0xADDRESS", value)))
+        result.append(entries)
+    return result
 
 
 def test_final_report_has_saved_outputs() -> None:
@@ -68,7 +87,7 @@ def test_final_report_has_saved_outputs() -> None:
 @pytest.mark.slow
 def test_final_report_executes_from_clean_checkout(tmp_path: Path) -> None:
     inventory = subprocess.check_output(
-        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"],
+        ["git", "ls-files", "-z", "--cached"],
         cwd=ROOT,
     )
     for filename in filter(None, inventory.split(b"\0")):
@@ -83,6 +102,7 @@ def test_final_report_executes_from_clean_checkout(tmp_path: Path) -> None:
     assert all(not (tmp_path / path).exists() for path in IGNORED_RESULTS)
     notebook = nbformat.read(tmp_path / REPORT, as_version=4)
     _check_sources(notebook)
+    saved_text = _saved_text(notebook)
     for cell in notebook.cells:
         if cell.cell_type == "code":
             cell.execution_count = None
@@ -96,3 +116,4 @@ def test_final_report_executes_from_clean_checkout(tmp_path: Path) -> None:
         cwd=str(tmp_path), cleanup_kc=True
     )
     _check_outputs(notebook)
+    assert _saved_text(notebook) == saved_text
