@@ -1,6 +1,6 @@
 # Start here
 
-Read [the current summary](docs/FINAL.md), [Study 5 results](docs/study5/RESULTS.md),
+Open the main report, [02_final_report.html](02_final_report.html) (source: [02_final_report.ipynb](02_final_report.ipynb), executed offline from committed files in about 15 s). Then read [the current summary](docs/FINAL.md), [Study 5 results](docs/study5/RESULTS.md),
 [the iteration record](docs/ITERATION.md), [documentation index](docs/INDEX.md),
 [architecture guide](docs/ARCHITECTURE.md), and [CHANGELOG](CHANGELOG.md). [The v2.0 summary as of `68acec8` (v2.0 plus the D-096 archive link)](docs/FINAL_v2.0.md)
 is an unchanged archive. Locked protocols record freeze-time decisions; later

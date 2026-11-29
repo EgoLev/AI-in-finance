@@ -20,7 +20,7 @@
   - **Provenance disclosure (D-118 / D-120):** Before opening `1990–2025`, 7 of 8 allocators failed initial `IC = 0.05` synthetic controls; `D-118` raised `planted_ic` to `0.10` and switched to frozen recipes, and `D-120` retracted the initial `exact_ceq_simplex` power-bound justification (`docs/study5/D-118-correction.md`). All `A1`-dependent confirmatory tests rely on that amended control.
 - **Studies 1 & 2 (`2013–2026` ETFs) and Matthieu's course work:** Neither residual ETF controllers (Study 1 `v1.0`/`v1.1`), `1/N`-anchored controllers / sealed Canada confirmation `K = EWC` / daily LSTM forecaster (Study 2 `v2.0`), nor buffered-split course experiments (`course/foundation`) demonstrated a robust net-of-cost gain over simple benchmarks.
 
-**Start reading:** [`docs/FINAL.md`](docs/FINAL.md) · [`docs/study5/RESULTS.md`](docs/study5/RESULTS.md) · [`docs/ITERATION.md`](docs/ITERATION.md) · [`docs/study5/POSTHOC.md`](docs/study5/POSTHOC.md) · [`docs/INDEX.md`](docs/INDEX.md) · [`START_HERE.md`](START_HERE.md)
+**Main report:** [`02_final_report.html`](02_final_report.html) (rendered) / [`02_final_report.ipynb`](02_final_report.ipynb) (executed notebook, offline, about 15 s). **Start reading:** [`docs/FINAL.md`](docs/FINAL.md) · [`docs/study5/RESULTS.md`](docs/study5/RESULTS.md) · [`docs/ITERATION.md`](docs/ITERATION.md) · [`docs/study5/POSTHOC.md`](docs/study5/POSTHOC.md) · [`docs/INDEX.md`](docs/INDEX.md) · [`START_HERE.md`](START_HERE.md)
 
 ---
 
@@ -29,8 +29,7 @@
 Study 1 is the v1/v2 baseline; Study 2 extends it. Studies 3 and 4 are unexecuted
 designs, as is the older deep-hedging Study 5 design. The current Study 5 is the
 French-industry study. `01_foundation.ipynb` is Matthieu Alfter's teaching and
-foundation notebook. The main report entry point, `02_final_report.ipynb` and
-`02_final_report.html`, is being built.
+foundation notebook. The main report entry point is `02_final_report.ipynb` with its rendered copy `02_final_report.html`: it follows the six-step course recipe with the figures computed from committed files only (no retraining, no network).
 
 | Study | Code | Configs | Docs | Results |
 |---|---|---|---|---|
@@ -53,6 +52,7 @@ foundation notebook. The main report entry point, `02_final_report.ipynb` and
 | [`results/study5/final/`](results/study5/final/tables_manifest.json), [`final_pretest/`](results/study5/final_pretest/tables_manifest.json), [`posthoc/`](results/study5/posthoc/README.md) | Committed Study 5 test (22 files), pre-test (18 files), and post-hoc exploratory tables |
 | [`results/study5/bundle/`](results/study5/bundle/README.md) | Hashed 18.4 MB evaluation bundle for clean-clone byte-exact re-evaluation without training |
 | [`data/`](data/snapshot/manifest.json) | Committed verified snapshots (`snapshot/`, `study2/`, `study4/`) with SHA-256 manifests |
+| [`02_final_report.html`](02_final_report.html), [`02_final_report.ipynb`](02_final_report.ipynb) | **Main report**: six-step course recipe, 13 figures computed from committed files, offline; tested by `tests/integration/test_final_report_notebook.py` |
 | [`01_foundation.ipynb`](01_foundation.ipynb), [`course/`](course/regularisation/README.md) | Teaching notebook (buffered splits) and Matthieu's course experiments + archived presentation export |
 | [`docs/FINAL_v2.0.md`](docs/FINAL_v2.0.md), [`notebooks/report.html`](notebooks/report.html), [`results/final/`](results/final/artifacts.json), [`results/study2/`](results/study2/evaluation/integrity.json) | v2.0 summary as of `68acec8` (v2.0 plus the D-096 archive link), archived results and executed Study 1 report |
 | [`docs/governance/AGENTS.md`](docs/governance/AGENTS.md), [`docs/maintenance/release-cleanup.md`](docs/maintenance/release-cleanup.md), [`docs/history/HANDOVER_LOG.md`](docs/history/HANDOVER_LOG.md) | Governance policy (`R1`–`R10`), tracked-file cleanup audit, and historical handover log |

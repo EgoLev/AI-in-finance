@@ -57,6 +57,12 @@ jobs:
           .\environments\study5-family-l\.venv\Scripts\python.exe -m pytest -q --no-cov course/regularisation
           .\environments\study5-family-l\.venv\Scripts\python.exe -m pytest -m "not slow" -q --no-cov
 
+      - name: Execute the final report notebook from a clean checkout (about 35 s)
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+        run: .\environments\study5-family-l\.venv\Scripts\python.exe -m pytest -m slow -q --no-cov tests/integration/test_final_report_notebook.py
+
   verify-ubuntu:
     name: Cross-platform verification (Ubuntu)
     runs-on: ubuntu-latest

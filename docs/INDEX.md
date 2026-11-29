@@ -16,6 +16,7 @@ overfitting and provenance; its claims registry and test exclude references and 
 
 | Document | Purpose |
 |---|---|
+| [`02_final_report.html`](../02_final_report.html) / [`02_final_report.ipynb`](../02_final_report.ipynb) | **Main report** (course six-step recipe; every number and figure computed from committed files, offline, no retraining) |
 | [`README.md`](../README.md) | Main project overview, headline findings, setup, reproduction levels, testing, and key references |
 | [`START_HERE.md`](../START_HERE.md) | Step-by-step quick-start commands for inspection, bundle re-evaluation, post-hoc diagnostics, and tests |
 | [`docs/FINAL.md`](FINAL.md) | Current all-study executive summary (Study 1, Study 2, Matthieu's course work, and Study 5) |
@@ -96,6 +97,7 @@ overfitting and provenance; its claims registry and test exclude references and 
 | Document | Status | Purpose |
 |---|---|---|
 | [`docs/course/WHAT_MATTHIEU_DID.md`](course/WHAT_MATTHIEU_DID.md) | Current | Independent summary and leakage audit of all `course/foundation` experiments |
+| [`tests/integration/test_final_report_notebook.py`](../tests/integration/test_final_report_notebook.py) | Current | Checks saved outputs of the report and executes it from a clean checkout without the local runs (slow marker, about 35 s, also run in CI) |
 | [`01_foundation.ipynb`](../01_foundation.ipynb) | Working notebook | Teaching notebook with 126-day buffered splits and Study 1 baseline verification |
 | [`docs/COURSE_HANDOFF.md`](COURSE_HANDOFF.md) | Historical | Classmate handover for the `course/foundation` branch |
 | [`docs/COURSE_RESEARCH.md`](COURSE_RESEARCH.md) | Historical | Pre-Study-5 course research record (Experiments A–E) |

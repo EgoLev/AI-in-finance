@@ -117,7 +117,7 @@ def test_draft_and_runtime_sources_are_fixed_without_research_outputs():
 # A later edit needs a new decision entry and a new approved blob.
 POLISH_TEST = "tests/integration/test_polish_reproduction.py"
 DOCUMENTED_AFTER_V1_1: dict[str, Pin] = {
-    POLISH_TEST: ("D-128", DECISIONS, "aaff68f8a5288c63498dbf0726a124e503f75518"),
+    POLISH_TEST: ("D-129", DECISIONS, "1f2339e70384d92bf98f1fc5c6b0f22c46140f99"),
     "tests/conftest.py": ("D-121", DECISIONS, "3e05a518b9af97cbe5a3de741b895882c55809ff"),
 }
 

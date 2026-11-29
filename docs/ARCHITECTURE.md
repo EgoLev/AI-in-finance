@@ -6,6 +6,8 @@ launcher architecture, cryptographic lock/provenance/bundle design, and automate
 The [results inventory](../results/README.md) maps output directories to studies and identifies
 local ignored caches and runs.
 
+The main report, [`02_final_report.ipynb`](../02_final_report.ipynb) (rendered as `02_final_report.html`), only reads committed artifacts (`results/final`, `results/study2`, `results/study5/{final,final_pretest,posthoc,bundle}`, `course/regularisation`, `data/`) and imports short code excerpts from `src/aatc`; it never reads the ignored `results/study5/runs`. `tests/integration/test_final_report_notebook.py` executes it from a clean checkout.
+
 STEP 0b (D-126) corrects D-118/D-120 timing, the v2.0 summary label,
 attribution and results; adds references, course/status/launch wording and the post-hoc
 output inventory; and restructures FINAL with the research question, study and six-step

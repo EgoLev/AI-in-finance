@@ -394,3 +394,12 @@ No training, tuning, control, pre-test or test run was performed; no locked file
 README's exact revised blob and the guard revision that pins it are approved below. Their preservation guards only pin these decisions and blobs; all other unapproved changes are still rejected.
 - authorizes `README.md` at blob `72cdcad6a40b6f2e43b7ba6fd9c345f711100848`
 - authorizes `tests/integration/test_polish_reproduction.py` at blob `aaff68f8a5288c63498dbf0726a124e503f75518`
+
+**D-129 · 2026-11-29 · [human] Final report notebook (`egor/audit-fixes`, after D-128).**
+No training, tuning, control, pre-test or test run was performed; no locked file, frozen recipe, registered table or bundle data file changed:
+1. `02_final_report.ipynb` (executed, outputs embedded) and `02_final_report.html` are added at the repository root, outside the hash-locked `notebooks/` folder. The report follows the six-step course recipe; every number and figure is computed by code from committed artifacts only (`results/final`, `results/study2`, `results/study5/{final,final_pretest,posthoc,bundle}`, `course/regularisation`, `data/`) and it imports short excerpts from `src/aatc` for the point-in-time features, the embargo rule, the cost-aware simulator and the CEQ loss. It never reads `results/study5/runs`; the development tuning curves come from the committed `results/study5/posthoc/tuning_curves.csv` (D-128).
+2. `tests/integration/test_final_report_notebook.py` checks the saved outputs (fast suite) and executes the notebook from a clean checkout without the local runs (slow marker, about 35 s); the Windows CI job runs the slow test.
+3. `README.md`, `START_HERE.md` and `docs/INDEX.md` name the report as the main entry point.
+README's exact revised blob and the guard revision that pins it are approved below. Their preservation guards only pin these decisions and blobs; all other unapproved changes are still rejected.
+- authorizes `README.md` at blob `3b2d312306035afe9757440b8f9e4647bd483e13`
+- authorizes `tests/integration/test_polish_reproduction.py` at blob `1f2339e70384d92bf98f1fc5c6b0f22c46140f99`

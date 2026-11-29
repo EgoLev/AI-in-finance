@@ -7,6 +7,7 @@ All notable releases and research milestones of this project, keyed to recorded 
 
 ## [v3.0] — Release Candidate (`egor/audit-fixes`, upcoming tag on `main`)
 
+- **Final report (D-129):** `02_final_report.ipynb` (executed, 13 figures, six-step course recipe, only committed artifacts, 15 s) and `02_final_report.html` at the repository root; `tests/integration/test_final_report_notebook.py` checks the saved outputs (fast suite) and executes it from a clean checkout without `results/study5/runs` (slow, about 35 s, added to the Windows CI job).
 - **Structure and navigation (D-128):** Added top-level and Study 5 results inventories and a study-by-study repository map; moved the never-executed Study 3, Study 4 and Study 4-5 design documents to `docs/archive/` (link targets in `docs/INDEX.md` and `docs/FINAL_v2.0.md` updated, nothing else changed in that summary).
 - **Tuning curves (D-128):** `results/study5/posthoc/tuning_curves.csv` (training/validation values per epoch for every development tuning unit, read-only export from the local `tuning`, `tuning_ext` and `tuning_l` runs, development folds 1980–1989 only), listed in `posthoc_manifest.json`; `scripts/study5_posthoc.py --tuning-curves`.
 - **Team and AI-use declaration (D-127):** `docs/LLM_USE_PROJECT.md` and a README Team section state the roles of Egor Levashenko and Matthieu Alfter, that AI tools wrote most of the code and much of the text under their direction, and what human verification the record supports; all placeholders in current documents removed (hash-locked archives unchanged).
