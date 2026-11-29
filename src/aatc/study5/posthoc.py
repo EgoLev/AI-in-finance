@@ -57,6 +57,13 @@ _HAR_DIAGNOSTIC = "har_input_diagnostics.json"
 _F1_DIAGNOSTIC = "f1_ensemble_diagnostics.json"
 _SELECTION_DIAGNOSTIC = "selection_regularisation.json"
 _AUDIT_FILES = {_HAR_DIAGNOSTIC, _F1_DIAGNOSTIC, _SELECTION_DIAGNOSTIC}
+_TUNING_FILE = "tuning_curves.csv"
+_TUNING_SECTION = (
+    "\n## Development tuning curves\n\n"
+    "`tuning_curves.csv` contains saved development validation scores and available training "
+    "values. Regenerate from local runs with `python scripts/study5_posthoc.py --tuning-curves`. "
+    "Family L units have no epoch history. See docs/study5/POSTHOC.md for provenance.\n"
+)
 MODELS = tuple(name for name, _ in ev.LADDER_ORDER)
 REFIT_SCOPES = {
     "f1_logvar.csv": "HAR OLS, embargoed training data of each test fold",
@@ -1257,6 +1264,89 @@ def _verify_posthoc_file(path: Path, info: Row) -> None:
         raise ValueError(f"post-hoc inventory mismatch: {path.name}")
 
 
+def export_tuning_curves(root: Path, bundle: Path, out: Path) -> list[str]:
+    """Export saved 1980–1989 development-fold scores without fitting anything."""
+    root, bundle, out = root.resolve(), bundle.resolve(), out.resolve()
+    _check_output_dir(root, bundle, out)
+    run_names = ("tuning", "tuning_ext", "tuning_l")
+    units = [root / tables.RUN_ROOT / name / "units" for name in run_names]
+    if any(not path.is_dir() for path in units):
+        print("skipped tuning_curves.csv: local tuning runs are absent", file=sys.stderr)
+        return []
+    manifest = _read_posthoc_manifest(out)
+    if manifest is not None:
+        for name, info in manifest["files"].items():
+            _verify_posthoc_file(out / name, info)
+    else:
+        manifest = {**_posthoc_provenance(root, bundle), **_MANIFEST_FIELDS, "files": {}}
+    rows: Table = []
+    revisions: dict[str, set[str]] = {name: set() for name in run_names}
+    for run_name, unit_root in zip(run_names, units, strict=True):
+        for path in sorted(unit_root.glob("*/*/*.npz")):
+            model, fold, cell = path.parent.parent.name, path.parent.name, path.stem
+            if fold != "1980":
+                raise ValueError(f"unexpected tuning fold: {fold}")
+            with np.load(path, allow_pickle=False) as unit:
+                meta = json.loads(str(unit["__meta__"]))
+                if meta.get("task") != model:
+                    raise ValueError(f"unit task mismatch: {path}")
+                if meta.get("git_sha"):
+                    revisions[run_name].add(meta["git_sha"])
+                validation = np.atleast_1d(unit["validation"])
+                epochs = np.atleast_1d(unit["epochs"]) if "epochs" in unit else [None]
+                train = np.atleast_1d(unit["train_value"]) if "train_value" in unit else [None]
+                if len(validation) != len(epochs) or len(validation) != len(train):
+                    raise ValueError(f"inconsistent tuning arrays: {path}")
+                parts = cell.split("_")
+                recipe = {}
+                for part in parts:
+                    for prefix in ("rho", "lr", "wd", "mi", "ml", "md", "mf", "a"):
+                        if part.startswith(prefix):
+                            recipe[prefix] = part[len(prefix) :].replace("p", ".")
+                            break
+                for epoch, score, value in zip(epochs, validation, train, strict=True):
+                    rows.append(
+                        {
+                            "label": LABEL,
+                            "family_run": run_name,
+                            "model": model,
+                            "fold": fold,
+                            "cell": cell,
+                            "seed": meta["seed"],
+                            "epoch": epoch,
+                            "validation": format(float(score), ".6g"),
+                            "train_value": "" if value is None else format(float(value), ".6g"),
+                            **{
+                                key: recipe.get(key, "")
+                                for key in ("lr", "wd", "rho", "a", "mi", "ml", "md", "mf")
+                            },
+                        }
+                    )
+    if not rows:
+        raise ValueError("no tuning units found")
+    out.mkdir(parents=True, exist_ok=True)
+    tables._write_csv(out / _TUNING_FILE, rows)
+    scope = "read from local uncommitted tuning runs, 1980-1989 development folds only, no fitting"
+    provenance = "; ".join(
+        f"{name} git " + ", ".join(sorted(shas)) for name, shas in revisions.items() if shas
+    )
+    if provenance:
+        scope += "; " + provenance
+    files = manifest["files"]
+    files[_TUNING_FILE] = {
+        "sha256": _sha256(out / _TUNING_FILE),
+        "requires_refit": False,
+        "scope": scope,
+    }
+    readme = out / "README.md"
+    current = readme.read_text(encoding="utf-8") if readme.name in files else _README_HEADER
+    if "## Development tuning curves" not in current:
+        tables._atomic_write(readme, lambda handle: handle.write(current + _TUNING_SECTION))
+    files.setdefault(readme.name, {"requires_refit": False})["sha256"] = _sha256(readme)
+    tables._write_json(out / POSTHOC_MANIFEST, manifest)
+    return [_TUNING_FILE, readme.name, POSTHOC_MANIFEST]
+
+
 def write_posthoc(
     out: Path, results: Mapping[str, Table | Row], provenance: Mapping[str, Any]
 ) -> Row:
@@ -1289,6 +1379,8 @@ def write_posthoc(
     )
     if _AUDIT_FILES.intersection(files):
         readme += _AUDIT_SECTION
+    if _TUNING_FILE in files:
+        readme += _TUNING_SECTION
     tables._atomic_write(out / "README.md", lambda handle: handle.write(readme))
     files["README.md"] = {"sha256": _sha256(out / "README.md"), "requires_refit": False}
     manifest = {**provenance, **_MANIFEST_FIELDS, "files": files}

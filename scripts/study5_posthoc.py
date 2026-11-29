@@ -1,13 +1,14 @@
 """Write the exploratory Study 5 tables from the committed evaluation bundle.
 
 Usage: python scripts/study5_posthoc.py [--bundle DIR] [--out DIR]
-                                      [--audit-diagnostics | --refresh-precision]
+                                      [--audit-diagnostics | --refresh-precision | --tuning-curves]
 
 --out DIR            Use any clean scratch directory outside the input directories for
                      non-destructive verification.
 --audit-diagnostics  Run audit diagnostics on a clean clone. Skip the F1 ensemble diagnostic
                      if results/study5/runs/forecaster is absent.
 --refresh-precision  Update the existing precision export's interval labels.
+--tuning-curves      Export saved local development tuning units, if present.
 """
 
 import argparse
@@ -36,6 +37,7 @@ from aatc.study5.posthoc import (  # noqa: E402
     _TABLE_DESCRIPTIONS,
     DEFAULT_OUT,
     POSTHOC_MANIFEST,
+    export_tuning_curves,
     run_audit_diagnostics,
     run_posthoc,
 )
@@ -98,10 +100,13 @@ def main() -> None:
         action="store_true",
         help="Write HAR training-input and selection diagnostics, plus F1 when available",
     )
+    parser.add_argument("--tuning-curves", action="store_true", help="Export local tuning units")
     args = parser.parse_args()
-    if args.refresh_precision and args.audit_diagnostics:
+    if sum((args.refresh_precision, args.audit_diagnostics, args.tuning_curves)) > 1:
         parser.error("choose one diagnostic operation")
-    if args.audit_diagnostics:
+    if args.tuning_curves:
+        written = export_tuning_curves(ROOT, args.bundle, args.out)
+    elif args.audit_diagnostics:
         written = run_audit_diagnostics(ROOT, args.bundle, args.out)
     elif args.refresh_precision:
         refresh_precision(args.out)

@@ -7,7 +7,7 @@
   "files": {
     "README.md": {
       "requires_refit": false,
-      "sha256": "38353ceb040685e77a8d33d42ddf649cf72e6217d9c8e16f945f44cbe408ada1"
+      "sha256": "0fdc0e9d9591e7ccfd712fceaa036e031e9c1dfab80d0c72074ce97f68906fb6"
     },
     "b2_convergence.json": {
       "requires_refit": true,
@@ -74,6 +74,11 @@
     "train_val_pretest_test.csv": {
       "requires_refit": false,
       "sha256": "4da0a85740ddde6c7630da5967511df9fe035f223e31336c8ef1930179c6d326"
+    },
+    "tuning_curves.csv": {
+      "requires_refit": false,
+      "scope": "read from local uncommitted tuning runs, 1980-1989 development folds only, no fitting; tuning_ext git 9802723b5e9dbefc7550a62be01ba68eb3911ba5; tuning_l git b29486c03139319d03f0551056274397d513bf17",
+      "sha256": "5af82aa675b8dcb4b804cf2be4d9676440c39e7debb9df69a054319ff7be36f8"
     },
     "yearly_vs_equal.csv": {
       "requires_refit": false,

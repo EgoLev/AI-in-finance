@@ -20,6 +20,48 @@ HAR = "har_input_diagnostics.json"
 SELECTION = "selection_regularisation.json"
 
 
+def test_tuning_curves_committed_and_regeneration(tmp_path: Path) -> None:
+    import csv
+
+    root = Path(__file__).resolve().parents[2]
+    saved = root / p.DEFAULT_OUT
+    path = saved / p._TUNING_FILE
+    manifest = json.loads((saved / p.POSTHOC_MANIFEST).read_bytes())
+    entry = manifest["files"][path.name]
+    assert entry["sha256"] == p._sha256(path)
+    assert entry["requires_refit"] is False
+    assert "1980-1989" in entry["scope"]
+    assert p._sha256(saved / "README.md") == manifest["files"]["README.md"]["sha256"]
+    assert path.name in (saved / "README.md").read_text(encoding="utf-8")
+    with path.open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    assert rows and {row["label"] for row in rows} == {p.LABEL}
+    assert {row["fold"] for row in rows} == {"1980"}
+    assert {row["family_run"] for row in rows} == {"tuning", "tuning_ext", "tuning_l"}
+    assert all(
+        not row["epoch"] and not row["train_value"]
+        for row in rows
+        if row["family_run"] == "tuning_l"
+    )
+    if all(
+        (root / p.tables.RUN_ROOT / name / "units").is_dir()
+        for name in ("tuning", "tuning_ext", "tuning_l")
+    ):
+        p.export_tuning_curves(root, root / p.DEFAULT_BUNDLE, tmp_path)
+        assert (tmp_path / path.name).read_bytes() == path.read_bytes()
+        assert json.loads((tmp_path / p.POSTHOC_MANIFEST).read_bytes())["files"][path.name] == entry
+
+
+def test_tuning_curves_missing_runs_preserves_output(tmp_path: Path) -> None:
+    root, out = tmp_path / "repo", tmp_path / "out"
+    out.mkdir()
+    saved = out / p._TUNING_FILE
+    saved.write_bytes(b"saved\n")
+    (out / p.POSTHOC_MANIFEST).write_bytes(b"{}\n")
+    assert p.export_tuning_curves(root, root / "bundle", out) == []
+    assert saved.read_bytes() == b"saved\n"
+
+
 def test_output_dir_accepts_clean_scratch_and_default(tmp_path: Path) -> None:
     root = tmp_path / "repo"
     bundle = root / p.DEFAULT_BUNDLE

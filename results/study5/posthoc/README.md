@@ -22,3 +22,7 @@ post-hoc, exploratory, unadjusted
 ## Additional audit diagnostics
 
 Regenerate with `python scripts/study5_posthoc.py --audit-diagnostics`. HAR input sensitivities refit OLS on fold-2000 training rows only; F1 ensemble diagnostics score saved individual forecasts without fitting and are skipped when the individual F1 units are absent. Selection/regularisation metadata uses frozen settings and saved development scores. Files: `har_input_diagnostics.json`, `f1_ensemble_diagnostics.json`, and `selection_regularisation.json`. See docs/study5/POSTHOC.md for scope and limitations.
+
+## Development tuning curves
+
+`tuning_curves.csv` contains saved development validation scores and available training values. Regenerate from local runs with `python scripts/study5_posthoc.py --tuning-curves`. Family L units have no epoch history. See docs/study5/POSTHOC.md for provenance.

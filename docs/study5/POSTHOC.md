@@ -5,6 +5,16 @@ They explain precision, model behavior and economic limitations. They are not ne
 confirmatory findings and were not used to select recipes. The directory manifest
 hashes every published diagnostic and declares whether it required a refit.
 
+`tuning_curves.csv` exports saved tuning-unit validation scores and, where available,
+training values and epoch checkpoints from the local uncommitted `tuning`, `tuning_ext`,
+and `tuning_l` runs. These runs are not in the repository; the committed CSV is the
+reproducible artifact. The source folds cover 1980–1989 development data only. The
+export performs no fitting. Family L units contain one validation score per recipe,
+without epoch or training values. Values are stored to six significant digits.
+Run `python scripts/study5_posthoc.py --tuning-curves --out <directory>` to regenerate
+when all three local runs are available; otherwise the export is skipped and an existing
+table is retained. The manifest records available source git IDs.
+
 Three original diagnostics refit existing estimators on training data only:
 `f1_logvar.csv` reconstructs each fold's HAR OLS; `family_l_ridge_cancellation.json`
 reconstructs Ridge on the embargoed training rows of folds 2000 and 2013;
@@ -60,6 +70,7 @@ $env:PYTHONPATH = "src"
 $py = ".\environments\study5-family-l\.venv\Scripts\python.exe"
 & $py scripts/study5_posthoc.py --out .pytest_tmp/posthoc-check
 & $py scripts/study5_posthoc.py --audit-diagnostics --out .pytest_tmp/posthoc-check
+& $py scripts/study5_posthoc.py --tuning-curves --out .pytest_tmp/posthoc-check
 git diff --no-index --stat results/study5/posthoc .pytest_tmp/posthoc-check
 ```
 
@@ -70,6 +81,7 @@ export PYTHONPATH=src
 PY=./environments/study5-family-l/.venv/bin/python
 "$PY" scripts/study5_posthoc.py --out .pytest_tmp/posthoc-check
 "$PY" scripts/study5_posthoc.py --audit-diagnostics --out .pytest_tmp/posthoc-check
+"$PY" scripts/study5_posthoc.py --tuning-curves --out .pytest_tmp/posthoc-check
 git diff --no-index --stat results/study5/posthoc .pytest_tmp/posthoc-check
 ```
 
