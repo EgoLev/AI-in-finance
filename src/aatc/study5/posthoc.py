@@ -1279,7 +1279,7 @@ def export_tuning_curves(root: Path, bundle: Path, out: Path) -> list[str]:
             _verify_posthoc_file(out / name, info)
     else:
         manifest = {**_posthoc_provenance(root, bundle), **_MANIFEST_FIELDS, "files": {}}
-    rows: Table = []
+    rows: list[Mapping[str, Any]] = []
     revisions: dict[str, set[str]] = {name: set() for name in run_names}
     for run_name, unit_root in zip(run_names, units, strict=True):
         for path in sorted(unit_root.glob("*/*/*.npz")):
