@@ -36,7 +36,7 @@ and Study 5 locked protocols are preserved as freeze-time snapshots.
 | [`docs/study5/PLAN.md`](study5/PLAN.md) | Historical | Original pre-execution Study 5 implementation plan (superseded CLI notes flagged in top banner) |
 | [`results/study5/bundle/README.md`](../results/study5/bundle/README.md) | Current | Instructions for clean-clone byte-exact verification and re-evaluation from the 18.4 MB bundle |
 | [`results/study5/posthoc/README.md`](../results/study5/posthoc/README.md) | Current | Inventory and exploratory labelling of `results/study5/posthoc/` outputs |
-| [`docs/course/DECISIONS.md`](course/DECISIONS.md) | Current | Decision log `D-096` through `D-124` covering branch `egor/continue` and `egor/audit-fixes` |
+| [`docs/course/DECISIONS.md`](course/DECISIONS.md) | Current | Decision log `D-096` through `D-125` covering branch `egor/continue` and `egor/audit-fixes` |
 
 ---
 

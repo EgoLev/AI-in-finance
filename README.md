@@ -32,7 +32,7 @@
 | [`docs/study5/RESULTS.md`](docs/study5/RESULTS.md), [`POSTHOC.md`](docs/study5/POSTHOC.md), [`STATUS.md`](docs/study5/STATUS.md) | Official Study 5 confirmatory/descriptive report, post-hoc diagnostics, and freeze-snapshot notes |
 | [`docs/INDEX.md`](docs/INDEX.md), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`CHANGELOG.md`](CHANGELOG.md) | Complete documentation map, code/data architecture, and `v1.0`–`v3.0` release history |
 | [`docs/LLM_USE_PROJECT.md`](docs/LLM_USE_PROJECT.md) | **Project-wide AI/LLM-use disclosure** (tools/models across all phases + team verification placeholders) |
-| [`docs/course/DECISIONS.md`](docs/course/DECISIONS.md), [`WHAT_MATTHIEU_DID.md`](docs/course/WHAT_MATTHIEU_DID.md) | Study 5 / branch decision log (`D-096`–`D-124`) and audit of Matthieu's `course/foundation` work |
+| [`docs/course/DECISIONS.md`](docs/course/DECISIONS.md), [`WHAT_MATTHIEU_DID.md`](docs/course/WHAT_MATTHIEU_DID.md) | Study 5 / branch decision log (`D-096`–`D-125`) and audit of Matthieu's `course/foundation` work |
 | [`configs/`](configs/study5.yaml) | Frozen protocols & SHA-256 locks: Study 1 (`protocol.*`), Study 2 (`study2/`), Study 5 (`study5*.yaml`, `study5*.lock`) |
 | [`src/aatc/`](src/aatc/__init__.py) | Core package (`study5/`, frozen `study2/`, and Study 1 modules) |
 | [`environments/study5-family-l/`](environments/study5-family-l/pyproject.toml) | Pinned Python `3.12.14` environment for Study 5 + Family L (exact shared-package parity with root `uv.lock`) |
@@ -82,10 +82,48 @@ uv sync --locked --all-extras
 | Level | Goal | Fits models? | Time | Commands (from repository root, `PYTHONPATH=src`) |
 |---|---|---|---|---|
 | **1. Inspect** | Read committed tables and reports | No | Instant | Open [`docs/FINAL.md`](docs/FINAL.md), [`docs/study5/RESULTS.md`](docs/study5/RESULTS.md), `results/study5/final*/`, `results/study5/posthoc/`, [`notebooks/report.html`](notebooks/report.html) |
-| **2. Re-evaluate from bundle (byte-exact)** | Verify all 177 bundle hashes + locks and rebuild all 22 test & 18 pre-test tables without training | No | ~30 s | `python -m aatc.study5 bundle-verify --bundle results/study5/bundle`<br>`python -m aatc.study5 bundle-evaluate --phase test --out .pytest_tmp/bundle-test`<br>`python -m aatc.study5 bundle-evaluate --phase pretest --out .pytest_tmp/bundle-pretest` |
+| **2. Re-evaluate from bundle (byte-exact)** | Verify all 177 bundle hashes + locks and rebuild all 22 test & 18 pre-test tables without training | No | ~30 s | `bundle-verify`, then `bundle-evaluate --phase test` and `--phase pretest` (copy-paste commands below) |
 | **3. Full historical retraining** | Re-run tuning, controls, pre-test, and test walks from committed parquet snapshots | Yes | ~11.6 h wall (measured) | Cross-platform CLI: `python -m aatc.study5 run <stage>` (`tuning` → `tuning_ext` → `tuning_l` → `controls` 2.28 h → `controls_l` 6.3 min → `pretest` 2.17 h → `forecaster` 2.9 min → `walkforward` 6.29 h → `learning_curve` 39.6 min). Windows wrapper: `.\scripts\run_study5.ps1 -Run <stage>`. See [`docs/study5/RUNTIME.md`](docs/study5/RUNTIME.md). |
 
-- **Exploratory post-hoc diagnostics (declared training-only HAR/Ridge/B2 refits, ~1–2 min):** `python scripts/study5_posthoc.py --out .pytest_tmp/posthoc-check` (see [`docs/study5/POSTHOC.md`](docs/study5/POSTHOC.md); `f1_ensemble_diagnostics.json` additionally requires raw `results/study5/runs/forecaster/` units absent from the ensemble bundle).
+### Level 2 and post-hoc: copy-paste commands
+
+Run from the repository root. `uv` installs and selects Python `3.12.14`; the commands then
+call the pinned environment's interpreter explicitly (no activation needed).
+
+**Windows (PowerShell):**
+
+```powershell
+uv python install 3.12.14
+uv sync --project environments/study5-family-l --locked --python 3.12.14
+$env:PYTHONPATH = "src"
+$py = ".\environments\study5-family-l\.venv\Scripts\python.exe"
+& $py --version   # must print Python 3.12.14
+& $py -m aatc.study5 bundle-verify --bundle results/study5/bundle
+& $py -m aatc.study5 bundle-evaluate --phase test --out .pytest_tmp/bundle-test
+& $py -m aatc.study5 bundle-evaluate --phase pretest --out .pytest_tmp/bundle-pretest
+# Exploratory post-hoc diagnostics into a clean scratch directory (does not touch results/)
+& $py scripts/study5_posthoc.py --out .pytest_tmp/posthoc-check
+& $py scripts/study5_posthoc.py --audit-diagnostics --out .pytest_tmp/posthoc-check
+```
+
+**macOS / Linux (bash or zsh):**
+
+```bash
+uv python install 3.12.14
+uv sync --project environments/study5-family-l --locked --python 3.12.14
+export PYTHONPATH=src
+PY=./environments/study5-family-l/.venv/bin/python
+"$PY" --version   # must print Python 3.12.14
+"$PY" -m aatc.study5 bundle-verify --bundle results/study5/bundle
+"$PY" -m aatc.study5 bundle-evaluate --phase test --out .pytest_tmp/bundle-test
+"$PY" -m aatc.study5 bundle-evaluate --phase pretest --out .pytest_tmp/bundle-pretest
+# Exploratory post-hoc diagnostics into a clean scratch directory (does not touch results/)
+"$PY" scripts/study5_posthoc.py --out .pytest_tmp/posthoc-check
+"$PY" scripts/study5_posthoc.py --audit-diagnostics --out .pytest_tmp/posthoc-check
+```
+
+- `--out` directories must be new or empty. Delete `.pytest_tmp/bundle-test`, `.pytest_tmp/bundle-pretest` and `.pytest_tmp/posthoc-check` before repeating a command.
+- **Post-hoc diagnostics (declared training-only HAR/Ridge/B2 refits, ~1-2 min):** `--audit-diagnostics` works in a clean clone; it skips `f1_ensemble_diagnostics.json` (with a message) unless the raw `results/study5/runs/forecaster/` units, absent from the ensemble bundle, are present. See [`docs/study5/POSTHOC.md`](docs/study5/POSTHOC.md) for the exact inputs and how to compare the scratch output with the committed files.
 - **Cross-platform note:** `python -m aatc.study5` and `scripts/check_course_share.py` are cross-platform (Windows, macOS, Linux); `.ps1` launchers and `scripts/*_runtime.py` are Windows-only process/sleep wrappers.
 
 ---

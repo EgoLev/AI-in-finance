@@ -110,5 +110,5 @@ Key architectural invariants:
 |---|---|---|
 | **Fast project suite (`815` tests)** | `pytest -m "not slow" -q --no-cov` | All unit, property, leakage, reference, integration, Study 2, and Study 5 tests (hermetic RAM probe + short-hash temp dirs via `tests/conftest.py`, D-121) |
 | **Course suite (`13` tests)** | `pytest course/regularisation -q --no-cov` | Matthieu's course regularisation & split tests (separate from `pyproject.toml` `testpaths = ["tests"]` to preserve `docs/study2/freeze.json`) |
-| **Preservation & claims guards** | `tests/integration/test_polish_reproduction.py`, `test_final_claims.py`, `tests/study2/test_feasibility_and_preservation.py` | Enforces Study 1 `v1.1` inventory (`docs/release_v1_1.json`), Study 2 evidence preservation (`D-098`–`D-124`), Study 2 `freeze.json`, and 118 automated numeric claim checks (`docs/final_claims.json`) |
+| **Preservation & claims guards** | `tests/integration/test_polish_reproduction.py`, `test_final_claims.py`, `tests/study2/test_feasibility_and_preservation.py` | Enforces Study 1 `v1.1` inventory (`docs/release_v1_1.json`), Study 2 evidence preservation (`D-098`–`D-125`), Study 2 `freeze.json`, and 118 automated numeric claim checks (`docs/final_claims.json`) |
 | **Slow tests (`56` deselected)** | `pytest -m slow` | Real-snapshot end-to-end checks and heavier synthetic/reproducibility probes |
