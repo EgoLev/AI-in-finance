@@ -1,7 +1,8 @@
 # Start here
 
-Read [the current summary](docs/FINAL.md), [Study 5 results](docs/study5/RESULTS.md)
-and [the iteration record](docs/ITERATION.md). [The old summary](docs/FINAL_v2.0.md)
+Read [the current summary](docs/FINAL.md), [Study 5 results](docs/study5/RESULTS.md),
+[the iteration record](docs/ITERATION.md), [documentation index](docs/INDEX.md),
+[architecture guide](docs/ARCHITECTURE.md), and [CHANGELOG](CHANGELOG.md). [The old summary](docs/FINAL_v2.0.md)
 is an unchanged archive. Locked protocols record freeze-time decisions; later
 corrections are listed in [STATUS](docs/study5/STATUS.md).
 
@@ -28,7 +29,7 @@ python -m aatc.study5 bundle-evaluate --phase pretest --out .pytest_tmp/bundle-p
 See [the bundle README](results/study5/bundle/README.md) for exact scope and
 provenance validation. These commands write separate evaluation directories. They
 do not resume training. The Python CLI is cross-platform; `scripts/run_study5.ps1`
-and the Family L launcher are Windows PowerShell wrappers for original full runs.
+is the Windows PowerShell wrapper for original full runs (core and Family L).
 
 For the course material, use [the course handover](docs/COURSE_HANDOFF.md) and
 [research record](docs/COURSE_RESEARCH.md). Read saved notebook outputs first.

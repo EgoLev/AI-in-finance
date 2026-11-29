@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "egor/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify-windows:
+    name: Full verification (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout full history and tags
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Sync pinned Study 5 + Family L environment
+        shell: pwsh
+        run: uv sync --project environments/study5-family-l --locked
+
+      - name: Lint and format checks (ruff)
+        shell: pwsh
+        run: |
+          .\environments\study5-family-l\.venv\Scripts\python.exe -m ruff format --check .
+          .\environments\study5-family-l\.venv\Scripts\python.exe -m ruff check .
+
+      - name: Static type check (mypy)
+        shell: pwsh
+        run: .\environments\study5-family-l\.venv\Scripts\python.exe -m mypy src
+
+      - name: Verify Study 5 locks and evaluation bundle
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+        run: |
+          .\environments\study5-family-l\.venv\Scripts\python.exe scripts/study5_lock.py --check
+          .\environments\study5-family-l\.venv\Scripts\python.exe scripts/study5_family_l_lock.py --check
+          .\environments\study5-family-l\.venv\Scripts\python.exe -m aatc.study5 bundle-verify --bundle results/study5/bundle
+          .\environments\study5-family-l\.venv\Scripts\python.exe scripts/check_course_share.py
+
+      - name: Run claims, course, and full fast test suites
+        shell: pwsh
+        env:
+          PYTHONPATH: src
+        run: |
+          .\environments\study5-family-l\.venv\Scripts\python.exe -m pytest -q --no-cov tests/integration/test_final_claims.py
+          .\environments\study5-family-l\.venv\Scripts\python.exe -m pytest -q --no-cov course/regularisation
+          .\environments\study5-family-l\.venv\Scripts\python.exe -m pytest -m "not slow" -q --no-cov
+
+  verify-ubuntu:
+    name: Cross-platform verification (Ubuntu)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout full history and tags
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Sync pinned Study 5 + Family L environment
+        run: uv sync --project environments/study5-family-l --locked
+
+      - name: Lint, format, and type checks
+        run: |
+          ./environments/study5-family-l/.venv/bin/python -m ruff format --check .
+          ./environments/study5-family-l/.venv/bin/python -m ruff check .
+          ./environments/study5-family-l/.venv/bin/python -m mypy src
+
+      - name: Verify Study 5 locks, bundle, and course share
+        env:
+          PYTHONPATH: src
+        run: |
+          ./environments/study5-family-l/.venv/bin/python scripts/study5_lock.py --check
+          ./environments/study5-family-l/.venv/bin/python scripts/study5_family_l_lock.py --check
+          ./environments/study5-family-l/.venv/bin/python -m aatc.study5 bundle-verify --bundle results/study5/bundle
+          ./environments/study5-family-l/.venv/bin/python scripts/check_course_share.py
+
+      - name: Run cross-platform tests (excluding Windows-only supervisor test modules)
+        env:
+          PYTHONPATH: src
+        run: |
+          ./environments/study5-family-l/.venv/bin/python -m pytest -q --no-cov tests/integration/test_final_claims.py
+          ./environments/study5-family-l/.venv/bin/python -m pytest -q --no-cov course/regularisation
+          # Windows-only launcher/supervisor tests (scripts/t10_runtime.py, study2_runtime.py, study5_runtime.py)
+          # are covered by the verify-windows job above.
+          ./environments/study5-family-l/.venv/bin/python -m pytest -m "not slow" -q --no-cov --ignore=tests/study2/test_K_eligibility_binding.py --ignore=tests/study5/test_s5_runtime_scripts.py

@@ -1,97 +1,149 @@
-# AI in Finance: current research and course archive
+# AI in Finance — Does Deep Learning Improve Weekly Portfolio Allocation & Volatility Forecasting?
 
-Start with the [current all-study summary](docs/FINAL.md), [Study 5 results](docs/study5/RESULTS.md)
-and [iteration chronology](docs/ITERATION.md). No registered Study 5 improvement was
-detected; allocation uncertainty remains economically wide. Its point gains are
-concentrated, sensitive to risk and cost assumptions, and regime-dependent.
-The control amendment and its retracted justification are disclosed under D-118/D-120.
-Locked protocols are [freeze-time snapshots](docs/study5/STATUS.md).
+**HSG Course Project ("AI in Finance", Prof. Lukas Gonon)** · **Status:** Release candidate (`v3.0`, branch `egor/audit-fixes`, all registered studies complete) · **License:** All rights reserved — course project.
 
-Use [START_HERE](START_HERE.md) to distinguish table inspection, bundle re-evaluation
-without training and full retraining. The [bundle instructions](results/study5/bundle/README.md)
-support clean-clone Study 5 re-evaluation in the pinned Family L environment.
-The Python CLI is cross-platform; PowerShell launchers are Windows wrappers.
-Post-hoc diagnostics and training-only refits are declared [here](docs/study5/POSTHOC.md).
+**Team:** `[TEAM MEMBERS: TO BE COMPLETED BY THE TEAM BEFORE SUBMISSION]`
 
-[Project-wide LLM declaration](docs/LLM_USE_PROJECT.md) records tools/models,
-Matthieu's directed Codex commits and outstanding human-verification placeholders.
-The [v2.0 summary](docs/FINAL_v2.0.md) remains an unchanged historical archive.
+---
 
-## Course foundation and earlier reproduction guide
+## Research Question & Headline Answer
 
-This branch studies whether a weekly controller can improve net portfolio
-performance by timing momentum, inverse volatility and passive equity sleeves.
-It includes the original frozen group research, a teaching notebook and the
-subsequent course experiments with their negative results.
+**Question:** Can neural portfolio allocators and volatility forecasters improve out-of-sample, net-of-cost performance over simple diversified benchmarks (`1/N`, static mixes, `HAR-RV`) and classical ML (`Ridge`, `HistGradientBoosting`, `Random Forest`) in noisy, non-stationary weekly equity panels — and does scaling from 4 ETFs (14 years) to 49 industries (100 years, 26 test years) overcome data scarcity?
 
-**Start with the [classmate handover](docs/COURSE_HANDOFF.md) and the
-[central research record](docs/COURSE_RESEARCH.md).** The
-[quality-control audit](docs/COURSE_SHARE_AUDIT.md) explains what was replayed,
-what remains archival and which legacy checks require upstream evidence.
+**Headline answer:** **No registered out-of-sample improvement was detected across Studies 1, 2, or 5 (`0/17` confirmatory Study 5 hypotheses rejected after Holm adjustment).**
+- **Study 5 (French 49 industries, `2000–2025`, `1,356` weeks, `κ = 5 bp`, `λ = 0.5` / `γ = 1`):**
+  - **Primary H1 (`A1` MLP vs `B0` `1/N`, CEQ):** `+2.60 pp` (`+0.0260` decimal, 95% CI `-5.57` to `+11.03 pp`, `p = 0.2669`, `p_Holm = 0.8008`, not rejected; `ΔSharpe = -0.017`). Estimates are wide (`MDE = 12.54 pp` at first Holm step), so this is not an equivalence proof.
+  - **Primary H2 (`F1` HAR-residual MLP vs `HAR`, weekly QLIKE):** `ΔQLIKE = +0.000024` (`0.42894` vs `0.42892`, HAC SE `0.00346`, `p = 0.4972`, `p_Holm = 0.8008`, not rejected). Well-powered (`MDE = 0.01028`, ~`2.4%` of HAR loss). Descriptive `R²_OOS(log variance) = +0.0580` compares against Duan-smeared `HAR` and flips to `-0.1489` against unsmeared OLS `HAR`.
+  - **Primary H3 (Allocator learning-curve slope):** `-0.00309` per training-history doubling (`p = 0.3629`, `p_Holm = 0.8008`, not rejected).
+  - **Secondary families (`S`, `M`, `L`):** `0/2` Family S (`A1-S` vs `1/N` `+3.41 pp`, `p_Holm = 0.1608`), `0/6` Family M, `0/6` Family L (`L1` Ridge `+1.01 pp`, `L2` HGBR `+0.30 pp`, `L3` RF `+0.93 pp`, all `p_Holm >= 0.8122`; `A1` vs `L1`–`L3` all `p_Holm = 1.0`).
+  - **Post-hoc economics (`results/study5/posthoc/`):** `A1`'s point CEQ edge is driven by extreme concentration (`67.9%` mean max single-industry weight, `33.1%` vol, `1.471/wk` turnover) under `γ = 1`: volatility-scaled `1/N` (`12.95%`) matches `A1` (`12.38%`), unlevered `1/N` and `L1` dominate `A1` at `γ = 3` (`5.91%` / `6.96%` vs `1.41%`) and `γ = 5` (`2.04%` / `3.13%` vs `-9.55%`), and `5 bp` costs consume `59.3%` of `A1`'s gross edge (`A1 < 1/N` at `10 bp`).
+  - **Provenance disclosure (D-118 / D-120):** Before opening `1990–2025`, 7 of 8 allocators failed initial `IC = 0.05` synthetic controls; `D-118` raised `planted_ic` to `0.10` and switched to frozen recipes, and `D-120` retracted the initial `exact_ceq_simplex` power-bound justification (`docs/study5/D-118-correction.md`). All `A1`-dependent confirmatory tests rely on that amended control.
+- **Studies 1 & 2 (`2013–2026` ETFs) and Matthieu's course work:** Neither residual ETF controllers (Study 1 `v1.0`/`v1.1`), `1/N`-anchored controllers / sealed Canada confirmation `K = EWC` / daily LSTM forecaster (Study 2 `v2.0`), nor buffered-split course experiments (`course/foundation`) demonstrated a robust net-of-cost gain over simple benchmarks.
 
-## Run the course pipeline
+**Start reading:** [`docs/FINAL.md`](docs/FINAL.md) · [`docs/study5/RESULTS.md`](docs/study5/RESULTS.md) · [`docs/ITERATION.md`](docs/ITERATION.md) · [`docs/study5/POSTHOC.md`](docs/study5/POSTHOC.md) · [`docs/INDEX.md`](docs/INDEX.md) · [`START_HERE.md`](START_HERE.md)
 
-Install Git, [uv](https://docs.astral.sh/uv/) and Python 3.12. Open a terminal
-at the repository root. The initial environment install may need Internet
-access for packages. Prices and the evidence tables are already included.
+---
 
-```bash
-uv sync --locked --all-extras
-uv run --locked python scripts/check_course_share.py
-uv run --locked python -m pytest -m "not slow" -q --no-cov tests/unit tests/leakage tests/property tests/integration/test_final_claims.py course/regularisation
-```
-
-The course tests are not collected by the default `uv run pytest -m "not slow"` (the frozen
-`pyproject.toml` keeps `testpaths = ["tests"]`); run them with
-`uv run pytest course/regularisation`.
-
-The verifier fits no models and writes no research artifacts. It checks the
-snapshot and protocol hashes, replays stored allocations and confirms the
-evaluation dates and portfolio metrics. If the packages have already been
-cached, add `--offline` to uv commands.
-
-For the teaching walkthrough, open [01_foundation.ipynb](01_foundation.ipynb)
-in VS Code or Jupyter, select the repository's Python 3.12 environment and
-choose **Run All** from the repository root. The notebook rebuilds the common
-weekly calendar, a worked trade and two simple benchmarks. The
-[historical report HTML](notebooks/report.html) is readable without Python.
-
-Optional lightweight CPU smoke test:
-
-```bash
-uv run --locked python course/regularisation/course_regularisation.py smoke
-```
-
-For **saved results**, open the linked tables directly. The supplementary
-scripts are explicit experiment entry points. A fresh checkout lacks their
-ignored local training cache, so some will fit models if called. The
-[experiment index](course/regularisation/README.md) points to the saved
-outputs and gives distinct instructions for recomputing each study.
-
-## Repository guide
+## Repository Map
 
 | Path | Role |
-| --- | --- |
-| `01_foundation.ipynb` | Working course notebook and teaching baselines |
-| `scripts/check_course_share.py` | Read-only numerical verification and provenance checks |
-| `src/aatc/`, `configs/protocol.yaml` and `.lock` | Original model, accounting, evaluation and frozen protocol |
-| `data/snapshot/` | Core ETF and IRX snapshot with a manifest |
-| `results/final/`, `notebooks/report.*`, `docs/FINAL.md` | Frozen group results and the presentation record |
-| `course/regularisation/` | Course code, tests, benchmark timings and follow-up artifacts |
-| [Earlier presentation export](course/presentation_export/README.md) | Saved exploratory notebook and research log, with the original split caveat |
-| `docs/COURSE_RESEARCH.md` and `docs/plans/` | Research history, methodology, attribution and experiment plans |
-| `results/cache/`, `results/runs/`, `.venv/` | Ignored working files and local environment |
+|---|---|
+| [`docs/FINAL.md`](docs/FINAL.md), [`docs/ITERATION.md`](docs/ITERATION.md) | Current all-study executive summary and pre-test vs post-hoc iteration chronology |
+| [`docs/study5/RESULTS.md`](docs/study5/RESULTS.md), [`POSTHOC.md`](docs/study5/POSTHOC.md), [`STATUS.md`](docs/study5/STATUS.md) | Official Study 5 confirmatory/descriptive report, post-hoc diagnostics, and freeze-snapshot notes |
+| [`docs/INDEX.md`](docs/INDEX.md), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`CHANGELOG.md`](CHANGELOG.md) | Complete documentation map, code/data architecture, and `v1.0`–`v3.0` release history |
+| [`docs/LLM_USE_PROJECT.md`](docs/LLM_USE_PROJECT.md) | **Project-wide AI/LLM-use disclosure** (tools/models across all phases + team verification placeholders) |
+| [`docs/course/DECISIONS.md`](docs/course/DECISIONS.md), [`WHAT_MATTHIEU_DID.md`](docs/course/WHAT_MATTHIEU_DID.md) | Study 5 / branch decision log (`D-096`–`D-124`) and audit of Matthieu's `course/foundation` work |
+| [`configs/`](configs/study5.yaml) | Frozen protocols & SHA-256 locks: Study 1 (`protocol.*`), Study 2 (`study2/`), Study 5 (`study5*.yaml`, `study5*.lock`) |
+| [`src/aatc/`](src/aatc/__init__.py) | Core package (`study5/`, frozen `study2/`, and Study 1 modules) |
+| [`environments/study5-family-l/`](environments/study5-family-l/pyproject.toml) | Pinned Python `3.12.14` environment for Study 5 + Family L (exact shared-package parity with root `uv.lock`) |
+| [`results/study5/final/`](results/study5/final/tables_manifest.json), [`final_pretest/`](results/study5/final_pretest/tables_manifest.json), [`posthoc/`](results/study5/posthoc/README.md) | Committed Study 5 test (22 files), pre-test (18 files), and post-hoc exploratory tables |
+| [`results/study5/bundle/`](results/study5/bundle/README.md) | Hashed 18.4 MB evaluation bundle for clean-clone byte-exact re-evaluation without training |
+| [`data/`](data/snapshot/manifest.json) | Committed verified snapshots (`snapshot/`, `study2/`, `study4/`) with SHA-256 manifests |
+| [`01_foundation.ipynb`](01_foundation.ipynb), [`course/`](course/regularisation/README.md) | Teaching notebook (buffered splits) and Matthieu's course experiments + archived presentation export |
+| [`docs/FINAL_v2.0.md`](docs/FINAL_v2.0.md), [`notebooks/report.html`](notebooks/report.html), [`results/final/`](results/final/artifacts.json), [`results/study2/`](results/study2/evaluation/integrity.json) | Frozen Study 1 (`v1.1`) and Study 2 (`v2.0`) archives and executed Study 1 report |
+| [`docs/governance/AGENTS.md`](docs/governance/AGENTS.md), [`docs/maintenance/release-cleanup.md`](docs/maintenance/release-cleanup.md), [`docs/history/HANDOVER_LOG.md`](docs/history/HANDOVER_LOG.md) | Governance policy (`R1`–`R10`), tracked-file cleanup audit, and historical handover log |
 
-## Frozen results at a glance
+---
 
-The frozen Friday study used 722 weeks from January 2013 through November
-2026. The Transformer minus static Sharpe difference was +0.032 with a
-paired 95% interval from −0.076 to +0.138. The annualized mean–variance
-difference was +0.34 percentage points with an interval spanning zero.
-Subsequent work on the same years is exploratory. The fixed-sleeve
-comparator and other course follow-ups are in the research record.
+## Setup (Python `3.12.14` + `uv`)
 
-The archived expanded benchmark table is labelled **Post-hoc exploratory (not pre-registered)**.
+Install [Git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/) (Python `3.12.14` is managed automatically by `uv`). Open a terminal at the repository root.
+
+### Windows (PowerShell)
+
+```powershell
+# Study 5 + Family L pinned environment (recommended — covers all tests, Study 5, bundle, and course checks)
+uv sync --project environments/study5-family-l --locked
+$env:PYTHONPATH = "src"
+.\environments\study5-family-l\.venv\Scripts\python.exe --version
+
+# Optional: root Study 1 / course environment
+uv sync --locked --all-extras
+```
+
+### macOS / Linux (Bash)
+
+```bash
+# Study 5 + Family L pinned environment
+uv sync --project environments/study5-family-l --locked
+export PYTHONPATH=src
+./environments/study5-family-l/.venv/bin/python --version
+
+# Optional: root Study 1 / course environment
+uv sync --locked --all-extras
+```
+
+*(Add `--offline` to `uv` commands when packages are already cached locally.)*
+
+---
+
+## Three Levels of Reproduction
+
+| Level | Goal | Fits models? | Time | Commands (from repository root, `PYTHONPATH=src`) |
+|---|---|---|---|---|
+| **1. Inspect** | Read committed tables and reports | No | Instant | Open [`docs/FINAL.md`](docs/FINAL.md), [`docs/study5/RESULTS.md`](docs/study5/RESULTS.md), `results/study5/final*/`, `results/study5/posthoc/`, [`notebooks/report.html`](notebooks/report.html) |
+| **2. Re-evaluate from bundle (byte-exact)** | Verify all 177 bundle hashes + locks and rebuild all 22 test & 18 pre-test tables without training | No | ~30 s | `python -m aatc.study5 bundle-verify --bundle results/study5/bundle`<br>`python -m aatc.study5 bundle-evaluate --phase test --out .pytest_tmp/bundle-test`<br>`python -m aatc.study5 bundle-evaluate --phase pretest --out .pytest_tmp/bundle-pretest` |
+| **3. Full historical retraining** | Re-run tuning, controls, pre-test, and test walks from committed parquet snapshots | Yes | ~11.6 h wall (measured) | Cross-platform CLI: `python -m aatc.study5 run <stage>` (`tuning` → `tuning_ext` → `tuning_l` → `controls` 2.28 h → `controls_l` 6.3 min → `pretest` 2.17 h → `forecaster` 2.9 min → `walkforward` 6.29 h → `learning_curve` 39.6 min). Windows wrapper: `.\scripts\run_study5.ps1 -Run <stage>`. See [`docs/study5/RUNTIME.md`](docs/study5/RUNTIME.md). |
+
+- **Exploratory post-hoc diagnostics (declared training-only HAR/Ridge/B2 refits, ~1–2 min):** `python scripts/study5_posthoc.py --out .pytest_tmp/posthoc-check` (see [`docs/study5/POSTHOC.md`](docs/study5/POSTHOC.md); `f1_ensemble_diagnostics.json` additionally requires raw `results/study5/runs/forecaster/` units absent from the ensemble bundle).
+- **Cross-platform note:** `python -m aatc.study5` and `scripts/check_course_share.py` are cross-platform (Windows, macOS, Linux); `.ps1` launchers and `scripts/*_runtime.py` are Windows-only process/sleep wrappers.
+
+---
+
+## Testing & Verification Gates
+
+Run with the pinned Family L Python (`PYTHONPATH=src`, replace `python` with `.\environments\study5-family-l\.venv\Scripts\python.exe` on Windows or `./environments/study5-family-l/.venv/bin/python` on macOS/Linux):
+
+```bash
+python -m ruff format --check .
+python -m ruff check .
+python -m mypy src
+python scripts/study5_lock.py --check
+python scripts/study5_family_l_lock.py --check
+python -m aatc.study5 bundle-verify --bundle results/study5/bundle
+python scripts/check_course_share.py
+python -m pytest -q --no-cov tests/integration/test_final_claims.py
+python -m pytest -q --no-cov course/regularisation
+python -m pytest -m "not slow" -q --no-cov
+```
+
+- **Note on course tests:** `course/regularisation` (`13` tests) is run separately because frozen `pyproject.toml` (`docs/study2/freeze.json`) keeps `testpaths = ["tests"]`.
+- **Note on CI:** `.github/workflows/ci.yml` executes the full gate suite on `windows-latest` and the cross-platform suite on `ubuntu-latest` (excluding the two Windows-only supervisor test files).
+
+---
+
+## Project Status, Conventions & AI-Use Disclosure
+
+- **Consistent naming:** `Study 1` (ETF sleeves `v1.0`/`v1.1`), `Study 2` (`1/N` anchor + sealed `EWC` + daily vol forecaster `v2.0`), `Matthieu / course work` (`course/foundation`), `Study 5` (French 49 industries + Family L `v3.0`). `Study 3`, `Study 4`, and deep-hedging `Study 5` are **archived unexecuted designs**. Study 5 models: `B0`–`B2`, `L1`–`L3`, `A1`, `A1-S` (code ID `A1S`), `F1`, `M1`–`M5b`. Annualized CEQ is explicitly tagged as decimal (`+0.0260`) or percentage points (`+2.60 pp`).
+- **Locked protocols:** [`docs/study5/PROTOCOL.md`](docs/study5/PROTOCOL.md) and [`PROTOCOL_FAMILY_L.md`](docs/study5/PROTOCOL_FAMILY_L.md) are freeze-time snapshots; read them alongside [`docs/study5/STATUS.md`](docs/study5/STATUS.md) and [`docs/course/DECISIONS.md`](docs/course/DECISIONS.md).
+- **AI/LLM-use disclosure:** See [`docs/LLM_USE_PROJECT.md`](docs/LLM_USE_PROJECT.md) for full tool/model attribution across all phases (including Matthieu's 14 `Codex`-authored commits) and explicit human-verification placeholders to be completed by the team before submission. (Root [`llm_use.md`](llm_use.md) and [`docs/LLM_USE.md`](docs/LLM_USE.md) are hash-locked Study 1 `v1.1` archives.)
+
+---
+
+## Key Academic References
+
+- Bailey, D. H., Borwein, J. M., Lopez de Prado, M., & Zhu, Q. J. (2014). Pseudo-mathematics and financial charlatanism: The effects of backtest overfitting on out-of-sample performance. *Notices of the AMS*, 61(5), 458–471.
+- Bailey, D. H., Borwein, J., Lopez de Prado, M., & Zhu, Q. J. (2017). The probability of backtest overfitting. *Journal of Computational Finance*, 20(4), 39–69.
+- Clark, T. E., & West, K. D. (2007). Approximately normal tests for equal predictive accuracy in nested models. *Journal of Econometrics*, 138(1), 291–311.
+- Corsi, F. (2009). A simple approximate long-memory model of realized volatility. *Journal of Financial Econometrics*, 7(2), 174–196.
+- DeMiguel, V., Garlappi, L., & Uppal, R. (2009). Optimal versus naive diversification: How inefficient is the 1/N portfolio strategy? *Review of Financial Studies*, 22(5), 1915–1953.
+- Diebold, F. X., & Mariano, R. S. (1995). Comparing predictive accuracy. *Journal of Business & Economic Statistics*, 13(3), 253–263.
+- Duan, N. (1983). Smearing estimate: A nonparametric retransformation method. *Journal of the American Statistical Association*, 78(383), 605–610.
+- Duchi, J., Shalev-Shwartz, S., Singer, Y., & Chandra, T. (2008). Efficient projections onto the l1-ball for learning in high dimensions. *ICML*.
+- Gu, S., Kelly, B., & Xiu, D. (2020). Empirical asset pricing via machine learning. *Review of Financial Studies*, 33(5), 2223–2273.
+- Holm, S. (1979). A simple sequentially rejective multiple test procedure. *Scandinavian Journal of Statistics*, 6(2), 65–70.
+- Newey, W. K., & West, K. D. (1987). A simple, positive semi-definite, heteroskedasticity and autocorrelation consistent covariance matrix. *Econometrica*, 55(3), 703–708.
+- Patton, A. J. (2011). Volatility forecast comparison using imperfect volatility proxies. *Journal of Econometrics*, 160(1), 246–256.
+- Politis, D. N., & Romano, J. P. (1994). The stationary bootstrap. *Journal of the American Statistical Association*, 89(428), 1303–1313.
+- Welch, I., & Goyal, A. (2008). A comprehensive look at the empirical performance of equity premium prediction. *Review of Financial Studies*, 21(4), 1455–1508.
+
+---
+
+## Archive: Study 1 (`v1.0` / `v1.1`), Study 2 (`v2.0`) & Course Foundation
+
+The [earlier Study 1 + Study 2 summary](docs/FINAL_v2.0.md), [executed Study 1 HTML report](notebooks/report.html), [teaching notebook](01_foundation.ipynb), and [course handover](docs/COURSE_HANDOFF.md) / [course research record](docs/COURSE_RESEARCH.md) remain preserved on this branch.
+
+Study 1 (`v1.0`, 722 weeks, January 2013 – November 2026) primary contrast: Transformer minus static-optimal Sharpe `+0.032` (95% CI `-0.076` to `+0.138`), annualized CEQ `+0.340 pp` (interval spanning zero). The archived Study 1 `v1.1` expanded benchmark table is labelled **Post-hoc exploratory (not pre-registered)**:
 
 | Policy | Net Sharpe | Annualized CEQ | CAGR |
 | --- | ---: | ---: | ---: |
@@ -105,22 +157,10 @@ The archived expanded benchmark table is labelled **Post-hoc exploratory (not pr
 | Transformer ensemble | 0.6472 | 10.043% | 10.587% |
 | Linear-flat ensemble | 0.6479 | 9.657% | 10.163% |
 
-## Archive and full reproduction
+- **Study 1 report reproduction (disposable checkout only):** `uv run --locked python scripts/reproduce.py --report-only` re-executes the archived Study 1 notebook (can rewrite the tracked hash-locked notebook, so run only in a disposable copy); `scripts/reproduce.py --from-snapshot` is the multi-hour Study 1 full training job.
+- **Course smoke test:** `uv run --locked python course/regularisation/course_regularisation.py smoke`.
+- **Archived unexecuted designs:** Study 3 ([`docs/study3/`](docs/study3/PROTOCOL.md)), Study 4 ([`docs/study4/`](docs/study4/PROTOCOL.md)), and deep-hedging Study 5 ([`docs/archive/study5-deep-hedging/`](docs/archive/study5-deep-hedging/PROTOCOL.md)).
 
-The [original report and Study 2 summary](docs/FINAL_v2.0.md) retain the
-registered, supplementary and draft studies with their original evidence
-labels. Course development started from a source ZIP. This review branch
-replays the course commits on the verified original Git commit, preserving
-upstream history. The [transfer record](docs/COURSE_TRANSFER.md) describes
-the checks and the small local checkout. The six legacy failures in the
-audit describe the earlier ZIP-only checkout. Exact raw-run reproduction
-still requires the original study caches. The focused command above runs
-the portable course checks.
+---
 
-In a disposable checkout, `uv run --locked python scripts/reproduce.py --report-only`
-re-executes the archived report and regenerates its exports. This can rewrite
-the tracked notebook, so use the read-only verifier for normal handover
-checks. The original `--from-snapshot` command is a separate many-hour
-training job. The Study 2 re-evaluation scripts also need the original raw
-archives and commit/receipt provenance. The committed output tables and
-HTML are available for inspection on this branch.
+*All rights reserved — course project.*

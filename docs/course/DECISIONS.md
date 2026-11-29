@@ -344,3 +344,11 @@ guard revision; checks still reject all other unapproved changes. Human team nam
 verification and incomplete model attributions remain explicit placeholders.
 - authorizes `README.md` at blob `78da41bc7b99225b7bec9626da2c05a1c1b7d064`
 - authorizes `tests/integration/test_polish_reproduction.py` at blob `f56ca2dd92d12022e3287af95a8974445a2233c2`
+
+**D-124 · 2026-11-29 · [human] Release engineering (`v3.0` release candidate on `egor/audit-fixes`): cleanup inventory, industry-standard docs, Study 5 docstrings, GitHub Actions CI, and updated `README.md` guard pins.**
+Prepares the repository for final submission without altering any locked protocol, config, lock, recipe, Study 1/2 evidence directory, or registered Study 5 table/bundle:
+1. Tracked-file inventory and hygiene report written to `docs/maintenance/release-cleanup.md`; removed empty `docs/plans/.gitkeep`; archived `setup.ps1` to `docs/archive/study1-kit/setup.ps1`, full `AGENTS.md` to `docs/governance/AGENTS.md` (keeping a root pointer), and historical `HANDOVER.md` logs to `docs/history/HANDOVER_LOG.md`; hardened `.gitignore`; fixed 6 relative links in `docs/study2/history/STAGE1_HANDOVER.md`.
+2. Added missing public docstrings across `src/aatc/study5/` and usage headers on non-frozen Study 5 scripts (zero behavior change).
+3. Published `docs/INDEX.md`, `docs/ARCHITECTURE.md`, `CHANGELOG.md`, `.github/workflows/ci.yml`, and an industry-standard `README.md` (with cross-platform Python 3.12.14 + `uv` setup, three reproduction levels, key academic references, team placeholder, `"All rights reserved — course project"`, and preserved Study 1 `v1.1` benchmark table).
+- authorizes `README.md` at blob `252380f27acd6374cad723c1390e90155dbc7349`
+- authorizes `tests/integration/test_polish_reproduction.py` at blob `3c17a2412fd93f1e45d87667a263747e56535072`
