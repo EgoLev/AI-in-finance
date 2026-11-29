@@ -26,17 +26,23 @@ jobs:
 
       - name: Sync pinned Study 5 + Family L environment
         shell: pwsh
-        run: uv sync --project environments/study5-family-l --locked
+        run: |
+          uv sync --project environments/study5-family-l --locked --python 3.12.14
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Lint and format checks (ruff)
         shell: pwsh
         run: |
           .\environments\study5-family-l\.venv\Scripts\python.exe -m ruff format --check .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           .\environments\study5-family-l\.venv\Scripts\python.exe -m ruff check .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Static type check (mypy)
         shell: pwsh
-        run: .\environments\study5-family-l\.venv\Scripts\python.exe -m mypy src
+        run: |
+          .\environments\study5-family-l\.venv\Scripts\python.exe -m mypy src
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Verify Study 5 locks and evaluation bundle
         shell: pwsh
@@ -44,9 +50,13 @@ jobs:
           PYTHONPATH: src
         run: |
           .\environments\study5-family-l\.venv\Scripts\python.exe scripts/study5_lock.py --check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           .\environments\study5-family-l\.venv\Scripts\python.exe scripts/study5_family_l_lock.py --check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           .\environments\study5-family-l\.venv\Scripts\python.exe -m aatc.study5 bundle-verify --bundle results/study5/bundle
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           .\environments\study5-family-l\.venv\Scripts\python.exe scripts/check_course_share.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Run claims, course, and full fast test suites
         shell: pwsh
@@ -54,14 +64,19 @@ jobs:
           PYTHONPATH: src
         run: |
           .\environments\study5-family-l\.venv\Scripts\python.exe -m pytest -q --no-cov tests/integration/test_final_claims.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           .\environments\study5-family-l\.venv\Scripts\python.exe -m pytest -q --no-cov course/regularisation
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           .\environments\study5-family-l\.venv\Scripts\python.exe -m pytest -m "not slow" -q --no-cov
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Execute the final report notebook from a clean checkout (about 35 s)
         shell: pwsh
         env:
           PYTHONPATH: src
-        run: .\environments\study5-family-l\.venv\Scripts\python.exe -m pytest -m slow -q --no-cov tests/integration/test_final_report_notebook.py
+        run: |
+          .\environments\study5-family-l\.venv\Scripts\python.exe -m pytest -m slow -q --no-cov tests/integration/test_final_report_notebook.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
   verify-ubuntu:
     name: Cross-platform verification (Ubuntu)
@@ -80,7 +95,7 @@ jobs:
           enable-cache: true
 
       - name: Sync pinned Study 5 + Family L environment
-        run: uv sync --project environments/study5-family-l --locked
+        run: uv sync --project environments/study5-family-l --locked --python 3.12.14
 
       - name: Lint, format, and type checks
         run: |

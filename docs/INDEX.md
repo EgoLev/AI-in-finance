@@ -5,11 +5,6 @@ and Study 5 locked protocols are preserved as freeze-time snapshots.
 
 The [results inventory](../results/README.md) maps study outputs and explains the frozen evidence guard.
 
-STEP 0b (D-126) updates the D-118/D-120 chronology, v2.0 label, references,
-attribution, results, course and launch wording, and post-hoc output inventory.
-The current FINAL summary includes the research question, study and six-step tables,
-overfitting and provenance; its claims registry and test exclude references and citation years.
-
 ---
 
 ## Current Grader-Facing Entry Points
@@ -17,6 +12,7 @@ overfitting and provenance; its claims registry and test exclude references and 
 | Document | Purpose |
 |---|---|
 | [`02_final_report.html`](../02_final_report.html) / [`02_final_report.ipynb`](../02_final_report.ipynb) | **Main report** (course six-step recipe; every number and figure computed from committed files, offline, no retraining) |
+| [`tests/integration/test_final_report_notebook.py`](../tests/integration/test_final_report_notebook.py) | Current | Checks saved outputs of the report and executes it from a clean checkout without the local runs (slow marker, about 35 s, also run in CI) |
 | [`README.md`](../README.md) | Main project overview, headline findings, setup, reproduction levels, testing, and key references |
 | [`START_HERE.md`](../START_HERE.md) | Step-by-step quick-start commands for inspection, bundle re-evaluation, post-hoc diagnostics, and tests |
 | [`docs/FINAL.md`](FINAL.md) | Current all-study executive summary (Study 1, Study 2, Matthieu's course work, and Study 5) |
@@ -44,10 +40,9 @@ overfitting and provenance; its claims registry and test exclude references and 
 | [`docs/study5/PLAN.md`](study5/PLAN.md) | Historical | Original pre-execution Study 5 implementation plan (superseded CLI notes flagged in top banner) |
 | [`results/study5/bundle/README.md`](../results/study5/bundle/README.md) | Current | Instructions for clean-clone byte-exact verification and re-evaluation from the 18.4 MB bundle |
 | [`results/study5/posthoc/README.md`](../results/study5/posthoc/README.md) | Current | Inventory and exploratory labelling of `results/study5/posthoc/` outputs |
-| [`scripts/maintenance/local_cleanup.ps1`](../scripts/maintenance/local_cleanup.ps1) | Current | Local cleanup of caches, raw runs and review leftovers: dry run by default, `-Apply`, verified `-BackupPath` backups; see the owner merge plan in `HANDOVER.md` |
 | [`results/README.md`](../results/README.md), [`results/study5/README.md`](../results/study5/README.md) | Current | Inventory of every results folder, the study it belongs to and which folders are local-only caches (D-128) |
 | [`results/study5/posthoc/tuning_curves.csv`](../results/study5/posthoc/tuning_curves.csv) | Current | Development-fold tuning curves (validation/train value per epoch) exported read-only from the local tuning runs; used by the final report |
-| [`docs/course/DECISIONS.md`](course/DECISIONS.md) | Current | Decision log `D-096` through `D-125` covering branch `egor/continue` and `egor/audit-fixes` |
+| [`docs/course/DECISIONS.md`](course/DECISIONS.md) | Current | Decision log `D-096` through `D-130` covering branch `egor/continue` and `egor/audit-fixes` |
 
 ---
 
@@ -98,7 +93,6 @@ overfitting and provenance; its claims registry and test exclude references and 
 | Document | Status | Purpose |
 |---|---|---|
 | [`docs/course/WHAT_MATTHIEU_DID.md`](course/WHAT_MATTHIEU_DID.md) | Current | Independent summary and leakage audit of all `course/foundation` experiments |
-| [`tests/integration/test_final_report_notebook.py`](../tests/integration/test_final_report_notebook.py) | Current | Checks saved outputs of the report and executes it from a clean checkout without the local runs (slow marker, about 35 s, also run in CI) |
 | [`01_foundation.ipynb`](../01_foundation.ipynb) | Working notebook | Teaching notebook with 126-day buffered splits and Study 1 baseline verification |
 | [`docs/COURSE_HANDOFF.md`](COURSE_HANDOFF.md) | Historical | Classmate handover for the `course/foundation` branch |
 | [`docs/COURSE_RESEARCH.md`](COURSE_RESEARCH.md) | Historical | Pre-Study-5 course research record (Experiments A–E) |
@@ -136,5 +130,5 @@ overfitting and provenance; its claims registry and test exclude references and 
 | [`docs/maintenance/prune-report.md`](maintenance/prune-report.md) | Earlier Phase B repository size and blob-history audit |
 | [`docs/history/HANDOVER_LOG.md`](history/HANDOVER_LOG.md) | Complete chronological session handover archive moved out of root `HANDOVER.md` |
 | [`docs/review/`](review/codex-final.md) | Independent read-only Codex review transcripts (`codex-phase1` through `codex-final`) |
-| [`docs/plans/`](plans/audit-text.md) | 37 task-level implementation and review plans (T00–T13, Study 2, course, audit) |
+| [`docs/plans/`](plans/audit-text.md) | 36 task-level implementation and review plans (T00–T13, Study 2, course, audit) |
 | [`docs/final_claims.json`](final_claims.json) | Machine-checked numeric claim registry verified by `tests/integration/test_final_claims.py` |

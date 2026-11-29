@@ -45,7 +45,7 @@ This report audits every tracked file, documents cleanup actions, archival moves
 - `scripts/audit_claude_full/log_b_*.txt` (4 files): Explicitly cited by `docs/audit-claude-full.md:7` and preserved verbatim under Study 2 D-067 (`docs/study2/DECISIONS.md:148`).
 - `results/study2/releases/A1a-D067/archive/raw-metadata/progress.log`: Hash-locked inside the immutable A1a release archive.
 - `docs/archive/study3/`, `docs/archive/study4/`, `docs/archive/study45/`: Unexecuted archived designs, moved from `docs/study3/`, `docs/study4/` and `docs/study45/` in D-128; the links in `docs/FINAL_v2.0.md` and `docs/INDEX.md` were updated (link targets only). `docs/study4/data-audit-*` stay in place because `scripts/study45_data/verify_intl.py` writes there.
-- `docs/plans/*` (37 files) and `docs/review/*` (5 files): Historical audit trail of task plans and independent read-only Codex reviews.
+- `docs/plans/*` (36 files) and `docs/review/*` (5 files): Historical audit trail of task plans and independent read-only Codex reviews.
 - `course/regularisation/results/curves/*.json` (15 files): Matthieu's saved per-epoch experiment curves; preserved intact pending classmate confirmation.
 - All locked files and registered results: `configs/protocol.lock`, `configs/study5*.yaml`, `configs/study5*.lock`, `docs/study5/PROTOCOL*.md`, `docs/study5/oracle-power-D118.json`, `docs/study2/freeze.json`, `pyproject.toml`, `uv.lock`, `results/final/`, `results/study2/`, `results/study5/final*/`, `results/study5/bundle/` — **untouched**.
 
@@ -63,7 +63,7 @@ Added the following ignore rules to root `.gitignore` (preserving every Study 1/
 
 ### Untracked Local Leftovers to Delete Manually (Owner Commands)
 
-Superseded by [`scripts/maintenance/local_cleanup.ps1`](../../scripts/maintenance/local_cleanup.ps1) (D-128 era) and the ordered command list in the "Owner merge plan" of [`HANDOVER.md`](../../HANDOVER.md). The script classifies every local leftover as `DELETE` (regenerable caches, `__pycache__`, `.pytest_tmp`, `.uv-cache`, standalone clones left in `.wt`), `BACKUP-THEN-DELETE` (raw runs in `results/study5/runs`, `results/runs`, `results/cache`, Study 2 local runs, review leftovers) or `KEEP` (`.venv`, `environments\*\.venv`, tracked files, `.git`). It is a dry run by default, refuses to run on a dirty `git status`, never uses `--force`, and with `-Apply -BackupPath <existing folder>` zips and verifies each `BACKUP-THEN-DELETE` item (file by file, SHA-256) before removing it. Registered worktrees (`.wt/cdiag`, `.wt/ext`, `.wt/rho`, `..\AI-in-finance-L`) are removed with `git worktree remove` (no `--force`) as listed in the merge plan.
+The owner executed local cleanup on 2026-11-29; the one-off cleanup tool was removed under D-130.
 
 ---
 

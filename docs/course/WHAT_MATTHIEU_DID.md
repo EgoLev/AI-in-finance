@@ -157,8 +157,8 @@ Same three folds, 151 decisions.
   10.39%. A ridge volatility forecast lowers the forecast error (log-variance RMSE 1.072 to 1.046)
   but changes the portfolio by almost nothing.
 - **Direct momentum-direction prediction:** Brier score 0.2482 (logistic), 0.2506 (prevalence),
-  0.2550 (MLP); the MLP failed its seed gate. The resulting portfolios scored 1.164, 1.150 and
-  1.159 against 1.162 for equal sleeves.
+  0.2550 (MLP); the MLP failed its seed gate. The resulting portfolios scored 1.164 (logistic), 1.150 (MLP) and
+  1.159 (ridge magnitude) against 1.161 for equal sleeves.
 
 ### E. The earlier presentation export (`66c804f`)
 
@@ -195,7 +195,7 @@ runs", which is accurate and fits that wording. Three cautions apply:
    gap between the two curves mixes overfitting with a change in the market.
 2. Validation is only about 104 weeks. A validation Sharpe of 1.45 on two years has a very wide
    interval, so the drop to a test Sharpe of 0.65 is not by itself proof of overfitting. Equal sleeves
-   drop too (1.162 on validation, 0.800 on test) and so does the static mix (1.205 to 0.615).
+   drop too (1.161 on validation, 0.800 on test) and so does the static mix (1.205 to 0.615).
 3. The same two validation years were reused by every experiment (A to D). Repeated selection on
    the same window tends to make the chosen model look better on validation than it would on new
    data (research-level overfitting, which the teammate also flags). How large this optimism is cannot

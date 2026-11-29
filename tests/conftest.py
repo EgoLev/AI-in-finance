@@ -6,6 +6,7 @@ Task T00 adds the `synthetic_market` fixture (docs/TEST_PLAN.md §0) to this fil
 from __future__ import annotations
 
 import hashlib
+import os
 import re
 import shutil
 from pathlib import Path
@@ -19,7 +20,7 @@ from aatc.config import CPU_THREADS
 from aatc.data.view import MarketData
 
 ROOT = Path(__file__).resolve().parents[1]
-TMP_ROOT = ROOT / ".pytest_tmp"
+TMP_ROOT = ROOT / ".pytest_tmp" / str(os.getpid())
 
 
 def _tmp_dir_name(nodeid: str) -> str:

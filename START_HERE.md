@@ -3,7 +3,7 @@
 Open the main report, [02_final_report.html](02_final_report.html) (source: [02_final_report.ipynb](02_final_report.ipynb), executed offline from committed files in about 15 s). Then read [the current summary](docs/FINAL.md), [Study 5 results](docs/study5/RESULTS.md),
 [the iteration record](docs/ITERATION.md), [documentation index](docs/INDEX.md),
 [architecture guide](docs/ARCHITECTURE.md), and [CHANGELOG](CHANGELOG.md). [The v2.0 summary as of `68acec8` (v2.0 plus the D-096 archive link)](docs/FINAL_v2.0.md)
-is an unchanged archive. Locked protocols record freeze-time decisions; later
+is archived with later link-target corrections (D-128). Locked protocols record freeze-time decisions; later
 corrections are listed in [STATUS](docs/study5/STATUS.md).
 
 Choose the level of reproduction you need:
@@ -56,7 +56,7 @@ is the Windows PowerShell wrapper for original full runs (core and Family L).
 
 For the course material, use [the course handover](docs/COURSE_HANDOFF.md) and
 [research record](docs/COURSE_RESEARCH.md). Read saved notebook outputs first.
-Notebook 02 is a historical export: use the repository root as working directory
+`course/presentation_export/02_allocation_project.ipynb` is a historical export: use the repository root as working directory
 and `course/presentation_export/requirements.txt`; its validation-boundary
 limitation is disclosed in the notebook and adjacent README. Executing it fits
 models and is not necessary for inspecting the report.
@@ -68,5 +68,5 @@ budget; see [runtime](docs/study5/RUNTIME.md). Course tests are separate:
 `pytest course/regularisation` with the same interpreter. Earlier studies have separate raw-cache
 and environment requirements; table inspection is not full retraining.
 
-Read [the LLM declaration](docs/LLM_USE_PROJECT.md), including outstanding team
-names and human-verification placeholders, before submission.
+Read [the LLM declaration](docs/LLM_USE_PROJECT.md), including the team and
+human-verification statement, before submission.

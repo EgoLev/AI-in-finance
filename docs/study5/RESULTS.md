@@ -74,7 +74,7 @@ They assume local normality and the estimated variance; they are not prospective
 Family M's first-step MDEs are 6.52–14.04 CEQ pp; A1-vs-L contrasts require 13.08–13.38 pp.
 H2 can detect a QLIKE reduction of about 2.4% of HAR's mean loss at that threshold.
 F1 nests HAR, so the usual null distribution requires caution (Clark & McCracken, 2001).
-Standard Diebold–Mariano inference can be conservative for this comparison (Clark & West, 2007).
+Related nested-model results (Clark & West, 2007) do not establish the direction or size of distortion for this neural QLIKE procedure.
 The MDE uses that same inference and inherits the qualification.
 H2 and Family L vs 1/N are better powered for their respective task-scale effects
 than H1, H3, Family M and A1-vs-L contrasts. Comparisons of power across different
@@ -117,7 +117,7 @@ Additional registered H1 / H2 diagnostics (descriptive context within the primar
 
 | Variant | Design Change vs `A1` | `CEQ` (annual decimal) | `Sharpe` | `ΔCEQ` vs `A1` (annual decimal) | `ΔSharpe` vs `A1` | `ΔTurn` vs `A1` (L1/wk) | Raw `p` | `p_Holm` | Verdict |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---|
-| **M1** | Turnover penalty (`γ = 1e-4`, 1600 ep) | `0.1295` | `0.497` | `+0.0057` | `+0.0145` | `-0.052` | `0.3985` | `1.0000` | **Not rejected** |
+| **M1** | Turnover penalty (`η = 1e-4`, 1600 ep) | `0.1295` | `0.497` | `+0.0057` | `+0.0145` | `-0.052` | `0.3985` | `1.0000` | **Not rejected** |
 | **M2** | Negative Sharpe loss (1600 ep) | `0.0897` | `0.454` | `-0.0341` | `-0.0287` | `-0.415` | `0.7882` | `1.0000` | **Not rejected** |
 | **M3** | Macro regime one-hot (200 ep) | `0.1459` | `0.562` | `+0.0222` | `+0.0799` | `-0.033` | `0.2060` | `1.0000` | **Not rejected** |
 | **M4** | Logistic direction classifier (800 ep) | `0.0982` | `0.503` | `-0.0256` | `+0.0206` | `-1.444` | `0.7309` | `1.0000` | **Not rejected** |
@@ -246,7 +246,7 @@ Source: `results/study5/final/secondary_subperiods.csv` (all 14 paths), `family_
 
 Additional Family M diagnostics:
 - **M4 classification (`2000–2025`):** `accuracy = 0.5100` vs prevalence-benchmark accuracy `0.5102` (training-fold positive-class prevalence `0.4910`), `AUC = 0.5117` (chance `0.500`), `Brier = 0.24992` vs prevalence-benchmark `0.24990`. With 49 industries and strict above-median labels, every test week has exactly 24/49 = 0.4898 positive labels. This classifier has virtually no observed directional skill; its allocation remains near `1/N`.
-- **M5 tuning overfitting gap (`≤ 1989`):** `M5a` (`[8, 8]` + dropout) has a `3×` smaller train-minus-validation gap (`0.125` at 400 ep) than `A1` (`0.382` at 800 ep) and `M5b` (`0.430` at 800 ep).
+- **M5 tuning overfitting gap (`≤ 1989`):** `M5a` (`[8, 8]` + dropout) has a `3×` smaller validation-minus-training gap (`0.125` at 400 ep) than `A1` (`0.382` at 800 ep) and `M5b` (`0.430` at 800 ep).
 - **M3 macro regimes (`2000–2025`):** `M3` beats `A1` in all four `(dfy, tms)` states (`+0.044`, `+0.007`, `+0.030`, `+0.007` CEQ), with both lagging `B0` in state `1` (`241` weeks: `M3 0.027`, `A1 0.020` vs `B0 0.072`).
 
 ### 5. ETF Continuity Check (`2013–2025` — **Period Previously Observed**)
@@ -552,7 +552,7 @@ A new confirmatory claim requires separately registered evaluation on unseen dat
 - Clark, T. E., & McCracken, M. W. (2001). Tests of equal forecast accuracy and encompassing for nested models. Journal of Econometrics, 105(1), 85–110.
   Motivates caution about the null distribution in the nested F1–HAR comparison.
 - Clark, T. E., & West, K. D. (2007). Approximately normal tests for equal predictive accuracy in nested models. Journal of Econometrics, 138(1), 291–311.
-  Gives context for the potential conservatism of the registered, unadjusted-for-nesting forecast test.
+  Motivates a nesting caveat; distortion for this neural QLIKE procedure is not established.
 - Corsi, F. (2009). A simple approximate long-memory model of realized volatility. Journal of Financial Econometrics, 7(2), 174–196.
   Provides the multi-horizon HAR structure for the volatility benchmark.
 - DeMiguel, V., Garlappi, L., & Uppal, R. (2009). Optimal versus naive diversification: How inefficient is the 1/N portfolio strategy? Review of Financial Studies, 22(5), 1915–1953.

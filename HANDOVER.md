@@ -9,7 +9,7 @@
 - **LLM disclosure:** [`docs/LLM_USE_PROJECT.md`](docs/LLM_USE_PROJECT.md) records tools/models across all phases; the team (Egor Levashenko, Matthieu Alfter), the human-verification statement and the AI attributions are written out (D-126, D-127); only an optional dated sign-off line per member remains.
 - **Quality gates:** Verified via `ruff format --check`, `ruff check`, `mypy src`, fast `pytest -m "not slow"`, `pytest course/regularisation`, both Study 5 lock checks, `tests/integration/test_final_claims.py`, and `python -m aatc.study5 bundle-verify` (plus fresh-clone verification). Note that the historical `< 60 s` fast-suite target is retired (`docs/study5/RUNTIME.md`).
 
-- **Post-hoc / reproduction hardening (D-125):** `study5_posthoc.py --out <clean scratch dir>` verifies non-destructively; `--audit-diagnostics` works on a clean clone (F1 ensemble diagnostic needs `results/study5/runs/forecaster`, otherwise skipped). HAR input diagnostics are training-only with both variants: 17 cells (missing days > 0) and 18 cells (missing days or RV at floor, incl. 1929-03-28 PerSv); the 18-cell variant reproduces the external audit's values (smearing -0.000607, max coefficient change 0.00730), so earlier "rough/approximation" wording was removed. `rho_table.json` hash is LF-normalised. Reproduction commands for Windows and macOS/Linux are in `README.md`, `START_HERE.md`, `results/study5/bundle/README.md`, `docs/study5/POSTHOC.md`. Not done: claims coverage for `docs/study5/RESULTS.md` (517 numeric tokens, each needs a registry source).
+- **Post-hoc / reproduction hardening (D-125):** `study5_posthoc.py --out <clean scratch dir>` verifies non-destructively; `--audit-diagnostics` works on a clean clone (F1 ensemble diagnostic needs `results/study5/runs/forecaster`, otherwise skipped). HAR input diagnostics are training-only with both variants: 17 cells (missing days > 0) and 18 cells (missing days or RV at floor, incl. 1929-03-28 PerSv); the 18-cell variant reproduces the external audit's values (smearing -0.000607, max coefficient change 0.00730), so earlier "rough/approximation" wording was removed. `rho_table.json` hash is LF-normalised. Reproduction commands for Windows and macOS/Linux are in `README.md`, `START_HERE.md`, `results/study5/bundle/README.md`, `docs/study5/POSTHOC.md`. Not done: claims coverage for `docs/study5/RESULTS.md` (544 numeric tokens, each needs a registry source).
 
 ## Historical branch/session summaries
 
@@ -17,84 +17,109 @@ The complete chronological session log (Study 1 T00–T13, Study 2, Matthieu's c
 
 ## Owner merge plan (after the final review)
 
-End state: only `main` locally and on origin (plus `origin/course/foundation` and `origin/Matt_1.0` until Matthieu agrees), tag `v3.0` on `main`, `archive/*` tags for every historical branch, all worktrees removed and pruned, local caches cleaned, and a fresh-clone check of `main`. Run the blocks in order in PowerShell; stop at the first error. The CI workflow runs the Windows gates on the PR.
+End state: `v3.0` on `main`, historical tips archived before branch deletion, and one worktree. Keep `course/foundation` and `Matt_1.0` locally and remotely until Matthieu agrees. The owner already removed secondary worktrees and executed local cleanup on 2026-11-29. Run from the repository in PowerShell; stop at the first error.
 
 ```powershell
-# 1. Push the release branch (working tree must be clean)
-cd "C:\_Programming\_GitHub\AI in finance"
-git status --short                       # expect: no output
-git switch egor/audit-fixes
-git push origin egor/audit-fixes
+$ErrorActionPreference = 'Stop'
+function Invoke-Checked([string]$Program, [string[]]$Arguments) {
+  & $Program @Arguments
+  if ($LASTEXITCODE -ne 0) { throw "$Program failed with exit code $LASTEXITCODE" }
+}
+$repo = Invoke-Checked git @('rev-parse', '--show-toplevel')
+Set-Location -LiteralPath $repo
+if (Invoke-Checked git @('status', '--porcelain')) { throw 'Working tree must be clean.' }
+
+# 1. Push the explicit release branch
+Invoke-Checked git @('switch', 'egor/audit-fixes')
+Invoke-Checked git @('push', 'origin', 'egor/audit-fixes')
 
 # 2. Pull request and CI wait
-gh pr create --base main --head egor/audit-fixes --title "Release v3.0: Study 5 (French industries), audit fixes, final report" --body "Release candidate v3.0. See HANDOVER.md, CHANGELOG.md and docs/FINAL.md. No retraining; locked files and registered results unchanged."
-gh pr checks --watch --fail-fast         # wait until all checks are green
+Invoke-Checked gh @('pr', 'create', '--base', 'main', '--head', 'egor/audit-fixes',
+  '--title', 'Release v3.0: Study 5, audit fixes, final report',
+  '--body', 'Release candidate v3.0. See HANDOVER.md, CHANGELOG.md and docs/FINAL.md.')
+Invoke-Checked gh @('pr', 'checks', 'egor/audit-fixes', '--watch', '--fail-fast')
 
-# 3. Merge (merge commit, keep the branch until the archive tags exist)
-gh pr merge --merge --subject "Merge: v3.0 release"
+# 3. Merge the explicit PR branch, retaining it until archival
+Invoke-Checked gh @('pr', 'merge', 'egor/audit-fixes', '--merge', '--subject', 'Merge: v3.0 release')
 
-# 4. Tag v3.0 on main
-git switch main
-git pull --ff-only origin main
-git tag -a v3.0 -m "v3.0: Study 5 French-industry study, audit fixes, final report"
-git push origin v3.0
+# 4. Tag main and confirm the default branch
+Invoke-Checked git @('switch', 'main')
+Invoke-Checked git @('pull', '--ff-only', 'origin', 'main')
+Invoke-Checked git @('tag', '-a', 'v3.0', '-m', 'v3.0: Study 5, audit fixes, final report')
+Invoke-Checked git @('push', 'origin', 'v3.0')
+Invoke-Checked gh @('repo', 'edit', '--default-branch', 'main')
+if ((Invoke-Checked gh @('repo', 'view', '--json', 'defaultBranchRef',
+    '--jq', '.defaultBranchRef.name')) -ne 'main') { throw 'Default branch is not main.' }
 
-# 5. Default branch (already main; this confirms it)
-gh repo edit --default-branch main
-gh repo view --json defaultBranchRef --jq .defaultBranchRef.name    # expect: main
-
-# 6. Archive tags for historical branches (local ref if it exists, else origin)
-git fetch origin --prune
+# 5. Archive local and remote tips separately; refuse to overwrite an existing archive
+Invoke-Checked git @('fetch', 'origin', '--prune')
 $branches = 'egor/audit-fixes','egor/continue','egor/family-l','final','study2','study3','study45','Matt_1.0','audit-claude-full','study2-audit-claude','feature/s5-cdiag','feature/s5-ext','feature/s5-rho','course/foundation'
 foreach ($b in $branches) {
-  $ref = $null
-  if (git rev-parse --verify -q "refs/heads/$b") { $ref = "refs/heads/$b" }
-  elseif (git rev-parse --verify -q "refs/remotes/origin/$b") { $ref = "refs/remotes/origin/$b" }
-  if (-not $ref) { Write-Host "skip $b (no such branch)"; continue }
-  $tag = 'archive/' + ($b -replace '/','-')
-  git tag -a $tag $ref -m "Archive of branch $b (before cleanup after v3.0)"
+  foreach ($scope in 'heads', 'remotes/origin') {
+    $ref = "refs/$scope/$b"
+    $tip = Invoke-Checked git @('for-each-ref', '--format=%(objectname)', $ref)
+    if (-not $tip) { continue }
+    $tag = 'archive/' + ($b -replace '/', '-')
+    if ($scope -eq 'remotes/origin') { $tag += '-origin' }
+    $existing = Invoke-Checked git @('tag', '--list', $tag)
+    if ($existing) {
+      $archived = Invoke-Checked git @('rev-parse', "refs/tags/$tag^{commit}")
+      if ($archived -ne $tip) { throw "$tag differs from $ref; stop for review." }
+    } else {
+      Invoke-Checked git @('tag', '-a', $tag, $tip, '-m', "Archive $ref before v3.0 cleanup")
+    }
+    Invoke-Checked git @('push', 'origin', "refs/tags/$tag")
+  }
 }
-git push origin 'refs/tags/archive/*'
-git tag --list 'archive/*'
 
-# 7. Remove worktrees (never --force; if git refuses, stop and read the message), then prune
-git worktree remove .wt/cdiag
-git worktree remove .wt/ext
-git worktree remove .wt/rho
-git worktree remove ..\AI-in-finance-L
-git worktree prune
-git worktree list                        # expect: only the main repository
-
-# 8. Delete local branches (each one has an archive tag; -D because some are not merged into main)
-foreach ($b in 'egor/audit-fixes','egor/continue','egor/family-l','final','study2','study3','study45','audit-claude-full','study2-audit-claude','feature/s5-cdiag','feature/s5-ext','feature/s5-rho') {
-  $tag = 'archive/' + ($b -replace '/','-')
-  if ((git rev-parse "refs/heads/$b") -eq (git rev-parse "refs/tags/$tag^{commit}")) { git branch -D $b } else { Write-Host "NOT deleted: $b differs from $tag" }
+# 6. Secondary worktrees are already removed; prune and verify
+Invoke-Checked git @('worktree', 'prune')
+$worktrees = Invoke-Checked git @('worktree', 'list', '--porcelain')
+if (@($worktrees | Where-Object { $_ -like 'worktree *' }).Count -ne 1) {
+  throw 'Unexpected secondary worktree; stop for review.'
 }
-git branch                               # expect: main only
 
-# 9. Delete remote branches (keep course/foundation and Matt_1.0 until Matthieu agrees)
-git push origin --delete egor/audit-fixes egor/continue egor/family-l final study2 study3 study45
-git fetch origin --prune
-git branch -a                            # expect: main, remotes/origin/main, remotes/origin/course/foundation, remotes/origin/Matt_1.0
+# 7. Delete only existing local branches whose exact tips have archive tags
+$deleteBranches = $branches | Where-Object { $_ -notin 'course/foundation', 'Matt_1.0' }
+foreach ($b in $deleteBranches) {
+  $tip = Invoke-Checked git @('for-each-ref', '--format=%(objectname)', "refs/heads/$b")
+  if (-not $tip) { continue }
+  $tag = 'archive/' + ($b -replace '/', '-')
+  $archived = Invoke-Checked git @('rev-parse', "refs/tags/$tag^{commit}")
+  if ($tip -ne $archived) { throw "$b differs from $tag; not deleted." }
+  Invoke-Checked git @('branch', '-D', $b)
+}
 
-# 10. Local cleanup: dry run first, then apply with a backup folder that already exists
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\maintenance\local_cleanup.ps1
-New-Item -ItemType Directory -Force D:\aatc-backup | Out-Null     # any existing folder outside the repository
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\maintenance\local_cleanup.ps1 -Apply -BackupPath D:\aatc-backup
+# 8. Check live remote existence and the published archive of its exact tip.
+# A lease prevents deletion if the remote branch moves after this check.
+foreach ($b in $deleteBranches) {
+  $remote = Invoke-Checked git @('ls-remote', '--heads', 'origin', "refs/heads/$b")
+  if (-not $remote) { continue }
+  $tip = ($remote -split '\s+')[0]
+  $tag = 'archive/' + ($b -replace '/', '-') + '-origin'
+  $archive = Invoke-Checked git @('ls-remote', '--tags', 'origin', "refs/tags/$tag^{}")
+  if (-not $archive -or ($archive -split '\s+')[0] -ne $tip) {
+    throw "Remote $b has no published archive of its current tip; not deleted."
+  }
+  Invoke-Checked git @('push', "--force-with-lease=refs/heads/${b}:$tip", 'origin', ":refs/heads/$b")
+}
+Invoke-Checked git @('fetch', 'origin', '--prune')
+Invoke-Checked git @('branch', '-a')
 
-# 11. Fresh-clone check of main
-$tmp = Join-Path $env:TEMP "aatc-final-check"
-git clone https://github.com/EgoLev/AI-in-finance.git $tmp
-cd $tmp
-git describe --tags --exact-match        # expect: v3.0
-uv sync --project environments/study5-family-l --locked
-$env:PYTHONPATH = "src"
-$py = ".\environments\study5-family-l\.venv\Scripts\python.exe"
-& $py -m aatc.study5 bundle-verify --bundle results/study5/bundle
-& $py scripts/study5_lock.py --check
-& $py scripts/study5_family_l_lock.py --check
-& $py -m pytest -q --no-cov tests/integration/test_final_claims.py
-& $py -m pytest -q --no-cov -m slow tests/integration/test_final_report_notebook.py
+# 9. Fresh-clone check of main in a new scratch directory
+$checkDir = Join-Path $env:TEMP ("aatc-final-check-" + [guid]::NewGuid().ToString('N'))
+$originUrl = Invoke-Checked git @('remote', 'get-url', 'origin')
+Invoke-Checked git @('clone', $originUrl, $checkDir)
+Set-Location -LiteralPath $checkDir
+if ((Invoke-Checked git @('describe', '--tags', '--exact-match')) -ne 'v3.0') {
+  throw 'Fresh clone is not at v3.0.'
+}
+Invoke-Checked uv @('sync', '--project', 'environments/study5-family-l', '--locked', '--python', '3.12.14')
+$env:PYTHONPATH = 'src'
+$py = '.\environments\study5-family-l\.venv\Scripts\python.exe'
+Invoke-Checked $py @('-m', 'aatc.study5', 'bundle-verify', '--bundle', 'results/study5/bundle')
+Invoke-Checked $py @('scripts/study5_lock.py', '--check')
+Invoke-Checked $py @('scripts/study5_family_l_lock.py', '--check')
+Invoke-Checked $py @('-m', 'pytest', '-q', '--no-cov', 'tests/integration/test_final_claims.py')
+Invoke-Checked $py @('-m', 'pytest', '-q', '--no-cov', '-m', 'slow', 'tests/integration/test_final_report_notebook.py')
 ```
-
-`local_cleanup.ps1` lists what it removes and refuses to run when `git status` is dirty, the backup folder is missing, or an item contains a tracked file, a registered worktree or a virtual environment. Items classified `BACKUP-THEN-DELETE` (raw runs in `results/study5/runs`, `results/runs`, `results/cache`, Study 2 local runs, review leftovers) are zipped and verified in the backup folder before deletion.

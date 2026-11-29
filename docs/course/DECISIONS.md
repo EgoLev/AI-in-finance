@@ -1,6 +1,6 @@
 # Decisions of the branch `egor/continue`
 
-Numbering continues after D-095 (`docs/study45/DECISIONS.md`); D-096 and D-097 are at the end of this file
+Numbering continues after D-095 (`docs/archive/study45/DECISIONS.md`); D-096 and D-097 follow D-100 in this file
 (written in phase C, after D-100).
 `main`, tag `v2.0`, `origin/course/foundation` and `origin/Matt_1.0` stay untouched backups.
 
@@ -403,3 +403,15 @@ No training, tuning, control, pre-test or test run was performed; no locked file
 README's exact revised blob and the guard revision that pins it are approved below. Their preservation guards only pin these decisions and blobs; all other unapproved changes are still rejected.
 - authorizes `README.md` at blob `3b2d312306035afe9757440b8f9e4647bd483e13`
 - authorizes `tests/integration/test_polish_reproduction.py` at blob `1f2339e70384d92bf98f1fc5c6b0f22c46140f99`
+
+**D-130 · 2026-11-29 · [human] Verify-first corrections to the frozen release candidate (`egor/audit-fixes`).**
+The owner requested corrections only, with each finding checked against the current branch before editing. CI lacked an explicit Python patch version and Windows native-command exit checks; pytest paths depended only on node IDs; bundle publication and fixture replacement used immediate rename/unlink operations; post-hoc config provenance used raw hashes. Pin Python 3.12.14, check Windows command exits, namespace test directories by process while retaining their node-ID digest, rename fixture files before unlinking, bound Windows-only sharing/deletion retries, and reuse LF-normalised config hashing. A held Windows directory handle reproduced error 32; releasing it allowed the bounded rename retry to succeed. No assertions or tolerances are weakened, and no tests are added.
+
+The removed cleanup tool classified clean sibling clones as DELETE using status that excluded ignored files (`local_cleanup.ps1:192–208` at `c2d5ac9`), redirected native stderr under PowerShell 5.1 (`:60`), and recursively scanned the backup tree for reparse points (`:70–80,273`). The owner had already executed cleanup and removed secondary worktrees. Remove the one-off tool and active references; no cleanup-specific tests exist in the current branch. Correct only the owner merge commands, including portable paths, explicit PR branch, checked exits and published archives of exact remote tips before leased deletion; retain both Matthieu branches.
+
+Correct the report's separate/missing training curves, pooled A1 searches, duplicate M1/M2 checkpoints, loss labels, overlapping labels/legends, H3/H4 MDE direction and unconverged B2 label; re-execute from committed artifacts and re-export HTML. Correct README's H2 ordering, conditional precision wording, causal/dominance language, Study 2 forecast exception and history/test spans. The artifacts confirm SPY/GLD LSTM log-variance MSE rejections in Study 2 and validation-minus-training gaps in Study 5. Qualify nested-model references: distortion for this neural QLIKE procedure is not established (README contains references only, so no nesting prose there required revision). Fix disclosure scope/coverage, chronology (`6fe2616` 15:11, `39ccafb` 16:52 CET; `9127ee3` 18:07 is a follow-up), model-labelled course Sharpe values, M1's penalty symbol, and the confirmed stale navigation/count/tag statements. Collection gives 841 fast and 57 slow tests; the claims registry has 133 occurrences; RESULTS has 544 prose numeric tokens; there are 36 plan files. Record unknown tool identities/versions as unrecorded rather than inferring them from Git author names.
+
+Codex (version not recorded) implemented this round and checked existing tests, hashes and stored-output evaluation. No research training, tuning, control, pre-test or test run was launched. Frozen protocols, recipes, registered results, bundle data and release inventories remain unchanged. The explicitly requested README correction uses the existing documented-blob exception; update only its pin, the changed fixture pin and the dependent guard pin.
+- authorizes `README.md` at blob `286d9cff88e49406860e9535f69cbe37f370fdaa`
+- authorizes `tests/conftest.py` at blob `6360d24a2c87f51f5ef57f90cdaf269bdef8e8ea`
+- authorizes `tests/integration/test_polish_reproduction.py` at blob `42487f40543edfc820b550e80925a41edf7be287`

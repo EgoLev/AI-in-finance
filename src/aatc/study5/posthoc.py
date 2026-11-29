@@ -1245,7 +1245,7 @@ def _posthoc_provenance(root: Path, bundle: Path) -> Row:
     return {
         "bundle_manifest_sha256": _sha256(bundle / MANIFEST),
         "config_hashes": {
-            path: _sha256(root / path) for path in (CONFIG_PATH, FAMILY_L_CONFIG_PATH)
+            path: _sha256_lf(root / path) for path in (CONFIG_PATH, FAMILY_L_CONFIG_PATH)
         },
         "lock_hashes": tables.evaluation_locks(root, family_l=True),
     }

@@ -8,12 +8,6 @@ local ignored caches and runs.
 
 The main report, [`02_final_report.ipynb`](../02_final_report.ipynb) (rendered as `02_final_report.html`), only reads committed artifacts (`results/final`, `results/study2`, `results/study5/{final,final_pretest,posthoc,bundle}`, `course/regularisation`, `data/`) and imports short code excerpts from `src/aatc`; it never reads the ignored `results/study5/runs`. `tests/integration/test_final_report_notebook.py` executes it from a clean checkout.
 
-STEP 0b (D-126) corrects D-118/D-120 timing, the v2.0 summary label,
-attribution and results; adds references, course/status/launch wording and the post-hoc
-output inventory; and restructures FINAL with the research question, study and six-step
-tables, overfitting and provenance. The claims registry and test exclude references and
-citation years.
-
 ---
 
 ## 1. Package Layout (`src/aatc/`)
@@ -119,7 +113,7 @@ Key architectural invariants:
 
 | Suite | Command | Scope |
 |---|---|---|
-| **Fast project suite (`815` tests)** | `pytest -m "not slow" -q --no-cov` | All unit, property, leakage, reference, integration, Study 2, and Study 5 tests (hermetic RAM probe + short-hash temp dirs via `tests/conftest.py`, D-121) |
+| **Fast project suite (`841` tests)** | `pytest -m "not slow" -q --no-cov` | All unit, property, leakage, reference, integration, Study 2, and Study 5 tests (hermetic RAM probe + short-hash temp dirs via `tests/conftest.py`, D-121) |
 | **Course suite (`13` tests)** | `pytest course/regularisation -q --no-cov` | Matthieu's course regularisation & split tests (separate from `pyproject.toml` `testpaths = ["tests"]` to preserve `docs/study2/freeze.json`) |
-| **Preservation & claims guards** | `tests/integration/test_polish_reproduction.py`, `test_final_claims.py`, `tests/study2/test_feasibility_and_preservation.py` | Enforces Study 1 `v1.1` inventory (`docs/release_v1_1.json`), Study 2 evidence preservation (`D-098`–`D-125`), Study 2 `freeze.json`, and 118 automated numeric claim checks (`docs/final_claims.json`) |
-| **Slow tests (`56` deselected)** | `pytest -m slow` | Real-snapshot end-to-end checks and heavier synthetic/reproducibility probes |
+| **Preservation & claims guards** | `tests/integration/test_polish_reproduction.py`, `test_final_claims.py`, `tests/study2/test_feasibility_and_preservation.py` | Enforces Study 1 `v1.1` inventory (`docs/release_v1_1.json`), Study 2 evidence preservation (`D-098`–`D-130`), Study 2 `freeze.json`, and 133 registered numeric claim occurrences (`docs/final_claims.json`) |
+| **Slow tests (`57` deselected)** | `pytest -m slow` | Real-snapshot end-to-end checks and heavier synthetic/reproducibility probes |

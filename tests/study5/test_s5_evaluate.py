@@ -5,6 +5,7 @@ import json
 import math
 from dataclasses import replace
 from pathlib import Path
+from uuid import uuid4
 
 import numpy as np
 import pandas as pd
@@ -75,7 +76,9 @@ def write_evaluation_provenance(root, config, excluded=(), *, l_config=None, l_l
             path = directory / unit.relative_path
             if path.exists():
                 arrays, meta = store.read(unit)
-                path.unlink()
+                removed = path.with_name(f".removed-{uuid4().hex}.npz")
+                path.rename(removed)
+                removed.unlink()
             else:
                 arrays, meta = {"rows": np.array([0])}, {}
             store.write(

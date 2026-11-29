@@ -64,8 +64,8 @@ Duan smearing to return log-variance forecasts to variance units (Duan, 1983).
 QLIKE accommodates a noisy realized-variance proxy (Patton, 2011). The registered
 Diebold–Mariano comparison (Diebold & Mariano, 1995) uses Newey–West HAC standard
 errors (Newey & West, 1987). F1 nests HAR, which complicates forecast inference
-(Clark & McCracken, 2001). The registered normal approximation can be conservative
-in that setting (Clark & West, 2007). For volatility timing, see Study 2's
+(Clark & McCracken, 2001). Related nested-model results (Clark & West, 2007)
+do not establish the direction or size of distortion for this neural QLIKE procedure. For volatility timing, see Study 2's
 [post-hoc volatility-managed SPY portfolios](study2/POSTHOC.md#2a-volatility-managed-spy)
 (Moreira & Muir, 2017).
 
@@ -165,7 +165,7 @@ post-hoc/exploratory; confirmation needs separately registered unseen data.
 - Clark, T. E., & McCracken, M. W. (2001). Tests of equal forecast accuracy and encompassing for nested models. Journal of Econometrics, 105(1), 85–110.
   Motivates caution about the null distribution in the nested F1–HAR comparison.
 - Clark, T. E., & West, K. D. (2007). Approximately normal tests for equal predictive accuracy in nested models. Journal of Econometrics, 138(1), 291–311.
-  Gives context for the potential conservatism of the registered, unadjusted-for-nesting forecast test.
+  Motivates a nesting caveat; distortion for this neural QLIKE procedure is not established.
 - Corsi, F. (2009). A simple approximate long-memory model of realized volatility. Journal of Financial Econometrics, 7(2), 174–196.
   Provides the multi-horizon HAR structure for the volatility benchmark.
 - DeMiguel, V., Garlappi, L., & Uppal, R. (2009). Optimal versus naive diversification: How inefficient is the 1/N portfolio strategy? Review of Financial Studies, 22(5), 1915–1953.

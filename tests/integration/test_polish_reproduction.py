@@ -50,7 +50,7 @@ type Entry = tuple[str, str]  # mode, object id
 
 # A later edit needs a new decision entry and a new approved blob.
 DOCUMENTED_AFTER_V1_1: dict[str, Pin] = {
-    "README.md": ("D-129", DECISIONS, "3b2d312306035afe9757440b8f9e4647bd483e13"),
+    "README.md": ("D-130", DECISIONS, "286d9cff88e49406860e9535f69cbe37f370fdaa"),
 }
 
 

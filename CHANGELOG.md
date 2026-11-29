@@ -30,7 +30,7 @@ All notable releases and research milestones of this project, keyed to recorded 
 
 ---
 
-## [v2.0] — 2026-11-24 (Tag `v2.0`, `13ee4c2`, `D-048`–`D-095`)
+## [v2.0] — 2026-11-24 (Tag `v2.0`, commit `c8a569b`, `D-048`–`D-095`)
 
 - Completed Study 2 (`A1a` `1/N`-anchor ETF allocation under `D-067` release after hard stop 4 and leakage checks; sealed Canada `K = EWC` confirmation under `D-072`; daily `HAR-RV` vs `LSTM` volatility forecaster; `A1b`/`A1c` withdrawn after failed risk controls `D-064`/`D-066`).
 - Added Study 2 post-hoc analyses (`2A` volatility-managed SPY, `2B` robust static anchors), independent numpy recomputation, and integrity audit (`93/96` checks, disclosing `dirty: true` forecaster manifest).

@@ -7,8 +7,10 @@ import json
 import re
 import shutil
 import subprocess
+import sys
+import time
 from collections import defaultdict
-from collections.abc import Collection, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
@@ -810,6 +812,25 @@ def _finish_manifest(out: Path, document: dict[str, Any]) -> dict[str, Any]:
         total = other_bytes + len(encoded)
 
 
+def _windows_file_operation(operation: Callable[[], object]) -> None:
+    """Allow transient Windows sharing violations to clear; propagate other failures."""
+    for attempt in range(10):
+        try:
+            operation()
+            return
+        except OSError as error:
+            if (
+                sys.platform != "win32"
+                or not (
+                    isinstance(error, PermissionError)
+                    or getattr(error, "winerror", None) in (32, 33, 145, 303)
+                )
+                or attempt == 9
+            ):
+                raise
+            time.sleep(0.05 * (attempt + 1))
+
+
 def export_bundle(root: str | Path = ".", out_dir: str | Path | None = None) -> dict[str, Any]:
     """Export lossless evaluation inputs from the completed, clean Study 5 runs."""
     from aatc.study5 import tables
@@ -886,15 +907,15 @@ def export_bundle(root: str | Path = ".", out_dir: str | Path | None = None) -> 
         if out.exists():
             if BundleSource(out, root=base).manifest == manifest:
                 return manifest
-            out.rename(previous)
+            _windows_file_operation(lambda: out.rename(previous))
         try:
-            staged.rename(out)
+            _windows_file_operation(lambda: staged.rename(out))
             published = True
         except OSError:
             if previous.exists():
-                previous.rename(out)
+                _windows_file_operation(lambda: previous.rename(out))
             raise
     finally:
         if staging.resolve().parent == out.parent and (published or not previous.exists()):
-            shutil.rmtree(staging)
+            _windows_file_operation(lambda: shutil.rmtree(staging))
     return manifest

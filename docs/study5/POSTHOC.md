@@ -49,6 +49,7 @@ Required inputs, all committed (a clean clone suffices) except where noted:
 | Base tables (`precision.csv` ... `b2_convergence.json`) | `results/study5/bundle/` (verified), `configs/`, locks, `data/study2/french`, `data/study4/macro`, `data/snapshot` |
 | `har_input_diagnostics.json` | the same committed data and bundle; training-only HAR refits |
 | `selection_regularisation.json` | frozen configs and `results/study5/diagnostics/rho_table/rho_table.json` (hashed with LF line endings, so Windows CRLF checkouts match the git blob) |
+| `tuning_curves.csv` | original local `tuning`, `tuning_ext` and `tuning_l` units (absent in a clean clone) |
 | `f1_ensemble_diagnostics.json` | additionally the original validated seed units in `results/study5/runs/forecaster/` (not in the ensemble-only bundle; absent in a clean clone) |
 
 In a clean clone `--audit-diagnostics` writes the first two audit files and prints
@@ -87,8 +88,8 @@ git diff --no-index --stat results/study5/posthoc .pytest_tmp/posthoc-check
 
 The scratch directory must be new or empty; delete it before repeating. The final
 `git diff` prints nothing when every file is byte-identical. In a clean clone it lists only
-`f1_ensemble_diagnostics.json` (skipped) and the manifest and README entries that depend on
-it. `--refresh-precision` only migrates the existing precision CSV's labels; it neither
+`f1_ensemble_diagnostics.json` and `tuning_curves.csv` (both skipped), plus the manifest
+and README entries that depend on them. `--refresh-precision` only migrates the existing precision CSV's labels; it neither
 refits nor recomputes. H2's generic `estimate`, `se`, `ci_low`, `ci_high` and `ci_estimand`
 describe HAR-minus-F1 QLIKE; its descriptive log-variance R-squared has explicit
 `registered_r2_estimate` and `registered_r2_ci_*` fields. These are different estimands,
