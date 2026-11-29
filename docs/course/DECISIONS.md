@@ -376,3 +376,12 @@ No training, tuning, control, pre-test or test run was performed; no locked file
 README's exact revised blob and the guard revision that pins it are approved below. Their preservation guards only pin these decisions and blobs; all other unapproved changes are still rejected.
 - authorizes `README.md` at blob `c8d37bb63b1500cce654214845499c5aefee792f`
 - authorizes `tests/integration/test_polish_reproduction.py` at blob `301f7436fe1beaa4bfbde730c6f655ffbaedfc0a`
+
+**D-127 · 2026-11-29 · [human] Team and AI-use declaration (`egor/audit-fixes`, after D-126).**
+No training, tuning, control, pre-test or test run was performed; no locked file, frozen recipe, registered table or bundle data file changed:
+1. `docs/LLM_USE_PROJECT.md` and a `README.md` Team section replace the team, role and human-verification placeholders with the roles recorded in this log, `HANDOVER.md`, `docs/history/HANDOVER_LOG.md`, `docs/course/WHAT_MATTHIEU_DID.md` and the commit history: Egor Levashenko (project lead; all `[human]` decisions; workflow design; launched and monitored all runs) and Matthieu Alfter (buffered split, overfitting investigation, course screens, `01_foundation.ipynb`; the 14 “Codex”-authored commits were directed by Matthieu).
+2. The declaration states that AI tools wrote most of the code and much of the text under the team's direction and that the team takes responsibility for all content. Human verification is described only as far as the record supports (approvals, inspection of verdicts/receipts/status outputs, challenging agent reports, commissioning and acting on audits); no manual recomputation or line-by-line code review is claimed, and automated tests and independent AI reviews are identified as such.
+3. One optional sign-off line (name, date) remains per member. The hash-locked archives (`llm_use.md`, `docs/LLM_USE.md`, `notebooks/report.ipynb`) are unchanged; `README.md` and `docs/INDEX.md` point to `docs/LLM_USE_PROJECT.md` as the current declaration.
+README's exact revised blob and the guard revision that pins it are approved below. Their preservation guards only pin these decisions and blobs; all other unapproved changes are still rejected.
+- authorizes `README.md` at blob `1fde530bdf24029693571f1cbdc14b644e75895d`
+- authorizes `tests/integration/test_polish_reproduction.py` at blob `d514d6a034410b0a7c1128ce3b8ee8ebc0ff4237`

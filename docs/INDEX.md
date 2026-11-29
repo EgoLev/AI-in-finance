@@ -18,7 +18,7 @@ overfitting and provenance; its claims registry and test exclude references and 
 | [`START_HERE.md`](../START_HERE.md) | Step-by-step quick-start commands for inspection, bundle re-evaluation, post-hoc diagnostics, and tests |
 | [`docs/FINAL.md`](FINAL.md) | Current all-study executive summary (Study 1, Study 2, Matthieu's course work, and Study 5) |
 | [`docs/ITERATION.md`](ITERATION.md) | Chronological research narrative separating pre-test development from post-hoc exploration |
-| [`docs/LLM_USE_PROJECT.md`](LLM_USE_PROJECT.md) | Project-wide LLM-use disclosure across all studies, agents, and outstanding human-verification placeholders |
+| [`docs/LLM_USE_PROJECT.md`](LLM_USE_PROJECT.md) | Project-wide LLM-use disclosure across all studies and agents, with the team and human-verification statement (current declaration; the root `llm_use.md` and `docs/LLM_USE.md` are hash-locked archives) |
 | [`docs/INDEX.md`](INDEX.md) | This documentation map |
 | [`docs/ARCHITECTURE.md`](ARCHITECTURE.md) | Package layout, data flow, CLI/launchers, locks, bundle design, and test suite architecture |
 | [`CHANGELOG.md`](../CHANGELOG.md) | Release history (`v1.0`, `v1.1`, `v2.0`, upcoming `v3.0`) with decision IDs |

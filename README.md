@@ -2,7 +2,7 @@
 
 **HSG Course Project ("AI in Finance", Prof. Lukas Gonon)** · **Status:** Release candidate (`v3.0`, branch `egor/audit-fixes`, all registered studies complete) · **License:** All rights reserved — course project.
 
-**Team:** `[TEAM MEMBERS: TO BE COMPLETED BY THE TEAM BEFORE SUBMISSION]`
+**Team:** Egor Levashenko (GitHub `EgoLev`, project lead) and Matthieu Alfter — see [Team](#team).
 
 ---
 
@@ -31,7 +31,7 @@
 | [`docs/FINAL.md`](docs/FINAL.md), [`docs/ITERATION.md`](docs/ITERATION.md) | Current all-study executive summary and pre-test vs post-hoc iteration chronology |
 | [`docs/study5/RESULTS.md`](docs/study5/RESULTS.md), [`POSTHOC.md`](docs/study5/POSTHOC.md), [`STATUS.md`](docs/study5/STATUS.md) | Official Study 5 confirmatory/descriptive report, post-hoc diagnostics, and freeze-snapshot notes |
 | [`docs/INDEX.md`](docs/INDEX.md), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`CHANGELOG.md`](CHANGELOG.md) | Complete documentation map, code/data architecture, and `v1.0`–`v3.0` release history |
-| [`docs/LLM_USE_PROJECT.md`](docs/LLM_USE_PROJECT.md) | **Project-wide AI/LLM-use disclosure** (tools/models across all phases + team verification placeholders) |
+| [`docs/LLM_USE_PROJECT.md`](docs/LLM_USE_PROJECT.md) | **Project-wide AI/LLM-use disclosure** (tools/models across all phases, team and human-verification statement) |
 | [`docs/course/DECISIONS.md`](docs/course/DECISIONS.md), [`WHAT_MATTHIEU_DID.md`](docs/course/WHAT_MATTHIEU_DID.md) | Study 5 / branch decision log (`D-096`–`D-125`) and audit of Matthieu's `course/foundation` work |
 | [`configs/`](configs/study5.yaml) | Frozen protocols & SHA-256 locks: Study 1 (`protocol.*`), Study 2 (`study2/`), Study 5 (`study5*.yaml`, `study5*.lock`) |
 | [`src/aatc/`](src/aatc/__init__.py) | Core package (`study5/`, frozen `study2/`, and Study 1 modules) |
@@ -152,11 +152,32 @@ python -m pytest -m "not slow" -q --no-cov
 
 ---
 
+## Team
+
+| Member | Role and contribution |
+|---|---|
+| **Egor Levashenko** (GitHub `EgoLev`), project lead | Defined the research questions and the continuation Study 1 → Study 2 → Study 5. Made and approved every `[human]` decision in the [decision log](docs/course/DECISIONS.md) (study scope and freezes, keeping Matthieu's ideas as Study 5 family M, adding the classical-ML ladder, the D-118 post-failure control amendment, runtime decisions). Designed and orchestrated the multi-agent workflow (an implementing agent versus independent reviewers, red-team audits, final examinations). Launched every training, control, pre-test and test run on their own hardware and monitored them. Reviewed agent reports, control verdicts, tuning tables, receipts and results before approving each next step, and decided what to accept, fix, document or defer after each audit. |
+| **Matthieu Alfter** | Identified the train/validation overlap caused by the 126-day lookback and introduced the buffered split. Investigated overfitting with per-epoch train/validation curves. Designed and ran the regularisation, priority, expanded and economic screens (turnover penalty, Sharpe loss, regimes, direction classifier, dropout/size) on their own machine. Built [`01_foundation.ipynb`](01_foundation.ipynb) and the course presentation export. These ideas became Study 5 family M. The 14 commits attributed to the author “Codex” are Matthieu's work: Matthieu directed Codex to write them, so the author string records the tool, not a separate person. |
+
+**AI use.** AI tools wrote most of the code and much of the text of this repository under the
+team's direction, as documented phase by phase in [`docs/LLM_USE_PROJECT.md`](docs/LLM_USE_PROJECT.md)
+(the current declaration; the root `llm_use.md` and `docs/LLM_USE.md` are hash-locked earlier
+archives). The team takes responsibility for all content.
+
+**Human verification.** The record supports the following: human approval of each decision and next
+step, inspection of control verdicts, tuning tables, receipts and status outputs, reading and
+challenging agent reports, and commissioning independent audits and acting on their findings. It
+does not document manual recomputation of results or line-by-line human review of the code.
+Correctness checks rest on automated tests, hash and lock checks, and independent AI reviews, which
+are not independent human verification.
+
+---
+
 ## Project Status, Conventions & AI-Use Disclosure
 
 - **Consistent naming:** `Study 1` (ETF sleeves `v1.0`/`v1.1`), `Study 2` (`1/N` anchor + sealed `EWC` + daily vol forecaster `v2.0`), `Matthieu / course work` (`course/foundation`), `Study 5` (French 49 industries + Family L `v3.0`). `Study 3`, `Study 4`, and deep-hedging `Study 5` are **archived unexecuted designs**. Study 5 models: `B0`–`B2`, `L1`–`L3`, `A1`, `A1-S` (code ID `A1S`), `F1`, `M1`–`M5b`. Annualized CEQ is explicitly tagged as decimal (`+0.0260`) or percentage points (`+2.60 pp`).
 - **Locked protocols:** [`docs/study5/PROTOCOL.md`](docs/study5/PROTOCOL.md) and [`PROTOCOL_FAMILY_L.md`](docs/study5/PROTOCOL_FAMILY_L.md) are freeze-time snapshots; read them alongside [`docs/study5/STATUS.md`](docs/study5/STATUS.md) and [`docs/course/DECISIONS.md`](docs/course/DECISIONS.md).
-- **AI/LLM-use disclosure:** See [`docs/LLM_USE_PROJECT.md`](docs/LLM_USE_PROJECT.md) for full tool/model attribution across all phases (including Matthieu's 14 `Codex`-authored commits) and the team and human-verification statement. (Root [`llm_use.md`](llm_use.md) and [`docs/LLM_USE.md`](docs/LLM_USE.md) are hash-locked Study 1 `v1.1` archives.)
+- **AI/LLM-use disclosure:** See [`docs/LLM_USE_PROJECT.md`](docs/LLM_USE_PROJECT.md) for full tool/model attribution across all phases (including Matthieu's 14 `Codex`-authored commits) and the team and human-verification statement. This is the current declaration; the root `llm_use.md` and `docs/LLM_USE.md` are hash-locked earlier archives. (Root [`llm_use.md`](llm_use.md) and [`docs/LLM_USE.md`](docs/LLM_USE.md) are hash-locked Study 1 `v1.1` archives.)
 
 ---
 

@@ -7,6 +7,7 @@ All notable releases and research milestones of this project, keyed to recorded 
 
 ## [v3.0] — Release Candidate (`egor/audit-fixes`, upcoming tag on `main`)
 
+- **Team and AI-use declaration (D-127):** `docs/LLM_USE_PROJECT.md` and a README Team section state the roles of Egor Levashenko and Matthieu Alfter, that AI tools wrote most of the code and much of the text under their direction, and what human verification the record supports; all placeholders in current documents removed (hash-locked archives unchanged).
 - **STEP 0b (D-126):** Corrected D-118/D-120 timing, the v2.0 summary label, attribution and results; added references to the current summary and Study 5 results. Restructured FINAL around the research question, study comparison, six-step recipe, overfitting and provenance; updated the claims registry and test so references and citation years are not claims. Clarified course, status and launch wording and listed all post-hoc outputs.
 
 ### Study 5: Pooled 49-Industry Allocation, HAR-Residual Volatility Forecasting & Classical ML Ladder

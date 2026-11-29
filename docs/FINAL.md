@@ -135,7 +135,7 @@ controls does not repair the original rationale.
 economic and overfitting evidence and model qualifications. [POSTHOC](study5/POSTHOC.md)
 declares the training-only HAR, Ridge and static benchmark refits; no test outcomes
 were used for fitting. [LLM disclosure](LLM_USE_PROJECT.md) covers tools, models,
-and review. Team details and human sign-off are handled separately. Audits found no
+review, team and human verification. Audits found no
 code-level leakage or test-driven recipe changes; the stated limitations remain.
 
 ## Reproduction and future work
