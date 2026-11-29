@@ -1,4 +1,7 @@
-"""Read-only: A1 rho table with paired-bootstrap SE vs 1/N and L1 from 1/N (tuning data <= 1989)."""
+"""Read-only: A1 rho table with paired-bootstrap SE vs 1/N and L1 from 1/N (tuning data <= 1989).
+
+Usage: python scripts/study5_rho_table.py
+"""
 
 from __future__ import annotations
 

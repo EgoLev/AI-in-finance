@@ -9,6 +9,8 @@ from numpy.typing import NDArray
 
 @dataclass(frozen=True)
 class HarModel:
+    """Fitted pooled HAR coefficients, industry intercepts, and Duan smearing factor."""
+
     beta: NDArray[np.float64]
     industry_intercept: NDArray[np.float64]
     smearing: float

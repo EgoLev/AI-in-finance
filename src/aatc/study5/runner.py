@@ -53,6 +53,8 @@ _MIB = 1024 * 1024
 
 @dataclass(frozen=True)
 class RunSpec:
+    """Immutable specification for a resumable parallel Study 5 run."""
+
     name: str
     units: Sequence[Unit]
     function: UnitFunction
@@ -71,6 +73,8 @@ class RunSpec:
 
 @dataclass(frozen=True)
 class Report:
+    """Summary counts, elapsed time, and failure details returned by a run."""
+
     done: int
     pending: int
     reason: str
@@ -130,16 +134,19 @@ def _process_rss_mib() -> float:
 
 
 def request_stop(run_dir: Path) -> None:
+    """Create the graceful-stop sentinel file inside a run directory."""
     run_dir.mkdir(parents=True, exist_ok=True)
     (run_dir / "STOP").touch()
 
 
 def stop_requested(run_dir: Path) -> bool:
+    """Return True if a graceful-stop sentinel exists for the run."""
     return (run_dir / "STOP").exists()
 
 
 @contextmanager
 def run_lock(run_dir: Path) -> Iterator[None]:
+    """Context manager acquiring an exclusive cross-platform lock for a run directory."""
     with t10_lock(run_dir / "launcher.lock"):
         yield
 

@@ -64,6 +64,8 @@ def datasets_for(task: str) -> tuple[str, ...]:
 
 @dataclass(frozen=True)
 class RowSplit:
+    """Contiguous training and test row indices for one synthetic replicate."""
+
     train_rows: NDArray[np.int_]
     test_rows: NDArray[np.int_]
 

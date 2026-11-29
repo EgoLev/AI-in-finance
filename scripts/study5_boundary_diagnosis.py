@@ -1,4 +1,7 @@
-"""Diagnose allocator checkpoint boundaries using tuning data only."""
+"""Diagnose allocator checkpoint boundaries using tuning data only.
+
+Usage: python scripts/study5_boundary_diagnosis.py
+"""
 
 from __future__ import annotations
 

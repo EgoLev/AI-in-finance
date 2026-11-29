@@ -25,6 +25,7 @@ class ProvenanceError(ValueError):
 
 
 def lock_sha256(root: str | Path = ".") -> str:
+    """Return the SHA-256 hex digest of configs/study5.lock."""
     path = Path(root) / "configs" / "study5.lock"
     try:
         data = path.read_bytes()
@@ -34,6 +35,7 @@ def lock_sha256(root: str | Path = ".") -> str:
 
 
 def current_git_sha() -> str:
+    """Return the current repository HEAD commit SHA."""
     return repository_state()[0]
 
 
@@ -112,6 +114,7 @@ def validate_run(
 
 
 def check_finished_units(store: UnitStore, run_dir: Path, git_sha: str, lock_hash: str) -> None:
+    """Verify every finished unit in a store matches the expected git SHA and lock hash."""
     for unit in sorted(store.completed(), key=lambda item: item.unit_id):
         _, meta = store.read(unit)
         stored_sha, stored_lock = meta.get("git_sha"), meta.get("lock_sha256")

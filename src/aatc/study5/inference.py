@@ -46,11 +46,13 @@ def _require_finite_draws(draws: Array) -> None:
 
 
 def percentile_p_le(draws: Array) -> float:
+    """One-sided percentile bootstrap p-value for draws <= 0."""
     _require_finite_draws(draws)
     return float((1 + np.count_nonzero(draws <= 0)) / (draws.size + 1))
 
 
 def percentile_p_ge(draws: Array) -> float:
+    """One-sided percentile bootstrap p-value for draws >= 0."""
     _require_finite_draws(draws)
     return float((1 + np.count_nonzero(draws >= 0)) / (draws.size + 1))
 
@@ -108,12 +110,14 @@ def learning_curve_bootstrap(
 
 
 def holm(p_values: Sequence[float]) -> list[float]:
+    """Compute Holm step-down adjusted p-values for a sequence of raw p-values."""
     return _holm(list(p_values))
 
 
 def holm_with_untestable(
     p_values: Sequence[float], testable: Sequence[bool], untestable_p: float = 1.0
 ) -> list[float]:
+    """Apply Holm step-down adjustment assigning p = untestable_p to excluded tests."""
     if len(p_values) != len(testable):
         raise ValueError("p-values and testability must align")
     return holm([p if ok else untestable_p for p, ok in zip(p_values, testable, strict=True)])

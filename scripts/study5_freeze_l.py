@@ -3,6 +3,8 @@
 Dry-run (default): prints the selected recipes, validation tables, and rendered YAML block.
 Apply (`--apply`): updates `configs/study5_family_l.yaml` (`version: "5.0-family-l-b"`, `tuned:`)
 and renews `configs/study5_family_l.lock` to Freeze L-B. Never reads any data after 1989.
+
+Usage: python scripts/study5_freeze_l.py [--apply]
 """
 
 from __future__ import annotations

@@ -236,12 +236,14 @@ def _lam_ann(config: StudyConfig) -> tuple[float, float]:
 
 
 def ceq_of(config: StudyConfig, net: Array) -> float:
+    """Compute annualized certainty-equivalent return under the configured lambda."""
     lam, ann = _lam_ann(config)
     with np.errstate(all="ignore"):
         return float(inference.ceq_np(net, lam, ann))
 
 
 def sharpe_of(config: StudyConfig, net: Array, rf: Array) -> float:
+    """Compute annualized Sharpe ratio of net returns over the risk-free rate."""
     _, ann = _lam_ann(config)
     with np.errstate(all="ignore"):
         return float(inference.sharpe_np(net, rf, ann))
@@ -394,6 +396,7 @@ def training_years(
 
 
 def curve_labels(config: StudyConfig) -> list[str]:
+    """Return ordered string labels for the configured learning-curve sizes."""
     return [str(s) for s in config.learning_curve.sizes_years] + ["all"]
 
 

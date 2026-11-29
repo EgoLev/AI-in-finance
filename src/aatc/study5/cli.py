@@ -18,6 +18,7 @@ app = typer.Typer(no_args_is_help=True)
 
 
 def register_run(name: str, factory: Callable[[], RunSpec]) -> None:
+    """Register a named Study 5 run factory for CLI dispatch."""
     if not name or not all(c.isalnum() or c in "-_" for c in name):
         raise ValueError("run name must be a simple identifier")
     if name in RUNS:
@@ -46,6 +47,7 @@ def run(
     scratch: Path | None = None,
     first_fold_only: bool = False,
 ) -> None:
+    """Execute or resume a registered Study 5 run by name."""
     if first_fold_only and name != "pretest":
         typer.echo("--first-fold-only is only valid for pretest", err=True)
         raise typer.Exit(2)
@@ -68,6 +70,7 @@ def run(
 
 @app.command(name="pretest-receipt")
 def pretest_receipt() -> None:
+    """Verify and write the official pre-test gate receipt."""
     from aatc.study5.runs import write_pretest_receipt
 
     path = write_pretest_receipt()
@@ -78,6 +81,7 @@ def pretest_receipt() -> None:
 
 @app.command(name="status")
 def status_command(name: str) -> None:
+    """Print read-only completion status for a named Study 5 run."""
     _ensure_registered(name)
     from aatc.study5.runs import ALL_RUNS, status_units
 
@@ -87,6 +91,7 @@ def status_command(name: str) -> None:
 
 @app.command(name="stop")
 def stop_command(name: str) -> None:
+    """Write a stop sentinel requesting graceful halt of a running Study 5 job."""
     _ensure_registered(name)
     request_stop(RUN_ROOT / name)
 

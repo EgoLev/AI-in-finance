@@ -20,6 +20,8 @@ Simulator = Callable[..., SimResult]
 
 @dataclass(frozen=True)
 class Recipe:
+    """Hyperparameter tuple (lr, weight_decay, epochs, rho) for a training run."""
+
     lr: float
     weight_decay: float
     epochs: int
@@ -225,6 +227,7 @@ def ensemble_log_variance(values: Sequence[Tensor]) -> Tensor:
 
 
 def select_recipe(table: Mapping[tuple[float, float, int], float]) -> tuple[Recipe, bool]:
+    """Select the minimum-loss (lr, weight_decay, epochs) recipe with deterministic tie-breaks."""
     if not table or any(not math.isfinite(value) for value in table.values()):
         raise ValueError("selection table must be nonempty and finite")
     lr, decay, epochs = min(table, key=lambda k: (table[k], k[2], k[0], k[1]))

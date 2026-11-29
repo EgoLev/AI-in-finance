@@ -1,4 +1,7 @@
-"""Read-only numerical verification for the course handover. No model fitting or downloads."""
+"""Read-only numerical verification for the course handover. No model fitting or downloads.
+
+Usage: uv run --locked python scripts/check_course_share.py
+"""
 
 from __future__ import annotations
 

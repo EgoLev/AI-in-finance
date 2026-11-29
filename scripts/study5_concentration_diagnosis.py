@@ -1,4 +1,7 @@
-"""Diagnose A1 concentration and data integrity using tuning data only."""
+"""Diagnose A1 concentration and data integrity using tuning data only.
+
+Usage: python scripts/study5_concentration_diagnosis.py
+"""
 
 from __future__ import annotations
 

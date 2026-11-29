@@ -17,6 +17,8 @@ from aatc.walkforward import RunStore, artifact_hashes
 
 @dataclass(frozen=True)
 class Unit:
+    """Identifier tuple (task, fold, size, seed) for one atomic Study 5 work unit."""
+
     task: str
     fold: int
     size: str
@@ -37,6 +39,8 @@ class Unit:
 
 
 class UnitStore:
+    """Atomic, exclusive-link on-disk store for completed Study 5 unit arrays."""
+
     def __init__(self, run_dir: Path) -> None:
         self.run_dir = Path(run_dir)
         self.store = RunStore(self.run_dir, self.run_dir / ".staging")

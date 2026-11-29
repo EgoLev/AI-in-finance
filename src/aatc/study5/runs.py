@@ -469,6 +469,7 @@ def _test_years(config: StudyConfig) -> range:
 
 
 def forecaster_units(config: StudyConfig, excluded: Collection[str] = ()) -> list[Unit]:
+    """Build the list of official test-phase forecaster units."""
     return _fold_units(
         _test_years(config), (FORECAST_TASK,), config.training.ensemble_seeds, excluded
     )
@@ -480,6 +481,7 @@ def walkforward_units(
     *,
     l_config: FamilyLConfig | None = None,
 ) -> list[Unit]:
+    """Build the list of official test-phase walk-forward allocator units."""
     tasks = (*ALLOCATOR_TASKS[:1], STATIC_TASK, *ALLOCATOR_TASKS[1:])
     return _fold_units(
         _test_years(config), tasks, config.training.ensemble_seeds, excluded, l_config=l_config
@@ -487,6 +489,7 @@ def walkforward_units(
 
 
 def learning_curve_units(config: StudyConfig, excluded: Collection[str] = ()) -> list[Unit]:
+    """Build the list of official test-phase learning-curve units."""
     curve = config.learning_curve
     return [
         Unit(task, year, str(years), seed)
@@ -683,6 +686,7 @@ def tuning_l_run(root: str | Path = ".") -> RunSpec:
 
 
 def pretest_run(root: str | Path = ".") -> RunSpec:
+    """Construct the RunSpec for the 1990-1999 pre-test run."""
     base = Path(root)
     checked = prerequisites("pretest", base)
     l_cfg = load_family_l_config(base / FAMILY_L_CONFIG_PATH) if _family_l_present(base) else None
@@ -712,12 +716,14 @@ def pretest_run(root: str | Path = ".") -> RunSpec:
 
 
 def forecaster_run(root: str | Path = ".") -> RunSpec:
+    """Construct the RunSpec for the 2000-2025 forecaster run."""
     checked = prerequisites("forecaster", root)
     units = forecaster_units(checked.config, checked.excluded)
     return _spec("forecaster", "test", units, checked, root)
 
 
 def walkforward_run(root: str | Path = ".") -> RunSpec:
+    """Construct the RunSpec for the 2000-2025 walk-forward run."""
     base = Path(root)
     checked = prerequisites("walkforward", base)
     l_cfg = load_family_l_config(base / FAMILY_L_CONFIG_PATH) if _family_l_present(base) else None
@@ -747,6 +753,7 @@ def walkforward_run(root: str | Path = ".") -> RunSpec:
 
 
 def learning_curve_run(root: str | Path = ".") -> RunSpec:
+    """Construct the RunSpec for the 2000-2025 learning-curve run."""
     checked = prerequisites("learning_curve", root)
     units = learning_curve_units(checked.config, checked.excluded)
     return _spec("learning_curve", "learning_curve", units, checked, root)

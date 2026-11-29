@@ -1,4 +1,7 @@
-"""Windows supervisor for a Study 5 launcher."""
+"""Windows supervisor for a Study 5 launcher.
+
+Usage: python scripts/study5_runtime.py <run_name> [extra args]
+"""
 
 from __future__ import annotations
 

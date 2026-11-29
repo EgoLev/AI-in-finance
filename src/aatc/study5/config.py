@@ -25,6 +25,8 @@ __all__ = ["StudyConfig", "load_config", "require_frozen", "verify_freeze"]
 
 
 class Data(FrozenModel):
+    """Input dataset paths and industry-count settings."""
+
     industries: str
     market: str
     macro: str
@@ -34,6 +36,8 @@ class Data(FrozenModel):
 
 
 class Calendar(FrozenModel):
+    """Weekly decision, execution-lag, holding-window, and annualization settings."""
+
     decision: Literal["last_trading_day_of_week"]
     execution_lag_trading_days: Literal[1]
     holding: Literal["execution_close_to_next_execution_close"]
@@ -41,21 +45,29 @@ class Calendar(FrozenModel):
 
 
 class PanelConfig(FrozenModel):
+    """Active-industry lookback and minimum cross-section thresholds."""
+
     valid_lookback_days: PositiveInt
     min_active_assets: PositiveInt
 
 
 class Momentum(FrozenModel):
+    """Long-horizon skipped-month momentum window specification."""
+
     window: PositiveInt
     skip: NonNegativeInt
 
 
 class MarketFeatures(FrozenModel):
+    """Market return and volatility lookback windows."""
+
     return_window: PositiveInt
     volatility_window: PositiveInt
 
 
 class Features(FrozenModel):
+    """Cross-sectional, market, and HAR feature configuration."""
+
     return_windows: tuple[PositiveInt, PositiveInt, PositiveInt, PositiveInt]
     momentum_long: Momentum
     volatility_windows: tuple[PositiveInt, PositiveInt]
@@ -67,12 +79,16 @@ class Features(FrozenModel):
 
 
 class PublicationLags(FrozenModel):
+    """Macro publication lags in calendar months."""
+
     tms: PositiveInt
     dfy: PositiveInt
     dp: PositiveInt
 
 
 class Macro(FrozenModel):
+    """Macro predictor names, lags, standardization, and truncation rules."""
+
     variables: tuple[Literal["tms"], Literal["dfy"], Literal["dp"]]
     publication_lag_months: PublicationLags
     standardize: Literal["fold_fixed_allowed_training_rows"]
@@ -80,21 +96,29 @@ class Macro(FrozenModel):
 
 
 class Tuning(FrozenModel):
+    """Pre-1990 inner-training and validation year boundaries."""
+
     inner_train_last_year: int
     validation_first_year: int
     validation_last_year: int
 
 
 class Years(FrozenModel):
+    """Inclusive start and end calendar year bounds."""
+
     first_year: int
     last_year: int
 
 
 class Pretest(Years):
+    """Pre-test year bounds and annual-refit toggle."""
+
     annual_refits: bool
 
 
 class Split(FrozenModel):
+    """Chronological tuning, pre-test, test, and embargo boundaries."""
+
     first_train_year: int
     tuning: Tuning
     pretest: Pretest
@@ -103,34 +127,46 @@ class Split(FrozenModel):
 
 
 class LearningCurve(FrozenModel):
+    """Training-window lengths and seed settings for learning curves."""
+
     sizes_years: tuple[PositiveInt, ...]
     weeks_per_year: PositiveInt
     seeds: tuple[int, ...]
 
 
 class Loss(FrozenModel):
+    """Objective risk aversion and transaction-cost basis-point settings."""
+
     lambda_: NonNegativeFloat = Field(alias="lambda")
     kappa_bps: NonNegativeFloat
     kappa_sensitivity_bps: tuple[NonNegativeFloat, ...]
 
 
 class Network(FrozenModel):
+    """Shared MLP hidden widths, activation, and softmax blend factor."""
+
     hidden: tuple[PositiveInt, ...]
     activation: Literal["tanh"]
     epsilon: float
 
 
 class TunedRecipe(FrozenModel):
+    """Selected learning rate, weight decay, and epoch count for a task."""
+
     lr: PositiveFloat | None
     weight_decay: NonNegativeFloat | None
     epochs: PositiveInt | None
 
 
 class TunedA1(TunedRecipe):
+    """Selected recipe for A1 including shrinkage penalty rho."""
+
     rho: NonNegativeFloat | None
 
 
 class A1SRecipe(FrozenModel):
+    """Frozen secondary-arm recipe for shrunk allocator A1-S."""
+
     lr: PositiveFloat
     weight_decay: NonNegativeFloat
     epochs: PositiveInt
@@ -138,6 +174,8 @@ class A1SRecipe(FrozenModel):
 
 
 class Tuned(FrozenModel):
+    """Frozen per-task recipes populated at Freeze B."""
+
     A1: TunedA1
     F1: TunedRecipe
     M1: TunedRecipe
@@ -149,6 +187,8 @@ class Tuned(FrozenModel):
 
 
 class Training(FrozenModel):
+    """Optimizer, hyperparameter grids, seeds, and frozen recipe settings."""
+
     optimizer: Literal["adamw"]
     grad_clip_norm: PositiveFloat
     smooth_abs_eps: PositiveFloat
@@ -190,6 +230,8 @@ class Training(FrozenModel):
 
 
 class Forecaster(FrozenModel):
+    """Realized-variance horizon, floor, HAR intercept, and EWMA settings."""
+
     horizon_trading_days: PositiveInt
     rv_normalise_to_days: PositiveInt
     variance_floor: PositiveFloat
@@ -198,12 +240,16 @@ class Forecaster(FrozenModel):
 
 
 class Bootstrap(FrozenModel):
+    """Paired stationary bootstrap block length, draws, and seed."""
+
     mean_block: PositiveInt
     draws: PositiveInt
     seed: int
 
 
 class Inference(FrozenModel):
+    """Holm families, significance level, bootstrap, and DM lag settings."""
+
     alpha: float
     holm_family: tuple[str, ...]
     holm_family_m: tuple[str, ...]
@@ -214,6 +260,8 @@ class Inference(FrozenModel):
 
 
 class Generator(FrozenModel):
+    """Synthetic control data-generating process parameters."""
+
     daily_vol: PositiveFloat
     planted_ic: float
     vol_persistence: float
@@ -227,6 +275,8 @@ class Generator(FrozenModel):
 
 
 class Controls(FrozenModel):
+    """Synthetic positive and noise control specifications and pass bars."""
+
     variants: tuple[str, ...]
     replicates: PositiveInt
     seed_start: int
@@ -247,20 +297,28 @@ class Controls(FrozenModel):
 
 
 class TooGood(FrozenModel):
+    """Hard-stop S5-2 suspicious-performance thresholds."""
+
     delta_sharpe_vs_equal_weight: float
     r2_oos_log_variance_vs_har: float
 
 
 class ETFCheck(Years):
+    """Continuity-check year bounds and ETF ticker list."""
+
     assets: tuple[str, ...]
 
 
 class Regime(FrozenModel):
+    """Macro regime indicator names and threshold rule for M3."""
+
     indicators: tuple[str, str]
     threshold: Literal["training_median"]
 
 
 class FamilyM(FrozenModel):
+    """Family M architecture, penalty, and mapping parameters."""
+
     turnover_penalty: NonNegativeFloat
     sharpe_epsilon: PositiveFloat
     momentum_mapping_c: float
@@ -271,11 +329,15 @@ class FamilyM(FrozenModel):
 
 
 class Runtime(FrozenModel):
+    """Worker-count cap and planning memory estimate."""
+
     max_workers: PositiveInt
     worker_peak_mib: PositiveInt
 
 
 class StudyConfig(FrozenModel):
+    """Top-level validated configuration for Study 5."""
+
     version: str
     frozen: bool
     data: Data

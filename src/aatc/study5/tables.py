@@ -323,6 +323,7 @@ def evaluation_config(
 
 
 def evaluation_locks(base: Path, *, family_l: bool) -> dict[str, str | None]:
+    """Verify and return core and optional Family L lock metadata for evaluation."""
     return {
         "core_lock_sha256": provenance.lock_sha256(base),
         "family_l_lock_sha256": family_l_lock_sha256(base) if family_l else None,

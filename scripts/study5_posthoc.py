@@ -1,4 +1,7 @@
-"""Write the exploratory Study 5 tables from the committed evaluation bundle."""
+"""Write the exploratory Study 5 tables from the committed evaluation bundle.
+
+Usage: python scripts/study5_posthoc.py [--audit-diagnostics | --refresh-precision] [--out DIR]
+"""
 
 import argparse
 import csv

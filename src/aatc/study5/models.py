@@ -50,6 +50,8 @@ def masked_softmax_weights(scores: Tensor, mask: Tensor, epsilon: float) -> Tens
 
 @dataclass(frozen=True)
 class VariantSpec:
+    """Architecture, dropout, loss, and output-mapping specification for an allocator variant."""
+
     name: str
     in_dim: int
     hidden: Sequence[int]
@@ -62,6 +64,7 @@ class VariantSpec:
 def make_variant(
     name: str, in_dim: int, hidden: Sequence[int], dropout: float, epsilon: float, c: float
 ) -> VariantSpec:
+    """Construct a validated VariantSpec for a named Study 5 allocator variant."""
     if name not in VARIANTS:
         raise ValueError("unknown variant")
     loss = {"M1": "turnover", "M2": "sharpe", "M4": "bce"}.get(name, "mean_variance")
@@ -69,6 +72,8 @@ def make_variant(
 
 
 class Allocator(nn.Module):
+    """Pooled per-industry neural or linear-classifier portfolio allocator."""
+
     def __init__(self, spec: VariantSpec) -> None:
         super().__init__()
         self.spec = spec
@@ -105,6 +110,8 @@ class Allocator(nn.Module):
 
 
 class StaticLogits(nn.Module):
+    """Train-only static-optimal logit portfolio baseline (B2)."""
+
     def __init__(self, n_assets: int) -> None:
         super().__init__()
         self.logits = nn.Parameter(torch.zeros(n_assets, dtype=torch.float64))
@@ -118,6 +125,8 @@ class StaticLogits(nn.Module):
 
 
 class ForecasterNet(nn.Module):
+    """Multiplicative HAR-residual neural volatility forecaster (F1)."""
+
     def __init__(self, in_dim: int, hidden: Sequence[int]) -> None:
         super().__init__()
         self.g = PooledMLP(in_dim, hidden)
