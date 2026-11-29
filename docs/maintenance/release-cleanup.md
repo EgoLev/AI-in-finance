@@ -44,7 +44,7 @@ This report audits every tracked file, documents cleanup actions, archival moves
 
 - `scripts/audit_claude_full/log_b_*.txt` (4 files): Explicitly cited by `docs/audit-claude-full.md:7` and preserved verbatim under Study 2 D-067 (`docs/study2/DECISIONS.md:148`).
 - `results/study2/releases/A1a-D067/archive/raw-metadata/progress.log`: Hash-locked inside the immutable A1a release archive.
-- `docs/study3/`, `docs/study4/`, `docs/study45/`: Unexecuted archived designs referenced by `docs/FINAL_v2.0.md` and `docs/final_claims.json`; kept in place so all archive links and claim checks stay valid.
+- `docs/archive/study3/`, `docs/archive/study4/`, `docs/archive/study45/`: Unexecuted archived designs, moved from `docs/study3/`, `docs/study4/` and `docs/study45/` in D-128; the links in `docs/FINAL_v2.0.md` and `docs/INDEX.md` were updated (link targets only). `docs/study4/data-audit-*` stay in place because `scripts/study45_data/verify_intl.py` writes there.
 - `docs/plans/*` (37 files) and `docs/review/*` (5 files): Historical audit trail of task plans and independent read-only Codex reviews.
 - `course/regularisation/results/curves/*.json` (15 files): Matthieu's saved per-epoch experiment curves; preserved intact pending classmate confirmation.
 - All locked files and registered results: `configs/protocol.lock`, `configs/study5*.yaml`, `configs/study5*.lock`, `docs/study5/PROTOCOL*.md`, `docs/study5/oracle-power-D118.json`, `docs/study2/freeze.json`, `pyproject.toml`, `uv.lock`, `results/final/`, `results/study2/`, `results/study5/final*/`, `results/study5/bundle/` — **untouched**.
@@ -98,7 +98,7 @@ Remove-Item -Recurse -Force ".pytest_tmp", ".pytest_cache", ".mypy_cache", ".ruf
 
 - **Studies:** `Study 1` (ETF sleeves 2013–2026, v1.0/v1.1), `Study 2` (1/N anchor A1a, sealed Canada K, daily vol forecaster, v2.0), `Matthieu / course work` (`course/regularisation`, `01_foundation.ipynb`, `course/presentation_export/`), `Study 5` (French 49 industries 1926–2025, v3.0). `Study 3`, `Study 4`, and the earlier deep-hedging `Study 5` are always labelled **archived design drafts (not executed)**.
 - **Models (Study 5):** `B0` (`1/N` equal weight), `B1` (value-weighted market, zero cost), `B2` (fitted static benchmark, not converged), `L1` (Ridge), `L2` (HistGradientBoosting / HGBR), `L3` (Random Forest / RF), `A1` (pooled MLP), `A1-S` (shrunk pooled MLP, CSV/code identifier `A1S`), `F1` (HAR-residual volatility MLP), `M1`–`M5b` (Family M variants).
-- **Decisions:** Sequential `D-001` through `D-124` (`docs/DECISIONS.md` for Study 1, `docs/study2/DECISIONS.md` for Study 2, `docs/study45/DECISIONS.md` for Study 4/5 drafts, `docs/course/DECISIONS.md` for `D-096`–`D-124`).
+- **Decisions:** Sequential `D-001` through `D-124` (`docs/DECISIONS.md` for Study 1, `docs/study2/DECISIONS.md` for Study 2, `docs/archive/study45/DECISIONS.md` for Study 4/5 drafts, `docs/course/DECISIONS.md` for `D-096`–`D-124`).
 - **Units:** Annualized CEQ differences are explicitly tagged as **decimal** (`+0.0260`) or **percentage points (`pp`)** (`+2.60 pp`); CEQ levels as decimal (`0.1238`) or percent (`12.38%`).
 
 ---
@@ -358,17 +358,17 @@ Remove-Item -Recurse -Force ".pytest_tmp", ".pytest_cache", ".mypy_cache", ".ruf
 | `docs/study2/history/STAGE1_HANDOVER.md` | 7080 | Study 2 protocol, decisions, evidence archives, and registered results |
 | `docs/study2/reclassification.json` | 1811 | Study 2 protocol, decisions, evidence archives, and registered results |
 | `docs/study2/runtime-D066.json` | 1988 | Study 2 protocol, decisions, evidence archives, and registered results |
-| `docs/study3/DECISIONS.md` | 1902 | Study 3 synthetic-pretraining design draft (archived, not executed) |
-| `docs/study3/PLAN.md` | 12481 | Study 3 synthetic-pretraining design draft (archived, not executed) |
-| `docs/study3/PROTOCOL.md` | 19554 | Study 3 synthetic-pretraining design draft (archived, not executed) |
-| `docs/study4/PLAN.md` | 17559 | Study 4 / Study 4-5 design draft and data audits (archived, not executed) |
-| `docs/study4/PROTOCOL.md` | 82409 | Study 4 / Study 4-5 design draft and data audits (archived, not executed) |
+| `docs/archive/study3/DECISIONS.md` | 1902 | Study 3 synthetic-pretraining design draft (archived, not executed) |
+| `docs/archive/study3/PLAN.md` | 12481 | Study 3 synthetic-pretraining design draft (archived, not executed) |
+| `docs/archive/study3/PROTOCOL.md` | 19554 | Study 3 synthetic-pretraining design draft (archived, not executed) |
+| `docs/archive/study4/PLAN.md` | 17559 | Study 4 / Study 4-5 design draft and data audits (archived, not executed) |
+| `docs/archive/study4/PROTOCOL.md` | 82409 | Study 4 / Study 4-5 design draft and data audits (archived, not executed) |
 | `docs/study4/data-audit-french.md` | 9448 | Study 4 / Study 4-5 design draft and data audits (archived, not executed) |
 | `docs/study4/data-audit-intl-listing.json` | 151903 | Study 4 / Study 4-5 design draft and data audits (archived, not executed) |
 | `docs/study4/data-audit-intl.md` | 11859 | Study 4 / Study 4-5 design draft and data audits (archived, not executed) |
 | `docs/study4/data-audit-macro.md` | 13795 | Study 4 / Study 4-5 design draft and data audits (archived, not executed) |
-| `docs/study45/DECISIONS.md` | 9046 | Study 4 / Study 4-5 design draft and data audits (archived, not executed) |
-| `docs/study45/human-instruction.md` | 7113 | Study 4 / Study 4-5 design draft and data audits (archived, not executed) |
+| `docs/archive/study45/DECISIONS.md` | 9046 | Study 4 / Study 4-5 design draft and data audits (archived, not executed) |
+| `docs/archive/study45/human-instruction.md` | 7113 | Study 4 / Study 4-5 design draft and data audits (archived, not executed) |
 | `docs/study5/D-118-correction.md` | 3009 | Study 5 frozen protocols, D-118/D-120 records, results, post-hoc, and runtime docs |
 | `docs/study5/IMPLEMENTATION_NOTES.md` | 8232 | Study 5 frozen protocols, D-118/D-120 records, results, post-hoc, and runtime docs |
 | `docs/study5/PLAN.md` | 8353 | Study 5 frozen protocols, D-118/D-120 records, results, post-hoc, and runtime docs |

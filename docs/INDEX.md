@@ -3,6 +3,8 @@
 Complete map of current and archived documentation across the project. All Study 1, Study 2,
 and Study 5 locked protocols are preserved as freeze-time snapshots.
 
+The [results inventory](../results/README.md) maps study outputs and explains the frozen evidence guard.
+
 STEP 0b (D-126) updates the D-118/D-120 chronology, v2.0 label, references,
 attribution, results, course and launch wording, and post-hoc output inventory.
 The current FINAL summary includes the research question, study and six-step tables,
@@ -41,6 +43,8 @@ overfitting and provenance; its claims registry and test exclude references and 
 | [`docs/study5/PLAN.md`](study5/PLAN.md) | Historical | Original pre-execution Study 5 implementation plan (superseded CLI notes flagged in top banner) |
 | [`results/study5/bundle/README.md`](../results/study5/bundle/README.md) | Current | Instructions for clean-clone byte-exact verification and re-evaluation from the 18.4 MB bundle |
 | [`results/study5/posthoc/README.md`](../results/study5/posthoc/README.md) | Current | Inventory and exploratory labelling of `results/study5/posthoc/` outputs |
+| [`results/README.md`](../results/README.md), [`results/study5/README.md`](../results/study5/README.md) | Current | Inventory of every results folder, the study it belongs to and which folders are local-only caches (D-128) |
+| [`results/study5/posthoc/tuning_curves.csv`](../results/study5/posthoc/tuning_curves.csv) | Current | Development-fold tuning curves (validation/train value per epoch) exported read-only from the local tuning runs; used by the final report |
 | [`docs/course/DECISIONS.md`](course/DECISIONS.md) | Current | Decision log `D-096` through `D-125` covering branch `egor/continue` and `egor/audit-fixes` |
 
 ---
@@ -110,10 +114,10 @@ overfitting and provenance; its claims registry and test exclude references and 
 
 | Document | Status | Purpose |
 |---|---|---|
-| [`docs/study3/PROTOCOL.md`](study3/PROTOCOL.md) & [`PLAN.md`](study3/PLAN.md) & [`DECISIONS.md`](study3/DECISIONS.md) | Archived draft | Study 3 (A2 synthetic pretraining) — design only, not executed |
-| [`docs/study4/PROTOCOL.md`](study4/PROTOCOL.md) & [`PLAN.md`](study4/PLAN.md) | Archived draft | Study 4 (conditional autoencoder on 49 industries) — design only, not executed |
+| [`docs/archive/study3/PROTOCOL.md`](archive/study3/PROTOCOL.md) & [`PLAN.md`](archive/study3/PLAN.md) & [`DECISIONS.md`](archive/study3/DECISIONS.md) | Archived draft | Study 3 (A2 synthetic pretraining) — design only, not executed |
+| [`docs/archive/study4/PROTOCOL.md`](archive/study4/PROTOCOL.md) & [`PLAN.md`](archive/study4/PLAN.md) | Archived draft | Study 4 (conditional autoencoder on 49 industries) — design only, not executed |
 | [`docs/study4/data-audit-french.md`](study4/data-audit-french.md), [`data-audit-macro.md`](study4/data-audit-macro.md), [`data-audit-intl.md`](study4/data-audit-intl.md) | Archived draft | Stage-1 data audits reused by Study 5 |
-| [`docs/study45/DECISIONS.md`](study45/DECISIONS.md) & [`human-instruction.md`](study45/human-instruction.md) | Archived draft | Decision log (`D-081`–`D-095`) and human scope instructions for Study 4/5 drafts |
+| [`docs/archive/study45/DECISIONS.md`](archive/study45/DECISIONS.md) & [`human-instruction.md`](archive/study45/human-instruction.md) | Archived draft | Decision log (`D-081`–`D-095`) and human scope instructions for Study 4/5 drafts |
 | [`docs/archive/study5-deep-hedging/PROTOCOL.md`](archive/study5-deep-hedging/PROTOCOL.md), [`PLAN.md`](archive/study5-deep-hedging/PLAN.md), [`data-audit-spy-vix.md`](archive/study5-deep-hedging/data-audit-spy-vix.md), [`codex-study5.md`](archive/study5-deep-hedging/codex-study5.md) | Archived draft | Superseded deep-hedging Study 5 draft archived under `D-096` |
 | [`docs/archive/study1-kit/README.md`](archive/study1-kit/README.md) & [`setup.ps1`](archive/study1-kit/setup.ps1) | Archived | Superseded Study 1 Windows bootstrapper moved during `v3.0` cleanup |
 

@@ -1,12 +1,14 @@
 # Changelog
 
 All notable releases and research milestones of this project, keyed to recorded decision IDs
-(`docs/DECISIONS.md`, `docs/study2/DECISIONS.md`, `docs/study45/DECISIONS.md`, `docs/course/DECISIONS.md`).
+(`docs/DECISIONS.md`, `docs/study2/DECISIONS.md`, `docs/archive/study45/DECISIONS.md`, `docs/course/DECISIONS.md`).
 
 ---
 
 ## [v3.0] — Release Candidate (`egor/audit-fixes`, upcoming tag on `main`)
 
+- **Structure and navigation (D-128):** Added top-level and Study 5 results inventories and a study-by-study repository map; moved the never-executed Study 3, Study 4 and Study 4-5 design documents to `docs/archive/` (link targets in `docs/INDEX.md` and `docs/FINAL_v2.0.md` updated, nothing else changed in that summary).
+- **Tuning curves (D-128):** `results/study5/posthoc/tuning_curves.csv` (training/validation values per epoch for every development tuning unit, read-only export from the local `tuning`, `tuning_ext` and `tuning_l` runs, development folds 1980–1989 only), listed in `posthoc_manifest.json`; `scripts/study5_posthoc.py --tuning-curves`.
 - **Team and AI-use declaration (D-127):** `docs/LLM_USE_PROJECT.md` and a README Team section state the roles of Egor Levashenko and Matthieu Alfter, that AI tools wrote most of the code and much of the text under their direction, and what human verification the record supports; all placeholders in current documents removed (hash-locked archives unchanged).
 - **STEP 0b (D-126):** Corrected D-118/D-120 timing, the v2.0 summary label, attribution and results; added references to the current summary and Study 5 results. Restructured FINAL around the research question, study comparison, six-step recipe, overfitting and provenance; updated the claims registry and test so references and citation years are not claims. Clarified course, status and launch wording and listed all post-hoc outputs.
 

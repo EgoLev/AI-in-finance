@@ -1,6 +1,8 @@
+> **Archived design - never executed; kept for the record.** See [docs/INDEX.md](../../INDEX.md). (Moved to `docs/archive/` in D-128.)
+
 # Study 4 plan (stage 1 draft, revision 1): tasks, test ownership, reuse, runtime, launch, risks
 
-**STATUS: DRAFT.** Companion to `docs/study4/PROTOCOL.md` (draft, not frozen; revision 1 after the
+**STATUS: DRAFT.** Companion to `docs/archive/study4/PROTOCOL.md` (draft, not frozen; revision 1 after the
 Codex review `FAIL`). Nothing here has been implemented, fitted, measured or launched. Runtime numbers
 are analytic scenarios from stated assumptions, not measurements; no model was trained to obtain them.
 

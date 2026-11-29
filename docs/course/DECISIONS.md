@@ -385,3 +385,12 @@ No training, tuning, control, pre-test or test run was performed; no locked file
 README's exact revised blob and the guard revision that pins it are approved below. Their preservation guards only pin these decisions and blobs; all other unapproved changes are still rejected.
 - authorizes `README.md` at blob `1fde530bdf24029693571f1cbdc14b644e75895d`
 - authorizes `tests/integration/test_polish_reproduction.py` at blob `d514d6a034410b0a7c1128ce3b8ee8ebc0ff4237`
+
+**D-128 · 2026-11-29 · [human] Structure, navigation and tuning-curve export (`egor/audit-fixes`, after D-127).**
+No training, tuning, control, pre-test or test run was performed; no locked file, frozen recipe, registered table (`results/study5/final*`, `results/final`, `results/study2`) or bundle data file changed:
+1. The never-executed design documents moved with `git mv` from `docs/study3/`, `docs/study4/` (PLAN and PROTOCOL only) and `docs/study45/` to `docs/archive/study3/`, `docs/archive/study4/` and `docs/archive/study45/`, each with a short archive banner. `docs/study4/data-audit-*` stay because `scripts/study45_data/verify_intl.py` writes there; `docs/plans/` stays because hash-locked files reference it. Links in `README.md`, `docs/INDEX.md`, `docs/maintenance/release-cleanup.md` and, link targets only, `docs/FINAL_v2.0.md` were updated; decision logs, handover logs and reviews keep their historic paths.
+2. `README.md` has a study-by-study repository map (study numbering, the two notebooks, where code, configs, docs and results live). `results/README.md` and `results/study5/README.md` describe every results folder; the frozen evidence folders get no README of their own because the evidence guard (D-098) and the freeze rules forbid new files there.
+3. `results/study5/posthoc/tuning_curves.csv` (2,138 rows) is exported read-only from the local, uncommitted `tuning`, `tuning_ext` and `tuning_l` runs (development folds 1980–1989 only, no fitting) with `scripts/study5_posthoc.py --tuning-curves`; it is hashed in `posthoc_manifest.json` and the regeneration reproduces it byte for byte. `--out` verification of the base, audit and tuning-curve outputs matches the committed directory.
+README's exact revised blob and the guard revision that pins it are approved below. Their preservation guards only pin these decisions and blobs; all other unapproved changes are still rejected.
+- authorizes `README.md` at blob `72cdcad6a40b6f2e43b7ba6fd9c345f711100848`
+- authorizes `tests/integration/test_polish_reproduction.py` at blob `aaff68f8a5288c63498dbf0726a124e503f75518`

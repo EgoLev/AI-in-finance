@@ -4,7 +4,7 @@
 
 Stage 1 only (D-080). No Study 5 model or evaluation has run. Choices left to the draft are marked
 `[auto]`, including D-084's choice of CVaR. `[human]` denotes choices fixed in the Study 5 section
-and addition 3 of `docs/study45/human-instruction.md`. Section 15 lists open items. Once frozen, this
+and addition 3 of `docs/archive/study45/human-instruction.md`. Section 15 lists open items. Once frozen, this
 document inherits AGENTS.md
 (R1-R10, hard stops 1-7, frozen-test rule) wherever it applies to simulated data; on conflict AGENTS.md
 and the frozen protocol take precedence over chat.
@@ -13,7 +13,7 @@ Inputs used by this draft (all checked by reading the files on branch `study45` 
 - `docs/study5/data-audit-spy-vix.md` (cited below as "audit §n") and
   `results/study5/estimation.json` (cited as "estimation.json `key`"): parameter estimates from SPY and
   VIX up to 2012-12-31.
-- `docs/study45/DECISIONS.md` (D-080 to D-085 and the revision 1 entries) and the approved plan
+- `docs/archive/study45/DECISIONS.md` (D-080 to D-085 and the revision 1 entries) and the approved plan
   section "Study 5 protocol content".
 - Reused code, signatures read: `aatc.evaluation.inference.stationary_indices(periods, draws,
   mean_block, seed)`, `aatc.study2.forecast_evaluation.holm(p)`, `aatc.study2.forecaster.initialize`
@@ -924,7 +924,7 @@ All tests go in `tests/study2/test_s45_s5_*.py` (D-083), marker `unit`, offline,
 - No test, held-out or real-path quantity is computed.
 - Stage 1 decoded only the `Date` columns after 2012-12-31 to count sessions and options (§10.1).
   The audit hashes both full parquet files as bytes (§3.1).
-- Decision provenance is in `docs/study45/DECISIONS.md`. Stage 1 leaves the protocol unfrozen.
+- Decision provenance is in `docs/archive/study45/DECISIONS.md`. Stage 1 leaves the protocol unfrozen.
 
 ## 15. Open questions for the human (recommendation in italics)
 

@@ -167,9 +167,9 @@ estimates (no training). The latest revisions of all three drafts were not re-re
 fixes, and their open questions are unanswered.
 
 - **Study 3 (A2):** pretraining controllers on synthetic scenarios.
-  [`docs/study3/PROTOCOL.md`](study3/PROTOCOL.md), [`PLAN`](study3/PLAN.md).
+  [`docs/archive/study3/PROTOCOL.md`](archive/study3/PROTOCOL.md), [`PLAN`](archive/study3/PLAN.md).
 - **Study 4:** cross-sectional allocation across 49 US industries with a conditional autoencoder.
-  [`docs/study4/PROTOCOL.md`](study4/PROTOCOL.md), [`PLAN`](study4/PLAN.md).
+  [`docs/archive/study4/PROTOCOL.md`](archive/study4/PROTOCOL.md), [`PLAN`](archive/study4/PLAN.md).
 - **Study 5:** deep hedging of a short 30-session at-the-money call on an SPY-like underlying.
   [`docs/archive/study5-deep-hedging/PROTOCOL.md`](archive/study5-deep-hedging/PROTOCOL.md),
   [`PLAN`](archive/study5-deep-hedging/PLAN.md). Archived on the branch `egor/continue` (D-096); a new

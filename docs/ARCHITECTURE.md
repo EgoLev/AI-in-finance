@@ -3,6 +3,9 @@
 This document describes the package layout, end-to-end data and evaluation flow, CLI and
 launcher architecture, cryptographic lock/provenance/bundle design, and automated test suite.
 
+The [results inventory](../results/README.md) maps output directories to studies and identifies
+local ignored caches and runs.
+
 STEP 0b (D-126) corrects D-118/D-120 timing, the v2.0 summary label,
 attribution and results; adds references, course/status/launch wording and the post-hoc
 output inventory; and restructures FINAL with the research question, study and six-step

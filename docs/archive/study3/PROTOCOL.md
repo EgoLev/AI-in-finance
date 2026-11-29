@@ -1,3 +1,5 @@
+> **Archived design - never executed; kept for the record.** See [docs/INDEX.md](../../INDEX.md). (Moved to `docs/archive/` in D-128.)
+
 # Study 3 ("A2: synthetic pretraining"): protocol DRAFT, stage 1
 
 **STATUS: DRAFT, NOT FROZEN.** Stage 1 only: nothing is implemented, trained, downloaded, frozen or

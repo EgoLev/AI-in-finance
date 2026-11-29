@@ -1,3 +1,5 @@
+> **Archived design - never executed; kept for the record.** See [docs/INDEX.md](../../INDEX.md). (Moved to `docs/archive/` in D-128.)
+
 # Study 4: cross-sectional allocation across the 49 French industries: protocol DRAFT, stage 1
 
 **STATUS: DRAFT, NOT FROZEN (revision 2).** Codex review round 1: `FAIL` (3 critical / 8 major /
@@ -10,7 +12,7 @@ tags are untouched. Once frozen, this protocol inherits AGENTS.md (R1-R10 and ev
 Study 4 mappings of sections 11.4-11.5 once the human approves them). On conflict, AGENTS.md and the
 frozen protocol take precedence over chat.
 
-Markers: `[human]` = fixed by the human instruction (`docs/study45/human-instruction.md`, additions
+Markers: `[human]` = fixed by the human instruction (`docs/archive/study45/human-instruction.md`, additions
 1, 2 and 4 recorded as D-080/D-081); `[inherited]` = a project value reused unchanged (source named);
 `[proposed]` = a number this draft proposes where the human fixed only a method or an approximate
 value; `[auto]` = a drafting choice with its reason. Every `[auto]`/`[proposed]` item that changes what

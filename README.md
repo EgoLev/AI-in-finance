@@ -26,6 +26,20 @@
 
 ## Repository Map
 
+Study 1 is the v1/v2 baseline; Study 2 extends it. Studies 3 and 4 are unexecuted
+designs, as is the older deep-hedging Study 5 design. The current Study 5 is the
+French-industry study. `01_foundation.ipynb` is Matthieu Alfter's teaching and
+foundation notebook. The main report entry point, `02_final_report.ipynb` and
+`02_final_report.html`, is being built.
+
+| Study | Code | Configs | Docs | Results |
+|---|---|---|---|---|
+| 1 | [`src/aatc/`](src/aatc/__init__.py) | [`configs/protocol.yaml`](configs/protocol.yaml) | [`docs/PROTOCOL.md`](docs/PROTOCOL.md), [`notebooks/report.html`](notebooks/report.html), [`docs/FINAL_v2.0.md`](docs/FINAL_v2.0.md) | [`results/final/`](results/final/artifacts.json) |
+| 2 | [`src/aatc/study2/`](src/aatc/study2/) | [`configs/study2/`](configs/study2/) | [`docs/study2/`](docs/study2/) | [`results/study2/`](results/study2/evaluation/integrity.json) |
+| 3–4 | Design only | None | [`Study 3`](docs/archive/study3/PROTOCOL.md), [`Study 4`](docs/archive/study4/PROTOCOL.md) | Not executed |
+| 5 (deep hedging) | Design only | None | [`archived design`](docs/archive/study5-deep-hedging/PROTOCOL.md) | [`development estimates`](results/study5/estimation.json) |
+| 5 (French industries) | [`src/aatc/study5/`](src/aatc/study5/) | [`configs/study5.yaml`](configs/study5.yaml) | [`docs/study5/`](docs/study5/RESULTS.md) | [`results/study5/`](results/study5/README.md) |
+
 | Path | Role |
 |---|---|
 | [`docs/FINAL.md`](docs/FINAL.md), [`docs/ITERATION.md`](docs/ITERATION.md) | Current all-study executive summary and pre-test vs post-hoc iteration chronology |
@@ -228,7 +242,7 @@ Study 1 (`v1.0`, 722 weeks, January 2013 – November 2026) primary contrast: Tr
 
 - **Study 1 report reproduction (disposable checkout only):** `uv run --locked python scripts/reproduce.py --report-only` re-executes the archived Study 1 notebook (can rewrite the tracked hash-locked notebook, so run only in a disposable copy); `scripts/reproduce.py --from-snapshot` is the multi-hour Study 1 full training job.
 - **Course smoke test:** `uv run --locked python course/regularisation/course_regularisation.py smoke`.
-- **Archived unexecuted designs:** Study 3 ([`docs/study3/`](docs/study3/PROTOCOL.md)), Study 4 ([`docs/study4/`](docs/study4/PROTOCOL.md)), and deep-hedging Study 5 ([`docs/archive/study5-deep-hedging/`](docs/archive/study5-deep-hedging/PROTOCOL.md)).
+- **Archived unexecuted designs:** Study 3 ([`docs/archive/study3/`](docs/archive/study3/PROTOCOL.md)), Study 4 ([`docs/study4/`](docs/archive/study4/PROTOCOL.md)), and deep-hedging Study 5 ([`docs/archive/study5-deep-hedging/`](docs/archive/study5-deep-hedging/PROTOCOL.md)).
 
 ---
 

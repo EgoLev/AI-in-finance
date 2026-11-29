@@ -1,3 +1,5 @@
+> **Archived design - never executed; kept for the record.** See [docs/INDEX.md](../../INDEX.md). (Moved to `docs/archive/` in D-128.)
+
 # Human instruction for Studies 4 and 5 (verbatim, with the five approved additions)
 
 New phase: Studies 4 and 5, extensions of this project's question "does deep learning improve
@@ -62,7 +64,7 @@ from study2. Continue decision numbering. Studies 1-3 files, results and tags st
 == Both studies ==
 - Launcher pattern from Studies 1-2 (start/stop/resume/status, atomic units, RAM-maximized workers,
   human launch only). Multi-day training is acceptable; estimate runtimes per stage.
-- Write docs/study4/PROTOCOL.md, docs/study5/PROTOCOL.md (drafts, not frozen), PLAN.md for each, a
+- Write docs/archive/study4/PROTOCOL.md, docs/study5/PROTOCOL.md (drafts, not frozen), PLAN.md for each, a
   data audit report per dataset (units, missing values, publication lags, date ranges), and the
   runtime estimates. Codex review of each protocol and the data audits; record reviews.
 - Commit, push study45 (push.py), put "## Studies 4-5 stage 1: human review needed" at the top of

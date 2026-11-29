@@ -1,6 +1,8 @@
+> **Archived design - never executed; kept for the record.** See [docs/INDEX.md](../../INDEX.md). (Moved to `docs/archive/` in D-128.)
+
 # Study 3 plan (stage 1 draft): tasks, runtime feasibility, timeline, recommendation
 
-**DRAFT; nothing below is authorized or executed.** Companion to `docs/study3/PROTOCOL.md`. Runtime
+**DRAFT; nothing below is authorized or executed.** Companion to `docs/archive/study3/PROTOCOL.md`. Runtime
 figures are scenario estimates from measured Study 2 timings with published formulas and stated
 assumptions; none is a bound and none is a choice.
 

@@ -1,3 +1,5 @@
+> **Archived design - never executed; kept for the record.** See [docs/INDEX.md](../../INDEX.md). (Moved to `docs/archive/` in D-128.)
+
 # Studies 4 and 5 decisions
 
 Continues the repository-wide decision numbering (Study 3 used D-078 and D-079, on branch `study3`).
@@ -13,7 +15,7 @@ protocol drafts (not frozen), data acquisition and audits, runtime feasibility a
 model is trained**. Network acquisition of the named public sources (Kenneth French library, Amit
 Goyal's predictor workbook, FRED if needed) is authorized; failed downloads follow hard stop 5 (three
 attempts with backoff). Studies 1-3 files, results and tags are unchanged. The complete human
-instruction, with the five additions below, is preserved in `docs/study45/human-instruction.md`.
+instruction, with the five additions below, is preserved in `docs/archive/study45/human-instruction.md`.
 
 **D-081 · 2026-11-23 · Accepted · [human] Additions before execution.**
 (1) Study 4 adds the naive industry-momentum rule (sort on momentum 12-2 only, same long-short and
