@@ -1,3 +1,26 @@
+## Study 5 Official Test Evaluation Complete (2026-11-29, branch `egor/continue`)
+
+All pre-registered Study 5 runs on French 49 industries (`1926–2025`, commit `fbf254efb18d5135d02e2adc3976dd33a1e93f12`, Freeze B + D-118 core lock + Freeze L-B Family L lock) have completed cleanly with zero exclusions (`9/9` core + `3/3` Family L controls passed) and zero hard stops (`S5-1`, `S5-2`, `S5-4` clear):
+
+- **Official runs completed (`dirty: false`, `scratch: false`, 1 session each, unit-level provenance verified):**
+  - `pretest` (`1990–1999`): `570/570` units (`7797.0 s` / `2.17 h`, 8 workers), `receipt.json` `passed: true`.
+  - `forecaster` (`2000–2025`): `130/130` units (`172.2 s` / `2.9 min`, 10 workers).
+  - `walkforward` (`2000–2025`): `1352/1352` units (`22660.0 s` / `6.29 h`, 10 workers — below 8 h Hard Stop 6).
+  - `learning_curve` (`2000–2025`): `1040/1040` units (`2378.0 s` / `39.6 min`, 10 workers).
+- **Official evaluation outputs generated & committed:**
+  - `results/study5/final/` (`22` test tables/JSONs + `tables_manifest.json`, `2000–2025`, `1,356` weeks, incl. ETF continuity check `2013–2025` labelled `"continuity check, period previously observed"`).
+  - `results/study5/final_pretest/` (`19` descriptive pre-test tables/JSONs + `tables_manifest.json`, `1990–1999`, `520` weeks, `inference_status: "descriptive pre-test only"`).
+  - `docs/study5/RESULTS.md` — full pre-registered vs post-hoc/descriptive report, complexity ladder, hypothesis tables, diagnostics, D-118/D-120 & D-115 disclosures, and limitations.
+- **Headline 2000–2025 confirmatory outcome (`0/17` rejections across all Holm-adjusted families):**
+  - **Primary (Holm over H1–H3):** H1 `A1 vs B0` `ΔCEQ = +0.0260` (`p = 0.2669`, `p_Holm = 0.8008`, not rejected; `ΔSharpe = -0.017`); H2 `F1 vs HAR` `ΔQLIKE = +0.000024` (`p = 0.4972`, `p_Holm = 0.8008`, not rejected; `R²_OOS = +0.0580`); H3 slope `-0.00309` (`p = 0.3629`, `p_Holm = 0.8008`, not rejected).
+  - **Family S (`A1-S`, Holm over 2):** HS1 vs B0 `ΔCEQ = +0.0341` (`ΔSharpe = +0.059`, `p = 0.0804`, `p_Holm = 0.1608`); HS2 vs A1 `ΔCEQ = +0.0081` (`p_Holm = 0.4093`). Both not rejected.
+  - **Family M (Holm over 6):** `0/6` rejected (`M5a` highest point CEQ `0.1535`, `p = 0.1312`, `p_Holm = 0.7870`).
+  - **Family L (Holm over 6):** `0/6` rejected (`L1/L2/L3 vs B0` `ΔCEQ = +0.0101 / +0.0030 / +0.0093`, `p_Holm >= 0.8122`; `A1 vs L1/L2/L3` all `p_Holm = 1.0`).
+  - **H4 (descriptive only):** slope `-0.00236` (`p = 0.0260`, non-monotonic across sizes).
+  - **ETF continuity (`2013–2025`, period previously observed):** `A1` `CEQ 0.0819` (`Sharpe 0.528`) vs `B0` `0.0636` (`0.778`) and `60/40` `0.0910` (`0.794`).
+- **LLM use (this session):** Antigravity (Gemini) verified both locks and provenance stamps across all `2,522` test units, executed `aatc.study5.tables.run_evaluation` for `phase="pretest"` and `phase="test"`, authored `docs/study5/RESULTS.md`, updated `HANDOVER.md`, and verified ruff, mypy, both lock checks, and the full fast pytest suite.
+- **Next:** Phase E polish (report notebook / figures if desired, final `docs/LLM_USE.md` compilation, and draft PR `egor/continue` -> `main` with no merge/tag).
+
 ## Gemini review follow-up on `egor/family-l` (Codex / GPT-6)
 
 Starting HEAD `b92e503`; worktree `C:\_Programming\_GitHub\AI-in-finance-L` only.

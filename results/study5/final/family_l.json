@@ -1,0 +1,40 @@
+{
+  "holm": {
+    "HA1_L1": {
+      "p": 0.34153169366126773,
+      "p_holm": 1.0,
+      "reject": false,
+      "testable": true
+    },
+    "HA1_L2": {
+      "p": 0.28374325134973005,
+      "p_holm": 1.0,
+      "reject": false,
+      "testable": true
+    },
+    "HA1_L3": {
+      "p": 0.33773245350929815,
+      "p_holm": 1.0,
+      "reject": false,
+      "testable": true
+    },
+    "HL1_B0": {
+      "p": 0.16236752649470107,
+      "p_holm": 0.8122375524895021,
+      "reject": false,
+      "testable": true
+    },
+    "HL2_B0": {
+      "p": 0.3635272945410918,
+      "p_holm": 1.0,
+      "reject": false,
+      "testable": true
+    },
+    "HL3_B0": {
+      "p": 0.13537292541491702,
+      "p_holm": 0.8122375524895021,
+      "reject": false,
+      "testable": true
+    }
+  }
+}

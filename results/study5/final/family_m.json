@@ -1,0 +1,69 @@
+{
+  "holm": {
+    "M1": {
+      "p": 0.39852029594081184,
+      "p_holm": 1.0,
+      "reject": false,
+      "testable": true
+    },
+    "M2": {
+      "p": 0.788242351529694,
+      "p_holm": 1.0,
+      "reject": false,
+      "testable": true
+    },
+    "M3": {
+      "p": 0.20595880823835233,
+      "p_holm": 1.0,
+      "reject": false,
+      "testable": true
+    },
+    "M4": {
+      "p": 0.7308538292341532,
+      "p_holm": 1.0,
+      "reject": false,
+      "testable": true
+    },
+    "M5a": {
+      "p": 0.1311737652469506,
+      "p_holm": 0.7870425914817036,
+      "reject": false,
+      "testable": true
+    },
+    "M5b": {
+      "p": 0.4339132173565287,
+      "p_holm": 1.0,
+      "reject": false,
+      "testable": true
+    }
+  },
+  "m4": {
+    "accuracy": 0.5099632773463367,
+    "accuracy_prevalence": 0.5102040816326531,
+    "auc": 0.5117094279258505,
+    "auc_prevalence": 0.5,
+    "brier": 0.24991730843277082,
+    "brier_prevalence": 0.24989739227826077,
+    "prevalence": 0.491021353871786
+  },
+  "m5_gap": {
+    "A1": {
+      "epochs": 800.0,
+      "gap": 0.3818618057402021,
+      "train": -0.6121015412879874,
+      "validation": -0.2302397355477853
+    },
+    "M5a": {
+      "epochs": 400.0,
+      "gap": 0.12470165353510373,
+      "train": -0.3230967318220888,
+      "validation": -0.19839507828698508
+    },
+    "M5b": {
+      "epochs": 800.0,
+      "gap": 0.4297245541302367,
+      "train": -0.6453490736615054,
+      "validation": -0.21562451953126874
+    }
+  }
+}
