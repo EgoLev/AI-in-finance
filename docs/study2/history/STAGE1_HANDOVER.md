@@ -6,9 +6,9 @@ Study 2 is **draft, not frozen**. No research training, calibration, new timing 
 performance statistic or K unseal was run. Legacy fast-suite synthetic software fixtures remain
 software verification only. Do not continue S00–S10 automatically.
 
-Review: [protocol](docs/study2/PROTOCOL.md), [plan](docs/study2/PLAN.md),
-[feasibility](docs/study2/FEASIBILITY.md), [machine evidence](docs/study2/feasibility.json),
-[decisions](docs/study2/DECISIONS.md), [dated EFA/EEM audit](docs/study2/reclassification.json).
+Review: [protocol](../PROTOCOL.md), [plan](../PLAN.md),
+[feasibility](../FEASIBILITY.md), [machine evidence](../feasibility.json),
+[decisions](../DECISIONS.md), [dated EFA/EEM audit](../reclassification.json).
 
 Design: A reused without rerun; mandatory A1a=equal-three anchor only; primary A1b=equal-four
 anchor, SHY sleeve D, pooled LSTM risk forecasts for SPY/IEF/GLD and VIX. LSTM is one layer,
