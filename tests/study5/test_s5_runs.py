@@ -74,9 +74,12 @@ def test_excluded_tasks_are_not_planned_but_b2_is_kept() -> None:
     assert {u.task for u in runs.learning_curve_units(config, {"F1"})} == {"A1"}
 
 
-def test_first_fold_only_keeps_1990_for_pretest(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_first_fold_only_keeps_1990_for_pretest(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     spec = RunSpec("pretest", runs.pretest_units(load_config()), lambda u: ({}, {}), 1024, 1)
     seen: list[RunSpec] = []
+    monkeypatch.setattr(cli, "RUN_ROOT", tmp_path)
     monkeypatch.setitem(cli.RUNS, "pretest", lambda: spec)
     monkeypatch.setattr(cli, "execute", lambda s, folder, workers: seen.append(s) or _Report())
     result = CliRunner().invoke(cli.app, ["run", "pretest", "--first-fold-only"])
