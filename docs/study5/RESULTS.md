@@ -11,11 +11,49 @@ All outputs in `results/study5/final/` (test) and `results/study5/final_pretest/
 
 Across 26 out-of-sample test years (`2000–2025`, `1,356` weeks, `49` active industries every week, `κ = 5 bp` transaction costs, `λ = 0.5`), **none of the pre-registered confirmatory hypotheses are rejected after Holm adjustment (`0/3` primary, `0/2` Family S, `0/6` Family M, `0/6` Family L):**
 
-1. **Primary H1 (`A1` vs `1/N` on CEQ):** **Not rejected.** `A1` achieves higher point CEQ (`0.1238` vs `0.0978`, `ΔCEQ = +0.0260`, 95% CI `[-0.0557, +0.1103]`, `p = 0.2669`, `p_Holm = 0.8008`), but slightly lower Sharpe (`0.483` vs `0.500`, `ΔSharpe = -0.017`) due to high concentration (`mean L1 = 1.803`), heavy weekly turnover (`1.471`, cumulative `5 bp` costs `0.997`), and deeper drawdown (`63.4%` vs `56.5%`).
-2. **Primary H2 (`F1` vs `HAR` on weekly QLIKE):** **Not rejected.** `F1` (`QLIKE = 0.42892`) is statistically indistinguishable from `HAR` (`0.42894`; `ΔQLIKE = +0.000024`, NW HAC SE `0.00346`, `DM_t = +0.007`, `p = 0.4972`, `p_Holm = 0.8008`), though both beat `EWMA` (`0.44132`) and `F1` posts positive descriptive `R²_OOS(log variance) = +0.0580` (95% CI `[+0.0452, +0.0695]`).
+1. **Primary H1 (`A1` vs `1/N` on CEQ):** **Not rejected.** `A1` achieves higher point CEQ (`0.1238` vs `0.0978`, `ΔCEQ = +0.0260`, 95% CI `[-0.0557, +0.1103]`, `p = 0.2669`, `p_Holm = 0.8008`), but slightly lower Sharpe (`0.483` vs `0.500`, `ΔSharpe = -0.017`). This accompanies high concentration (`mean L1 = 1.803`), heavy weekly turnover (`1.471`, sum of weekly `5 bp` cost fractions `0.997`), and deeper drawdown (`63.4%` vs `56.5%`); these comparisons do not isolate a cause.
+2. **Primary H2 (`F1` vs `HAR` on weekly QLIKE):** **Not rejected.** No QLIKE improvement was detected for `F1` (`0.42892`) over `HAR` (`0.42894`; `ΔQLIKE = +0.000024`, NW HAC SE `0.00346`, `DM_t = +0.007`, `p = 0.4972`, `p_Holm = 0.8008`). Both have lower point loss than `EWMA` (`0.44132`). The descriptive `R²_OOS(log variance) = +0.0580` (95% CI `[+0.0452, +0.0695]`) uses the smeared HAR benchmark; the post-hoc unsmeared comparison below changes its sign.
 3. **Primary H3 (Allocator learning-curve slope):** **Not rejected.** Mean slope of `dL = -CEQ(A1_s) + CEQ(B0)` on `log2(training years)` is `-0.00309` per doubling (95% CI `[-0.0197, +0.0132]`, `p = 0.3629`, `p_Holm = 0.8008`).
-4. **Secondary families (S, M, L):** Shrinking `A1` toward `1/N` (`A1-S`, `ρ = 0.01`, D-115) halves turnover (`0.727/wk`) and yields the largest ΔCEQ among the tested contrasts vs `1/N` (`ΔCEQ = +0.0341`, `ΔSharpe = +0.059`, raw `p = 0.0804`, `p_Holm = 0.1608`), while classical ML models (`L1` Ridge, `L2` HGBR, `L3` Random Forest) deliver modest, lower-turnover gains over `1/N` (`ΔCEQ = +0.003` to `+0.010`, `Sharpe = 0.510–0.553`, `p_Holm >= 0.812`) and `A1` does not significantly outperform any classical ML model (`HA1_L1..L3`, all `p_Holm = 1.0`). No Family M modification significantly improves on `A1` (`0/6` rejected; `M5a` smaller net with dropout has the highest descriptive point CEQ `0.1535`, `p = 0.1312`, `p_Holm = 0.7870`).
-5. **Hard stops:** **None triggered** (`S5-1`, `S5-2`, `S5-4` all clear on both pre-test and test).
+4. **Secondary families (S, M, L):** The `A1-S` pipeline (`ρ = 0.01`, D-115) halves turnover (`0.727/wk`) and yields the largest ΔCEQ among registered contrasts vs `1/N` (`ΔCEQ = +0.0341`, `ΔSharpe = +0.059`, raw `p = 0.0804`, `p_Holm = 0.1608`). It changes several settings simultaneously. Classical ML models (`L1` Ridge, `L2` HGBR, `L3` Random Forest) deliver modest, lower-turnover point gains over `1/N` (`ΔCEQ = +0.003` to `+0.010`, `Sharpe = 0.510–0.553`, `p_Holm >= 0.812`); `A1` does not demonstrate an adjusted improvement over them (`HA1_L1..L3`, all `p_Holm = 1.0`). No Family M modification demonstrates an adjusted improvement over `A1` (`0/6` rejected; `M5a` has the highest descriptive point CEQ `0.1535`, raw `p = 0.1312`, `p_Holm = 0.7870`).
+5. **Hard stops:** The registered `hard_stops.json` files contain successful `S5-2` and `S5-4` checks. `S5-1` is assessed from the amended control verdicts, and `S5-3` from input-hash verification; neither is a separate field in those JSON files. The recorded official runs completed without a hard stop. This does not erase the original control failures.
+
+### How to read this null
+
+**No registered improvement was detected. Allocation estimates are too imprecise to rule out
+economically meaningful gains or losses.** H1's annual CEQ interval is -5.57 to +11.03 percentage
+points (pp). CEQ levels in the registered tables below are annual decimal units; multiply by 100
+for percent levels or pp differences. CEQ is a mean-variance score, not CAGR or exact utility.
+
+The `0/17` tally covers four separate Holm families, not independent replications and not a
+project-wide familywise-error guarantee. None of the post-hoc results changes that verdict.
+Bootstrap intervals condition on the saved fitted paths; they do not include seed-to-seed or
+training-sample uncertainty. Recipe selection averaged single-seed validation scores, whereas
+evaluation scores the five-seed allocation ensemble; these criteria need not rank recipes equally.
+
+**Post-hoc, exploratory, unadjusted precision diagnostic** (`posthoc/precision.csv`): approximate
+one-sided 80%-power MDEs use saved bootstrap SEs, or H2's HAC SE, and the first Holm threshold.
+They assume local normality and the estimated variance; they are not prospective power guarantees.
+
+| Contrast | SE | MDE at nominal alpha | MDE at first Holm step | Units |
+|---|---:|---:|---:|---|
+| H1 A1 - B0 | 4.22 | 10.50 | 12.54 | annual CEQ pp |
+| HS1 A1-S - B0 | 2.46 | 6.12 | 6.90 | annual CEQ pp |
+| Ridge - B0 | 1.01 | 2.52 | 3.28 | annual CEQ pp |
+| HGBR - B0 | 0.83 | 2.06 | 2.68 | annual CEQ pp |
+| RF - B0 | 0.82 | 2.04 | 2.65 | annual CEQ pp |
+| H2 HAR - F1 | 0.00346 | 0.00861 | 0.01028 | weekly QLIKE |
+| H3 slope | 0.85 | 2.11 | 2.51 | annual CEQ pp per doubling |
+
+Family M's first-step MDEs are 6.52–14.04 CEQ pp; A1-vs-L contrasts require 13.08–13.38 pp.
+H2 can detect a QLIKE reduction of about 2.4% of HAR's mean loss at that threshold.
+H2 and Family L vs 1/N are better powered for their respective task-scale effects
+than H1, H3, Family M and A1-vs-L contrasts. Comparisons of power across different
+estimands require an economically meaningful effect size; the MDEs do not establish equivalence.
+
+The post-hoc economic checks below show that A1's point gain is a concentrated, regime-dependent
+bet, not an established stable edge: volatility-scaled 1/N matches its CEQ at gamma 1, the ranking
+reverses at gamma 3 and 5, and costs consume 59% of its gross edge. See
+[post-hoc scope and definitions](POSTHOC.md) and [freeze-time status](STATUS.md).
 
 ---
 
@@ -56,7 +94,7 @@ Additional registered H1 / H2 diagnostics (descriptive context within the primar
 | **M5a** | Smaller `[8, 8]` + dropout `0.1` (400 ep) | `0.1535` | `0.581` | `+0.0297` | `+0.0984` | `+0.051` | `0.1312` | `0.7870` | **Not rejected** |
 | **M5b** | Wider `[32, 32]` + dropout `0.1` (800 ep) | `0.1278` | `0.490` | `+0.0040` | `+0.0072` | `+0.063` | `0.4339` | `1.0000` | **Not rejected** |
 
-*(Registered Family M reverse-direction diagnostics `p_worse`: `M1 0.6017`, `M2 0.2120`, `M3 0.7942`, `M4 0.2693`, `M5a 0.8690`, `M5b 0.5663`.)*
+*(Registered Family M reverse-direction diagnostics `p_worse`: `M1 0.6017`, `M2 0.2120`, `M3 0.7942`, `M4 0.2693`, `M5a 0.8690`, `M5b 0.5663`.)* The registered CSV has no contrast CIs. Corresponding percentile intervals are supplied in `posthoc/precision.csv` as post-hoc material, without changing this registered table.
 
 ### 4. Secondary Family L — Classical ML Complexity Ladder (Holm over 6, `α = 0.05`, D-119)
 
@@ -92,7 +130,7 @@ Source: `results/study5/final/ladder_summary.csv`.
 |---:|---|---|---|---:|---:|---:|---:|---:|---:|
 | 1 | `B0` | `equal_weight` | included | `0.0978` | `0.500` | `0.017` | `0.0115` | `56.5%` | `0.000` |
 | 2 | `B1` | `market` (no costs) | included | `0.0803` | `0.418` | `0.000` | `0.0000` | `54.2%` | — |
-| 3 | `B2` | `static` | included | `0.0902` | `0.467` | `0.021` | `0.0140` | `52.2%` | `1.407` |
+| 3 | `B2` | fitted static (not converged) | included | `0.0902` | `0.467` | `0.021` | `0.0140` | `52.2%` | `1.407` |
 | 4 | `L1` | `linear_ridge` | included | `0.1079` | `0.553` | `0.301` | `0.2044` | `50.3%` | `0.845` |
 | 5 | `L2` | `boosted_trees` | included | `0.1007` | `0.510` | `0.447` | `0.3028` | `51.2%` | `0.819` |
 | 6 | `L3` | `random_forest` | included | `0.1071` | `0.533` | `0.304` | `0.2062` | `54.5%` | `0.799` |
@@ -106,6 +144,10 @@ Source: `results/study5/final/ladder_summary.csv`.
 | 14 | `M5b` | `family_m` (`[32,32]` + drop) | included | `0.1278` | `0.490` | `1.534` | `1.0398` | `64.6%` | `1.877` |
 
 ### 2. Learning-Curve Diagnostics (`H3` Primary & `H4` Descriptive)
+
+These curves condition on observed years and one fixed recipe at every data size.
+They change sample size and historical regimes together; they do not identify data
+scarcity versus non-stationarity. H4 stays descriptive, including its unadjusted p-value.
 
 Source: `results/study5/final/h3_table.csv`, `h4_table.csv`, `h3.json`, `h4.json`.
 *(Negative `dL = -CEQ(A1_s) + CEQ(B0)` means `A1_s` beats `1/N`; negative `dQ = QLIKE(F1_s) − QLIKE(HAR_s)` means `F1_s` beats `HAR`.)*
@@ -128,7 +170,7 @@ Source: `results/study5/final/secondary_cost_sensitivity.csv` (all 14 paths).
 |---|---|---|---|---|
 | `B0` (`1/N`) | `0.0982` (`0.502`) | `0.0978` (`0.500`) | `0.0973` (`0.497`) | `0.0960` (`0.491`) |
 | `B1` (Market) | `0.0803` (`0.418`) | `0.0803` (`0.418`) | `0.0803` (`0.418`) | `0.0803` (`0.418`) |
-| `B2` (Static) | `0.0907` (`0.470`) | `0.0902` (`0.467`) | `0.0897` (`0.465`) | `0.0881` (`0.456`) |
+| `B2` (fitted static (not converged)) | `0.0907` (`0.470`) | `0.0902` (`0.467`) | `0.0897` (`0.465`) | `0.0881` (`0.456`) |
 | `L1` (Ridge) | `0.1157` (`0.593`) | `0.1079` (`0.553`) | `0.1000` (`0.513`) | `0.0765` (`0.393`) |
 | `L2` (HGBR) | `0.1124` (`0.568`) | `0.1007` (`0.510`) | `0.0891` (`0.452`) | `0.0542` (`0.277`) |
 | `L3` (RF) | `0.1150` (`0.572`) | `0.1071` (`0.533`) | `0.0992` (`0.495`) | `0.0754` (`0.379`) |
@@ -151,7 +193,7 @@ Source: `results/study5/final/secondary_subperiods.csv` (all 14 paths), `family_
 |---|---|---|
 | `B0` (`1/N`) | `0.0751` (`0.359`, `56.5%`) | `0.1204` (`0.679`, `38.1%`) |
 | `B1` (Market) | `0.0239` (`0.119`, `54.2%`) | `0.1368` (`0.788`, `33.8%`) |
-| `B2` (Static) | `0.0546` (`0.266`, `52.2%`) | `0.1258` (`0.719`, `41.0%`) |
+| `B2` (fitted static (not converged)) | `0.0546` (`0.266`, `52.2%`) | `0.1258` (`0.719`, `41.0%`) |
 | `L1` (Ridge) | `0.0821` (`0.396`, `50.3%`) | `0.1336` (`0.740`, `36.4%`) |
 | `L2` (HGBR) | `0.0750` (`0.358`, `51.2%`) | `0.1264` (`0.699`, `37.7%`) |
 | `L3` (RF) | `0.0823` (`0.383`, `54.5%`) | `0.1319` (`0.740`, `36.7%`) |
@@ -165,11 +207,16 @@ Source: `results/study5/final/secondary_subperiods.csv` (all 14 paths), `family_
 | `M5b` (`[32,32]`+drop) | `0.1741` (`0.604`, `64.6%`) | `0.0815` (`0.362`, `63.2%`) |
 
 Additional Family M diagnostics:
-- **M4 classification (`2000–2025`):** `accuracy = 0.5100` vs prevalence-benchmark accuracy `0.5102` (actual positive-class prevalence `0.4910`), `AUC = 0.5117` (chance `0.500`), `Brier = 0.24992` vs prevalence-benchmark `0.24990`—`M4` is slightly worse than the constant prevalence benchmark on both accuracy and Brier, indicating virtually no out-of-sample directional skill and keeping `M4` near `1/N`.
+- **M4 classification (`2000–2025`):** `accuracy = 0.5100` vs prevalence-benchmark accuracy `0.5102` (positive-class prevalence `0.4910`), `AUC = 0.5117` (chance `0.500`), `Brier = 0.24992` vs prevalence-benchmark `0.24990`. With 49 industries and strict above-median labels, every test week has exactly 24/49 positive labels. This classifier has virtually no observed directional skill; its allocation remains near `1/N`.
 - **M5 tuning overfitting gap (`≤ 1989`):** `M5a` (`[8, 8]` + dropout) has a `3×` smaller train-minus-validation gap (`0.125` at 400 ep) than `A1` (`0.382` at 800 ep) and `M5b` (`0.430` at 800 ep).
 - **M3 macro regimes (`2000–2025`):** `M3` beats `A1` in all four `(dfy, tms)` states (`+0.044`, `+0.007`, `+0.030`, `+0.007` CEQ), with both lagging `B0` in state `1` (`241` weeks: `M3 0.027`, `A1 0.020` vs `B0 0.072`).
 
 ### 5. ETF Continuity Check (`2013–2025` — **Period Previously Observed**)
+
+N=4 rather than N=49 also changes the discrete cross-sectional rank-feature variance.
+The industry-trained recipe is not adapted. Market and risk-free features still use
+the French factor source; ETF prices supply the transferred asset returns. This is
+a continuity description on previously observed dates, not independent replication.
 
 Source: `results/study5/final/etf_continuity.csv` (`678` weeks, `0` weeks dropped, last holding exit `2026-01-05`; industry-trained `A1` weights scored on `SPY, IEF, GLD, SHY` with zero retraining on ETFs).
 
@@ -184,7 +231,7 @@ Over `2013–2025`, the transferred `A1` allocator beats `1/N` on CEQ (`0.0819` 
 ### 6. Pre-Test Summary (`1990–1999` — Report-Only)
 
 Source: `results/study5/final_pretest/` (`520` weeks, `inference_status: "descriptive pre-test only"`, all rejection labels suppressed, zero hard stops).
-- `B0` (`1/N`): `CEQ = 0.1250`, `Sharpe = 0.622`; `B1` (Market): `CEQ = 0.1632`, `Sharpe = 0.847`; `B2` (Static): `CEQ = 0.0851`, `Sharpe = 0.317`.
+- `B0` (`1/N`): `CEQ = 0.1250`, `Sharpe = 0.622`; `B1` (Market): `CEQ = 0.1632`, `Sharpe = 0.847`; `B2` (fitted static (not converged)): `CEQ = 0.0851`, `Sharpe = 0.317`.
 - `A1`: `CEQ = 0.2113` (`ΔCEQ vs B0 = +0.0862`), `Sharpe = 0.842`; `A1-S`: `CEQ = 0.1890`, `Sharpe = 0.995` (`ΔSharpe vs B0 = +0.374`).
 - `F1` vs `HAR`: `QLIKE = 0.4335` vs `0.4344` (`ΔQLIKE = +0.0009`, `R²_OOS = +0.1006`).
 - Family L (`L1 / L2 / L3`): `CEQ = 0.1585 / 0.1588 / 0.1539`, `Sharpe = 0.809 / 0.822 / 0.797`.
@@ -193,6 +240,147 @@ Source: `results/study5/final_pretest/` (`520` weeks, `inference_status: "descri
 ---
 
 ## Part III — Provenance, Execution Record & Known Limitations
+
+### Economic interpretation and overfitting evidence (post-hoc, unadjusted)
+
+Sources: `posthoc/risk_aversion.csv`, `gross_vs_net.csv`, `pretest_vs_test.csv`,
+`seed_dispersion.csv`, `train_val_pretest_test.csv`. CEQ levels here are annual
+percent; differences are percentage points (pp).
+
+| Path | CEQ, gamma 1 | CEQ, gamma 3 | CEQ, gamma 5 | Annual volatility |
+|---|---:|---:|---:|---:|
+| 1/N | 9.78% | 5.91% | 2.04% | 19.67% |
+| A1 | 12.38% | 1.41% | -9.55% | 33.11% |
+| 1/N levered to A1 volatility | 12.95% | 1.98% | -8.99% | 33.12% |
+
+CEQ(gamma) = 52 × (mean weekly net return − gamma × sample weekly variance / 2);
+registered lambda=0.5 corresponds to gamma=1. The leverage check uses
+RF + leverage × (B0 − RF), leverage 1.684, without extra financing/friction. Its
+volatility differs slightly because RF varies. Risk-scaled 1/N matches A1's point
+CEQ at gamma 1; unlevered 1/N ranks above A1 at gamma 3 and 5.
+
+A1's average largest weight is 67.9%, with 2.38 effective holdings; A1-S's are
+25.5% and 11.28. A1 turns about 1.47 L1 units weekly, or 76 yearly; at 5 bp this
+implies roughly 3.8% annual friction before compounding. Its gross CEQ edge over
+1/N is 6.39 pp and net edge 2.60 pp: costs consume 59.3% of the gross edge.
+At 10 bp its point CEQ is below 1/N. This is a concentrated, regime-dependent bet,
+not an established stable edge.
+
+| Path | Inner-training CEQ | Validation CEQ | Pre-test CEQ | Test CEQ |
+|---|---:|---:|---:|---:|
+| 1/N | 9.05% | 15.67% | 12.50% | 9.78% |
+| A1 | 61.21% | 23.02% | 21.13% | 12.38% |
+| A1-S | 36.08% | 18.55% | 18.90% | 13.19% |
+| M5a | 32.31% | 19.84% | 21.94% | 15.35% |
+| M5b | 64.53% | 21.56% | 21.22% | 12.78% |
+
+The first columns are saved single-seed tuning losses averaged at the selected
+settings; later columns score ensembles in different periods with expanding refits.
+These are not matched causal comparisons. Large gaps, concentration, seed dispersion
+and decay support an overfitting concern without isolating it from regime change or
+optimization. A1's pre-test advantage declines from 8.62 pp to 2.60 pp (6.02 pp decay).
+Per-seed test CEQ spans 3.90%–16.09% (sample SD 4.63 pp), as wide as the effect itself;
+ensembling adds 1.34 pp over mean seed CEQ. A1-S spans 10.77%–15.14%, SD 1.74 pp,
+ensemble uplift 0.65 pp. Bootstrap CIs omit this seed-to-seed variance.
+
+The post-hoc 2000–2007 versus 2008–2025 split gives +16.5 pp versus -3.6 pp for A1
+against 1/N; only 12 of 26 annual differences are positive. The split and pre-test
+raw p-values are unadjusted descriptions of regime dependence and decay, never
+significant findings; pre-test was report-only. Pure-noise losses combine trading
+cost, lost diversification and fitting to noise, not an isolated cost of overfitting.
+
+### Model construction, selection and regularisation
+
+A1 shares a per-asset network using asset, market and lagged macro inputs. Its
+zero-initialized final logits and softmax start exactly at 1/N. The frozen residual
+scale permits near-vertex allocations: **initialized at 1/N** does not mean constrained
+near it. F1 is smeared HAR × `exp(network)` and starts exactly at HAR. Training uses
+registered full-batch float64 CPU AdamW, chronological embargoes and seeded ensembles.
+Allocation losses use registered net accounting; M2 substitutes negative Sharpe, F1
+active-cell QLIKE. These are comparisons of whole pipelines.
+
+“Early stopping” means validation checkpoint selection, not an adaptive patience rule
+in test folds. Finite logarithmic learning-rate/decay grids and discrete checkpoints
+were selected through 1989 by unpenalized validation loss and registered deterministic
+tie-breaks. This tests whether a penalty improves the scored task, but a tiny winning
+difference does not identify a stable optimum. A1/M4/M5b select the 800-epoch boundary;
+M1/M2 select the extended 1600-epoch cap; F1 selects the weakest checkpoint, 50 epochs.
+Thus H2 reads “F1 could not improve on HAR with few correction steps.” Boundary
+choices leave convergence/optimality unresolved and do not authorize more test tuning.
+
+A1's selected AdamW learning rate/decay imply only about 0.24% cumulative direct
+shrinkage: nearly inert decay, not a strong test of weight decay. The calculation
+and saved rho differences in SE units are in `posthoc/selection_regularisation.json`.
+M1's penalty is
+approximately 1 bp extra turnover cost beside the 5 bp accounting cost. Rho alternatives
+were within about one SE of rho=0 in development validation, a weak ranking rather
+than a precise rejection of shrinkage. A1-S changes rho, learning rate, decay and
+budget together; M5a changes width, dropout and checkpoint together. M5b changes
+width/dropout too. Dropout occurs only between hidden layers. All outcomes, including
+M2's lower point CEQ and the positive point gains that failed adjustment, remain in
+the registered tables. **These registered configurations did not demonstrate an
+adjusted improvement**, not “regularisation fails.”
+
+M3 drops `dp` when replacing continuous macro inputs with regime indicators. M4 is
+a 13-parameter logistic classifier with a bounded allocation map, not a freely
+allocating MLP. Its test labels have exactly 24 positives out of 49 per week.
+M4 seeds and some L2 seeds yield identical fits; repeated identical predictions are
+not independent model replications.
+
+Family L fits raw next-week returns, not demeaned targets, then applies a fixed
+positive-part rank tilt. For 49 tie-free ranks it holds 34 positions, maximum weight
+about 5.75%, effective holdings 25.72. Ridge's week-common market/macro terms cancel
+in within-week ranks; training-only refits reproduce saved weights exactly. The
+strongest Ridge alpha wins, L2 wins a grid corner, and RF `max_features=0.33` is the
+lower grid edge (its depth is interior). Their constrained allocation rule confounds
+a model-class comparison against A1's flexible end-to-end weights.
+
+B2 is a **fitted static benchmark (not converged)**, inheriting A1's training budget,
+not a DeMiguel optimum. The fold-2000 training-only diagnostic reproduces B2 exactly,
+then continues fitting: effective holdings fall from 6.6 to 2.1 and largest weight
+rises from 0.29 to 0.61. The final converged solver reaches about 2.0 holdings and
+0.62 maximum weight; negative-CEQ objective changes from -0.1356 to -0.1432.
+Similar objective values can hide different portfolios. No continued fit replaces B2.
+
+The exported A1-S label “pre-registered (D-115)” means secondary registration after
+development-only rho/tuning inspection, before pre-test/test; it was not in the
+initial design. Registered labels stay unchanged. Family M contrast CIs absent from
+the registered CSV are supplied separately in post-hoc `precision.csv`.
+
+### F1 loss, benchmark and input qualifications
+
+Sources: `posthoc/f1_logvar.csv`, `har_input_diagnostics.json`,
+`f1_ensemble_diagnostics.json`. Log-variance R² is one minus pooled active-cell SSE
+of `log(RV) − log(F1)` divided by SSE of `log(RV) − log(benchmark)`. It is +0.0580
+against smeared HAR but -0.1489 against unsmeared HAR. Smearing multiplies the
+exponentiated OLS predictor/industry intercept by the training residual smearing
+factor; unsmeared HAR omits that factor. QLIKE targets variance levels, not log-SSE;
+positive registered R² does not establish a QLIKE improvement.
+
+F1 uses a geometric ensemble although the arithmetic mean minimizes the sum of
+QLIKE losses across seed forecasts. The saved-output comparison is 0.428915 versus
+0.428840 (change -0.000075); arithmetic H2 raw p=0.488 still does not reject.
+Three of five individual seeds are worse than HAR: mean 0.429843, sample SD 0.002411,
+versus HAR 0.428940. This measured difference is tiny and does not change H2.
+
+Exact zero decision-day returns occur in 1,905/169,724 active fold-2000 training
+cells (1.122%) and 271/66,444 test cells (0.408%). The one-day term maps them to
+log(1e-12)=-27.63. Raising all HAR input floors to 1e-8 on training data, retaining
+original targets, changes the one-day coefficient from 0.00419 to 0.00857. Downstream
+forecast impact was not measured. Seventeen active industry-weeks before 1972 have
+26 missing holding days; none occurs in 1990–2025. The RV sum omits missing returns
+but divides by the full window. Two all-missing windows hit the floor (1935-10-26
+Paper, 1943-06-26 Rubbr). Excluding those affected cells in the training-only fit
+changes smearing by -0.000388 and coefficients by at most 0.00298, differing from
+the external audit's rough values. No test-period fitting was performed.
+
+### Data vintage and implementability
+
+French industry portfolios use lagged but ex-post CRSP-based research returns;
+macro inputs are revised historical data and D12 is interpolated. A month lag can
+be optimistic on days 1–5 before the previous month's releases. Timestamp-causal
+code does not establish point-in-time availability. Research aggregates, concentration
+and turnover qualify investability even when code-level leakage checks pass.
 
 ### Execution & Provenance Record
 
@@ -209,9 +397,58 @@ Source: `results/study5/final_pretest/` (`520` weeks, `inference_status: "descri
 
 ### Known Limitations & Disclosed Deviations
 
-1. **D-118 / D-120 positive-control amendment:** The initial `controls` run at `planted_ic = 0.05` (with a 200-epoch proxy recipe except for `A1-S`) failed 7 of 8 neural allocators against the 80% bar (`A1 30%`, `A1-S 60%`, `M1 25%`, `M2 70%`, `M3 30%`, `M5a 35%`, `M5b 40%`; only `F1 100%` and `M4 95%` passed). D-118 was an owner-approved post-failure amendment applied while `1990–2025` remained unopened that both raised `planted_ic` from `0.05` to `0.10` and replaced the 200-epoch proxy control recipe with each task's frozen Freeze B recipe. Under the original `IC = 0.05` control, `A1` is excluded—making `H1`, `H3`, `HS2`, all six Family M tests, and `HA1_L1..L3` untestable (`p = 1`)—so every `A1`-dependent confirmatory test relies on the amended control. As clarified in `docs/study5/D-118-correction.md` (D-120), `exact_ceq_simplex` is a single-period cost-ignoring CEQ surrogate rather than a power upper bound (`softmax_4_rank21d` already passed 98% at `IC = 0.05`). On the pure-noise controls in the D-118 / Family L control suites, neural allocators lost `0.023–0.051` CEQ vs `1/N` and Family L lost `0.017–0.024` CEQ vs `1/N` (measured cost of overfitting/trading on pure noise; `docs/study5/IMPLEMENTATION_NOTES.md`).
+The original failed run was deleted under D-118 and cannot be replayed. Historical
+M4 records conflict (95% versus 100%); surviving artifacts cannot reconcile them.
+The original rates quoted above reproduce a surviving account, not a recovered
+verdict. Retracted power-bound wording remains in locked PROTOCOL section 10 and
+the YAML comment and is superseded by D-120; see [STATUS](STATUS.md).
+
+1. **D-118 / D-120 positive-control amendment:** The initial `controls` run at `planted_ic = 0.05` (with a 200-epoch proxy recipe except for `A1-S`) failed 7 of 8 neural allocators against the 80% bar (`A1 30%`, `A1-S 60%`, `M1 25%`, `M2 70%`, `M3 30%`, `M5a 35%`, `M5b 40%`; only `F1 100%` and `M4 95%` passed). D-118 was an owner-approved post-failure amendment applied while `1990–2025` remained unopened that both raised `planted_ic` from `0.05` to `0.10` and replaced the 200-epoch proxy control recipe with each task's frozen Freeze B recipe. Under the original `IC = 0.05` control, `A1` is excluded—making `H1`, `H3`, `HS2`, all six Family M tests, and `HA1_L1..L3` untestable (`p = 1`)—so every `A1`-dependent confirmatory test relies on the amended control. As clarified in `docs/study5/D-118-correction.md` (D-120), `exact_ceq_simplex` is a single-period cost-ignoring CEQ surrogate rather than a power upper bound (`softmax_4_rank21d` already passed 98% at `IC = 0.05`). On the pure-noise controls in the D-118 / Family L control suites, neural allocators lost `0.023–0.051` CEQ vs `1/N` and Family L lost `0.017–0.024` CEQ vs `1/N` (combined effect of trading cost, lost diversification and fitting to noise; `docs/study5/IMPLEMENTATION_NOTES.md`).
 2. **A1-S provenance (D-115 / D-118):** `A1-S` (`ρ = 0.01`, `lr = 0.01`, `wd = 0.0001`, `100` epochs) was introduced as a secondary arm after inspecting `tuning_ext` and `rho_table.json` on `≤ 1989` data only (never on pre-test or test data).
-3. **Epoch-boundary caps (D-109 / D-110 / D-117):** For `A1`, `M1`, `M2`, `M4`, and `M5b`, the best checkpoint lies at the grid boundary and the models may be undertrained (`PROTOCOL §14`): `A1`, `M4`, and `M5b` were frozen at `800` epochs (400→800 improvement `< 1 SE`), and `M1` and `M2` were frozen at the single extended `1600`-epoch boundary with no further extension by design; `F1` selected `50` epochs (lowest checkpoint of its grid).
+3. **Epoch-boundary caps (D-109 / D-110 / D-117):** For `A1`, `M1`, `M2`, `M4`, and `M5b`, the best checkpoint lies at the grid boundary and the finite training budgets do not establish convergence (`PROTOCOL §14`): `A1`, `M4`, and `M5b` were frozen at `800` epochs (400→800 improvement `< 1 SE`), and `M1` and `M2` were frozen at the single extended `1600`-epoch boundary with no further extension by design; `F1` selected `50` epochs (lowest checkpoint of its grid).
 4. **Family L grid corners & allocation rule (D-119):** `L1` selected the strongest Ridge penalty (`alpha_per_obs = 10.0`) and `L2` selected a corner (`max_iter = 200`, `max_leaf_nodes = 15`, `learning_rate = 0.03`), with no grid extension by design; several `L2` tuning configs produced zero-split trees identical to `1/N`. `A1`-vs-`Lk` contrasts mix model class and allocation rule (end-to-end vs fixed `τ = 4.0` rank tilt).
 5. **Implementation qualifications (`docs/study5/IMPLEMENTATION_NOTES.md`):** `ρ = 0.001` entered the `rho_grid` via rounding discretion relative to `0.1 × ρ0 = 0.00118` (D-113/D-114); `completion.json:max_rss_mib` measures parent-process RSS at session boundaries rather than worker peaks; `RandomForest` casts input features to `float32` internally; `A1-S` synthetic controls include its frozen penalty; parquet inputs are decoded before phase truncation (D-108).
 6. **Timing, tradability & transaction-cost optimism vs Study 1 (D-101, PROTOCOL §14):** French 49 industry portfolios are value-weighted research portfolios (not directly tradable), and `5 bp` is optimistic for them (`PROTOCOL §14`); at `10 bp`, `A1`'s CEQ (`0.0855`) already falls below `1/N` (`0.0973`). In addition, Study 5 uses close-to-close holding windows with a 1-trading-day execution lag rather than Study 1's ETF Friday-close → Monday-open execution, so Study 5 metrics are not directly comparable to Study 1 ETF figures.
+
+## Annual active industries and results
+
+Protocol-mandated annual summary. Sources: registered final/hard_stops.json and
+final/secondary_by_year.csv; the latter contains every path and annual Sharpe,
+CEQ, turnover, cost and drawdown. Levels below are annual CEQ percent; differences
+are pp. Annual scores are descriptive; the chosen comparison columns add no tests.
+
+| Year | Weeks | Active min/max | Missing holding returns | B0 CEQ | A1 CEQ | A1 - B0 | A1-S - B0 | Ridge - B0 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2000 | 52 | 49/49 | 0 | 5.56 | 20.84 | +15.28 | +11.98 | +1.06 |
+| 2001 | 52 | 49/49 | 0 | 3.55 | -3.40 | -6.96 | +15.73 | +2.48 |
+| 2002 | 52 | 49/49 | 0 | -9.34 | 34.20 | +43.54 | +1.26 | +2.76 |
+| 2003 | 52 | 49/49 | 0 | 27.67 | 50.09 | +22.43 | -1.67 | +2.22 |
+| 2004 | 53 | 49/49 | 0 | 11.09 | -3.69 | -14.77 | -2.49 | -4.14 |
+| 2005 | 52 | 49/49 | 0 | 12.92 | 35.07 | +22.15 | +9.15 | +5.72 |
+| 2006 | 52 | 49/49 | 0 | 11.68 | 42.59 | +30.91 | +8.06 | -2.26 |
+| 2007 | 52 | 49/49 | 0 | 6.30 | 26.37 | +20.07 | +25.48 | +9.15 |
+| 2008 | 52 | 49/49 | 0 | -40.11 | -62.31 | -22.20 | -10.92 | +3.63 |
+| 2009 | 53 | 49/49 | 0 | 32.52 | 31.72 | -0.79 | -20.05 | -9.71 |
+| 2010 | 52 | 49/49 | 0 | 17.76 | 6.88 | -10.89 | -2.88 | +0.86 |
+| 2011 | 52 | 49/49 | 0 | 1.04 | -11.81 | -12.85 | -6.58 | -2.18 |
+| 2012 | 52 | 49/49 | 0 | 16.23 | 10.58 | -5.65 | -1.16 | -0.25 |
+| 2013 | 52 | 49/49 | 0 | 25.74 | 27.73 | +1.99 | +5.70 | +5.06 |
+| 2014 | 52 | 49/49 | 0 | 6.29 | -1.53 | -7.81 | +1.20 | +1.24 |
+| 2015 | 53 | 49/49 | 0 | -10.48 | -15.54 | -5.06 | +8.38 | +4.66 |
+| 2016 | 52 | 49/49 | 0 | 26.00 | 38.95 | +12.94 | +3.93 | -6.18 |
+| 2017 | 52 | 49/49 | 0 | 21.53 | 5.69 | -15.84 | -2.09 | +0.16 |
+| 2018 | 52 | 49/49 | 0 | -11.55 | 5.98 | +17.53 | +23.98 | +1.40 |
+| 2019 | 52 | 49/49 | 0 | 21.67 | 20.14 | -1.53 | -3.35 | -0.79 |
+| 2020 | 53 | 49/49 | 0 | 22.23 | 40.80 | +18.57 | +40.71 | +12.37 |
+| 2021 | 52 | 49/49 | 0 | 17.64 | 34.32 | +16.69 | +0.79 | -5.12 |
+| 2022 | 52 | 49/49 | 0 | -7.81 | -51.65 | -43.84 | -10.15 | +4.12 |
+| 2023 | 52 | 49/49 | 0 | 13.79 | 7.87 | -5.92 | -2.03 | -2.59 |
+| 2024 | 52 | 49/49 | 0 | 15.35 | -12.94 | -28.29 | -1.61 | -2.01 |
+| 2025 | 52 | 49/49 | 0 | 16.26 | 43.84 | +27.58 | -3.45 | +4.57 |
+
+## Future work (not run)
+
+Stronger weight decay; logit caps or temperature; a cost-scaled turnover penalty;
+a 1-SE selection rule; minimum-variance, Ledoit-Wolf and momentum comparators;
+and sequence models. Any analysis on the opened test is post-hoc/exploratory.
+A new confirmatory claim requires separately registered evaluation on unseen data.

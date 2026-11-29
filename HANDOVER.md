@@ -1,4 +1,44 @@
-## Audit-fix branch `egor/audit-fixes` (2026-11-29, from `egor/continue` 68acec8) — TEXT IN PROGRESS
+## Current handover: audit text and diagnostic reproduction (2026-11-29)
+
+Branch `egor/audit-fixes`. D-122/D-123 implement the owner's interpretation and
+disclosure fixes after `4241202`..`1c3b695`. All Gemini findings are addressed in
+the current disclosure, including explicit limits where evidence is unavailable;
+this refers to the recorded follow-up, not a claim of independent human verification.
+No locked files, frozen recipes, registered tables or bundle bytes changed in this
+text task. No new neural training or test-period fit was run. The owner expressly
+authorized the additional training-only HAR sensitivity refits after the initial
+no-fits request; their scope and no-refit F1 scoring are in the post-hoc manifest.
+
+Completed: current FINAL plus unchanged v2.0 archive; Study 5 precision/economics,
+seed/overfitting/regularisation/model/data/control disclosures; annual active counts
+and results; ITERATION chronology; project-wide LLM declaration with human placeholders;
+README/START_HERE, measured runtime, historical-plan notes; notebook 02 opening
+markdown instructions and validation-boundary caveat. Claims tests retain archive
+coverage and cover the current Study 5 summary. Exact README/guard pins are recorded
+under D-123. Future ideas are listed as not run.
+
+Diagnostic reproduction: zero cells and F1 ensemble differences match the external
+audit's rounded figures. Excluding affected training cells changes HAR smearing by
+-0.000388 and the largest coefficient by 0.00298; published values take precedence
+over the external approximations. HAR floor sensitivity does not measure downstream
+performance. The two additional diagnostic executions are checked for byte identity.
+
+Validation recorded during this session: after `38861ee`, ruff format/check, mypy,
+both locks and claims passed; fast pytest passed 812 tests (56 deselected) in
+263.69 s. Current focused post-hoc tests pass 18/18 and claims 4/4. Required final
+post-commit gates are ruff format/check, mypy src, full fast pytest, both lock checks
+and claims; their final status is reported with the commit in the task response.
+The old <60 s budget is not met and is explicitly retired as a runtime claim.
+
+LLM use: Codex / GPT-6 generated the code, regression tests, diagnostics and prose,
+and inspected saved evidence/diffs. Verification is automated and agent review;
+team names and human sign-off remain to be completed by the team. No push or merge.
+
+## Historical branch/session summaries
+
+Everything below is retained history and may contain superseded plans/statuses.
+
+### Earlier audit-fix branch summary (superseded)
 
 Code/post-hoc prerequisites `4241202` through `1c3b695` are committed. Codex / GPT-6
 is implementing the owner's text audit. D-122 corrects the H2 precision-column labels
@@ -81,7 +121,7 @@ collided with a targeted pytest process sharing fixture directories (764 passed,
 one missing fixture file). Final verification runs the full fast suite alone;
 do not run overlapping pytest commands against this workspace's fixed tmp paths.
 
-## Historical branch/session summaries (superseded by the status above)
+### Older branch/session summaries (superseded by the current handover)
 
 ## Branch `egor/continue` (started 2026-11-27): historical state
 

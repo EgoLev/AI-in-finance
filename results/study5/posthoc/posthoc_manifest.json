@@ -7,7 +7,7 @@
   "files": {
     "README.md": {
       "requires_refit": false,
-      "sha256": "311b9a8023edabca0fc28812b9b4dc63b08342549e3832138f1c4d9c2804296d"
+      "sha256": "ed4dab2f67396720479a4f21469a34b8043983759fc29d1657c2780e329bce5d"
     },
     "b2_convergence.json": {
       "requires_refit": true,
@@ -17,6 +17,11 @@
     "f1_crash_weeks.csv": {
       "requires_refit": false,
       "sha256": "b75cbeb8281750f63e49255c400750da9d5ad3a5461d13f215eb4a12d3ab8ac9"
+    },
+    "f1_ensemble_diagnostics.json": {
+      "requires_refit": false,
+      "scope": "saved forecasts or frozen development metadata; no fitting",
+      "sha256": "26eeb9a799debe46c39a27402d200a6d86723955b6e9e0994f24a7cbd8ecd7aa"
     },
     "f1_logvar.csv": {
       "requires_refit": true,
@@ -40,6 +45,11 @@
       "requires_refit": false,
       "sha256": "b6ecca79eb81fb15a0af8a9c38bb785d55bdc099220b5bc1238f7d5e111addeb"
     },
+    "har_input_diagnostics.json": {
+      "requires_refit": true,
+      "scope": "fold-2000 embargoed training rows only",
+      "sha256": "11f1201ac898bdccd810f5721c3a8a9c36dc07eaa977c75732235f6db176d79b"
+    },
     "precision.csv": {
       "requires_refit": false,
       "sha256": "8b5707540d971b6e0e88fb4c22d4159030218234e0ab477909036de5fa115e92"
@@ -55,6 +65,11 @@
     "seed_dispersion.csv": {
       "requires_refit": false,
       "sha256": "ce00001eb74c027802e45505a9716a2845c12b937901ac6081e3b3eb84c6135a"
+    },
+    "selection_regularisation.json": {
+      "requires_refit": false,
+      "scope": "saved forecasts or frozen development metadata; no fitting",
+      "sha256": "8f3916f7c67dc084912b7c755b48d24e3319e9aadacdd313f95c4c6bb98c18c4"
     },
     "train_val_pretest_test.csv": {
       "requires_refit": false,

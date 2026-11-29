@@ -1,4 +1,23 @@
-# AI in Finance · course foundation
+# AI in Finance: current research and course archive
+
+Start with the [current all-study summary](docs/FINAL.md), [Study 5 results](docs/study5/RESULTS.md)
+and [iteration chronology](docs/ITERATION.md). No registered Study 5 improvement was
+detected; allocation uncertainty remains economically wide. Its point gains are
+concentrated, sensitive to risk and cost assumptions, and regime-dependent.
+The control amendment and its retracted justification are disclosed under D-118/D-120.
+Locked protocols are [freeze-time snapshots](docs/study5/STATUS.md).
+
+Use [START_HERE](START_HERE.md) to distinguish table inspection, bundle re-evaluation
+without training and full retraining. The [bundle instructions](results/study5/bundle/README.md)
+support clean-clone Study 5 re-evaluation in the pinned Family L environment.
+The Python CLI is cross-platform; PowerShell launchers are Windows wrappers.
+Post-hoc diagnostics and training-only refits are declared [here](docs/study5/POSTHOC.md).
+
+[Project-wide LLM declaration](docs/LLM_USE_PROJECT.md) records tools/models,
+Matthieu's directed Codex commits and outstanding human-verification placeholders.
+The [v2.0 summary](docs/FINAL_v2.0.md) remains an unchanged historical archive.
+
+## Course foundation and earlier reproduction guide
 
 This branch studies whether a weekly controller can improve net portfolio
 performance by timing momentum, inverse volatility and passive equity sleeves.
@@ -88,7 +107,7 @@ The archived expanded benchmark table is labelled **Post-hoc exploratory (not pr
 
 ## Archive and full reproduction
 
-The [original report and Study 2 summary](docs/FINAL.md) retain the
+The [original report and Study 2 summary](docs/FINAL_v2.0.md) retain the
 registered, supplementary and draft studies with their original evidence
 labels. Course development started from a source ZIP. This review branch
 replays the course commits on the verified original Git commit, preserving

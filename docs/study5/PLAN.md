@@ -1,5 +1,11 @@
 # Study 5 implementation plan (interfaces for the parallel tasks)
 
+**Historical implementation plan.** The registered evaluation is complete. Current
+results and limitations are in [RESULTS](RESULTS.md), with exploratory work in
+[POSTHOC](POSTHOC.md). Commands and future-tense tasks below record the earlier
+development plan; they are not authorization to resume training or tune on the
+opened test. Locked protocols are freeze-time snapshots; see [STATUS](STATUS.md).
+
 Not part of the frozen protocol (`PROTOCOL.md` + `configs/study5.yaml` are). This file fixes module boundaries so that
 independent tasks can be written in parallel and merged. Everything lives in NEW files: `src/aatc/study5/`, `tests/study5/`,
 `scripts/run_study5.ps1`, `scripts/study5_runtime.py`. Never edit a module listed in `docs/study2/freeze.json`

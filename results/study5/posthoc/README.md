@@ -16,3 +16,7 @@ post-hoc, exploratory, unadjusted
 - **family_l_mapping.csv**. Tie-free allocations at the requested and observed active counts.
 - **family_l_ridge_cancellation.json**. Within-week rank invariance and active-cell-weighted prediction variance decomposition. Common and asset variance can covary across weeks.
 - **b2_convergence.json**. One training fold's frozen and continued static-logit objectives. Weight summaries use training masks.
+
+## Additional audit diagnostics
+
+Regenerate with `python scripts/study5_posthoc.py --audit-diagnostics`. HAR input sensitivities refit OLS on fold-2000 training rows only; F1 ensemble diagnostics score saved individual forecasts without fitting. Individual F1 units are required in addition to the ensemble-only bundle. Selection/regularisation metadata uses frozen settings and saved development scores. See docs/study5/POSTHOC.md for scope and limitations.

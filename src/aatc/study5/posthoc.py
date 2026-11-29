@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import math
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
@@ -16,7 +17,7 @@ from numpy.typing import NDArray
 from scipy import stats  # type: ignore[import-untyped]
 
 from aatc.study5 import evaluate as ev
-from aatc.study5 import folds, har, inference, losses, tables
+from aatc.study5 import folds, har, inference, losses, runs, tables
 from aatc.study5.bundle import DEFAULT_BUNDLE, MANIFEST, BundleSource, TuningValues
 from aatc.study5.config import StudyConfig
 from aatc.study5.family_l import (
@@ -46,6 +47,210 @@ Ints = NDArray[np.int64]
 Bools = NDArray[np.bool_]
 Row = dict[str, Any]
 Table = list[Row]
+
+
+def har_input_diagnostics(config: StudyConfig, panel: Panel, fold: folds.Fold) -> Row:
+    """Inspect saved inputs; all diagnostic OLS fits use only this fold's training rows."""
+    train = fold.train_rows
+    if not len(train) or panel.exit_day[train].max() >= panel.decision_day[fold.eval_rows].min():
+        raise ValueError("HAR diagnostic training outcomes overlap evaluation")
+    floor = config.forecaster.variance_floor
+    active = panel.active[train]
+    terms = panel.har_raw[train]
+    y = np.log(panel.rv[train])
+
+    def fit(mask: Bools, x: Array) -> har.HarModel:
+        return har.fit_har(y, x, mask, floor, config.forecaster.har_min_rows_intercept)
+
+    original = fit(active, terms)
+    # Change the floor of every HAR input term, keeping targets and all other settings fixed.
+    alternative = fit(active, np.maximum(terms, math.log(1e-8)))
+    missing = panel.missing_count > 0
+    affected = active & missing[train]
+    excluded = fit(active & ~missing[train], terms)
+    affected_rows, industries = np.nonzero(panel.active & missing)
+    details = [
+        {
+            "decision_date": str(panel.decision_date[row])[:10],
+            "industry": panel.industries[industry],
+            "missing_days": int(panel.missing_count[row, industry]),
+            "rv_at_floor": bool(panel.rv[row, industry] <= floor),
+        }
+        for row, industry in zip(affected_rows, industries, strict=True)
+    ]
+
+    def zero_counts(rows: Ints) -> Row:
+        mask = panel.active[rows]
+        zeros = (panel.daily_returns[panel.decision_day[rows]] == 0) & mask
+        return {
+            "active_cells": int(mask.sum()),
+            "zero_cells": int(zeros.sum()),
+            "zero_fraction": float(zeros.sum() / mask.sum()),
+        }
+
+    return {
+        "fold_year": fold.year,
+        "training_rows": len(train),
+        "training_last_exit": str(panel.calendar[panel.exit_day[train].max()])[:10],
+        "training_only": True,
+        "zero_return_definition": "exactly zero decision-day daily return, active industry cells",
+        "training": zero_counts(train),
+        "test": zero_counts(np.flatnonzero(panel.year >= config.split.test.first_year)),
+        "log_floor": math.log(floor),
+        "original_beta": original.beta.tolist(),
+        "floor_1e8_beta": alternative.beta.tolist(),
+        "floor_sensitivity": "all HAR input terms floored at 1e-8; original RV targets retained",
+        "missing_active_cells_training": int(affected.sum()),
+        "missing_days_training": int(panel.missing_count[train][affected].sum()),
+        "missing_active_cells_1990_2025": int(
+            (panel.active & missing & (panel.year >= 1990)[:, None]).sum()
+        ),
+        "missing_active_cells": details,
+        "original_smearing": original.smearing,
+        "excluding_missing_smearing": excluded.smearing,
+        "smearing_change": excluded.smearing - original.smearing,
+        "excluding_missing_beta": excluded.beta.tolist(),
+        "max_absolute_beta_change": float(np.max(np.abs(excluded.beta - original.beta))),
+    }
+
+
+def forecast_ensemble_diagnostics(
+    config: StudyConfig, panel: Panel, rows: Ints, forecasts: Array, h_har: Array
+) -> Row:
+    """Score saved seed forecasts; no estimator is fit on evaluation outcomes."""
+    if forecasts.ndim != 3 or forecasts.shape[1:] != panel.rv[rows].shape:
+        raise ValueError("seed forecasts must have shape [seeds, weeks, industries]")
+    if len(forecasts) < 2 or not np.isfinite(forecasts).all() or np.any(forecasts <= 0):
+        raise ValueError("need at least two finite, positive seed forecasts")
+    rv, active = panel.rv[rows], panel.active[rows]
+    floor = config.forecaster.variance_floor
+
+    def score(h: Array) -> float:
+        return float(ev.weekly_qlike(rv, h, active, floor).mean())
+
+    geometric = np.exp(np.log(forecasts).mean(axis=0))
+    arithmetic = forecasts.mean(axis=0)
+    seed_scores = np.array([score(h) for h in forecasts])
+    har_score = score(h_har)
+    h2 = ev.h2(panel, config, rows, h_har, arithmetic, ev.bootstrap_for(config, len(rows)))
+    return {
+        "requires_refit": False,
+        "seeds": list(config.training.ensemble_seeds),
+        "geometric_qlike": score(geometric),
+        "arithmetic_qlike": score(arithmetic),
+        "arithmetic_minus_geometric": score(arithmetic) - score(geometric),
+        "har_qlike": har_score,
+        "individual_seed_qlike": seed_scores.tolist(),
+        "seed_mean": float(seed_scores.mean()),
+        "seed_sample_sd": float(seed_scores.std(ddof=1)),
+        "seeds_worse_than_har": int((seed_scores > har_score).sum()),
+        "arithmetic_h2_dm_p_one_sided": h2["p"],
+        "arithmetic_h2": h2,
+    }
+
+
+def run_audit_diagnostics(root: Path, bundle: Path, out: Path) -> None:
+    """Append owner-authorized exploratory diagnostics without rerunning registered pipelines."""
+    root, out = root.resolve(), out.resolve()
+    if out != (root / DEFAULT_OUT).resolve():
+        raise ValueError("audit diagnostics append only to the dedicated posthoc directory")
+    manifest_path = out / "posthoc_manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    for name, info in manifest["files"].items():
+        if _sha256(out / name) != info["sha256"]:
+            raise ValueError(f"post-hoc inventory mismatch: {name}")
+    source = BundleSource(bundle, root=root)
+    config, lock, l_config, l_lock = tables.evaluation_config(root)
+    source.validate(root, "test", config, lock, set(), l_config, l_lock)
+    # Raw F1 seed forecasts are not in the ensemble-only bundle. Validate the original
+    # consumed runs, including all unit stamps/completions, before reading them.
+    runs.validate_consumed_runs(
+        root, root / tables.RUN_ROOT, "test", config, lock, set(), l_config=l_config, l_lock=l_lock
+    )
+    panel = build_panel_from_frames(*load_inputs(config, root), config, phase="test")
+    test_folds = folds.make_folds(panel, config, "test")
+    years = tuple(fold.year for fold in test_folds)
+    seeds = config.training.ensemble_seeds
+    stored = source.task("forecaster", "F1", years, seeds)
+    per_seed = [
+        ev.load_task(root / tables.RUN_ROOT / "forecaster", "F1", years, (seed,)) for seed in seeds
+    ]
+    arrays = []
+    for record in per_seed:
+        if record.h_net is None:
+            raise ValueError("missing individual F1 forecast")
+        arrays.append(record.h_net)
+    forecasts = np.stack(arrays)
+    if any(not np.array_equal(record.rows, stored.rows) for record in per_seed):
+        raise ValueError("F1 seed rows differ from bundle")
+    assert stored.h_net is not None
+    np.testing.assert_allclose(
+        np.exp(np.log(forecasts).mean(axis=0)), stored.h_net, rtol=1e-14, atol=0
+    )
+    assert stored.h_har is not None
+    results = {
+        "har_input_diagnostics.json": har_input_diagnostics(config, panel, test_folds[0]),
+        "f1_ensemble_diagnostics.json": forecast_ensemble_diagnostics(
+            config, panel, stored.rows, forecasts, stored.h_har
+        ),
+    }
+    recipe = recipe_for(config, "A1")
+    rho_path = root / "results/study5/diagnostics/rho_table/rho_table.json"
+    rho = json.loads(rho_path.read_text(encoding="utf-8"))
+    results["selection_regularisation.json"] = {
+        "a1_direct_decay_fraction": 1 - (1 - recipe.lr * recipe.weight_decay) ** recipe.epochs,
+        "a1_learning_rate": recipe.lr,
+        "a1_weight_decay": recipe.weight_decay,
+        "a1_epochs": recipe.epochs,
+        "m1_extra_turnover_cost_bp": config.family_m.turnover_penalty * 10000,
+        "rho_delta_in_se": {
+            key: row["delta_vs_rho0"] / row["se_vs_rho0"]
+            for key, row in rho.items()
+            if row["se_vs_rho0"] > 0
+        },
+        "source": rho_path.relative_to(root).as_posix(),
+        "source_sha256": _sha256(rho_path),
+        "selection_period": "through 1989; no new fit or selection",
+    }
+    raw = root / tables.RUN_ROOT / "forecaster"
+    raw_hashes = {
+        path.relative_to(root).as_posix(): _sha256(path)
+        for path in sorted((raw / "units" / "F1").rglob("*"))
+        if path.is_file()
+    }
+    for name, result in results.items():
+        refit = name.startswith("har_")
+        tables._write_json(
+            out / name,
+            {
+                "label": LABEL,
+                "requires_refit": refit,
+                "raw_forecast_sha256": raw_hashes if name.startswith("f1_") else {},
+                **result,
+            },
+        )
+        manifest["files"][name] = {
+            "sha256": _sha256(out / name),
+            "requires_refit": refit,
+            "scope": "fold-2000 embargoed training rows only"
+            if refit
+            else "saved forecasts or frozen development metadata; no fitting",
+        }
+    readme = out / "README.md"
+    description = (
+        "\n## Additional audit diagnostics\n\n"
+        "Regenerate with `python scripts/study5_posthoc.py --audit-diagnostics`. "
+        "HAR input sensitivities refit OLS on fold-2000 training rows only; "
+        "F1 ensemble diagnostics score saved individual forecasts without fitting. "
+        "Individual F1 units are required in addition to the ensemble-only bundle. "
+        "Selection/regularisation metadata uses frozen settings and saved development scores. "
+        "See docs/study5/POSTHOC.md for scope and limitations.\n"
+    )
+    current = readme.read_text(encoding="utf-8")
+    if "## Additional audit diagnostics" not in current:
+        tables._atomic_write(readme, lambda handle: handle.write(current + description))
+    manifest["files"]["README.md"]["sha256"] = _sha256(readme)
+    tables._write_json(manifest_path, manifest)
 
 
 def _ceq_draws(config: StudyConfig, a: Array, b: Array, indices: Ints) -> Array:

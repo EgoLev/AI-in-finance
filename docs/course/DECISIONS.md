@@ -318,3 +318,29 @@ and its digest without any fit or new calculation. The normal generator emits th
 schema. Earlier post-hoc HAR, Ridge and B2 training-only refits remain disclosed as historical
 diagnostics, not new fits authorized in this text session. No locked design, recipe,
 registered result, bundle, research run or original numerical evidence is changed.
+
+**D-123 · 2026-11-29 · [human] Current report, disclosure and owner-requested diagnostic reproduction.**
+The owner authorizes the text audit on `egor/audit-fixes`: refresh Study 5 interpretation,
+runtime and historical-plan notes; archive FINAL v2.0 unchanged; publish a current summary,
+chronology and project-wide LLM declaration; update README/START_HERE/HANDOVER; and correct
+only notebook 02's opening markdown instructions/disclosure. This documents the decision
+to change existing v1.1 entry points and the exact guard pins below, without altering
+the release inventory, locked LLM declaration, frozen pipeline/tests, recipes or
+registered results. New claims coverage preserves archive coverage and adds Study 5.
+
+In a follow-up, the owner explicitly authorizes deterministic reproduction of the
+external Gemini audit's HAR-floor, missing-RV and F1-ensemble diagnostics. This is a
+narrow exception to the initial no-new-fits instruction: HAR OLS sensitivity fits
+use only embargoed fold-2000 training rows; test rows are counted/scored only.
+No neural training, estimator tuning, controls, test-period fitting or new performance
+selection is authorized or performed. New exports are post-hoc/exploratory/unadjusted
+in `results/study5/posthoc/`, with hashes, declared refit scope and regression tests.
+External numbers are comparison targets, not repository evidence; reproduced values
+take precedence. Nothing replaces a registered result or modifies the bundle.
+
+README's exact revised blob is approved below. Its preservation guard is updated
+only to pin that decision/blob, and the outer preservation test pins that exact
+guard revision; checks still reject all other unapproved changes. Human team names,
+verification and incomplete model attributions remain explicit placeholders.
+- authorizes `README.md` at blob `78da41bc7b99225b7bec9626da2c05a1c1b7d064`
+- authorizes `tests/integration/test_polish_reproduction.py` at blob `f56ca2dd92d12022e3287af95a8974445a2233c2`

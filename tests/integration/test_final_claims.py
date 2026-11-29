@@ -14,7 +14,7 @@ import pytest
 pytestmark = pytest.mark.integration
 
 ROOT = Path(__file__).resolve().parents[2]
-FINAL = ROOT / "docs/FINAL.md"
+DOCUMENTS = ("docs/FINAL.md", "docs/FINAL_v2.0.md")
 REGISTRY = ROOT / "docs/final_claims.json"
 
 FENCES = re.compile(r"(?ms)^ {0,3}(\x60{3,}|~{3,})[^\n]*\n.*?(?:^ {0,3}\1[\x60~]*[ \t]*$|\Z)")
@@ -135,7 +135,7 @@ def _resolve(claim: dict[str, Any]) -> str:
 def test_final_claim_values() -> None:
     registry = json.loads(REGISTRY.read_text(encoding="utf-8"), parse_float=Decimal)
     for claim in registry["claims"]:
-        label = f"FINAL.md:{claim['line']} {claim['text']!r} from {claim['source']}"
+        label = f"{claim['document']}:{claim['line']} {claim['text']!r} from {claim['source']}"
         try:
             resolved = _resolve(claim)
         except (AssertionError, LookupError, OSError, TypeError, ValueError) as error:
@@ -145,13 +145,23 @@ def test_final_claim_values() -> None:
 
 def test_final_claim_coverage() -> None:
     registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
-    occurrences = _prose_quantities(FINAL.read_text(encoding="utf-8"))
-    indexed = Counter((item["line"], item["text"]) for item in registry["claims"])
-    unresolved = Counter((item["line"], item["text"]) for item in registry["unresolved"])
+    occurrences = Counter(
+        {
+            (document, line, token): count
+            for document in DOCUMENTS
+            for (line, token), count in _prose_quantities(
+                (ROOT / document).read_text(encoding="utf-8")
+            ).items()
+        }
+    )
+    indexed = Counter((item["document"], item["line"], item["text"]) for item in registry["claims"])
+    unresolved = Counter(
+        (item["document"], item["line"], item["text"]) for item in registry["unresolved"]
+    )
     missing = occurrences - (indexed + unresolved)
     unused = (indexed + unresolved) - occurrences
     assert not (missing or unused), (
-        f"FINAL.md uncovered occurrences (line, text): {dict(missing)}\n"
+        f"Uncovered occurrences (document, line, text): {dict(missing)}\n"
         f"Unused or duplicate registry entries (line, text): {dict(unused)}"
     )
 
@@ -159,7 +169,20 @@ def test_final_claim_coverage() -> None:
 def test_final_claims_all_resolved() -> None:
     registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
     details = "\n".join(
-        f"FINAL.md:{item['line']} {item['text']!r}: {item['evidence']}"
+        f"{item['document']}:{item['line']} {item['text']!r}: {item['evidence']}"
         for item in registry["unresolved"]
     )
     assert not details, f"Unresolved FINAL.md claims:\n{details}"
+
+
+def test_current_study5_claims_include_registered_and_exploratory_evidence() -> None:
+    registry = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    claims = [item for item in registry["claims"] if item["document"] == "docs/FINAL.md"]
+    sources = {item["source"] for item in claims}
+    assert any(source.startswith("results/study5/final/") for source in sources)
+    assert any(source.startswith("results/study5/posthoc/") for source in sources)
+    assert all(source.startswith("results/study5/") for source in sources)
+    # Keep interval endpoints and the reported contrast together, beyond token coverage.
+    h1 = [item for item in claims if item["source"] == "results/study5/final/h1.json"]
+    selectors = {tuple(item["selector"].get("path", [])) for item in h1}
+    assert {("delta_ceq",), ("ci_low",), ("ci_high",)} <= selectors

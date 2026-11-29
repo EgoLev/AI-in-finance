@@ -72,6 +72,51 @@ def test_precision_draws_and_mde(config, l_config):
     assert rows[3]["mde_holm_first_step"] == rows[3]["mde_alpha"]
 
 
+def test_har_diagnostic_fits_are_training_only(config, panel):
+    split = len(panel.year) // 2
+    train = np.flatnonzero(panel.exit_day < panel.decision_day[split])
+    fold = Fold(2000, train, np.arange(split, len(panel.year)))
+    panel = replace(
+        panel,
+        daily_returns=panel.daily_returns.copy(),
+        har_raw=panel.har_raw.copy(),
+        missing_count=panel.missing_count.copy(),
+    )
+    relative_row, industry = np.argwhere(panel.active[train])[0]
+    row = train[relative_row]
+    panel.daily_returns[panel.decision_day[row], industry] = 0
+    panel.har_raw[row, industry, 0] = math.log(config.forecaster.variance_floor)
+    panel.missing_count[row, industry] = 1
+    result = p.har_input_diagnostics(config, panel, fold)
+    assert result["training"]["zero_cells"] == 1
+    assert result["missing_active_cells_training"] == 1
+    assert result["missing_days_training"] == 1
+    assert result["log_floor"] == pytest.approx(math.log(config.forecaster.variance_floor))
+    poisoned = replace(panel, rv=panel.rv.copy())
+    poisoned.rv[fold.eval_rows] *= 100
+    changed = p.har_input_diagnostics(config, poisoned, fold)
+    for key in ("original_beta", "floor_1e8_beta", "excluding_missing_beta", "original_smearing"):
+        assert result[key] == changed[key]
+    assert result["training_only"]
+    assert result["training"]["zero_cells"] <= result["training"]["active_cells"]
+    with pytest.raises(ValueError, match="overlap"):
+        p.har_input_diagnostics(config, panel, Fold(2000, fold.eval_rows, fold.train_rows))
+
+
+def test_f1_ensemble_scores_saved_forecasts(config, panel):
+    rows = np.arange(len(panel.year))
+    forecast = np.maximum(panel.rv, config.forecaster.variance_floor)
+    seeds = np.stack([forecast * 0.5, forecast * 1.5])
+    result = p.forecast_ensemble_diagnostics(config, panel, rows, seeds, forecast * 2)
+    # Arithmetic ensembling recovers this constructed target exactly; geometric does not.
+    assert result["arithmetic_qlike"] == pytest.approx(0, abs=1e-12)
+    assert result["geometric_qlike"] > result["arithmetic_qlike"]
+    assert result["seed_mean"] == pytest.approx(np.mean(result["individual_seed_qlike"]))
+    assert result["requires_refit"] is False
+    with pytest.raises(ValueError, match="positive"):
+        p.forecast_ensemble_diagnostics(config, panel, rows, seeds * 0, forecast)
+
+
 def test_risk_aversion_and_levered_b0(config):
     base, arm = path([0.01, 0.03, 0.05]), path([0, 0.04, 0.08])
     rows = p.risk_aversion(

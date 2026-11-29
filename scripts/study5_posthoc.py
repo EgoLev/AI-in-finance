@@ -22,7 +22,7 @@ for var in (
     os.environ[var] = "1"
 
 from aatc.study5.bundle import DEFAULT_BUNDLE  # noqa: E402
-from aatc.study5.posthoc import DEFAULT_OUT, run_posthoc  # noqa: E402
+from aatc.study5.posthoc import DEFAULT_OUT, run_audit_diagnostics, run_posthoc  # noqa: E402
 from aatc.study5.tables import _atomic_write, _write_json  # noqa: E402
 
 
@@ -75,8 +75,17 @@ def main() -> None:
     parser.add_argument(
         "--refresh-precision", action="store_true", help="Fix existing CI labels; no fits"
     )
+    parser.add_argument(
+        "--audit-diagnostics",
+        action="store_true",
+        help="Append HAR training-input and saved F1 seed diagnostics",
+    )
     args = parser.parse_args()
-    if args.refresh_precision:
+    if args.refresh_precision and args.audit_diagnostics:
+        parser.error("choose one diagnostic operation")
+    if args.audit_diagnostics:
+        run_audit_diagnostics(ROOT, args.bundle, args.out)
+    elif args.refresh_precision:
         refresh_precision(args.out)
     else:
         run_posthoc(ROOT, args.bundle, args.out)
