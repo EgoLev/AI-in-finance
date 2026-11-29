@@ -98,7 +98,8 @@ if (Test-Path -LiteralPath $envDir) {
     }
 }
 $Worktrees = @()
-foreach ($line in @(Invoke-Git $RepoRoot @('worktree', 'list', '--porcelain'))) {
+$worktreeLines = Invoke-Git $RepoRoot @('worktree', 'list', '--porcelain')
+foreach ($line in $worktreeLines) {
     if ($line -like 'worktree *') { $Worktrees += (Get-NormalPath ($line.Substring(9))) }
 }
 
