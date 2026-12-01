@@ -27,8 +27,8 @@ def run_backtest(weights: np.ndarray, growth: np.ndarray, *, fee: float, k: int 
                  alpha: float = 1.0, mask: np.ndarray | None = None) -> BacktestResult:
     """Execute targets every k weeks, moving alpha of the distance from drifted weights.
 
-    An industry that turns unavailable while held is liquidated into the others (forced trade).
-    The differentiable engine does not model this edge case, which only exists before 1996.
+    An industry that turns unavailable while held is liquidated into the others (a charged forced
+    trade); `net_returns_torch` implements the identical rule.
     """
     targets = np.asarray(weights, dtype=np.float64)
     growth = np.asarray(growth, dtype=np.float64)
@@ -74,16 +74,59 @@ def run_backtest(weights: np.ndarray, growth: np.ndarray, *, fee: float, k: int 
     return BacktestResult(portfolio - 1, (1 - cost) * portfolio - 1, turnover, cost, executed, targets)
 
 
-def net_returns_torch(weights: torch.Tensor, growth: torch.Tensor, *, fee: float,
-                      k: int = _K) -> torch.Tensor:
-    """Differentiable weekly net returns, processing all rebalance blocks in parallel."""
+def _force_sale(executed: torch.Tensor, available: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
+    """Sell holdings in industries without data into the others (all weeks or blocks in the batch).
+
+    Mirrors `run_backtest`: only rows that actually hold an unavailable industry change; if nothing
+    available is held the row falls back to the week's target.
+    """
+    lost = (executed * ~available).sum(dim=-1, keepdim=True) > 0
+    kept = executed * available
+    total = kept.sum(dim=-1, keepdim=True)
+    forced = torch.where(total > 0, kept / torch.where(total > 0, total, torch.ones_like(total)), target)
+    return torch.where(lost, forced, executed)
+
+
+def _net_sequential(weights, growth, fee, k, alpha, mask):
+    """Week-by-week mirror of `run_backtest` (needed when alpha < 1: executed weights depend on the past)."""
+    pre = weights[0]
+    nets = []
+    for t in range(len(weights)):
+        if t == 0 or (t % k == 0 and alpha == 1):
+            executed = weights[t]
+        elif t % k == 0:
+            executed = (1 - alpha) * pre + alpha * weights[t]
+        else:
+            executed = pre
+        if mask is not None:
+            executed = _force_sale(executed, mask[t], weights[t])
+        turnover = (executed - pre).abs().sum()
+        holdings = executed * growth[t]
+        portfolio = holdings.sum()
+        pre = holdings / portfolio
+        nets.append((1 - fee * turnover) * portfolio - 1)
+    return torch.stack(nets)
+
+
+def net_returns_torch(weights: torch.Tensor, growth: torch.Tensor, *, fee: float, k: int = _K,
+                      alpha: float = 1.0, mask: torch.Tensor | None = None) -> torch.Tensor:
+    """Differentiable weekly net returns, identical to `run_backtest` (including forced sales).
+
+    alpha = 1 processes all rebalance blocks in parallel; alpha < 1 needs the sequential recursion.
+    """
     if weights.ndim != 2 or weights.shape != growth.shape or not len(weights):
         raise ValueError("Expected aligned nonempty week-by-industry matrices")
-    if not isinstance(k, (int, np.integer)) or k < 1 or not np.isfinite(fee) or fee < 0:
-        raise ValueError("Invalid rebalancing frequency or fee")
+    if not isinstance(k, (int, np.integer)) or k < 1 or not 0 <= alpha <= 1 or not np.isfinite(fee) or fee < 0:
+        raise ValueError("Invalid rebalancing frequency, overlay or fee")
     weights = weights.to(dtype=torch.float64, device="cpu")
     growth = growth.to(dtype=torch.float64, device="cpu")
-    if k == 1:
+    if mask is not None:
+        mask = mask.to(dtype=torch.bool, device="cpu")
+        if mask.shape != weights.shape:
+            raise ValueError("Mask must match the weight shape")
+    if alpha != 1:
+        return _net_sequential(weights, growth, fee, k, alpha, mask)
+    if k == 1:  # executed weights equal the targets, which are zero where no data exists
         holdings = weights * growth
         portfolio = holdings.sum(dim=1)
         drifted = holdings / portfolio[:, None]
@@ -91,20 +134,27 @@ def net_returns_torch(weights: torch.Tensor, growth: torch.Tensor, *, fee: float
         turnover = torch.cat((traded.new_zeros(1), traded))
         return (1 - fee * turnover) * portfolio - 1
 
-    # Pad the last block with neutral growth so it needs no special drift rule.
+    # Blocks of k weeks are independent given their target; the last block is padded with neutral weeks.
     weeks, industries = growth.shape
     k = min(k, weeks)
-    padded = torch.nn.functional.pad(growth, (0, 0, 0, -weeks % k), value=1)
-    blocks = padded.reshape(-1, k, industries)
-    targets = weights[::k]
+    pad = (0, 0, 0, -weeks % k)
+    g = torch.nn.functional.pad(growth, pad, value=1).reshape(-1, k, industries)
+    w = torch.nn.functional.pad(weights, pad, value=1 / industries).reshape(-1, k, industries)
+    m = None if mask is None else torch.nn.functional.pad(mask, pad, value=True).reshape(-1, k, industries)
+    targets = w[:, 0]
     executed = targets
-    weekly_growth = []
+    weekly_growth, trades = [], [None]
     for j in range(k):
-        holdings = executed * blocks[:, j]
+        if j:
+            executed = pre
+            if m is not None:
+                executed = _force_sale(pre, m[:, j], w[:, j])
+            trades.append((executed - pre).abs().sum(dim=1))
+        holdings = executed * g[:, j]
         portfolio = holdings.sum(dim=1)
-        executed = holdings / portfolio[:, None]
+        pre = holdings / portfolio[:, None]
         weekly_growth.append(portfolio)
-    traded = (targets[1:] - executed[:-1]).abs().sum(dim=1)
-    turnover = torch.cat((traded.new_zeros(1), traded))
-    weekly_growth[0] = (1 - fee * turnover) * weekly_growth[0]
-    return torch.stack(weekly_growth, dim=1).flatten()[:weeks] - 1
+    traded = (targets[1:] - pre[:-1]).abs().sum(dim=1)
+    trades[0] = torch.cat((traded.new_zeros(1), traded))
+    nets = [(1 - fee * trade) * pg - 1 for trade, pg in zip(trades, weekly_growth)]
+    return torch.stack(nets, dim=1).flatten()[:weeks]

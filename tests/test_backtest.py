@@ -5,7 +5,7 @@ import pytest
 import torch
 
 from aif.backtest import net_returns_torch, run_backtest
-from aif.metrics import cost_share_of_gross_edge, max_drawdown, summary
+from aif.metrics import annual_ce, cost_share_of_gross_edge, max_drawdown, summary
 from aif.models import LinearScore, MLP, masked_softmax, scores_to_weights
 
 
@@ -123,3 +123,45 @@ def test_forced_liquidation_of_an_industry_that_loses_its_data():
     # without the data gap nothing is traded in week 1
     full = np.array([[.5, .25, .25]] * 3)
     assert run_backtest(full, growth, fee=0.001, k=2).turnover[1] == 0
+
+
+@pytest.fixture(scope="module")
+def early_dataset():
+    from aif.data import build_calendar, build_dataset, load_daily
+    daily = load_daily(start="1926-07-01")
+    return build_dataset(daily, build_calendar(daily.index), {"momentum": [26]})
+
+
+def _early_window(ds, start):
+    keep = (ds.weeks["execution"] >= f"{start}-01-01").to_numpy() & ds.mask.any(axis=1)
+    sub = ds.slice(np.flatnonzero(keep)[:520])  # ten contiguous years from the start
+    weights = masked_softmax(torch.tensor(8 * sub.X[..., 0]), torch.tensor(sub.mask))
+    return sub, weights
+
+
+@pytest.mark.parametrize("start", [1927, 1950, 1975, 1996])
+@pytest.mark.parametrize("k", [1, 2, 4])
+@pytest.mark.parametrize("alpha", [1.0, 0.5])
+def test_numpy_and_torch_engines_are_identical_with_data_gaps(early_dataset, start, k, alpha):
+    sub, weights = _early_window(early_dataset, start)
+    fee = 0.0005
+    reference = run_backtest(weights.numpy(), sub.growth, fee=fee, k=k, alpha=alpha, mask=sub.mask)
+    net = net_returns_torch(weights, torch.tensor(sub.growth), fee=fee, k=k, alpha=alpha,
+                            mask=torch.tensor(sub.mask)).numpy()
+    np.testing.assert_allclose(net, reference.net, atol=1e-10, rtol=0)
+    assert abs(annual_ce(net, 3) - annual_ce(reference.net, 3)) < 1e-10
+    lost = (sub.mask[:-1] & ~sub.mask[1:]).any()
+    assert lost == (start == 1927)  # the 1927 window contains industries that lose their data while held
+    if start == 1927 and (k > 1 or alpha < 1):
+        # the forced sale is not a no-op: without the availability mask the portfolio keeps the dead holding
+        ignored = run_backtest(weights.numpy(), sub.growth, fee=fee, k=k, alpha=alpha)
+        assert np.abs(ignored.net - reference.net).max() > 1e-8
+        assert reference.turnover[1:].sum() > ignored.turnover[1:].sum()
+
+
+def test_forced_sale_is_differentiable(early_dataset):
+    sub, weights = _early_window(early_dataset, 1927)
+    weights = weights.clone().requires_grad_(True)
+    net = net_returns_torch(weights, torch.tensor(sub.growth), fee=0.0005, k=2, mask=torch.tensor(sub.mask))
+    (net.mean() - 1.5 * net.var()).backward()
+    assert torch.isfinite(weights.grad).all() and weights.grad.abs().sum() > 0

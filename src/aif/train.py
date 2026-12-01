@@ -49,7 +49,7 @@ def predict_weights(model: nn.Module, X: torch.Tensor | np.ndarray,
 
 def _loss(model: nn.Module, batch: Batch, gamma: float, fee: float, k: int) -> torch.Tensor:
     X, growth, mask = batch
-    net = net_returns_torch(scores_to_weights(model, X, mask), growth, fee=fee, k=k)
+    net = net_returns_torch(scores_to_weights(model, X, mask), growth, fee=fee, k=k, mask=mask)
     return -(net.mean() - gamma / 2 * net.var(unbiased=True))
 
 
