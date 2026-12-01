@@ -21,3 +21,7 @@ results/*.lock
 
 # atomic-write leftovers
 *.tmp
+
+# secrets
+.env
+.env.*
