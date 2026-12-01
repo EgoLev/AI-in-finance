@@ -171,3 +171,26 @@ def test_multifold_evaluate_with_frequency_and_overlay(tmp_path, monkeypatch):
     assert row.avg_max_weight == pytest.approx(np.median([metrics.avg_max_weight(r.target_weights) for r in runs]))
     assert abs(row.avg_max_weight - np.median([metrics.avg_max_weight(r.weights) for r in runs])) > 1e-9
     assert pd.read_csv(out / "trials_count.csv").shape == (1, 3)
+    regime = pd.read_csv(out / "regime_check.csv").set_index("scenario")
+    assert list(regime.index) == ["all weeks", "without 2008", "without 2020"]
+    assert regime.loc["all weeks", "weeks"] == len(frozen[0][0].data.weeks) + len(frozen[1][0].data.weeks)
+    assert regime.loc["without 2008", "edge"] == pytest.approx(regime.loc["all weeks", "edge"])  # toy data has no 2008
+    assert not regime.regime_dependent.any()
+
+
+def test_overlay_on_an_ensemble_records_the_median_early_stop_step(monkeypatch):
+    p = ladder.protocol()
+    seeds = tuple(p["tuning"]["stage2_seeds"])
+    mlp = ladder.resolve_spec(ladder.step_config("L6"), ladder.step_config("L1")["spec"])
+    spec = ladder.resolve_spec(ladder.step_config("L9"), mlp)
+    best = {s: u for s, u in zip(seeds, [10, 50, 20, 40, 30])}
+    data = Dataset(pd.DataFrame({"execution": pd.date_range("2000-01-01", periods=6, freq="7D")}),
+                   np.zeros((6, 3, 1)), np.full((6, 3), 1.01), np.ones((6, 3), dtype=bool), ("momentum",))
+    def fake_refit(spec_, config, seed, fold, p_):
+        policy = tune.Policy(data, np.full((6, 3), 1 / 3))
+        stats = dict(val_ce=0., train_ce=0., val_turnover=0., best_update=best[seed], stopped_update=99,
+                     flagged_dead=False)
+        return policy, stats, None, policy
+    monkeypatch.setattr(tune, "_refit", fake_refit)
+    scored = tune._overlay_fit(dict(spec=spec, config={}), seeds, 0, p, [dict(config_id="a", alpha=.5)])
+    assert scored[0][1]["best_update"] == float(np.median(list(best.values()))) == 30.0

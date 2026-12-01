@@ -13,7 +13,8 @@ from .backtest import BacktestResult
 
 
 OUTPUTS = ("fold_table.csv", "cost_table.csv", "frequency_table.csv", "loss_curves.png",
-           "turnover_concentration.csv", "subperiods.csv", "trials_count.csv")
+           "turnover_concentration.csv", "subperiods.csv", "regime_check.csv", "trials_count.csv")
+REGIME_COLUMNS = ["scenario", "weeks", "edge", "edge_bp", "flips_sign", "regime_dependent"]
 
 
 def _execute(blocks, fee, k=None):
@@ -82,7 +83,31 @@ def _concentration(runs, floor):
     return values.median().to_dict()
 
 
+def regime_table(challenger, champion, years, gamma, removed):
+    """Challenger minus champion annual net CE on the concatenated validation series.
+
+    One row for all weeks and one for each removed calendar year (by execution year). The edge is the
+    median over matched seeds. A step is regime-dependent if removing a year flips the sign of the edge;
+    this only reports, the keep/revert rule is unchanged.
+    """
+    years = np.asarray(years)
+    scenarios = [("all weeks", np.ones(len(years), dtype=bool))] + [
+        (f"without {y}", years != y) for y in removed]
+    rows = []
+    for name, keep in scenarios:
+        edge = float(np.median([metrics.annual_ce(a.net[keep], gamma) - metrics.annual_ce(b.net[keep], gamma)
+                                for a, b in zip(challenger, champion, strict=True)])) if keep.sum() > 1 else np.nan
+        rows.append(dict(scenario=name, weeks=int(keep.sum()), edge=edge, edge_bp=1e4 * edge))
+    full = rows[0]["edge"]
+    for row in rows:
+        row["flips_sign"] = bool(row["edge"] * full < 0)
+    for row in rows:
+        row["regime_dependent"] = any(r["flips_sign"] for r in rows)
+    return pd.DataFrame(rows, columns=REGIME_COLUMNS)
+
+
 def evaluate_step(step: str, *, dry_run: bool = False, workers: int = 1) -> None:
+    """Write all standard outputs of a step (tables, loss curves, regime check) from frozen refits."""
     p = ladder.protocol()
     ev, obj = p["evaluation"], p["objective"]
     fee, gamma = obj["kappa_bp"] / 10000, obj["gamma"]
@@ -132,6 +157,10 @@ def evaluate_step(step: str, *, dry_run: bool = False, workers: int = 1) -> None
                                   turnover=metrics.mean_turnover(r.turnover[mask]) if len(net) else np.nan))
             subperiods.append(dict(policy=name, subperiod=period, weeks=int(mask.sum()),
                                    **pd.DataFrame(stats).median().to_dict()))
+    years = dates.dt.year.to_numpy()
+    regime = (regime_table(totals["challenger"], totals["champion"], years, gamma, ev["regime_years"])
+              if "challenger" in totals else pd.DataFrame(columns=REGIME_COLUMNS))
+    _write(regime, out, "regime_check.csv")
     _write(pd.DataFrame(concentration), out, "turnover_concentration.csv")
     _write(pd.DataFrame(subperiods), out, "subperiods.csv")
     _write(pd.DataFrame([{k: selected[k] for k in ("step", "n_configs_step", "n_configs_total")}]),

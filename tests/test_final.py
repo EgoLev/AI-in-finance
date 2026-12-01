@@ -83,6 +83,9 @@ def test_final_costs_and_training_boundary(tmp_path, monkeypatch):
     assert set(x.name for x in out.iterdir()) == {"summary.csv", "cost_table.csv", "bootstrap.csv", "final.png", "LOCK"}
     cost = pd.read_csv(out / "cost_table.csv").set_index("kappa_bp")
     summary = pd.read_csv(out / "summary.csv").set_index("policy")
+    boot = pd.read_csv(out / "bootstrap.csv").iloc[0]
+    assert boot.ce_difference_5bp == pytest.approx(summary.loc["champion", "annual_ce"] - summary.loc["1/N", "annual_ce"])
+    assert boot.verdict == final_test.interpret(boot.ce_difference_5bp, boot.share_nonpositive, .05)
     assert cost.loc[5, "frozen"] == pytest.approx(cost.loc[5, "retrained"])
     assert cost.loc[5, "frozen"] == pytest.approx(summary.loc["champion", "annual_ce"])
     lock = json.loads((out / "LOCK").read_text(encoding="utf-8"))
@@ -243,3 +246,14 @@ def test_final_respects_start_year_and_warmup(tmp_path, monkeypatch):
     final_test.run_final(True)
     assert starts == [tune._warmup(spec, config, p)] and starts[0] < "1997-01-01"
     assert min(firsts) >= pd.Timestamp("1997-01-01")
+
+
+@pytest.mark.parametrize("difference,share,verdict", [
+    (.01, .049, "statistically supported edge"),
+    (.01, .05, "suggestive but inconclusive"),
+    (.01, .6, "suggestive but inconclusive"),
+    (0., .01, "no out-of-sample edge"),
+    (-.02, .001, "no out-of-sample edge"),
+])
+def test_final_test_interpretation_rule(difference, share, verdict):
+    assert final_test.interpret(difference, share, .05) == verdict

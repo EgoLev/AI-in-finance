@@ -29,25 +29,30 @@ NO_EFFECT = 1e-12  # largest weight difference that still counts as "no effect"
 
 
 def protocol():
+    """The frozen protocol as a dict."""
     return load_protocol(ROOT / "configs/protocol.yaml")
 
 
 def step_config(step):
+    """Load configs/<step>.yaml; refuses steps that are not in the ladder."""
     if step not in protocol()["ladder"]["order"]:
         raise LadderError(f"Unknown ladder step {step!r}")
     return load_protocol(ROOT / "configs" / f"{step}.yaml")
 
 
 def directory(step, dry_run=False):
+    """Output directory of a step (dry runs go to results/dryrun)."""
     base = ROOT / "results"
     return (base / "dryrun" if dry_run else base) / step
 
 
 def selection(step, dry_run=False):
+    """A step's selection.json: spec, selected configuration and per-fold CE."""
     return json.loads((directory(step, dry_run) / "selection.json").read_text(encoding="utf-8"))
 
 
 def resolve_spec(step_cfg: dict, champion_spec: dict) -> dict:
+    """The root spec, or the champion spec with the step's patch applied."""
     if "spec" in step_cfg:
         return dict(step_cfg["spec"])
     return {**champion_spec, **step_cfg["patch"]}
@@ -59,17 +64,20 @@ def _changes(before, after):
 
 
 def one_change_check(champion_spec: dict, challenger_spec: dict) -> None:
+    """Raise unless exactly one spec key differs between champion and challenger."""
     changes = _changes(champion_spec, challenger_spec)
     if len(changes) != 1:
         raise LadderError(f"Expected exactly one changed spec key, found {list(changes)}")
 
 
 def history():
+    """Decisions so far (results/ladder.csv), empty before the first one."""
     path = ROOT / "results/ladder.csv"
     return pd.read_csv(path, keep_default_na=False) if path.exists() else pd.DataFrame()
 
 
 def predecessor(step, *, require=True):
+    """Latest earlier step that is the champion; with require=True every earlier step must be decided."""
     order = protocol()["ladder"]["order"]
     earlier = order[:order.index(step)]
     rows = history()
@@ -84,6 +92,7 @@ def predecessor(step, *, require=True):
 
 
 def current_champion() -> tuple[str | None, dict]:
+    """(step, spec) of the latest root or kept step."""
     rows = history()
     if len(rows):
         winners = rows[rows.decision.isin(["root", "kept"])]
@@ -94,6 +103,7 @@ def current_champion() -> tuple[str | None, dict]:
 
 
 def final_champion():
+    """The champion once every step is decided, as required before the final test."""
     rows = history()
     decided = set(rows.step) if len(rows) else set()
     pending = [s for s in protocol()["ladder"]["order"] if s not in decided]
@@ -121,6 +131,15 @@ def check_effect(step_cfg: dict, parent: dict, challenger_spec: dict, p: dict) -
         if tune.feature_effect(step_cfg, parent, challenger_spec, p) < NO_EFFECT:
             raise NoOpStep(step, "no effect under a " + ("linear softmax model (features constant across "
                            "industries cancel in the softmax)" if linear else "model of this class"))
+
+
+def _regime_dependent(step):
+    """True/False from the step's regime_check.csv ("" when the step has no such output)."""
+    path = directory(step) / "regime_check.csv"
+    if not path.exists():
+        return ""
+    table = pd.read_csv(path)
+    return bool(table.regime_dependent.any()) if len(table) else ""
 
 
 def _save(rows, row):
@@ -152,7 +171,7 @@ def record_not_applicable(step: str, reason: str) -> dict:
     row = dict(step=step, champion_before=prior, challenger_spec_change="{}", decision="not applicable",
                median_ce_challenger=float(np.median(values)), median_ce_champion=float(np.median(values)),
                median_ce_1n=float(np.median(selection(p["order"][0])["fold_val_ce"])), fold_wins=0,
-               folds_json=json.dumps(values), n_configs_step=0, n_configs_total=parent["n_configs_total"],
+               folds_json=json.dumps(values), n_configs_step=0, n_configs_total=int(max([parent["n_configs_total"], *rows.n_configs_total.astype(float)])),
                date=date.today().isoformat(), reason=reason)
     _save(rows, row)
     return row
@@ -174,6 +193,8 @@ def _update_document(rows):
             label += f". {row.step} did not help after costs."
         elif label == "not applicable":
             label += f": {row.reason}. Not run."
+        if str(getattr(row, "regime_dependent", "")) == "True":
+            label += " Regime-dependent: the edge changes sign without 2008 or 2020."
         lines.append(f"| {row.step} | {row.champion_before} | {label} | "
                      f"{row.median_ce_challenger:.6g} | {row.fold_wins} |")
     tmp = path.with_suffix(".md.tmp")
@@ -222,12 +243,13 @@ def decide(step: str) -> dict:
                decision=decision, median_ce_challenger=median, median_ce_champion=baseline,
                median_ce_1n=float(np.median(floor)), fold_wins=wins, folds_json=json.dumps(values.tolist()),
                n_configs_step=candidate["n_configs_step"], n_configs_total=candidate["n_configs_total"],
-               date=date.today().isoformat(), reason="")
+               date=date.today().isoformat(), reason="", regime_dependent=_regime_dependent(step))
     _save(rows, row)
     return row
 
 
 def plot_ladder() -> Path:
+    """Redraw results/ladder.png from the decisions so far."""
     return _plot(history())
 
 

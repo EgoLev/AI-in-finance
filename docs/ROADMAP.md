@@ -28,6 +28,7 @@ For each step: estimate → run → review the standard outputs → keep/revert 
 - [ ] L10 smoothing overlay α (post-hoc, last)
 
 ## Phase C: final
+- [ ] Update `docs/LLM_USAGE.md` (rows for Phase B and C)
 - [ ] Freeze the champion (spec, hyperparameters, number of updates)
 - [ ] T: run once with `--final` (including retraining at each cost level and the bootstrap)
 - [ ] Record the results
@@ -35,7 +36,7 @@ For each step: estimate → run → review the standard outputs → keep/revert 
 ## Phase D: deliverables (6.12.2026)
 - [ ] `notebooks/report.ipynb`: 6-step structure from Lecture 1, the two ladder limitations, the exploration-phase summary; HTML (and PDF) export
 - [ ] Slides (one slide from `results/ladder.png`)
-- [ ] LLM-use declaration
+- [ ] LLM-use declaration (final version of `docs/LLM_USAGE.md`)
 - [ ] Final README
 - [ ] Final tidy-up and repo check (stale worktrees, results)
 - [ ] Merge into `main` and tag

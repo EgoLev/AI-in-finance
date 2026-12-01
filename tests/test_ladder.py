@@ -1,5 +1,7 @@
 import json
 
+import numpy as np
+import pandas as pd
 import pytest
 
 from aif import ladder
@@ -75,3 +77,50 @@ def test_real_ladder_chain_is_one_change_each_and_overlay_is_last():
     assert spec["data.start_year"] == "tuned" and spec["features.cross_sectional_norm"] == "tuned"
     assert spec["features.market_state"] == "vol_trend" and spec["strategy.ensemble"] == 5
     assert spec["strategy.alpha"] == "tuned" and spec["strategy.rebalance_weeks"] == "tuned"
+
+
+def _net(values):
+    from types import SimpleNamespace
+    return SimpleNamespace(net=np.asarray(values, dtype=float))
+
+
+def test_regime_table_flags_a_sign_change_without_a_year():
+    from aif.evaluate import regime_table
+    rng = np.random.default_rng(3)
+    years = np.repeat([2007, 2008, 2009], 52)
+    base = rng.normal(0, .01, len(years))
+    # +0.4% a week in 2008 only, -0.05% a week elsewhere: positive overall, negative without 2008
+    edge = np.where(years == 2008, .004, -.0005)
+    table = regime_table([_net(base + edge)], [_net(base)], years, 3, [2008, 2020]).set_index("scenario")
+    assert table.loc["all weeks", "edge"] > 0 and table.loc["without 2008", "edge"] < 0
+    assert table.loc["without 2008", "flips_sign"] and not table.loc["without 2020", "flips_sign"]
+    assert table.loc["without 2020", "weeks"] == len(years) and table.loc["without 2008", "weeks"] == 104
+    assert table.regime_dependent.all()
+    steady = regime_table([_net(base + .0005)], [_net(base)], years, 3, [2008, 2020])
+    assert not steady.flips_sign.any() and not steady.regime_dependent.any()
+
+
+def test_decision_carries_the_regime_flag_and_totals_stay_cumulative(tmp_path, monkeypatch):
+    toy_project(tmp_path, monkeypatch)
+    _select("L0", None, [10] * 5)
+    ladder.decide("L0")
+    _select("L1", "L0", [1, 2, 7, 9, 10])
+    ladder.decide("L1")
+    _select("L2", "L1", [2, 3, 9, 8, 8])
+    out = ladder.directory("L2")
+    pd.DataFrame([dict(scenario="all weeks", weeks=5, edge=1., edge_bp=1e4, flips_sign=False, regime_dependent=True)]
+                 ).to_csv(out / "regime_check.csv", index=False)
+    selection = json.loads((out / "selection.json").read_text(encoding="utf-8"))
+    (out / "selection.json").write_text(json.dumps({**selection, "n_configs_total": 9}), encoding="utf-8")
+    assert ladder.decide("L2")["regime_dependent"] is True
+    assert "Regime-dependent" in (tmp_path / "docs/DECISIONS.md").read_text(encoding="utf-8")
+    # a reverted step still counts: a later "not applicable" row keeps the cumulative number of configurations
+    _select("L3", "L2", [1, 1, 1, 1, 1])
+    selection = json.loads((ladder.directory("L3") / "selection.json").read_text(encoding="utf-8"))
+    (ladder.directory("L3") / "selection.json").write_text(json.dumps({**selection, "n_configs_total": 14}), encoding="utf-8")
+    assert ladder.decide("L3")["decision"] == "reverted"
+    row = ladder.record_not_applicable("L4", "no effect under a linear softmax model")
+    assert row["n_configs_total"] == 14 and row["n_configs_step"] == 0
+    assert ladder.history().set_index("step").loc["L4", "n_configs_total"] == 14
+    from aif import tune
+    assert tune.fit_budget("L4") == (0, 0)

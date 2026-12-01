@@ -41,7 +41,8 @@ evaluation:
   cost_grid_bp: [0, 2, 3, 5, 7, 10]
   frequency_grid_weeks: [1, 2, 4]
   momentum_lookbacks_weeks: [4, 12, 26, 52]
-  market_state_window_weeks: 26    # optional step (c) only
+  market_state_window_weeks: 26    # market-state features (L7)
+  regime_years: [2008, 2020]       # every step also reports its edge with each of these years removed
   subperiods:                      # out-of-sample parts of the concatenated validation series
     "2007-09": ["2007-01-01", "2009-12-31"]
     "2008": ["2008-01-01", "2008-12-31"]
@@ -79,3 +80,6 @@ ladder:
 
 metrics:
   sharpe_risk_free: 0.0            # the ZIP has no RF series
+
+interpretation:                    # pre-registered reading of the one-time final test (docs/PROTOCOL.md, rules a-c)
+  share_nonpositive_max: 0.05      # edge is statistically supported only if the bootstrap share of non-positive differences is below this

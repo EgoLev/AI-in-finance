@@ -52,6 +52,13 @@ def stationary_bootstrap(champion, benchmark, *, gamma, expected_block_weeks, n_
                 share_nonpositive=float(np.mean(samples <= 0)))
 
 
+def interpret(ce_difference, share_nonpositive, share_max):
+    """Pre-registered reading of the final test (docs/PROTOCOL.md, rule a)."""
+    if not ce_difference > 0:
+        return "no out-of-sample edge"
+    return "statistically supported edge" if share_nonpositive < share_max else "suggestive but inconclusive"
+
+
 def _train_seed(spec, config, x, development, updates, seed, fee, gamma):
     """Take exactly the prescribed AdamW steps. No test batch enters training."""
     k, _ = tune._strategy(spec, config)
@@ -75,6 +82,7 @@ def _train_seed(spec, config, x, development, updates, seed, fee, gamma):
 
 
 def check_final_lock(lock):
+    """Raise if results/final/LOCK exists, whether the earlier run finished or crashed."""
     try:
         content = lock.read_bytes()
     except FileNotFoundError:
@@ -92,12 +100,14 @@ def check_final_lock(lock):
 
 
 def run_final(final: bool, *, rehearse=False, workers=1):
+    """Run the one-time final test (or the development-data rehearsal) and return the summary rows."""
     if final and rehearse:
         raise ValueError("--rehearse and --final are mutually exclusive")
     if final is not True and not rehearse:
         raise RuntimeError("The final test requires --final")
     if workers < 1:
         raise ValueError("workers must be positive")
+    # ---- Lock, champion and output directory
     out = ladder.directory("final", dry_run=rehearse)
     lock = out / "LOCK"
     if not rehearse:
@@ -120,6 +130,7 @@ def run_final(final: bool, *, rehearse=False, workers=1):
             check_final_lock(lock)
             raise
 
+    # ---- Data window and split (same logic as the ladder steps)
     # Same data window logic as the ladder steps: respect data.start_year and the feature warm-up.
     start = tune._start(spec, config, p)
     daily = load_daily(final=final is True, start=tune._warmup(spec, config, p), root=ladder.ROOT, protocol=p)
@@ -136,6 +147,7 @@ def run_final(final: bool, *, rehearse=False, workers=1):
     floor_ds = build_dataset(daily, calendar, {}).slice(fold.val_idx)
     floor = tune.Policy(floor_ds, floor_ds.mask / floor_ds.mask.sum(axis=1, keepdims=True))
 
+    # ---- Retraining per cost level, frozen vs retrained evaluation
     def retrain(bp):
         jobs = {s: (spec, config, x, development, updates, s, bp / 10000, gamma) for s in seeds}
         models = dict(tune._jobs(_train_seed, jobs, workers))
@@ -161,11 +173,15 @@ def run_final(final: bool, *, rehearse=False, workers=1):
                      "retrained": np.median([metrics.annual_ce(r.net, gamma) for r in retrained]),
                      "frozen_turnover": np.median([r.turnover.mean() for r in runs]),
                      "retrained_turnover": np.median([r.turnover.mean() for r in retrained])})
+    # ---- Paired bootstrap, pre-registered reading, atomic publication
     net = np.array([r.net for r in tested])
     inference = stationary_bootstrap(net, base.net, gamma=gamma, **p["evaluation"]["bootstrap"],
                                      periods_per_year=p["objective"]["periods_per_year"])
     pd.DataFrame(summary).to_csv(out / "summary.csv.tmp", index=False)
     pd.DataFrame(cost).to_csv(out / "cost_table.csv.tmp", index=False)
+    edge = summary[0]["annual_ce"] - summary[1]["annual_ce"]
+    inference.update(ce_difference_5bp=float(edge), verdict=interpret(
+        edge, inference["share_nonpositive"], p["interpretation"]["share_nonpositive_max"]))
     pd.DataFrame([inference]).to_csv(out / "bootstrap.csv.tmp", index=False)
     import matplotlib
     matplotlib.use("Agg")

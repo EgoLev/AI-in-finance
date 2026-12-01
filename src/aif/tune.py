@@ -35,6 +35,7 @@ class ResumeMismatch(RuntimeError):
 
 
 def protocol_hash(protocol_path: str | Path) -> str:
+    """Hash of the protocol file and every step file; the amendment guard compares it."""
     protocol_path = Path(protocol_path)
     digest = hashlib.sha256()
     for path in [protocol_path, *sorted(protocol_path.parent.glob("L*.yaml"), key=lambda f: f.name)]:
@@ -58,6 +59,7 @@ def _recorded_hashes():
 
 
 def check_protocol_guard() -> None:
+    """Raise unless all recorded results carry the current hash or a dated amendment names it."""
     digest = protocol_hash(ladder.ROOT / "configs/protocol.yaml")
     if _recorded_hashes() <= {digest}:
         return
@@ -76,11 +78,16 @@ def check_protocol_guard() -> None:
 
 
 def git_commit():
+    """Current commit hash, stamped on every trial row."""
     return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=Path(__file__).resolve().parents[2],
                                    text=True).strip()
 
 
+# ---- Random search space and amendment guard ------------------------------------------------
+
+
 def sample_configs(step_cfg: dict, protocol: dict, n: int | None = None) -> list[dict]:
+    """Draw a step's deterministic random-search configurations (the same count for every step)."""
     tuning = protocol["tuning"]
     step = step_cfg["step"]
     rng = np.random.default_rng([tuning["search_seed"], int(step[1:])])
@@ -104,12 +111,16 @@ def sample_configs(step_cfg: dict, protocol: dict, n: int | None = None) -> list
 
 
 def shrinkage_table(protocol: dict) -> pd.DataFrame:
+    """Cumulative AdamW shrinkage 1-(1-lr*wd)^n at the corners of the search space."""
     space = protocol["tuning"]["common_search"]
     rows = [(lr, wd, n, -np.expm1(n * np.log1p(-lr * wd)))
             for lr in (space["lr"]["low"], 1e-2, space["lr"]["high"])
             for wd in (space["weight_decay"]["low"], 1e-2, space["weight_decay"]["high"])
             for n in (100, 500, 2000)]
     return pd.DataFrame(rows, columns=["lr", "weight_decay", "updates", "shrinkage"])
+
+
+# ---- Data, features and one refit ------------------------------------------------------------
 
 
 def _feature_spec(spec, config, p):
@@ -212,6 +223,7 @@ def _batch(x, ds):
 
 @dataclass
 class Policy:
+    """A frozen policy: target weights on a dataset with its rebalancing frequency k and overlay alpha."""
     data: Dataset
     weights: np.ndarray
     k: int = 1
@@ -249,11 +261,15 @@ def _refit(spec, config, seed, index, p):
 
 def run_fit(step_cfg: dict, champion_spec: dict, config: dict, seed: int, fold_index: int,
             *, final: bool = False) -> dict:
+    """One fit (config, seed, fold): validation and train CE, turnover, early-stop step and loss history."""
     if final:
         raise RuntimeError("Test data is accessible only through run_final")
     _, stats, curve, _ = _refit(ladder.resolve_spec(step_cfg, champion_spec), config, seed,
                                 fold_index, ladder.protocol())
     return {**stats, "history": curve}
+
+
+# ---- Worker pool and trial records ----------------------------------------------------------
 
 
 def _worker_init():
@@ -359,6 +375,9 @@ def _curve_path(out, ident, seed, fold):
     return out / "raw/curves" / f"{ident}_s{seed}_f{fold}.csv"
 
 
+# ---- Selection: stage 1 / stage 2 search, frozen policies, overlay ----------------------------
+
+
 def _learn(cfg, parent, configs, folds, seeds, p, dry, workers, existing, append, out):
     linear = ladder.resolve_spec(cfg, parent["spec"])["model.kind"] == "linear"
     first = [0] if dry else p["tuning"]["stage1_seeds"]
@@ -437,6 +456,8 @@ def _overlay_fit(parent, group, fold, p, configs):
     fits = [_refit(spec, parent["config"], s, fold, p) for s in fitted]
     val, stats, _, training = fits[0]
     if spec["strategy.ensemble"] != 1:
+        # As in materialize: the early-stop step of an ensemble is the median over its seeds.
+        stats = dict(stats, best_update=float(np.median([f[1]["best_update"] for f in fits])))
         val = replace(val, weights=np.mean([f[0].weights for f in fits], axis=0))
         training = replace(training, weights=np.mean([f[3].weights for f in fits], axis=0))
     fee = p["objective"]["kappa_bp"] / 10000
@@ -460,7 +481,11 @@ def _overlay_fits(spec, group):
     return 1 if spec["model.kind"] == "linear" else len(group)
 
 
+# ---- One ladder step, budget and estimate ----------------------------------------------------
+
+
 def run_step(step: str, *, workers: int, dry_run: bool = False, resume: bool = True) -> dict:
+    """Run one ladder step resumably (search, overlay or ensemble) and write its selection.json."""
     if workers < 1:
         raise ValueError("workers must be positive")
     cfg, prior, parent, spec, p, folds, seeds = _context(step, dry_run)
@@ -569,6 +594,11 @@ def fit_budget(step, *, dry_run=False):
     cfg = ladder.step_config(step)
     p = ladder.protocol()
     t = p["tuning"]
+    decided = ladder.history()
+    refused = (not dry_run and len(decided) and (decided.step == step).any()
+               and decided.loc[decided.step == step, "decision"].item() == "not applicable")
+    if refused:
+        return 0, 0  # refused before tuning: nothing was or will be fitted
     folds = range(1 if dry_run else len(p["folds"]["validation_blocks"]))
     seeds = [0] if dry_run else t["stage2_seeds"]
     prior = ladder.predecessor(step, require=False)
@@ -600,6 +630,7 @@ def fit_budget(step, *, dry_run=False):
 
 
 def estimate(step: str, workers: int, *, dry_run: bool = False, rehearse: bool = False) -> dict:
+    """Fits still to run and the wall-time estimate from three measured fits on the last fold."""
     if workers < 1:
         raise ValueError("workers must be positive")
     evaluation_refits = 0
