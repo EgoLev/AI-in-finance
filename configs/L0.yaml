@@ -1,0 +1,5 @@
+step: L0
+kind: benchmark                    # no learning; 1/N over the available industries; shown as the floor in every table
+description: Equal-weight benchmark (1/N)
+spec:
+  model.kind: equal_weight

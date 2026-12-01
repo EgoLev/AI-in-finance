@@ -1,0 +1,7 @@
+step: L4
+kind: learn
+description: Weekly cross-sectional normalisation of every feature across the available industries
+patch:
+  features.cross_sectional_norm: tuned
+search:
+  cross_sectional_norm: {dist: choice, values: [rank, zscore]}

@@ -1,0 +1,6 @@
+step: L3
+kind: learn
+description: Several momentum features at once (4/12/26/52 weeks)
+patch:
+  features.momentum: multi         # all lookbacks of evaluation.momentum_lookbacks_weeks
+search: {}                         # common search space only (lr, weight_decay)

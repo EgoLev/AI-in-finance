@@ -1,0 +1,7 @@
+step: L7
+kind: learn
+description: Market-state features (market-wide volatility and trend, the same for every industry); skipped as not applicable when the champion is linear
+patch:
+  features.market_state: vol_trend   # window evaluation.market_state_window_weeks
+                                     # a feature constant across industries cancels in a linear softmax model
+search: {}

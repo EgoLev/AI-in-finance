@@ -2,6 +2,8 @@
 
 HSG AI in Finance · Discussion draft for Egor, Matthieu and our professor
 
+> Planning now lives in [ROADMAP.md](ROADMAP.md); frozen rules in [PROTOCOL.md](PROTOCOL.md); decisions in [DECISIONS.md](DECISIONS.md). This file stays as the exploration-phase history.
+
 ## 1. What Egor proposed
 
 Egor proposed starting with an equal-weight ETF portfolio, learning a shared linear score from each ETF’s 4-, 12- and 26-week returns, and using softmax to turn the scores into positive portfolio weights that sum to one. Starting near equal weight gives the optimizer a diversified reference point and lets it learn how far to tilt away from it. Optimizing net certainty-equivalent return rewards returns after trading costs while penalizing volatility. Volatility features, a hidden layer and dropout were proposed extensions. We took the scoring idea into a different universe and tested the inputs in stages.

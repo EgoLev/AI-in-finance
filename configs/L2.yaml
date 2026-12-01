@@ -1,0 +1,7 @@
+step: L2
+kind: learn
+description: Longer training history, the start year of the training sample is a hyperparameter
+patch:
+  data.start_year: tuned           # industries unavailable in early years get weight 0 (availability mask)
+search:
+  train_start_year: {dist: choice, values: [1996, 1975, 1950, 1927]}

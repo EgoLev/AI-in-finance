@@ -27,7 +27,7 @@ Turnover is the sum of absolute weight trades from drifted pre-trade weights. At
 - Kenneth French Data Library download **49 Industry Portfolios [Daily]**, table **Average Value Weighted Returns -- Daily**. [Official library listing](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html)
 - Original retrieval on 2026-11-22 at 17:13 UTC, from the URL recorded in the earlier manifest. [Recorded retrieval URL](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/49_Industry_Portfolios_Daily_CSV.zip)
 - SHA-256 `b9d36d571e968d71f7b03207e7fed6398554f953719b8c1bf3ee3ad8d00e7520`. The ZIP uses the September 2026 CRSP vintage and covers July 1, 1926 through September 30, 2026.
-- Open [project.ipynb](project.ipynb) from the repository root and run all cells with a Python 3 kernel that has pandas, NumPy, Matplotlib and PyTorch. The notebook verifies and reads the [local frozen ZIP](data/49_Industry_Portfolios_Daily_CSV.zip).
+- Open [Code.ipynb](../notebooks/exploration/Code.ipynb) from the repository root and run all cells with a Python 3 kernel that has pandas, NumPy, Matplotlib and PyTorch. The notebook verifies and reads the [local frozen ZIP](../data/49_Industry_Portfolios_Daily_CSV.zip).
 
 If the ZIP is missing, the matching snapshot is available at `origin/course/foundation:data/study2/french/49_Industry_Portfolios_Daily_CSV.zip`. For a manual download, save the [official daily CSV ZIP](https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/49_Industry_Portfolios_daily_CSV.zip) as `data/49_Industry_Portfolios_Daily_CSV.zip`. The live download can change as the library revises its history. The notebook accepts the recorded hash.
 

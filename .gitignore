@@ -1,0 +1,33 @@
+# environments and caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+pytest-cache-files-*/
+.pytest_tmp/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.ipynb_checkpoints/
+
+# generated outputs: raw per-fit data, checkpoints, dry runs
+results/**/raw/
+results/dryrun/
+results/*.lock
+*.pt
+
+# local run state (PID files, logs)
+.run/
+
+# atomic-write leftovers
+*.tmp
+
+# secrets
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
