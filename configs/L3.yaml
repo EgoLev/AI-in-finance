@@ -1,7 +1,6 @@
 step: L3
 kind: learn
-description: Add one realised-volatility feature; the window is a hyperparameter
+description: Several momentum features at once (4/12/26/52 weeks)
 patch:
-  features.vol: single
-search:
-  vol_window_weeks: {dist: choice, values: [4, 12, 26, 52]}
+  features.momentum: multi         # all lookbacks of evaluation.momentum_lookbacks_weeks
+search: {}                         # common search space only (lr, weight_decay)

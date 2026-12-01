@@ -1,7 +1,6 @@
 step: L6
 kind: learn
-description: Rebalancing every k weeks, champion retrained at the chosen k
+description: Market-state features (market-wide volatility and trend, the same for every industry)
 patch:
-  strategy.rebalance_weeks: tuned
-search:
-  rebalance_weeks: {dist: choice, values: [1, 2, 4]}
+  features.market_state: vol_trend   # window evaluation.market_state_window_weeks
+search: {}

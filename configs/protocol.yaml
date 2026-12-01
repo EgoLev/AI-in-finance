@@ -60,7 +60,7 @@ training:
   early_stopping_metric: validation_loss   # -net CE after costs
 
 tuning:                            # the SAME budget for every learning step
-  n_configs: 30
+  n_configs: 50
   stage1_seeds: [0, 1, 2]
   shortlist: 3
   stage2_seeds: [0, 1, 2, 3, 4]
@@ -71,7 +71,7 @@ tuning:                            # the SAME budget for every learning step
     weight_decay: {dist: loguniform, low: 1.0e-4, high: 3.0}   # AdamW shrinkage per update = lr * weight_decay
 
 ladder:
-  order: [L0, L1, L2, L3, L4, L5, L6, L7]
+  order: [L0, L1, L2, L3, L4, L5, L6, L7, L8, L9, L10]
   keep_rule:
     min_fold_wins: 3               # of 5 folds, paired (same folds and seeds)
     tie_tolerance: 1.0e-10         # tie -> the simpler model stays

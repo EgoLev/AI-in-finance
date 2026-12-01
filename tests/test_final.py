@@ -119,6 +119,8 @@ def test_cli_rehearsal_uses_last_dev_fold_and_workers(tmp_path, monkeypatch):
     p["folds"]["validation_blocks"] = [[1996, 1996], [1997, 1997]]
     # The first block also needs an earlier training window to construct all folds.
     p["data"]["development_start"] = "1995-11-01"
+    # The root spec fixes start_year 1996; the toy data needs the later start for the 26/52-week features.
+    monkeypatch.setattr(tune, "_start", lambda spec, config, p: "1995-11-01")
     calendar = build_calendar(daily.index)
     split = make_folds(calendar, p)[-1]
     loads = []
@@ -211,3 +213,33 @@ def test_final_worker_trains_directly_on_synthetic_data():
     model = final_test._train_seed(spec, config, x, ds, 2, 0, .0005, 3.)
     weights = final_test.train.predict_weights(model, x, mask)
     assert weights.dtype == np.float64 and np.std(weights, axis=1).max() > 0.
+
+
+def test_final_respects_start_year_and_warmup(tmp_path, monkeypatch):
+    p, daily = toy_project(tmp_path, monkeypatch)
+    p["ladder"]["order"] = ["L0", "L1"]
+    monkeypatch.setattr(ladder, "protocol", lambda: p)
+    for step in ("L0", "L1"):
+        tune.run_step(step, workers=1)
+        ladder.decide(step)
+    real = ladder.selection
+    spec = {**real("L1")["spec"], "data.start_year": "tuned"}
+    config = {**real("L1")["config"], "train_start_year": 1997}
+    def selection(step, dry_run=False):
+        chosen = real(step, dry_run)
+        return {**chosen, "spec": spec, "config": config} if step == "L1" else chosen
+    monkeypatch.setattr(ladder, "selection", selection)
+    monkeypatch.setattr(ladder, "final_champion", lambda: ("L1", spec))
+    starts, firsts = [], []
+    def load(**kw):
+        starts.append(kw["start"])
+        return daily
+    monkeypatch.setattr(final_test, "load_daily", load)
+    original = final_test._train_seed
+    def checked(spec, config, x, dev, updates, seed, fee, gamma):
+        firsts.append(dev.weeks["execution"].min())
+        return original(spec, config, x, dev, updates, seed, fee, gamma)
+    monkeypatch.setattr(final_test, "_train_seed", checked)
+    final_test.run_final(True)
+    assert starts == [tune._warmup(spec, config, p)] and starts[0] < "1997-01-01"
+    assert min(firsts) >= pd.Timestamp("1997-01-01")

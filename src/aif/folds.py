@@ -54,10 +54,10 @@ def legacy_split(calendar: pd.DataFrame, protocol: dict) -> Fold:
     return _fold(calendar, "legacy", tuple(config["train"]), tuple(config["validation"]), config["embargo_weeks"])
 
 
-def final_split(calendar: pd.DataFrame, protocol: dict, final: bool) -> Fold:
+def final_split(calendar: pd.DataFrame, protocol: dict, final: bool, train_start: str | None = None) -> Fold:
     """Build the embargoed development/test split only with explicit final opt-in."""
     if final is not True:
         raise ValueError("Final evaluation requires final=True")
     data = protocol["data"]
-    return _fold(calendar, "final", (data["development_start"], data["development_end"]),
+    return _fold(calendar, "final", (train_start or data["development_start"], data["development_end"]),
                  (data["test_start"], data["test_end"]), protocol["folds"]["embargo_weeks"])

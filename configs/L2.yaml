@@ -1,6 +1,7 @@
 step: L2
 kind: learn
-description: Several momentum features at once (4/12/26/52 weeks)
+description: Longer training history, the start year of the training sample is a hyperparameter
 patch:
-  features.momentum: multi         # all lookbacks of evaluation.momentum_lookbacks_weeks
-search: {}                         # common search space only (lr, weight_decay)
+  data.start_year: tuned           # industries unavailable in early years get weight 0 (availability mask)
+search:
+  train_start_year: {dist: choice, values: [1996, 1975, 1950, 1927]}

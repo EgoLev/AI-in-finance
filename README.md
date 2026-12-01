@@ -2,7 +2,7 @@
 
 HSG course "AI in Finance" (HS 2026), Egor Levashenko and Matthieu Alfter. Question: can a model using only past industry returns improve on a weekly equal-weight allocation across the 49 Kenneth French U.S. industries after trading costs?
 
-The work is organised as a ladder of steps L0 to L7. Each step changes exactly one thing in the current best model and is tuned with the same budget. The rules are frozen in [docs/PROTOCOL.md](docs/PROTOCOL.md) and [configs/protocol.yaml](configs/protocol.yaml). Planning: [docs/ROADMAP.md](docs/ROADMAP.md). Decisions: [docs/DECISIONS.md](docs/DECISIONS.md).
+The work is organised as a ladder of steps L0 to L10. Each step changes exactly one thing in the current best model and is tuned with the same budget. The rules are frozen in [docs/PROTOCOL.md](docs/PROTOCOL.md) and [configs/protocol.yaml](configs/protocol.yaml). Planning: [docs/ROADMAP.md](docs/ROADMAP.md). Decisions: [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## Install
 

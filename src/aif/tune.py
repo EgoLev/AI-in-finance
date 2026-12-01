@@ -43,12 +43,23 @@ def protocol_hash(protocol_path: str | Path) -> str:
     return digest.hexdigest()
 
 
+def _recorded_hashes():
+    """Protocol hashes stored with earlier results: trial rows and every step's selection.json."""
+    hashes = set()
+    trials = ladder.ROOT / "results/trials.csv"
+    if trials.exists():
+        hashes |= {row.get("protocol_hash") for row in _rows(trials, repair=False, finite_only=False)}
+    for path in (ladder.ROOT / "results").glob("L*/selection.json"):
+        try:
+            hashes.add(json.loads(path.read_text(encoding="utf-8")).get("protocol_hash"))
+        except ValueError:
+            hashes.add(None)
+    return hashes
+
+
 def check_protocol_guard() -> None:
     digest = protocol_hash(ladder.ROOT / "configs/protocol.yaml")
-    trials = ladder.ROOT / "results/trials.csv"
-    if not trials.exists():
-        return
-    if all(row.get("protocol_hash") == digest for row in _rows(trials, repair=False, finite_only=False)):
+    if _recorded_hashes() <= {digest}:
         return
     doc = (ladder.ROOT / "docs/DECISIONS.md").read_text(encoding="utf-8")
     section = re.search(r"^## Protocol amendments\s*$\n(.*?)(?=^#{1,2} |\Z)", doc, re.M | re.S)
@@ -109,7 +120,8 @@ def _feature_spec(spec, config, p):
                 else [config["momentum_lookback_weeks"]])
     return dict(momentum=momentum,
                 vol=[config["vol_window_weeks"]] if spec["features.vol"] == "single" else [],
-                cross_sectional_norm=spec["features.cross_sectional_norm"],
+                cross_sectional_norm=(config["cross_sectional_norm"] if spec["features.cross_sectional_norm"] == "tuned"
+                                      else spec["features.cross_sectional_norm"]),
                 market_state=[ev["market_state_window_weeks"]] if spec["features.market_state"] == "vol_trend" else [])
 
 
@@ -130,15 +142,28 @@ def _dataset(root, start, features):
     return build_dataset(daily, calendar, json.loads(features))
 
 
-def _fold_data(spec, config, index, p):
+def _warmup(spec, config, p):
+    """Data start: early enough for the training start and the longest feature window."""
     start = _start(spec, config, p)
     features = _feature_spec(spec, config, p)
     longest = max([1, *features.get("momentum", []), *features.get("vol", []), *features.get("market_state", [])])
-    warmup = min(p["data"]["warmup_start"],
-                 (pd.Timestamp(start) - pd.Timedelta(weeks=longest + 1)).date().isoformat())
-    ds = _dataset(ladder.ROOT, warmup, json.dumps(features, sort_keys=True))
+    return min(p["data"]["warmup_start"],
+               (pd.Timestamp(start) - pd.Timedelta(weeks=longest + 1)).date().isoformat())
+
+
+def _investable(ds):
+    """Drop leading training weeks in which no industry has a complete feature history yet
+    (a start near the first row of the ZIP combined with a long lookback)."""
+    keep = ds.mask.any(axis=1)
+    return ds if keep.all() else ds.slice(np.flatnonzero(keep))
+
+
+def _fold_data(spec, config, index, p):
+    start = _start(spec, config, p)
+    features = _feature_spec(spec, config, p)
+    ds = _dataset(ladder.ROOT, _warmup(spec, config, p), json.dumps(features, sort_keys=True))
     fold = make_folds(ds.weeks, p, train_start=start)[index]
-    return ds.slice(fold.train_idx), ds.slice(fold.val_idx)
+    return _investable(ds.slice(fold.train_idx)), ds.slice(fold.val_idx)
 
 
 def _model(spec, config, n_features, seed):
@@ -370,8 +395,15 @@ def materialize(selected, folds, seeds, p, workers=1):
     return {f: policies[f] for f in folds}, curves
 
 
-def _overlay_fit(parent, seed, fold, p, configs):
-    val, stats, _, training = _refit(parent["spec"], parent["config"], seed, fold, p)
+def _overlay_fit(parent, group, fold, p, configs):
+    """Score the alpha draws on the champion's frozen policy; an ensemble champion is averaged first."""
+    spec = parent["spec"]
+    fitted = group[:1] if spec["model.kind"] == "linear" else group
+    fits = [_refit(spec, parent["config"], s, fold, p) for s in fitted]
+    val, stats, _, training = fits[0]
+    if spec["strategy.ensemble"] != 1:
+        val = replace(val, weights=np.mean([f[0].weights for f in fits], axis=0))
+        training = replace(training, weights=np.mean([f[3].weights for f in fits], axis=0))
     fee = p["objective"]["kappa_bp"] / 10000
     gamma = p["objective"]["gamma"]
     scored = []
@@ -384,7 +416,13 @@ def _overlay_fit(parent, seed, fold, p, configs):
 
 
 def _overlay_groups(spec, seeds):
-    return [seeds] if spec["model.kind"] == "linear" else [[s] for s in seeds]
+    """Seeds fitted together: all of them for a linear model (identical) or an ensemble, else one each."""
+    return [seeds] if spec["model.kind"] == "linear" or spec.get("strategy.ensemble", 1) != 1 else [[s] for s in seeds]
+
+
+def _overlay_fits(spec, group):
+    """Physical refits needed for one group."""
+    return 1 if spec["model.kind"] == "linear" else len(group)
 
 
 def run_step(step: str, *, workers: int, dry_run: bool = False, resume: bool = True) -> dict:
@@ -443,13 +481,13 @@ def run_step(step: str, *, workers: int, dry_run: bool = False, resume: bool = T
                 n_fits = sum(str(r["seed_replicated"]).lower() == "false" for r in existing.values())
             else:
                 groups = _overlay_groups(spec, seeds)
-                n_fits = len(folds) * len(groups)
+                n_fits = len(folds) * sum(_overlay_fits(spec, g) for g in groups)
                 jobs = {}
                 for f in folds:
                     for group in groups:
                         missing = [c for c in configs if any((c["config_id"], s, f) not in existing for s in group)]
                         if missing:
-                            jobs[f, tuple(group)] = (parent, group[0], f, p, missing)
+                            jobs[f, tuple(group)] = (parent, tuple(group), f, p, missing)
                 for (f, group), scored in _jobs(_overlay_fit, jobs, workers):
                     for c, stats in scored:
                         for s in group:
@@ -505,13 +543,16 @@ def fit_budget(step, *, dry_run=False):
     linear = spec.get("model.kind") == "linear"
     complete = (ladder.directory(step, dry_run) / "selection.json").exists()
     if cfg["kind"] != "learn":
-        total = 0 if cfg["kind"] == "benchmark" else len(folds) * (1 if linear else len(seeds))
+        groups = _overlay_groups(spec, seeds)
+        total = (0 if cfg["kind"] == "benchmark" else
+                 len(folds) * sum(_overlay_fits(parent, g) for g in groups) if cfg["kind"] == "overlay"
+                 else len(folds) * (1 if linear else len(seeds)))
         done = total if complete else 0
         if cfg["kind"] == "overlay" and not complete:
             rows = {_key(r) for r in _rows(_trials_path(step, dry_run), repair=False) if r["step"] == step}
             configs = sample_configs(cfg, p, 2 if dry_run else None)
-            done = sum(all((c["config_id"], s, f) in rows for c in configs for s in group)
-                       for f in folds for group in _overlay_groups(spec, seeds))
+            done = sum(_overlay_fits(parent, group) for f in folds for group in groups
+                       if all((c["config_id"], s, f) in rows for c in configs for s in group))
         return done, total
     configs = sample_configs(cfg, p, 2 if dry_run else None)
     first = [0] if dry_run else t["stage1_seeds"]

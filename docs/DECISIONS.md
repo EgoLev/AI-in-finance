@@ -18,7 +18,7 @@ Continuation of [Log.md](Log.md) (Matthieu's exploration phase, archive in [../n
 - Dead units: a unit counts as dead only if its gradient is zero on all training inputs, i.e. relu with non-positive pre-activation everywhere. leaky_relu and tanh units are never dead; their negative-region share is reported as information only (`negative_share`).
 - `docs/ROADMAP.md` is the single planning document. The one-shot final test has a rehearsal mode (`python run.py --step T --rehearse`) that runs the whole final pipeline on the 2018-20 block of development data and writes only to the git-ignored `results/dryrun/final/`.
 - Review round 1 (independent reviewer) fixed: resume with a changed config now raises `ResumeMismatch`; the protocol hash covers the step files; a failing worker cancels the queue after saving finished fits; a truncated last CSV row is repaired; `decide()` refuses when later steps are decided; LOCK has a `started`/`done` status and final outputs are written atomically.
-- Known limitations (accepted): a deterministic fit failure (`ValueError` from `fit`) aborts the step and needs an amendment; `git_commit` in `trials.csv` has no dirty flag; the estimate for L2-L7 needs the previous step to be decided (for planning, rough wall times were measured with hypothetical champions: L1-L3 under 1 min, L4 about 9 min, L5 and L7 under 1 min, L6 about 4 min with 5 workers).
+- Known limitations (accepted): a deterministic fit failure (`ValueError` from `fit`) aborts the step and needs an amendment; `git_commit` in `trials.csv` has no dirty flag; the estimate for L2-L10 needs the previous step to be decided (`--status` shows the budget of the root model until then). Rough wall times with hypothetical champions, 5 workers: L1 0.6 min, L2-L6 1-3 min each (more with a 1927 start), L7 about 9 min (up to about 32 min if the champion starts in 1927), L8 4-18 min, L9 and L10 about 1 min each; L7 and L8 can pass the 10-minute confirmation line.
 
 ## Ladder decisions (written automatically by `ladder.py`)
 
@@ -27,4 +27,14 @@ Continuation of [Log.md](Log.md) (Matthieu's exploration phase, archive in [../n
 
 ## Protocol amendments
 
-None.
+- **2026-12-01, hash `3cdf5b9d61c9`** (protocol.yaml + configs/L*.yaml), after the external audit (Codex and Gemini: 9 of 9 claims matched, verdict "ready with fixes"):
+  1. Ladder renumbered to L0-L10 with every retraining step before the post-hoc overlay (audit D1):
+     L0 1/N, L1 linear with one momentum feature, L2 start year of the training sample (1996/1975/1950/1927, availability mask),
+     L3 four momentum features, L4 cross-sectional normalisation (`rank` vs `zscore` tuned inside the step), L5 volatility feature,
+     L6 market-state features, L7 MLP, L8 rebalancing frequency (retrained), L9 5-seed ensemble, L10 smoothing overlay alpha (post-hoc, last).
+     `final_test.py` applies the champion's alpha on top of the retrained ensemble exactly as L10 does (test `test_final_costs_and_training_boundary` and `test_overlay_averages_the_ensemble_before_alpha`).
+  2. Tuning budget raised from 30 to 50 configurations for ALL learning steps (equal budget kept): about 250 fits for a linear step (seed copies excluded) and 780 for an MLP step.
+  3. Limitation (iii) added to PROTOCOL.md and the report: early stopping and configuration selection use the same fold validation block (standard practice per the lecture; the one-time test is the final check).
+  4. PROTOCOL.md wording on the frequency step: L8 is retrained at its selected k, the other k rows of every frequency table are frozen-policy evaluations.
+  5. Code fixes from the audit: `final_test.py` respects `data.start_year` and the dynamic warm-up (same functions as `tune.py`, test added); the protocol guard also works without `results/trials.csv` (hashes in `results/L*/selection.json`); `evaluate.py` reports `avg_max_weight` from target weights like `metrics.py`; a multi-fold toy test (2 folds x 2 seeds, k=2, alpha=0.5) covers `evaluate_step`.
+  6. Found while implementing the start-year step: leading training weeks with no complete feature history are dropped (`tune._investable`), and an industry that loses its data while held (gaps before 1996, e.g. Rubbr) is liquidated into the others as a charged forced trade in the numpy engine. The differentiable training engine does not model this edge case, which only exists for start years before 1996 combined with k > 1.

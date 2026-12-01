@@ -8,8 +8,8 @@ Deadline: **6.12.2026, end of day**. This is the only planning document; updated
 - [x] Core + tests (data, folds, backtest, metrics, models, train; tests 1–7)
 - [x] Orchestration (tune, ladder, evaluate, final_test, run.py, scripts/run.ps1)
 - [x] Docs (README, PROTOCOL, DECISIONS, report skeleton, CI)
-- [ ] Audit by Codex and Gemini
-- [ ] Fixes after audit
+- [x] Audit by Codex and Gemini
+- [x] Fixes after audit and protocol amendment (ladder L0-L10, 50 configurations)
 - [ ] STOP 2 report, PR `setup` → `new_project`
 - [ ] PR merged into `new_project`
 
@@ -17,12 +17,15 @@ Deadline: **6.12.2026, end of day**. This is the only planning document; updated
 For each step: estimate → run → review the standard outputs → keep/revert decision → commit the step summary.
 - [ ] L0 1/N floor
 - [ ] L1 linear, one momentum feature
-- [ ] L2 four momentum features
-- [ ] L3 + volatility
-- [ ] L4 MLP
-- [ ] L5 smoothing overlay
-- [ ] L6 rebalancing frequency
-- [ ] L7 seed ensemble
+- [ ] L2 start year of the training sample
+- [ ] L3 four momentum features
+- [ ] L4 cross-sectional normalisation (rank vs zscore)
+- [ ] L5 + volatility
+- [ ] L6 market-state features
+- [ ] L7 MLP
+- [ ] L8 rebalancing frequency (retrained)
+- [ ] L9 seed ensemble
+- [ ] L10 smoothing overlay α (post-hoc, last)
 
 ## Phase C: final
 - [ ] Freeze the champion (spec, hyperparameters, number of updates)
@@ -39,5 +42,4 @@ For each step: estimate → run → review the standard outputs → keep/revert 
 - [ ] Submission
 
 ## Open decisions
-- Optional steps (not frozen): (a) longer training history, `start_year ∈ {1996, 1975, 1950, 1927}`, right after L1; (b) cross-sectional normalisation (`rank`/`zscore`), after the momentum-features step; (c) market-state features, right before the MLP step. Supported by config keys; inserting one needs a dated protocol amendment.
 - Merge of the final state into `main`.

@@ -56,3 +56,19 @@ def test_paired_decisions(tmp_path, monkeypatch, challenger, decision):
     assert len(ladder.history()) == 3
     assert (tmp_path / "results/ladder.png").stat().st_size > 0
     assert ("L2 did not help after costs" in first.decode()) == (decision == "reverted")
+
+
+def test_real_ladder_chain_is_one_change_each_and_overlay_is_last():
+    order = ladder.protocol()["ladder"]["order"]
+    assert order == [f"L{i}" for i in range(11)]
+    kinds = [ladder.step_config(s)["kind"] for s in order]
+    assert kinds[0] == "benchmark" and kinds[-1] == "overlay" and kinds.count("overlay") == 1
+    assert all(k in ("learn", "ensemble") for k in kinds[1:-1])
+    spec = ladder.resolve_spec(ladder.step_config("L1"), {})
+    for step in order[2:]:
+        challenger = ladder.resolve_spec(ladder.step_config(step), spec)
+        ladder.one_change_check(spec, challenger)
+        spec = challenger
+    assert spec["data.start_year"] == "tuned" and spec["features.cross_sectional_norm"] == "tuned"
+    assert spec["features.market_state"] == "vol_trend" and spec["strategy.ensemble"] == 5
+    assert spec["strategy.alpha"] == "tuned" and spec["strategy.rebalance_weeks"] == "tuned"

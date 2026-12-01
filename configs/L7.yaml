@@ -1,6 +1,10 @@
 step: L7
-kind: ensemble                     # no tuning: average target weights of 5 seeds of the champion configuration
-description: Ensemble of 5 seeds (average target weights, then drift, turnover and costs recomputed)
+kind: learn
+description: MLP instead of the linear model
 patch:
-  strategy.ensemble: 5
-search: {}
+  model.kind: mlp
+search:
+  width: {dist: choice, values: [4, 8, 16, 32]}
+  depth: {dist: choice, values: [1, 2]}
+  activation: {dist: choice, values: [relu, leaky_relu, tanh]}
+  dropout: {dist: choice, values: [0.0, 0.1, 0.3]}

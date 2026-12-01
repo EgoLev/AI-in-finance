@@ -75,7 +75,7 @@ def _loss_plot(out, folds, curves):
 def _concentration(runs, floor):
     values = pd.DataFrame([dict(mean_turnover=metrics.mean_turnover(r.turnover),
                                 effective_n=metrics.effective_n(r.weights),
-                                avg_max_weight=metrics.avg_max_weight(r.weights),
+                                avg_max_weight=metrics.avg_max_weight(r.target_weights),
                                 cost_share_of_gross_edge=metrics.cost_share_of_gross_edge(
                                     r.gross, r.cost, b.gross))
                            for r, b in zip(runs, floor, strict=True)])
@@ -107,7 +107,8 @@ def evaluate_step(step: str, *, dry_run: bool = False, workers: int = 1) -> None
     _write(pd.DataFrame([dict(kappa_bp=bp, **_grid_row(policies, bp / 10000, gamma))
                          for bp in ev["cost_grid_bp"]]), out, "cost_table.csv")
     freq = pd.DataFrame([dict(k=k, **_grid_row(policies, fee, gamma, k)) for k in ev["frequency_grid_weeks"]])
-    if step == "L6":
+    if selected["spec"].get("strategy.rebalance_weeks") == "tuned":
+        # The retrained challenger runs at its selected k; the other k rows are frozen-policy evaluations.
         freq["retrained_challenger_k"] = selected["config"]["rebalance_weeks"]
     _write(freq, out, "frequency_table.csv")
     _loss_plot(out, folds, curves)

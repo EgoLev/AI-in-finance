@@ -120,11 +120,14 @@ def run_final(final: bool, *, rehearse=False, workers=1):
             check_final_lock(lock)
             raise
 
-    daily = load_daily(final=final is True, root=ladder.ROOT, protocol=p)
+    # Same data window logic as the ladder steps: respect data.start_year and the feature warm-up.
+    start = tune._start(spec, config, p)
+    daily = load_daily(final=final is True, start=tune._warmup(spec, config, p), root=ladder.ROOT, protocol=p)
     calendar = build_calendar(daily.index)
-    fold = make_folds(calendar, p)[-1] if rehearse else final_split(calendar, p, final=True)
+    fold = (make_folds(calendar, p, train_start=start)[-1] if rehearse
+            else final_split(calendar, p, final=True, train_start=start))
     ds = build_dataset(daily, calendar, tune._feature_spec(spec, config, p))
-    development, test = ds.slice(fold.train_idx), ds.slice(fold.val_idx)
+    development, test = tune._investable(ds.slice(fold.train_idx)), ds.slice(fold.val_idx)
     x, v = train.standardise_split(development, test)
     updates = int(np.median(selected["fold_best_update"]))
     seeds = p["tuning"]["stage2_seeds"]

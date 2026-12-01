@@ -105,3 +105,21 @@ def test_metrics(portfolio):
     assert cost_share_of_gross_edge([0.04], [0.01], [0.02]) == pytest.approx(0.5)
     assert np.isnan(cost_share_of_gross_edge([0.01], [0.01], [0.02]))
     assert max_drawdown([-0.2, 0.5, -0.1, -0.2]) == pytest.approx(0.28)
+
+
+def test_forced_liquidation_of_an_industry_that_loses_its_data():
+    # k=2: week 1 is a no-trade week, but asset 2 has no data there, so it is sold into the others.
+    targets = np.array([[.5, .25, .25], [.5, .5, 0], [.5, .25, .25]])  # week 1 target is ignored (k=2)
+    growth = np.array([[1.1, 1.0, 1.0], [1.0, 1.0, 1.0], [1.0, 1.0, 1.0]])
+    mask = np.array([[True, True, True], [True, True, False], [True, True, True]])
+    result = run_backtest(targets, growth, fee=0.001, k=2, mask=mask)
+    drifted = np.array([.55, .25, .25]) / 1.05
+    # week 1: pre-trade weights drifted from week 0; asset 2 removed and the rest rescaled to one
+    forced = np.array([drifted[0], drifted[1], 0]) / (drifted[0] + drifted[1])
+    np.testing.assert_allclose(result.weights[1], forced)
+    assert result.weights[1, 2] == 0 and result.weights.sum(axis=1) == pytest.approx([1, 1, 1])
+    assert result.turnover[1] == pytest.approx(np.abs(forced - drifted).sum())
+    assert result.cost[1] == pytest.approx(0.001 * result.turnover[1])
+    # without the data gap nothing is traded in week 1
+    full = np.array([[.5, .25, .25]] * 3)
+    assert run_backtest(full, growth, fee=0.001, k=2).turnover[1] == 0

@@ -25,7 +25,11 @@ class BacktestResult:
 
 def run_backtest(weights: np.ndarray, growth: np.ndarray, *, fee: float, k: int = _K,
                  alpha: float = 1.0, mask: np.ndarray | None = None) -> BacktestResult:
-    """Execute targets every k weeks, moving alpha of the distance from drifted weights."""
+    """Execute targets every k weeks, moving alpha of the distance from drifted weights.
+
+    An industry that turns unavailable while held is liquidated into the others (forced trade).
+    The differentiable engine does not model this edge case, which only exists before 1996.
+    """
     targets = np.asarray(weights, dtype=np.float64)
     growth = np.asarray(growth, dtype=np.float64)
     if targets.ndim != 2 or targets.shape != growth.shape or not len(targets):
@@ -53,6 +57,11 @@ def run_backtest(weights: np.ndarray, growth: np.ndarray, *, fee: float, k: int 
             executed[t] = (1 - alpha) * pre_trade + alpha * target
         else:
             executed[t] = pre_trade
+        if mask is not None and executed[t][~mask[t]].any():
+            # A held industry has no data this week (a gap in the early history): sell it and
+            # spread the proceeds over the rest; the trade is charged like any other.
+            kept = np.where(mask[t], executed[t], 0.0)
+            executed[t] = kept / kept.sum() if kept.sum() > 0 else targets[t]
         turnover[t] = np.abs(executed[t] - pre_trade).sum()
         holdings = executed[t] * growth[t]
         portfolio[t] = holdings.sum()

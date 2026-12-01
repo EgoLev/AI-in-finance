@@ -1,7 +1,7 @@
 step: L5
-kind: overlay                      # no retraining: re-materialise the champion fits, tune alpha on validation
-description: "Smoothing overlay w = (1-alpha)*w_drift + alpha*w_target"
+kind: learn
+description: Add one realised-volatility feature; the window is a hyperparameter
 patch:
-  strategy.alpha: tuned
+  features.vol: single
 search:
-  alpha: {dist: uniform, low: 0.0, high: 1.0}   # 30 draws, same n_configs as other steps
+  vol_window_weeks: {dist: choice, values: [4, 12, 26, 52]}

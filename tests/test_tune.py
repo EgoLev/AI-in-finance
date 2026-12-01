@@ -133,9 +133,9 @@ def test_estimate_times_three_last_fold_fits(monkeypatch):
     est = tune.estimate("L1", 2)
     assert len(calls) == 3
     assert all(args[-2:] == (0, 4) for args in calls)
-    assert est["selection_fits_remaining"] == 150
-    assert est["fits_remaining"] == 155
-    assert est["estimated_wall_seconds"] == est["seconds_per_fit"] * 155 / 2
+    assert est["selection_fits_remaining"] == 250
+    assert est["fits_remaining"] == 255
+    assert est["estimated_wall_seconds"] == est["seconds_per_fit"] * 255 / 2
 
 
 def test_resume_checks_config_even_with_cached_selection(tmp_path, monkeypatch):
@@ -357,3 +357,47 @@ def test_launcher_releases_pid_if_start_throws(tmp_path):
     proc = subprocess.run([shell, "-NoProfile", "-NonInteractive", "-Command", command], cwd=tmp_path,
                           capture_output=True, text=True, check=True)
     assert "injected launch failure" in proc.stdout and not (tmp_path / ".run/pid").exists()
+
+
+def test_guard_without_trials_uses_selection_hashes(tmp_path, monkeypatch):
+    # No results/trials.csv yet: the hash stored in a step's selection.json must still be enforced.
+    shutil.copytree(ladder.ROOT / "configs", tmp_path / "configs")
+    (tmp_path / "docs").mkdir()
+    shutil.copy(ladder.ROOT / "docs/DECISIONS.md", tmp_path / "docs/DECISIONS.md")
+    monkeypatch.setattr(ladder, "ROOT", tmp_path)
+    protocol = tmp_path / "configs/protocol.yaml"
+    protocol.write_text(protocol.read_text(encoding="utf-8") + "\n# unamended change\n", encoding="utf-8")
+    tune.check_protocol_guard()
+    digest = tune.protocol_hash(protocol)
+    step = tmp_path / "results/L0"
+    step.mkdir(parents=True)
+    (step / "selection.json").write_text(json.dumps({"protocol_hash": digest}), encoding="utf-8")
+    assert not (tmp_path / "results/trials.csv").exists()
+    tune.check_protocol_guard()
+    (step / "selection.json").write_text(json.dumps({"protocol_hash": "0" * 64}), encoding="utf-8")
+    with pytest.raises(tune.ProtocolChanged, match=digest[:12]):
+        tune.check_protocol_guard()
+    doc = tmp_path / "docs/DECISIONS.md"
+    doc.write_text(doc.read_text(encoding="utf-8") + f"\n- 2026-12-01 amendment {digest[:12]}\n", encoding="utf-8")
+    tune.check_protocol_guard()
+
+
+def test_investable_drops_leading_weeks_without_available_industries():
+    from aif.data import Dataset
+    mask = np.ones((6, 3), dtype=bool)
+    mask[:2] = False          # start of the ZIP: no complete feature history yet
+    mask[3, 1:] = False       # partial availability stays
+    ds = Dataset(pd.DataFrame({"execution": pd.date_range("1927-01-01", periods=6, freq="7D")}),
+                 np.zeros((6, 3, 1)), np.ones((6, 3)), mask, ("momentum",))
+    trimmed = tune._investable(ds)
+    assert len(trimmed.weeks) == 4 and trimmed.mask.any(axis=1).all()
+    assert trimmed.weeks.execution.iloc[0] == ds.weeks.execution.iloc[2]
+    assert tune._investable(trimmed) is trimmed
+
+
+def test_status_lists_every_step_of_the_ladder(capsys):
+    import run
+    assert run.main(["--status"]) == 0
+    text = capsys.readouterr().out
+    for step in ladder.protocol()["ladder"]["order"]:
+        assert any(line.startswith(step + " ") for line in text.splitlines()), step
