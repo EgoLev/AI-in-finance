@@ -1,0 +1,58 @@
+import json
+
+import pytest
+
+from aif import ladder
+from test_tune import toy_project
+
+
+def test_single_change_for_frozen_ladder():
+    spec = ladder.resolve_spec(ladder.step_config("L1"), {})
+    for step in ladder.protocol()["ladder"]["order"][2:]:
+        candidate = ladder.resolve_spec(ladder.step_config(step), spec)
+        ladder.one_change_check(spec, candidate)
+        spec = candidate
+    for patch in ({}, {"one": True, "two": True}):
+        with pytest.raises(ladder.LadderError):
+            ladder.one_change_check(spec, {**spec, **patch})
+
+
+def _select(step, prior, values):
+    spec = ladder.resolve_spec(ladder.step_config(step), ladder.selection(prior)["spec"] if prior else {})
+    out = ladder.directory(step)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "selection.json").write_text(json.dumps(dict(spec=spec, fold_val_ce=values, champion_before=prior,
+                                                        n_configs_step=2, n_configs_total=4)), encoding="utf-8")
+
+
+@pytest.mark.parametrize("challenger,decision", [
+    ([9, 9, 7, 8, 8], "reverted"),   # higher median, only two strict wins
+    ([2, 3, 9, 8, 8], "kept"),
+    ([1.00000000001, 2.00000000001, 7.00000000001, 9, 10], "reverted"),
+])
+def test_paired_decisions(tmp_path, monkeypatch, challenger, decision):
+    toy_project(tmp_path, monkeypatch)
+    with pytest.raises(ladder.LadderError, match="before L2"):
+        ladder.decide("L2")
+    _select("L0", None, [10] * 5)
+    ladder.decide("L0")
+    _select("L1", "L0", [1, 2, 7, 9, 10])
+    assert ladder.decide("L1")["decision"] == "root"
+    _select("L2", "L1", challenger)
+    row = ladder.decide("L2")
+    assert row["decision"] == decision
+    champion, spec = ladder.current_champion()
+    assert champion == ("L2" if decision == "kept" else "L1")
+    ladder.one_change_check(spec, ladder.resolve_spec(ladder.step_config("L3"), spec))
+    doc = tmp_path / "docs/DECISIONS.md"
+    first = doc.read_bytes()
+    csv_before = (tmp_path / "results/ladder.csv").read_bytes()
+    with pytest.raises(ladder.LadderError, match="L1.*L2"):
+        ladder.decide("L1")
+    assert (tmp_path / "results/ladder.csv").read_bytes() == csv_before
+    assert doc.read_bytes() == first
+    assert ladder.decide("L2") == row
+    assert doc.read_bytes() == first
+    assert len(ladder.history()) == 3
+    assert (tmp_path / "results/ladder.png").stat().st_size > 0
+    assert ("L2 did not help after costs" in first.decode()) == (decision == "reverted")

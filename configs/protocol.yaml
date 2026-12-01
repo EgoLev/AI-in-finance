@@ -1,0 +1,81 @@
+# Frozen protocol (see docs/PROTOCOL.md). Changes during Phase B need a dated entry in docs/DECISIONS.md.
+version: 1
+
+runtime: {confirm_above_seconds: 600, gb_per_worker: 0.6}
+
+data:
+  zip: data/49_Industry_Portfolios_Daily_CSV.zip
+  sha256: b9d36d571e968d71f7b03207e7fed6398554f953719b8c1bf3ee3ad8d00e7520
+  table_header: "  Average Value Weighted Returns -- Daily"
+  missing_codes: [-99.99, -999]
+  warmup_start: "1994-11-01"       # needed for the 52-week lookback and volatility window
+  development_start: "1996-01-01"  # first training execution
+  development_end: "2020-12-31"
+  test_start: "2021-01-01"
+  test_end: "2025-12-31"           # loaded only with --final
+
+calendar:
+  week: W-SUN                      # signal = last trading close of the week, execution = next close,
+                                   # first return = the following close, holding ends at the next execution
+
+folds:
+  embargo_weeks: 4                 # every boundary: train->val (each fold) and development->test
+  validation_blocks:               # inclusive calendar years
+    - [2006, 2008]
+    - [2009, 2011]
+    - [2012, 2014]
+    - [2015, 2017]
+    - [2018, 2020]
+  legacy:                          # only for the regression test against the exploration notebook
+    train: ["1996-01-01", "2015-12-31"]
+    validation: ["2016-01-01", "2020-12-31"]
+    embargo_weeks: 0
+
+objective:
+  gamma: 3
+  kappa_bp: 5                      # training and all ladder decisions
+  periods_per_year: 52
+  rebalance_weeks: 1               # unless the step changes it
+
+evaluation:
+  cost_grid_bp: [0, 2, 3, 5, 7, 10]
+  frequency_grid_weeks: [1, 2, 4]
+  momentum_lookbacks_weeks: [4, 12, 26, 52]
+  market_state_window_weeks: 26    # optional step (c) only
+  subperiods:                      # out-of-sample parts of the concatenated validation series
+    "2007-09": ["2007-01-01", "2009-12-31"]
+    "2008": ["2008-01-01", "2008-12-31"]
+    "2020": ["2020-01-01", "2020-12-31"]
+  bootstrap:                       # final test only: paired stationary bootstrap of the CE difference vs 1/N
+    expected_block_weeks: 13
+    n_resamples: 10000
+    seed: 20261206
+
+training:
+  optimizer: adamw
+  full_batch: true
+  dtype: float64
+  max_updates: 2000
+  patience: 100                    # updates without a new best validation loss
+  early_stopping_metric: validation_loss   # -net CE after costs
+
+tuning:                            # the SAME budget for every learning step
+  n_configs: 30
+  stage1_seeds: [0, 1, 2]
+  shortlist: 3
+  stage2_seeds: [0, 1, 2, 3, 4]
+  search_seed: 20261201
+  score: median_over_folds_of_median_over_seeds
+  common_search:
+    lr: {dist: loguniform, low: 1.0e-3, high: 5.0e-2}
+    weight_decay: {dist: loguniform, low: 1.0e-4, high: 3.0}   # AdamW shrinkage per update = lr * weight_decay
+
+ladder:
+  order: [L0, L1, L2, L3, L4, L5, L6, L7]
+  keep_rule:
+    min_fold_wins: 3               # of 5 folds, paired (same folds and seeds)
+    tie_tolerance: 1.0e-10         # tie -> the simpler model stays
+  root: L1                         # L0 is the 1/N floor; L1 starts the model line
+
+metrics:
+  sharpe_risk_free: 0.0            # the ZIP has no RF series

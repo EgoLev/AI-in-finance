@@ -1,0 +1,6 @@
+step: L7
+kind: ensemble                     # no tuning: average target weights of 5 seeds of the champion configuration
+description: Ensemble of 5 seeds (average target weights, then drift, turnover and costs recomputed)
+patch:
+  strategy.ensemble: 5
+search: {}

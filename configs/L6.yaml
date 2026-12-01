@@ -1,0 +1,7 @@
+step: L6
+kind: learn
+description: Rebalancing every k weeks, champion retrained at the chosen k
+patch:
+  strategy.rebalance_weeks: tuned
+search:
+  rebalance_weeks: {dist: choice, values: [1, 2, 4]}

@@ -1,0 +1,7 @@
+step: L3
+kind: learn
+description: Add one realised-volatility feature; the window is a hyperparameter
+patch:
+  features.vol: single
+search:
+  vol_window_weeks: {dist: choice, values: [4, 12, 26, 52]}

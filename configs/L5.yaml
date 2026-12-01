@@ -1,0 +1,7 @@
+step: L5
+kind: overlay                      # no retraining: re-materialise the champion fits, tune alpha on validation
+description: "Smoothing overlay w = (1-alpha)*w_drift + alpha*w_target"
+patch:
+  strategy.alpha: tuned
+search:
+  alpha: {dist: uniform, low: 0.0, high: 1.0}   # 30 draws, same n_configs as other steps
