@@ -1,6 +1,10 @@
 step: L6
 kind: learn
-description: Market-state features (market-wide volatility and trend, the same for every industry)
+description: MLP instead of the linear model
 patch:
-  features.market_state: vol_trend   # window evaluation.market_state_window_weeks
-search: {}
+  model.kind: mlp
+search:
+  width: {dist: choice, values: [4, 8, 16, 32]}
+  depth: {dist: choice, values: [1, 2]}
+  activation: {dist: choice, values: [relu, leaky_relu, tanh]}
+  dropout: {dist: choice, values: [0.0, 0.1, 0.3]}

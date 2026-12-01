@@ -237,7 +237,11 @@ def build_dataset(daily: pd.DataFrame, calendar: pd.DataFrame, feature_spec: dic
     known = ready[:, None] & _complete(daily, first, end)
     mask = known & _complete(daily, *_holding_bounds(daily, calendar))
     mode = feature_spec.get("cross_sectional_norm", "none")
-    # Normalization at signal close cannot use future holding-period availability.
-    arrays = [cross_sectional_norm(x, known, mode) for x in features.values()]
+    # Normalization at signal close cannot use future holding-period availability. Market-state
+    # features are the same for every industry: a weekly cross-sectional rank or z-score would turn
+    # them into constants, so only industry-specific features are normalized (the train-only
+    # Standardizer scales the market-state features).
+    arrays = [cross_sectional_norm(x, known, "none" if name.startswith("market_") else mode)
+              for name, x in features.items()]
     X = np.stack(arrays, axis=-1) if arrays else np.empty((*known.shape, 0))
     return Dataset(calendar, X, np.where(mask, industry_growth(daily, calendar), 1.0), mask, tuple(features))

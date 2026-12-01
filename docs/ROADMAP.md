@@ -21,8 +21,8 @@ For each step: estimate → run → review the standard outputs → keep/revert 
 - [ ] L3 four momentum features
 - [ ] L4 cross-sectional normalisation (rank vs zscore)
 - [ ] L5 + volatility
-- [ ] L6 market-state features
-- [ ] L7 MLP
+- [ ] L6 MLP
+- [ ] L7 market-state features (skipped as not applicable if the champion is linear)
 - [ ] L8 rebalancing frequency (retrained)
 - [ ] L9 seed ensemble
 - [ ] L10 smoothing overlay α (post-hoc, last)

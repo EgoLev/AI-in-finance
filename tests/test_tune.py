@@ -401,3 +401,55 @@ def test_status_lists_every_step_of_the_ladder(capsys):
     text = capsys.readouterr().out
     for step in ladder.protocol()["ladder"]["order"]:
         assert any(line.startswith(step + " ") for line in text.splitlines()), step
+
+
+def _linear_champion(tmp_path, monkeypatch, order):
+    p, daily = toy_project(tmp_path, monkeypatch)
+    p["ladder"]["order"] = order
+    monkeypatch.setattr(ladder, "protocol", lambda: p)
+    for step in order[:2]:
+        tune.run_step(step, workers=1)
+        ladder.decide(step)
+    return p
+
+
+def test_market_state_is_refused_for_a_linear_champion(tmp_path, monkeypatch):
+    # The old N1 situation: a feature that is constant across industries cancels in a linear softmax.
+    p = _linear_champion(tmp_path, monkeypatch, ["L0", "L1", "L3", "L5", "L6", "L7"])
+    parent = ladder.selection("L1")
+    spec = ladder.resolve_spec(ladder.step_config("L7"), parent["spec"])
+    assert tune.feature_effect(ladder.step_config("L7"), parent, spec, p) < ladder.NO_EFFECT
+    with pytest.raises(ladder.NoOpStep, match="L7 refused, not applicable: no effect under a linear softmax"):
+        tune.run_step("L7", workers=1)
+    assert not (ladder.directory("L7") / "selection.json").exists()
+    # an MLP probe does react to the same feature, so the guard does not block the step there
+    mlp = {**parent, "spec": ladder.resolve_spec(ladder.step_config("L6"), parent["spec"])}
+    both = ladder.resolve_spec(ladder.step_config("L7"), mlp["spec"])
+    assert tune.feature_effect(ladder.step_config("L7"), mlp, both, p) > 1e-6
+    # real industry-specific features and a changed normalisation have an effect on a linear model
+    for step in ("L3", "L5"):
+        wider = ladder.resolve_spec(ladder.step_config(step), parent["spec"])
+        assert tune.feature_effect(ladder.step_config(step), parent, wider, p) > 1e-6
+
+
+def test_cli_records_a_refused_step_and_continues(tmp_path, monkeypatch, capsys):
+    import run
+    _linear_champion(tmp_path, monkeypatch, ["L0", "L1", "L7", "L10"])
+    assert run.main(["--step", "L7", "--estimate"]) == 0          # estimate only reports, records nothing
+    assert "not applicable" in capsys.readouterr().out and len(ladder.history()) == 2
+    assert run.main(["--step", "L7", "--workers", "1"]) == 0
+    out = capsys.readouterr().out
+    assert "recorded as not applicable" in out
+    rows = ladder.history().set_index("step")
+    assert rows.loc["L7", "decision"] == "not applicable" and "linear softmax" in rows.loc["L7", "reason"]
+    assert ladder.current_champion()[0] == "L1"
+
+
+def test_ensemble_of_a_linear_champion_is_refused():
+    parent = dict(spec=ladder.resolve_spec(ladder.step_config("L1"), {}), config={})
+    challenger = ladder.resolve_spec(ladder.step_config("L9"), parent["spec"])
+    with pytest.raises(ladder.NoOpStep, match="ensemble of a linear model"):
+        ladder.check_effect(ladder.step_config("L9"), parent, challenger, ladder.protocol())
+    mlp = dict(spec=ladder.resolve_spec(ladder.step_config("L6"), parent["spec"]), config={})
+    ladder.check_effect(ladder.step_config("L9"), mlp, ladder.resolve_spec(ladder.step_config("L9"), mlp["spec"]),
+                        ladder.protocol())

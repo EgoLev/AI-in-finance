@@ -42,8 +42,8 @@ def test_dry_run_tables(tmp_path, monkeypatch, step):
         assert pd.read_csv(out / "trials.csv").shape[0] == 2
 
 
-def test_overlay_after_ensemble_reexecutes_targets(tmp_path, monkeypatch):
-    # Ladder order: every retraining step precedes the post-hoc overlay (L9 ensemble, L10 overlay).
+def test_linear_ensemble_is_not_applicable_and_overlay_follows_the_champion(tmp_path, monkeypatch):
+    # L9 (seed ensemble) cannot change a linear champion: it is refused, recorded and not run.
     p, _ = toy_project(tmp_path, monkeypatch)
     p["ladder"]["order"] = ["L0", "L1", "L9", "L10"]
     monkeypatch.setattr(ladder, "protocol", lambda: p)
@@ -57,21 +57,23 @@ def test_overlay_after_ensemble_reexecutes_targets(tmp_path, monkeypatch):
         refits.append(args[2])
         return original(*args)
     monkeypatch.setattr(tune, "_refit", counted)
-    ensemble = tune.run_step("L9", workers=1)
-    assert refits == [0]
-    assert ensemble["n_configs_step"] == 0
-    assert ensemble["n_configs_total"] == 2
-    chosen = ladder.selection(ensemble["champion_before"])
-    np.testing.assert_allclose(ensemble["fold_val_ce"], chosen["fold_val_ce"])
-    # An ensemble of identical linear fits ties with its parent, so the simpler parent stays champion.
-    assert ladder.decide("L9")["decision"] == "reverted"
-    refits.clear()
+    with pytest.raises(ladder.NoOpStep, match="not applicable.*linear") as refused:
+        tune.run_step("L9", workers=1)
+    assert refits == [] and not (ladder.directory("L9") / "selection.json").exists()
+    row = ladder.record_not_applicable("L9", refused.value.reason)
+    assert row["decision"] == "not applicable" and row["champion_before"] == "L1"
+    assert ladder.current_champion()[0] == "L1"
+    doc = (ladder.ROOT / "docs/DECISIONS.md").read_text(encoding="utf-8")
+    assert "not applicable" in doc and "Not run." in doc
     overlay = tune.run_step("L10", workers=1)
     assert refits == [0]
     assert overlay["config"]["lr"] == parent["config"]["lr"]
     assert overlay["config"]["alpha"] == overlay["alpha"]
     assert overlay["n_configs_total"] == 4
     assert overlay["champion_before"] == "L1"
+    assert ladder.decide("L10")["champion_before"] == "L1"
+    with pytest.raises(ladder.LadderError, match="later decisions"):
+        ladder.record_not_applicable("L9", "again")
 
 
 def test_overlay_averages_the_ensemble_before_alpha(monkeypatch):
@@ -80,7 +82,7 @@ def test_overlay_averages_the_ensemble_before_alpha(monkeypatch):
     p["training"].update(max_updates=6, patience=3)
     seeds = p["tuning"]["stage2_seeds"]
     root = ladder.step_config("L1")
-    mlp = ladder.resolve_spec(ladder.step_config("L7"), root["spec"])
+    mlp = ladder.resolve_spec(ladder.step_config("L6"), root["spec"])
     spec = ladder.resolve_spec(ladder.step_config("L9"), mlp)
     config = {**tune.sample_configs(root, p, 1)[0], "width": 4, "depth": 1, "dropout": 0., "activation": "tanh"}
     rng = np.random.default_rng(5)
@@ -102,7 +104,7 @@ def test_ensemble_averages_targets_before_costs(monkeypatch):
     p["training"].update(max_updates=6, patience=3)
     seeds = p["tuning"]["stage2_seeds"]
     root = ladder.step_config("L1")
-    spec = ladder.resolve_spec(ladder.step_config("L7"), root["spec"])
+    spec = ladder.resolve_spec(ladder.step_config("L6"), root["spec"])
     config = {**tune.sample_configs(root, p, 1)[0], "width": 4, "depth": 1,
               "dropout": .2, "activation": "tanh"}
     rng = np.random.default_rng(23)

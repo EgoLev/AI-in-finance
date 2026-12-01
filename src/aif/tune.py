@@ -20,10 +20,10 @@ import torch
 
 from . import ladder, train
 from .backtest import run_backtest
-from .data import Dataset, build_calendar, build_dataset, load_daily
+from .data import Dataset, Standardizer, build_calendar, build_dataset, load_daily
 from .folds import make_folds
 from .metrics import annual_ce
-from .models import LinearScore, MLP
+from .models import LinearScore, MLP, scores_to_weights
 
 
 class ProtocolChanged(RuntimeError):
@@ -156,6 +156,40 @@ def _investable(ds):
     (a start near the first row of the ZIP combined with a long lookback)."""
     keep = ds.mask.any(axis=1)
     return ds if keep.all() else ds.slice(np.flatnonzero(keep))
+
+
+def feature_effect(step_cfg, parent, challenger_spec, p, seed=0):
+    """Largest weight change a feature step can cause in a probe model of the challenger's class.
+
+    The probe has non-zero random parameters. New feature columns are compared against zeroed
+    columns; a changed transformation (for example the cross-sectional normalisation) is compared
+    against the champion's features. Zero means the step cannot change any portfolio.
+    """
+    config = {**parent["config"], **sample_configs(step_cfg, p, 1)[0]}
+    new, base = (_fold_data(spec, config, 0, p)[0] for spec in (challenger_spec, parent["spec"]))
+    scaler = Standardizer().fit(new.X, new.mask)
+    x = scaler.transform(new.X)
+    fresh = [i for i, name in enumerate(new.feature_names) if name not in base.feature_names]
+    if fresh:
+        other = x.copy()
+        other[..., fresh] = 0.
+    else:
+        other = Standardizer().fit(base.X, base.mask).transform(base.X)
+        if other.shape != x.shape or not base.mask.shape == new.mask.shape:
+            return float("inf")
+    generator = torch.Generator().manual_seed(seed)
+    if challenger_spec["model.kind"] == "linear":
+        model = LinearScore(x.shape[-1])
+        weight = model.linear.weight
+    else:
+        model = MLP(x.shape[-1], 4, 1, "tanh", 0., seed)
+        weight = model.output.weight
+    with torch.no_grad():
+        weight.copy_(torch.randn(weight.shape, generator=generator, dtype=torch.float64))
+        mask = torch.as_tensor(new.mask)
+        a = scores_to_weights(model, torch.as_tensor(x), mask)
+        b = scores_to_weights(model, torch.as_tensor(other), mask)
+    return float((a - b).abs().max())
 
 
 def _fold_data(spec, config, index, p):
@@ -305,6 +339,7 @@ def _context(step, dry):
     spec = ladder.resolve_spec(cfg, parent["spec"])
     if "patch" in cfg:
         ladder.one_change_check(parent["spec"], spec)
+        ladder.check_effect(cfg, parent, spec, p)
     nfold = 1 if dry else len(p["folds"]["validation_blocks"])
     seeds = [0] if dry else p["tuning"]["stage2_seeds"]
     return cfg, prior, parent, spec, p, range(nfold), seeds

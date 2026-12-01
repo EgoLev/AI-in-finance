@@ -17,6 +17,17 @@ class LadderError(ValueError):
     """A proposed comparison violates the frozen ladder."""
 
 
+class NoOpStep(LadderError):
+    """The step's change cannot affect the champion's model class, so tuning it is pointless."""
+
+    def __init__(self, step, reason):
+        super().__init__(f"{step} refused, not applicable: {reason}")
+        self.step, self.reason = step, reason
+
+
+NO_EFFECT = 1e-12  # largest weight difference that still counts as "no effect"
+
+
 def protocol():
     return load_protocol(ROOT / "configs/protocol.yaml")
 
@@ -91,6 +102,62 @@ def final_champion():
     return current_champion()
 
 
+def check_effect(step_cfg: dict, parent: dict, challenger_spec: dict, p: dict) -> None:
+    """Refuse a step whose change has no effect on the champion's model class.
+
+    1. A seed ensemble of a linear model equals one fit (linear fits do not depend on the seed).
+    2. A feature change must alter the portfolio weights of a probe model of the challenger's class
+       with non-zero parameters (new feature columns zeroed, or the changed features swapped back).
+       Market-state features are constant across industries, so they cancel in a linear softmax.
+    """
+    step, spec = step_cfg["step"], parent["spec"]
+    changes = _changes(spec, challenger_spec)
+    linear = challenger_spec.get("model.kind") == "linear"
+    if challenger_spec.get("strategy.ensemble", 1) != 1 and spec.get("model.kind") == "linear":
+        raise NoOpStep(step, "a seed ensemble of a linear model is identical to one fit "
+                             "(linear fits do not depend on the seed)")
+    if any(key.startswith("features.") for key in changes):
+        from . import tune
+        if tune.feature_effect(step_cfg, parent, challenger_spec, p) < NO_EFFECT:
+            raise NoOpStep(step, "no effect under a " + ("linear softmax model (features constant across "
+                           "industries cancel in the softmax)" if linear else "model of this class"))
+
+
+def _save(rows, row):
+    p = protocol()["ladder"]
+    if len(rows):
+        rows = rows[rows.step != row["step"]]
+    rows = pd.concat([rows, pd.DataFrame([row])], ignore_index=True)
+    rows = rows.sort_values("step", key=lambda s: s.map(p["order"].index))
+    path = ROOT / "results/ladder.csv"
+    tmp = path.with_suffix(".csv.tmp")
+    rows.to_csv(tmp, index=False)
+    _update_document(rows)
+    _plot(rows)
+    tmp.replace(path)
+
+
+def record_not_applicable(step: str, reason: str) -> dict:
+    """Record a refused no-op step: the champion stays, nothing is tuned or run."""
+    p = protocol()["ladder"]
+    rows = history()
+    later = [s for s in p["order"][p["order"].index(step) + 1:] if len(rows) and s in rows.step.values]
+    if later:
+        raise LadderError(f"Cannot record {step} after later decisions: {', '.join(later)}")
+    prior = predecessor(step)
+    if prior is None:
+        raise LadderError(f"{step} needs a decided model champion")
+    parent = selection(prior)
+    values = [float(v) for v in parent["fold_val_ce"]]
+    row = dict(step=step, champion_before=prior, challenger_spec_change="{}", decision="not applicable",
+               median_ce_challenger=float(np.median(values)), median_ce_champion=float(np.median(values)),
+               median_ce_1n=float(np.median(selection(p["order"][0])["fold_val_ce"])), fold_wins=0,
+               folds_json=json.dumps(values), n_configs_step=0, n_configs_total=parent["n_configs_total"],
+               date=date.today().isoformat(), reason=reason)
+    _save(rows, row)
+    return row
+
+
 def _update_document(rows):
     path = ROOT / "docs/DECISIONS.md"
     doc = path.read_text(encoding="utf-8")
@@ -105,6 +172,8 @@ def _update_document(rows):
         label = row.decision
         if label == "reverted":
             label += f". {row.step} did not help after costs."
+        elif label == "not applicable":
+            label += f": {row.reason}. Not run."
         lines.append(f"| {row.step} | {row.champion_before} | {label} | "
                      f"{row.median_ce_challenger:.6g} | {row.fold_wins} |")
     tmp = path.with_suffix(".md.tmp")
@@ -153,17 +222,8 @@ def decide(step: str) -> dict:
                decision=decision, median_ce_challenger=median, median_ce_champion=baseline,
                median_ce_1n=float(np.median(floor)), fold_wins=wins, folds_json=json.dumps(values.tolist()),
                n_configs_step=candidate["n_configs_step"], n_configs_total=candidate["n_configs_total"],
-               date=date.today().isoformat())
-    if len(rows):
-        rows = rows[rows.step != step]
-    rows = pd.concat([rows, pd.DataFrame([row])], ignore_index=True)
-    rows = rows.sort_values("step", key=lambda s: s.map(p["order"].index))
-    path = ROOT / "results/ladder.csv"
-    tmp = path.with_suffix(".csv.tmp")
-    rows.to_csv(tmp, index=False)
-    _update_document(rows)
-    _plot(rows)
-    tmp.replace(path)
+               date=date.today().isoformat(), reason="")
+    _save(rows, row)
     return row
 
 
@@ -181,8 +241,8 @@ def _plot(rows):
     for i, row in enumerate(rows.itertuples()):
         vals = json.loads(row.folds_json)
         mid = row.median_ce_challenger
-        kept = row.decision != "reverted"
-        path.append(mid if kept else path[-1])
+        kept = row.decision in ("root", "kept")
+        path.append(mid if kept or not path else path[-1])
         ax.errorbar(i, mid, yerr=[[max(0, mid-min(vals))], [max(0, max(vals)-mid)]],
                     fmt="o", color="tab:blue", mfc="tab:blue" if kept else "white", capsize=4)
     ax.plot(range(len(rows)), path, color="tab:blue", drawstyle="steps-post", label="Champion")

@@ -74,3 +74,24 @@ def test_development_available(daily, calendar, protocol):
     lookback = max(protocol["evaluation"]["momentum_lookbacks_weeks"])
     mask = data.availability(daily, calendar, lookback)
     assert mask[calendar["execution"] >= protocol["data"]["development_start"]].all()
+
+
+@pytest.mark.parametrize("mode", ["rank", "zscore"])
+def test_cross_sectional_norm_leaves_market_state_untouched(daily, mode):
+    import numpy as np
+    from aif.data import build_calendar, build_dataset
+    raw_spec = {"momentum": [4], "market_state": [4], "cross_sectional_norm": "none"}
+    sample = daily.loc["1996-01-01":"2000-12-31"]
+    calendar = build_calendar(sample.index)
+    raw = build_dataset(sample, calendar, raw_spec)
+    normed = build_dataset(sample, calendar, {**raw_spec, "cross_sectional_norm": mode})
+    market = [i for i, name in enumerate(raw.feature_names) if name.startswith("market_")]
+    industry = [i for i, name in enumerate(raw.feature_names) if not name.startswith("market_")]
+    assert market and industry
+    ok = raw.mask.all(axis=1)
+    for i in market:
+        column = normed.X[ok][:, 0, i]
+        assert column.std() > 1e-6                      # still varies across weeks
+        np.testing.assert_array_equal(normed.X[..., i], raw.X[..., i])   # and is not rank/z-score transformed
+        assert np.ptp(normed.X[ok][:, :, i], axis=1).max() == 0          # constant across industries within a week
+    assert not np.allclose(normed.X[..., industry], raw.X[..., industry])  # momentum is normalised

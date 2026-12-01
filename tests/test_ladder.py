@@ -64,6 +64,9 @@ def test_real_ladder_chain_is_one_change_each_and_overlay_is_last():
     kinds = [ladder.step_config(s)["kind"] for s in order]
     assert kinds[0] == "benchmark" and kinds[-1] == "overlay" and kinds.count("overlay") == 1
     assert all(k in ("learn", "ensemble") for k in kinds[1:-1])
+    # the MLP comes before the market-state features, which are a no-op under a linear softmax model
+    assert ladder.step_config("L6")["patch"] == {"model.kind": "mlp"}
+    assert ladder.step_config("L7")["patch"] == {"features.market_state": "vol_trend"}
     spec = ladder.resolve_spec(ladder.step_config("L1"), {})
     for step in order[2:]:
         challenger = ladder.resolve_spec(ladder.step_config(step), spec)

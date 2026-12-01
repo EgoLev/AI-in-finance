@@ -105,6 +105,13 @@ def main(argv=None):
                 decision = ladder.decide(step)["decision"]
         print(f"{step} {decision} | annual net CE {selected['score']:.6g} | "
               f"{selected['n_configs_step']} configurations | {out}")
+    except ladder.NoOpStep as exc:
+        # Refused before any tuning: the change cannot affect the champion's model class.
+        print(f"{exc}")
+        if not (args.estimate or args.dry_run):
+            row = ladder.record_not_applicable(exc.step, exc.reason)
+            print(f"{exc.step} recorded as not applicable; the champion stays {row['champion_before']}.")
+        return 0
     except (ValueError, RuntimeError, OSError) as exc:
         parser.exit(1, f"{parser.prog}: {exc}\n")
     return 0
