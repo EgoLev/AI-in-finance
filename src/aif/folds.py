@@ -14,13 +14,12 @@ def weeks_in_block(calendar: pd.DataFrame, start: str, end: str) -> np.ndarray:
 
 @dataclass(frozen=True)
 class Fold:
-    """Positions into the original calendar and nominal inclusive date boundaries."""
+    """Positions into the original calendar and the nominal inclusive training date range."""
 
     name: str
     train_idx: np.ndarray
     val_idx: np.ndarray
     train_range: tuple[str, str]
-    val_range: tuple[str, str]
 
 
 def _fold(calendar: pd.DataFrame, name: str, train: tuple[str, str],
@@ -33,7 +32,7 @@ def _fold(calendar: pd.DataFrame, name: str, train: tuple[str, str],
         train_idx = train_idx[:-embargo]
     if not len(train_idx) or not len(val_idx):
         raise ValueError(f"Insufficient calendar coverage for {name}")
-    return Fold(name, train_idx, val_idx, train, val)
+    return Fold(name, train_idx, val_idx, train)
 
 
 def make_folds(calendar: pd.DataFrame, protocol: dict, train_start: str | None = None) -> list[Fold]:
