@@ -55,14 +55,20 @@ def selection_sha256(step, dry_run=False):
 def selection(step, dry_run=False, *, verify=True):
     """A step's selection.json: spec, configurations per target and outer fold scores.
 
-    For a decided step the file must match the sha256 recorded in results/ladder.csv.
+    For a decided step the file must match the sha256 recorded in results/ladder.csv; a decided
+    (root, kept or reverted) row without a recorded digest is refused as well.
     """
     path = directory(step, dry_run) / "selection.json"
     data = path.read_bytes()
     if verify and not dry_run:
         rows = history()
-        if len(rows) and "selection_sha256" in rows and (rows.step == step).any():
-            recorded = str(rows.loc[rows.step == step, "selection_sha256"].item())
+        if len(rows) and (rows.step == step).any():
+            row = rows.loc[rows.step == step].iloc[0]
+            recorded = row.get("selection_sha256", "")
+            recorded = "" if pd.isna(recorded) else str(recorded).strip()
+            if row["decision"] in ("root", "kept", "reverted") and not recorded:
+                raise LadderError(f"results/ladder.csv records no selection sha256 for the decided step {step}; "
+                                  f"restore results/ladder.csv from git or record an amendment.")
             if recorded and recorded != hashlib.sha256(data).hexdigest():
                 raise LadderError(f"{path} differs from the version decided in results/ladder.csv "
                                   f"(sha256 {recorded[:12]}); restore it from git or record an amendment.")
@@ -249,7 +255,7 @@ def decide(step: str) -> dict:
         if later:
             raise LadderError(f"Cannot decide {step} after later decisions: {', '.join(later)}")
     prior = predecessor(step)
-    candidate = selection(step, verify=False)
+    candidate = selection(step)  # re-deciding must not bless an edited selection.json
     parent = selection(prior) if prior else candidate
     values = np.asarray(candidate["fold_val_ce"], dtype=float)
     reference = np.asarray(parent["fold_val_ce"], dtype=float)

@@ -1,5 +1,6 @@
 """Run guards: final-test preflight and resumable LOCK, process lock, environment, git stamps, launcher."""
 
+import contextlib
 import json
 import os
 import re
@@ -645,6 +646,7 @@ REAL_RUNS = [["--step", "L1", "--workers", "1"], ["--step", "T", "--final", "--w
              ["--step", "T", "--final", "--resume-final", "--workers", "1", *CONFIRM]]
 
 
+@pytest.mark.real_gate
 @pytest.mark.parametrize("dirty", [True, "unknown"])
 @pytest.mark.parametrize("argv", REAL_RUNS)
 def test_real_runs_are_refused_on_a_dirty_or_unknown_tree(tmp_path, monkeypatch, capsys, argv, dirty):
@@ -659,6 +661,7 @@ def test_real_runs_are_refused_on_a_dirty_or_unknown_tree(tmp_path, monkeypatch,
     assert ran == [] and not (tmp_path / "results").exists() and not (tmp_path / ".run").exists()
 
 
+@pytest.mark.real_gate
 def test_a_clean_tree_passes_the_gate_and_writes_the_manifest(tmp_path, monkeypatch):
     ran = _gated(tmp_path, monkeypatch)
     monkeypatch.setattr(tune, "git_stamp", lambda: dict(git_commit="a" * 40, git_dirty=False))
@@ -672,6 +675,7 @@ def test_a_clean_tree_passes_the_gate_and_writes_the_manifest(tmp_path, monkeypa
 @pytest.mark.parametrize("argv", [["--step", "L1", "--dry-run", "--workers", "1"],
                                   ["--step", "T", "--rehearse", "--workers", "1"], ["--print-runtime"], ["--status"],
                                   ["--step", "L1", "--estimate", "--workers", "1"]])
+@pytest.mark.real_gate
 def test_dry_runs_and_reports_are_not_gated(tmp_path, monkeypatch, argv):
     ran = _gated(tmp_path, monkeypatch)
     monkeypatch.setattr(run, "_status", lambda p: ran.append("status"))
@@ -685,8 +689,10 @@ def test_dry_runs_and_reports_are_not_gated(tmp_path, monkeypatch, argv):
     assert not (tmp_path / "results/manifest.json").exists()
 
 
+@pytest.mark.real_gate
 @pytest.mark.parametrize("argv", REAL_RUNS)
-def test_a_manifest_mismatch_is_refused_before_the_run_lock(tmp_path, monkeypatch, capsys, argv):
+def test_a_manifest_mismatch_is_refused_under_the_run_lock_before_any_work(tmp_path, monkeypatch, capsys, argv):
+    """The manifest is compared while the run lock is held (no second run can write it in between)."""
     ran = _gated(tmp_path, monkeypatch)
     monkeypatch.setattr(tune, "git_stamp", lambda: dict(git_commit="a" * 40, git_dirty=False))
     first = manifest.check()  # results/manifest.json of the earlier results
@@ -694,14 +700,21 @@ def test_a_manifest_mismatch_is_refused_before_the_run_lock(tmp_path, monkeypatc
     other = {**first, "source_hash": "9" * 64}
     other["manifest_id"] = manifest.identity(other)
     monkeypatch.setattr(manifest, "current", lambda: other)
-    monkeypatch.setattr(runlock, "hold", lambda *a, **k: pytest.fail("took the run lock after a manifest mismatch"))
+    held = []
+    real_hold = runlock.hold
+
+    @contextlib.contextmanager
+    def hold(*a, **k):
+        with real_hold(*a, **k):
+            held.append(True)
+            yield
+    monkeypatch.setattr(runlock, "hold", hold)
     with pytest.raises(SystemExit) as error:
         run.main(argv)
     assert error.value.code == 1
     err = capsys.readouterr().err
     assert "manifest" in err and "changed: source_hash" in err and "Protocol amendments" in err
-    assert ran == [] and (tmp_path / "results/manifest.json").read_bytes() == before
-    assert not (tmp_path / ".run/run.lock").exists()
+    assert held == [True] and ran == [] and (tmp_path / "results/manifest.json").read_bytes() == before
 
 
 # ---- Launcher (scripts/run.ps1) --------------------------------------------------------------
@@ -861,59 +874,3 @@ def test_final_needs_explicit_confirmation_argument(tmp_path, monkeypatch):
         run.main(["--step", "T", "--rehearse", "--workers", "1", *CONFIRM])
     assert error.value.code == 2
     assert called == []
-
-
-# ---- Real runs: committed code and the run manifest ------------------------------------------
-
-
-@pytest.mark.parametrize("dirty", [True, "unknown"])
-def test_real_runs_need_committed_code(tmp_path, monkeypatch, capsys, dirty):
-    """A real step or the final test is refused (exit 1) before the run lock when git_dirty is not False."""
-    toy_project(tmp_path, monkeypatch)
-    monkeypatch.setattr(tune, "git_stamp", lambda *a: dict(git_commit="a" * 40, git_dirty=dirty))
-    monkeypatch.setattr(runlock, "hold", lambda *a, **k: pytest.fail("took the run lock"))
-    monkeypatch.setattr(final_test, "run_final", lambda **kw: pytest.fail("ran the final test"))
-    for argv in (["--step", "L1", "--workers", "1"], ["--step", "T", "--final", "--workers", "1", *CONFIRM],
-                 ["--step", "T", "--final", "--resume-final", "--workers", "1", *CONFIRM]):
-        with pytest.raises(SystemExit) as error:
-            run.main(argv)
-        assert error.value.code == 1
-        assert "git_dirty" in capsys.readouterr().err
-    assert not (tmp_path / "results/manifest.json").exists()
-
-
-def test_a_different_manifest_is_refused_before_the_lock(tmp_path, monkeypatch, capsys):
-    toy_project(tmp_path, monkeypatch)
-    monkeypatch.setattr(manifest, "require_clean", lambda: dict(git_commit="a" * 40, git_dirty=False))
-    def mismatch():
-        raise manifest.ManifestMismatch("produced under manifest 0123456789ab; the current one is fedcba987654")
-    monkeypatch.setattr(manifest, "check", mismatch)
-    monkeypatch.setattr(runlock, "hold", lambda *a, **k: pytest.fail("took the run lock"))
-    with pytest.raises(SystemExit) as error:
-        run.main(["--step", "L1", "--workers", "1"])
-    assert error.value.code == 1 and "fedcba987654" in capsys.readouterr().err
-
-
-def test_dry_runs_rehearsal_estimate_and_status_are_not_gated(tmp_path, monkeypatch):
-    toy_project(tmp_path, monkeypatch)
-    monkeypatch.setattr(manifest, "require_clean", lambda: pytest.fail("gated a non-real run"))
-    monkeypatch.setattr(manifest, "check", lambda: pytest.fail("gated a non-real run"))
-    monkeypatch.setattr(final_test, "run_final", lambda **kw: [])
-    monkeypatch.setattr(tune, "estimate", lambda *a, **k: dict(
-        estimated_wall_seconds=1, fits_remaining=1, selection_fits_remaining=1, evaluation_refits=0,
-        seconds_per_fit=1., stand_in=False))
-    for argv in (["--step", "L1", "--dry-run", "--workers", "1"], ["--step", "T", "--rehearse", "--workers", "1"],
-                 ["--step", "L1", "--estimate", "--workers", "1"], ["--status"], ["--print-runtime"]):
-        assert run.main(argv) == 0, argv
-    assert not (tmp_path / "results/manifest.json").exists()
-
-
-def test_first_real_run_writes_the_manifest(tmp_path, monkeypatch):
-    toy_project(tmp_path, monkeypatch)
-    monkeypatch.setattr(manifest, "require_clean", lambda: dict(git_commit="a" * 40, git_dirty=False))
-    seen = []
-    monkeypatch.setattr(run, "_run_step", lambda args, p, step, workers: seen.append(step) or 0)
-    assert run.main(["--step", "L0", "--workers", "1"]) == 0
-    record = json.loads((tmp_path / "results/manifest.json").read_text(encoding="utf-8"))
-    assert seen == ["L0"] and record["manifest_id"] == manifest.current()["manifest_id"]
-    assert run.main(["--step", "L0", "--workers", "1"]) == 0  # same manifest: accepted again

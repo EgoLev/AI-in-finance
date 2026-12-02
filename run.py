@@ -173,12 +173,14 @@ def main(argv=None):
             return 10 if wall > p["runtime"]["confirm_above_seconds"] else 0
         if args.final and args.confirm != FINAL_CONFIRMATION:
             parser.error(f'the one-time final test needs the explicit argument --confirm "{FINAL_CONFIRMATION}"')
-        if not (args.dry_run or args.rehearse):
-            # Real runs are bound to committed code and to results/manifest.json (written on the first one).
+        real = not (args.dry_run or args.rehearse)
+        if real:  # fail fast; checked again with the manifest under the lock
             manifest.require_clean()
-            manifest.check()
         # Every invocation that writes results holds .run/run.lock; --status/--estimate/--print-runtime do not.
         with runlock.hold(ladder.ROOT / ".run/run.lock", command):
+            if real:
+                # Real runs are bound to committed code and to results/manifest.json (written on the first one).
+                manifest.gate()
             if step == "T":
                 for row in final_test.run_final(final=args.final, rehearse=args.rehearse, workers=workers,
                                                 resume=args.resume_final):

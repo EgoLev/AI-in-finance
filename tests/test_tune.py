@@ -399,11 +399,9 @@ def test_later_data_never_enters_selection_or_outer_weights(tmp_path, monkeypatc
         for name in win_a[t].files:
             if name != "meta":
                 assert np.array_equal(win_a[t][name], win_b[t][name]), name
+    # exactly the outer blocks in the perturbed period change their CE; earlier ones are bit-identical
     moved = [f for f in (0, 1) if a["fold_val_ce"][f] != b["fold_val_ce"][f]]
-    assert moved and moved[0] == min(protected[-1], 1) - (1 if since == "2000-01-01" else 0) + (
-        0 if since == "1999-01-01" else 1) - 0 or moved  # the perturbed outer block changes the CE
-    last = protected[-1]
-    assert a["fold_val_ce"][last] != b["fold_val_ce"][last]
+    assert moved == list(range(protected[-1], 2))
     # the final test's inner block B_T lies in the perturbed period: the sanity check that it did bite
     final = merged[(merged.part == "inner") & (merged.block == "T")]
     assert len(final) and not (final.ce_a == final.ce_b).all() if since == "2000-01-01" else True
@@ -882,3 +880,174 @@ def test_noise_feature_adds_exactly_one_column_and_is_one_spec_change(tmp_path, 
     assert not np.array_equal(other[0].X[..., -1], noisy[0].X[..., -1])
     # the noise feature has a measurable effect for a probe (it is not a no-op step)
     ladder.check_effect(step_cfg, dict(spec=parent_spec, configs={"0": config}), spec, p)
+
+
+# ---- Review round 1: pins for the fixes ---------------------------------------------------------------------
+
+
+def _rewrite_rows(path, mutate):
+    rows = tune._rows(path)
+    for row in rows:
+        mutate(row)
+    with path.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, fieldnames=tune.TRIAL_COLUMNS)
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def _mlp_chain(tmp_path, monkeypatch, order):
+    """MLP root, L0 and L1 run and decided; ``order`` becomes the protocol's ladder order."""
+    p, daily = _mlp_root(tmp_path, monkeypatch)
+    p["ladder"]["order"] = order
+    monkeypatch.setattr(ladder, "protocol", lambda: p)
+    for step in order[:2]:
+        tune.run_step(step, workers=1)
+        ladder.decide(step)
+    return p
+
+
+def test_one_over_n_refit_ignores_tuned_strategy_keys(tmp_path, monkeypatch):
+    """R01: U = 0 is the benchmark itself (weekly, alpha 1), whatever the configuration carries."""
+    p, _ = _mlp_root(tmp_path, monkeypatch)
+    spec = ladder.resolve_spec(ladder.step_config("L1"), {})
+    spec["strategy.rebalance_weeks"] = "tuned"
+    spec["strategy.alpha"] = "tuned"
+    config = {**tune.sample_configs(ladder.step_config("L1"), p, 1)[0], "rebalance_weeks": 4, "alpha": .5}
+    assert tune.one_over_n_strategy(spec, config, 0) == (1, 1.)
+    assert tune.one_over_n_strategy(spec, config, 3) == (4, .5)
+    _, evaluation = tune._split(spec, config, 0, p, "outer")
+    zero = tune.outer_fit(spec, config, 0, 0, 0, p)
+    assert zero["k"] == 1 and zero["alpha"] == 1.
+    np.testing.assert_array_equal(zero["weights"], tune.equal_weight(evaluation).weights)
+    trained = tune.outer_fit(spec, config, 0, 0, 2, p)          # control: a trained refit keeps the tuned keys
+    assert trained["k"] == 4 and trained["alpha"] == .5
+
+
+def test_resume_refuses_an_outer_row_with_other_updates_or_configuration(tmp_path, monkeypatch):
+    """R06: the stored outer row must match the selection's configuration (ignoring its id) and U."""
+    toy_project(tmp_path, monkeypatch)
+    tune.run_step("L1", workers=1)
+    path = tmp_path / "results/trials.csv"
+    original = path.read_bytes()
+    monkeypatch.setattr(tune, "outer_fit", lambda *a, **k: pytest.fail("refitted"))
+
+    def edit(change):
+        path.write_bytes(original)
+        _rewrite_rows(path, lambda row: change(row) if row["part"] == "outer" and row["block"] == "1" else None)
+        return path.read_bytes()
+
+    def other_id(row):                       # the id key inside the json is not part of the comparison
+        row["config_json"] = json.dumps({**json.loads(row["config_json"]), "config_id": "elsewhere"}, sort_keys=True)
+    edit(other_id)
+    tune.run_step("L1", workers=1)           # control: no mismatch
+
+    def other_updates(row):
+        row["updates"] = str(int(row["updates"]) + 1)
+
+    def other_lr(row):
+        row["config_json"] = json.dumps({**json.loads(row["config_json"]), "lr": 0.123456}, sort_keys=True)
+    for change in (other_updates, other_lr):
+        saved = edit(change)
+        with pytest.raises(tune.ResumeMismatch, match="outer fold 1"):
+            tune.run_step("L1", workers=1)
+        assert path.read_bytes() == saved
+
+
+def test_superseded_hash_is_refused_even_if_another_dated_line_names_it(tmp_path, monkeypatch):
+    """R08: "supersedes <hash>" outranks any dated line that mentions the same hash."""
+    toy_project(tmp_path, monkeypatch)
+    digest = tune.protocol_hash(tmp_path / "configs/protocol.yaml")
+    tune.check_protocol_guard()
+    assert digest[:12] not in tune.superseded_hashes()
+    doc = tmp_path / "docs/DECISIONS.md"
+    text = doc.read_text(encoding="utf-8")
+    head, marker, rest = text.partition("## Protocol amendments\n")
+    doc.write_text(f"{head}{marker}\n- 2026-12-03 new protocol abcdefabcdef, supersedes `{digest[:12]}`\n{rest}",
+                   encoding="utf-8")
+    assert digest[:12] in tune.superseded_hashes() and "abcdefabcdef" not in tune.superseded_hashes()
+    with pytest.raises(tune.ProtocolChanged, match=f"{digest[:12]}.*superseded"):
+        tune.check_protocol_guard()                      # the toy line "2026-12-02 ... <hash>" is still there
+
+
+def test_selection_json_is_written_with_lf_line_ends(tmp_path, monkeypatch):
+    """R10: the file digest recorded in ladder.csv must not depend on the platform's newline."""
+    toy_project(tmp_path, monkeypatch)
+    tune.run_step("L1", workers=1)
+    raw = (ladder.directory("L1") / "selection.json").read_bytes()
+    assert b"\r\n" not in raw and b"\r" not in raw and raw.endswith(b"}\n") and raw.count(b"\n") > 10
+
+
+def _overlay_rows(step, tag, blocks, seeds, alphas=21, outer=()):
+    rows = [dict(step=step, part="inner", config_id=f"L10-{a:02d}~{tag}", seed=str(s), block=str(b))
+            for b in blocks for s in seeds for a in range(alphas)]
+    rows += [dict(step=step, part="outer", config_id=ident, seed=str(s), block=str(f)) for ident, s, f in outer]
+    return rows
+
+
+@pytest.mark.parametrize("ensemble", [False, True])
+def test_overlay_budget_counts_fits_not_alphas(tmp_path, monkeypatch, ensemble):
+    """R13: one fit per seed per distinct (champion config, inner block); alpha is free."""
+    _fresh_checkout(tmp_path, monkeypatch)
+    p = ladder.protocol()
+    n, seeds = len(p["folds"]["validation_blocks"]), len(p["tuning"]["stage2_seeds"])
+    spec = ladder.resolve_spec(ladder.step_config("L6"), ladder.resolve_spec(ladder.step_config("L1"), {}))
+    if ensemble:
+        spec = ladder.resolve_spec(ladder.step_config("L9"), spec)
+    config = {k: v for k, v in tune.sample_configs(ladder.step_config("L6"), p, 1)[0].items() if k != "config_id"}
+    other = {**config, "lr": config["lr"] * 2}
+
+    def parent(last):
+        return dict(spec=spec, updates={str(t): 50 for t in tune.targets(p)},
+                    configs={str(t): {**(last if t == tune.T else config), "config_id": f"X-{t}"} for t in tune.targets(p)})
+    # every target has the same configuration: blocks B_0..B_{n-1} and B_T, each fitted once per seed
+    shared = (n + 1) * seeds
+    assert tune.fit_budget("L10", parent=parent(config)) == (0, shared + n * seeds)
+    # the final test's own configuration adds its n + 1 blocks again
+    assert tune.fit_budget("L10", parent=parent(other)) == (0, (2 * n + 1) * seeds + n * seeds)
+
+    tag = tune._overlay_tag(config)
+    fitted = [0] if ensemble else range(seeds)
+    rows = _overlay_rows("L10", tag, [0, 1], fitted)                      # 2 blocks x 21 alphas x the fitted seeds
+    outer = [(f"X-{f}~ens" if ensemble else f"X-{f}", s, f) for f in range(n) for s in ([0] if ensemble else range(seeds))]
+    monkeypatch.setattr(tune, "_rows", lambda path, **kwargs: rows + _overlay_rows("L9", tag, [0], [0]))
+    assert tune.fit_budget("L10", parent=parent(config)) == (2 * seeds, shared + n * seeds)
+    rows += _overlay_rows("L10", tag, [], [], outer=outer)
+    assert tune.fit_budget("L10", parent=parent(config)) == (2 * seeds + n * seeds, shared + n * seeds)
+
+
+def test_ensemble_resume_does_not_refit_a_fold_with_an_ensemble_row(tmp_path, monkeypatch):
+    """R13 / R14: a stored ``~ens`` row is final; the per-seed members are saved as series files."""
+    _mlp_chain(tmp_path, monkeypatch, ["L0", "L1", "L9"])
+    first = tune.run_step("L9", workers=1)
+    out = ladder.directory("L9")
+    rows = _trials(tmp_path)
+    ens = rows[(rows.step == "L9") & (rows.part == "outer")]
+    assert len(ens) == 2 and ens.config_id.str.endswith("~ens").all()
+    for f in (0, 1):
+        ident = first["configs"][str(f)]["config_id"]
+        assert (out / f"raw/series/outer_{ident}~ens_s0_b{f}.npz").is_file()
+        for s in first["seeds"]:                                         # R14: every member's weekly series
+            with np.load(out / f"raw/series/outer_{ident}_s{s}_b{f}.npz") as member:
+                assert {"net", "gross", "turnover"} <= set(member.files) and len(member["net"]) > 1
+    monkeypatch.setattr(tune, "outer_fit", lambda *a, **k: pytest.fail("refitted a finished ensemble fold"))
+    (out / "selection.json").unlink()
+    assert tune.run_step("L9", workers=1) == first
+    assert tune.fit_budget("L9") == (6, 6)
+
+
+def test_overlay_saves_inner_loss_curves_and_counts_its_budget(tmp_path, monkeypatch):
+    """R14 (curves) and R13 on a real overlay run: done equals total when every fit is recorded."""
+    _mlp_chain(tmp_path, monkeypatch, ["L0", "L1", "L10"])
+    selection = tune.run_step("L10", workers=1)
+    out = ladder.directory("L10")
+    rows = _trials(tmp_path)
+    inner = rows[(rows.step == "L10") & (rows.part == "inner")]
+    assert len(inner) and inner.config_id.str.contains("~").all()
+    for row in inner.itertuples():
+        curve = out / f"raw/curves/{row.config_id}_s{row.seed}_b{row.block}.csv"
+        assert curve.is_file() and len(pd.read_csv(curve)) > 0, curve.name
+    seeds = len(selection["seeds"])
+    fits = {(c.split("~")[-1], b) for c, b in zip(inner.config_id, inner.block)}
+    total = len(fits) * seeds + 2 * seeds
+    (out / "selection.json").unlink()
+    assert tune.fit_budget("L10") == (total, total)

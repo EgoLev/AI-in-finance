@@ -139,11 +139,9 @@ def _fold_table(runs, folds, gamma, selected):
             row["challenger_is_1N"] = bool(selected["updates"][str(f)] == 0)
         rows.append(row)
     table = pd.DataFrame(rows)
-    numeric = [c for c in table if c not in ("fold", "challenger_is_1N")]
-    for label, op in (("mean", "mean"), ("median", "median"), ("min", "min"), ("max", "max")):
-        summary = dict(fold=label, **getattr(table[numeric], op)().to_dict())
-        table = pd.concat([table, pd.DataFrame([summary])], ignore_index=True)
-    return table
+    numeric = table[[c for c in table if c not in ("fold", "challenger_is_1N")]]
+    summaries = [dict(fold=op, **getattr(numeric, op)().to_dict()) for op in ("mean", "median", "min", "max")]
+    return pd.concat([table, pd.DataFrame(summaries)], ignore_index=True)  # summaries of the fold rows only
 
 
 def evaluate_step(step: str, *, dry_run: bool = False, workers: int = 1) -> None:
@@ -158,7 +156,8 @@ def evaluate_step(step: str, *, dry_run: bool = False, workers: int = 1) -> None
     policies = benchmark_policies(folds, seeds, p)
     if selected["spec"]["model.kind"] != "equal_weight":
         prior = selected["champion_before"]
-        policies["champion"] = (tune.materialize(ladder.selection(prior, dry_run), folds, seeds, p, workers)
+        # The champion is always the real decided step (as in tune._context), also in a dry run.
+        policies["champion"] = (tune.materialize(ladder.selection(prior), folds, seeds, p, workers)
                                 if prior and prior != p["ladder"]["order"][0] else policies["1/N"])
         policies["challenger"] = tune.materialize(selected, folds, seeds, p, workers)
     runs = {n: _execute(blocks, fee) for n, blocks in policies.items()}

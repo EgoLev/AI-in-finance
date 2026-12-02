@@ -8,6 +8,7 @@ import subprocess
 import pytest
 
 from aif import ladder, manifest, tune
+from test_tune import toy_project
 
 GIT = ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false"]
 
@@ -235,3 +236,69 @@ def test_amendment_pattern_is_the_documented_section():
     # The real document must have the section the check reads (a regression guard for a renamed heading).
     doc = (ladder.ROOT / "docs/DECISIONS.md").read_text(encoding="utf-8")
     assert re.search(r"^## Protocol amendments\s*$", doc, re.M)
+
+
+# ---- results without a manifest (R04) -------------------------------------------------------
+
+
+@pytest.mark.parametrize("relative", ["trials.csv", "ladder.csv", "L1/selection.json"])
+def test_missing_manifest_with_real_results_is_refused_and_nothing_is_written(project, relative):
+    results = project / "results"
+    (results / relative).parent.mkdir(parents=True, exist_ok=True)
+    (results / relative).write_text("x", encoding="utf-8")
+    assert manifest.existing_results() == [f"results/{relative}"]
+    with pytest.raises(manifest.ManifestMismatch, match="missing but real results exist.*" + re.escape(relative)):
+        manifest.check()
+    assert not (results / "manifest.json").exists()
+    assert sorted(p.relative_to(results).as_posix() for p in results.rglob("*") if p.is_file()) == [relative]
+
+
+def test_missing_manifest_with_results_is_written_after_a_dated_amendment_naming_the_id(project):
+    (project / "results/L1").mkdir(parents=True)
+    (project / "results/L1/selection.json").write_text("{}", encoding="utf-8")
+    (project / "results/trials.csv").write_text("x", encoding="utf-8")
+    now_id = manifest.current()["manifest_id"]
+    for text in (f"- manifest `{now_id[:12]}` without a date", f"- 2026-12-02 manifest `{'0' * 12}`"):
+        _amend(project, text)  # no date / another id: still refused
+        with pytest.raises(manifest.ManifestMismatch):
+            manifest.check()
+        assert not (project / "results/manifest.json").exists()
+    _amend(project, f"- 2026-12-02, manifest `{now_id[:12]}`: results predate the manifest")
+    written = manifest.check()
+    assert written["manifest_id"] == now_id and written["history"] == []
+    assert json.loads((project / "results/manifest.json").read_text(encoding="utf-8")) == written
+
+
+def test_dry_run_results_do_not_count_as_real_results(project):
+    dry = project / "results/dryrun"
+    (dry / "L1").mkdir(parents=True)
+    (dry / "L1/selection.json").write_text("{}", encoding="utf-8")
+    (dry / "trials.csv").write_text("x", encoding="utf-8")
+    (project / "results/L1").mkdir()  # an empty step directory is no result either
+    assert manifest.existing_results() == []
+    written = manifest.check()
+    assert written["history"] == [] and (project / "results/manifest.json").is_file()
+
+
+# ---- the gate on a direct run_step call (R05) -----------------------------------------------
+
+
+@pytest.mark.real_gate
+def test_run_step_called_directly_on_a_dirty_tree_is_refused_before_anything_is_written(tmp_path, monkeypatch):
+    toy_project(tmp_path, monkeypatch)
+    monkeypatch.setattr(tune, "git_stamp", lambda *a, **k: dict(git_commit="a" * 40, git_dirty=True))
+    monkeypatch.setattr(tune, "_context", lambda *a, **k: pytest.fail("reached the run"))
+    with pytest.raises(manifest.DirtyTree, match="git_dirty"):
+        tune.run_step("L1", workers=1)
+    results = tmp_path / "results"
+    assert not results.exists() or not [p for p in results.rglob("*") if p.is_file()]
+
+
+@pytest.mark.real_gate
+def test_dry_run_is_not_gated_by_a_dirty_tree(tmp_path, monkeypatch):
+    toy_project(tmp_path, monkeypatch)
+    monkeypatch.setattr(tune, "git_stamp", lambda *a, **k: dict(git_commit="a" * 40, git_dirty=True))
+    selected = tune.run_step("L0", workers=1, dry_run=True)
+    assert selected["step"] == "L0"
+    assert (tmp_path / "results/dryrun/L0/selection.json").is_file()
+    assert not (tmp_path / "results/manifest.json").exists() and not (tmp_path / "results/L0").exists()

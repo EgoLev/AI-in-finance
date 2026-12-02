@@ -50,10 +50,19 @@ def protocol_hash(protocol_path: str | Path) -> str:
     return digest.hexdigest()
 
 
-def _amendment_names(digest: str) -> bool:
+def _amendments() -> str:
     doc = (ladder.ROOT / "docs/DECISIONS.md").read_text(encoding="utf-8")
     section = re.search(r"^## Protocol amendments\s*$\n(.*?)(?=^#{1,2} |\Z)", doc, re.M | re.S)
-    for line in section.group(1).splitlines() if section else []:
+    return section.group(1) if section else ""
+
+
+def superseded_hashes() -> set[str]:
+    """12-character protocol hashes that a later amendment declared superseded ("supersedes `abc...`")."""
+    return set(re.findall(r"supersedes\s+`?([0-9a-f]{12})", _amendments()))
+
+
+def _amendment_names(digest: str) -> bool:
+    for line in _amendments().splitlines():
         stamp = re.search(r"\b\d{4}-\d{2}-\d{2}\b", line)
         if stamp and digest[:12] in line:
             try:
@@ -71,6 +80,9 @@ def check_protocol_guard() -> None:
     even before any result exists.
     """
     digest = protocol_hash(ladder.ROOT / "configs/protocol.yaml")
+    if digest[:12] in superseded_hashes():
+        raise ProtocolChanged(f"Protocol hash {digest[:12]} was superseded by a later amendment in "
+                              "docs/DECISIONS.md: restore the current configs from git.")
     if not _amendment_names(digest):
         raise ProtocolChanged(f"Record a dated Protocol amendments entry containing {digest[:12]} "
                               "in docs/DECISIONS.md before continuing.")
@@ -347,6 +359,11 @@ def _strategy(spec, config):
             config["alpha"] if spec["strategy.alpha"] == "tuned" else 1.)
 
 
+def one_over_n_strategy(spec, config, updates):
+    """(k, alpha) of a refit: U = 0 means the 1/N benchmark itself (weekly, alpha 1), else the configured ones."""
+    return (1, 1.) if int(updates) == 0 else _strategy(spec, config)
+
+
 def _series(bt, ds):
     return dict(dates=ds.weeks["execution"].to_numpy().astype("datetime64[ns]").astype(np.int64),
                 net=bt.net, gross=bt.gross, turnover=bt.turnover)
@@ -418,17 +435,19 @@ def inner_overlay(spec, config, seeds, block, alphas, p):
 def outer_fit(spec, config, seed, fold, updates, p, *, keep_model=False):
     """Refit on the full outer training window for exactly ``updates`` updates and return the frozen policy.
 
-    No early stopping and no use of the outer block during training; ``updates == 0`` is the 1/N policy.
+    No early stopping and no use of the outer block during training; ``updates == 0`` is the 1/N policy,
+    executed weekly with alpha 1 (exactly the benchmark), whatever k and alpha the configuration carries.
     """
     training, evaluation = _split(spec, config, fold, p, "outer")
     scaler = Standardizer().fit(training.X, training.mask)
     x, v = scaler.transform(training.X), scaler.transform(evaluation.X)
     model = _model(spec, config, x.shape[-1], seed)
-    k, alpha = _strategy(spec, config)
+    k, alpha = one_over_n_strategy(spec, config, updates)
     fee, gamma = _objective(p)
     history = train.fit_fixed(model, _batch(x, training), lr=config["lr"], weight_decay=config["weight_decay"],
                               updates=int(updates), fee=fee, k=k, gamma=gamma, seed=seed)
-    weights = train.predict_weights(model, v, evaluation.mask)
+    weights = (equal_weight(evaluation).weights if int(updates) == 0
+               else train.predict_weights(model, v, evaluation.mask))
     result = dict(weights=weights, history=history, k=k, alpha=alpha)
     if keep_model:
         result["artifact"] = dict(scaler_mean=scaler.mean, scaler_std=scaler.std,
@@ -737,6 +756,10 @@ def _learn(cfg, parent, spec, p, seeds, dry, workers, existing, record):
     return chosen, updates, scores, sum(len(v) for v in by_target.values())
 
 
+def _overlay_tag(config):
+    return hashlib.sha1(_config_json(config).encode()).hexdigest()[:6]
+
+
 def _overlay(cfg, parent, spec, p, seeds, dry, workers, existing, record):
     """Alpha grid on the champion's inner fits, per target on its allowed inner blocks only."""
     parents = _parent_configs(parent, p)
@@ -749,7 +772,7 @@ def _overlay(cfg, parent, spec, p, seeds, dry, workers, existing, record):
                                                          else [(s,) for s in seeds["stage2"]])
     by_target = {}
     for t in tlist:
-        tag = hashlib.sha1(_config_json(parents[t]).encode()).hexdigest()[:6]
+        tag = _overlay_tag(parents[t])
         by_target[t] = [{**parents[t], "alpha": g["alpha"], "config_id": f"{g['config_id']}~{tag}"} for g in grid]
     jobs, owners = {}, {}
     for t in tlist:
@@ -769,7 +792,7 @@ def _overlay(cfg, parent, spec, p, seeds, dry, workers, existing, record):
             series = row.pop("series")
             record("inner", 1, c, group[0], b, dict(row, **{k: diag[k] for k in ("best_update", "stopped_update",
                                                                                   "flagged_dead")}),
-                   series=series)
+                   series=series, history=diag["history"])
     first = [g[0] for g in groups]
     chosen = {t: rank(by_target[t], lambda c, t=t: _inner_score(existing, c, blocks[t], first))[0] for t in tlist}
     scores = {t: _inner_score(existing, chosen[t], blocks[t], first) for t in tlist}
@@ -784,8 +807,9 @@ def _outer(spec, chosen, updates, p, folds, seeds, workers, existing, record, ou
     ensemble = spec.get("strategy.ensemble", 1) != 1
     jobs = {}
     for f in folds:
+        ens_done = ensemble and ("outer", chosen[f]["config_id"] + "~ens", fitted[0], _key_str(f)) in existing
         for s in fitted:
-            if ("outer", chosen[f]["config_id"], s, _key_str(f)) not in existing or ensemble:
+            if not ens_done and (ensemble or ("outer", chosen[f]["config_id"], s, _key_str(f)) not in existing):
                 jobs[(f, s)] = (spec, chosen[f], s, f, updates[f], p)
     results = dict(_jobs(_outer_fit_kept, jobs, workers))
     fold_seed = {}
@@ -798,10 +822,13 @@ def _outer(spec, chosen, updates, p, folds, seeds, workers, existing, record, ou
                 policies[s] = Policy(evaluation, r["weights"], r["k"], r["alpha"])
                 _save_winner(out, f, s, spec, chosen[f], updates[f], r)
         if ensemble:
-            policy = replace(next(iter(policies.values())), weights=np.mean([q.weights for q in policies.values()], axis=0))
-            stats, series = _ce_stats(policy, fee, gamma)
             ident = chosen[f]["config_id"] + "~ens"
             if ("outer", ident, fitted[0], _key_str(f)) not in existing:
+                for s, single in policies.items():  # per-seed members, for the record only
+                    _save_series(out, "outer", chosen[f]["config_id"], s, _key_str(f), _ce_stats(single, fee, gamma)[1])
+                policy = replace(next(iter(policies.values())),
+                                 weights=np.mean([q.weights for q in policies.values()], axis=0))
+                stats, series = _ce_stats(policy, fee, gamma)
                 record("outer", 0, {**chosen[f], "config_id": ident}, fitted[0], f,
                        dict(stats, updates=updates[f]), series=series)
             fold_seed[f] = [float(existing["outer", ident, fitted[0], _key_str(f)]["ce"])] * len(seeds["report"])
@@ -833,6 +860,9 @@ def run_step(step: str, *, workers: int, dry_run: bool = False) -> dict:
     """Run one ladder step resumably and write its selection.json (outer scores for the ladder decision)."""
     if workers < 1:
         raise ValueError("workers must be positive")
+    if not dry_run:  # also when called directly, not through run.py
+        from . import manifest
+        manifest.gate()
     cfg, prior, parent, spec, p, seeds = _context(step, dry_run)
     out = ladder.directory(step, dry_run)
     path = _trials_path(step, dry_run)
@@ -872,10 +902,16 @@ def run_step(step: str, *, workers: int, dry_run: bool = False) -> dict:
     for row in rows:
         if row["step"] == step and row["part"] == "outer":
             f = int(row["block"])
-            ident = chosen[f]["config_id"] if f in chosen else None
-            if ident is not None and row["config_id"] not in (ident, ident + "~ens"):
-                raise ResumeMismatch(f"{step} outer fold {f}: stored {row['config_id']}, selected {ident}. Record a "
-                                     f"dated amendment and delete {step}'s rows from {path} before resuming.")
+            if f not in chosen:
+                continue
+            ident = chosen[f]["config_id"]
+            stored = {k: v for k, v in json.loads(row["config_json"] or "{}").items() if k != "config_id"}
+            selected = {k: v for k, v in chosen[f].items() if k != "config_id"}
+            if (row["config_id"] not in (ident, ident + "~ens") or stored != selected
+                    or str(row["updates"]) != str(int(updates[f]))):
+                raise ResumeMismatch(f"{step} outer fold {f}: stored {row['config_id']} with U={row['updates']}, "
+                                     f"selected {ident} with U={updates[f]}. Record a dated amendment and delete "
+                                     f"{step}'s rows from {path} before resuming.")
     if kind == "benchmark":
         fee, gamma = _objective(p)
         fold_seed = {f: [_ce_stats(outer_policy(spec, {}, f, 0, [0], p)[0], fee, gamma)[0]["ce"]]
@@ -913,7 +949,8 @@ def run_step(step: str, *, workers: int, dry_run: bool = False) -> dict:
         result = previous
     else:
         tmp = out / "selection.json.tmp"
-        tmp.write_text(json.dumps(result, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+        # Bytes with LF line ends: the digest recorded in ladder.csv must not depend on the platform.
+        tmp.write_bytes((json.dumps(result, indent=2, allow_nan=False) + "\n").encode("utf-8"))
         tmp.replace(target)
     if dry_run:
         from .evaluate import OUTPUTS, evaluate_step
@@ -970,13 +1007,24 @@ def fit_budget(step, *, dry_run=False, parent=None):
         stage2 = sum(min(p["tuning"]["shortlist"], len(by_target[t])) * len(blocks[t]) * len(extra) for t in tlist)
         inner = len(stage1) + stage2
     elif cfg["kind"] == "overlay":
-        groups = 1 if spec["model.kind"] == "linear" else len(seeds["stage2"])
-        inner = len({(_key_str(b), t) for t in tlist for b in blocks[t]}) * groups
+        # One physical fit per seed for each distinct (champion configuration, inner block); alpha is free.
+        parents = _parent_configs(parent, p)
+        tags = {t: _overlay_tag(parents[t]) for t in tlist}
+        inner = len({(tags[t], _key_str(b)) for t in tlist for b in blocks[t]}) * len(seeds["stage2"])
     else:
         inner = 0
     total = inner + outer
-    rows = _rows(_trials_path(step, dry_run), repair=False)
-    done = len({_key(r) for r in rows if r["step"] == step})
+    rows = [r for r in _rows(_trials_path(step, dry_run), repair=False) if r["step"] == step]
+    if cfg["kind"] == "overlay":
+        # An ensemble records one row per (configuration, block) for all its seeds; otherwise one per seed.
+        per_row = len(seeds["stage2"]) if spec.get("strategy.ensemble", 1) != 1 else 1
+        fits = {(r["config_id"].split("~")[-1], r["block"], r["seed"]) for r in rows if r["part"] == "inner"}
+        done = len(fits) * per_row
+    else:
+        done = len({_key(r) for r in rows if r["part"] == "inner"})
+    # An ensemble outer row stands for all its seeds' refits.
+    done += sum(len(seeds["outer"]) if r["config_id"].endswith("~ens") else 1
+                for r in {_key(r): r for r in rows if r["part"] == "outer"}.values())
     complete = (ladder.directory(step, dry_run) / "selection.json").exists()
     return (total if complete else min(done, total)), total
 
@@ -992,8 +1040,12 @@ def estimate(step: str, workers: int, *, dry_run: bool = False, rehearse: bool =
     if step == "T":
         from .final_test import check_final_lock
         if not rehearse:
-            # Same refusal as run_final: a final LOCK, or an existing LOCK without --resume-final.
-            check_final_lock(ladder.directory("final") / "LOCK", resume=resume_final)
+            # Same refusal as run_final: a final LOCK, or an existing LOCK without --resume-final; a resumed
+            # LOCK must belong to this champion, selection and manifest before anything else runs.
+            from .final_test import _check_identity, identity
+            record = check_final_lock(ladder.directory("final") / "LOCK", resume=resume_final)
+            if resume_final:
+                _check_identity(record, identity(*ladder.final_champion()))
         champion, _ = ladder.current_champion() if rehearse else ladder.final_champion()
         if not champion or champion == p["ladder"]["order"][0]:
             raise ladder.LadderError("Final evaluation needs a selected model champion")

@@ -228,7 +228,8 @@ def test_multifold_evaluate_matches_independent_recomputation(tmp_path, monkeypa
 
     chall = tune.materialize(ladder.selection("L10"), [0, 1], seeds, p)
     champ = tune.materialize(ladder.selection("L1"), [0, 1], seeds, p)
-    assert all(q.k == 2 and q.alpha == .5 for q in chall[0]) and all(q.k == 4 and q.alpha == .5 for q in chall[1])
+    # U = 0 is the 1/N benchmark itself: weekly and alpha 1, whatever k and alpha the configuration carries
+    assert all(q.k == 2 and q.alpha == .5 for q in chall[0]) and all(q.k == 1 and q.alpha == 1. for q in chall[1])
     assert np.ptp([q.weights for q in chall[0]], axis=0).max() > 0                       # seeds differ in fold 0
     equal, mom = {}, {}
     for f in (0, 1):
@@ -268,6 +269,7 @@ def test_multifold_evaluate_matches_independent_recomputation(tmp_path, monkeypa
             assert fold.loc[label, name] == pytest.approx(op(values))
     assert fold.loc["0", "challenger_seed_max"] > fold.loc["0", "challenger_seed_min"] + 1e-9
     assert fold.loc["1", "challenger_seed_max"] == pytest.approx(fold.loc["1", "challenger_seed_min"])
+    assert fold.loc["1", "challenger"] == pytest.approx(fold.loc["1", "1/N"], abs=1e-12)   # U = 0 earns exactly 1/N
     assert fold.loc[["0", "1"], "challenger_updates"].tolist() == [10, 0]
     assert [str(v) for v in fold.loc[["0", "1"], "challenger_is_1N"]] == ["False", "True"]
     assert fold.loc["mean", "challenger_updates"] == 5
@@ -558,3 +560,67 @@ def test_momentum_tercile_is_the_top_third_of_the_available_industries():
     np.testing.assert_allclose(policy.weights[5], [0, 0, 0, 0, 0, 1])
     held = (policy.weights[6:] > 0).sum(axis=1)
     assert ((held == 2) | (held == 1)).all() and (held == 2).any()       # the top third of six is two industries
+
+
+# ---- R11: a dry-run evaluation compares with the real champion --------------------------------------------
+
+
+def test_dry_run_evaluate_uses_the_real_prior_selection_not_the_dry_run_copy(tmp_path, monkeypatch):
+    p, _ = toy_project(tmp_path, monkeypatch)
+    monkeypatch.setattr(ladder, "protocol", lambda: p)
+    fee, gamma = _objective(p)
+    real, other = _mlp_config("L1-00", lr=.05, lookback=26), _mlp_config("L1-00", lr=.0005, lookback=12)
+    _write_selection("L1", _mlp_spec(), {"0": real, "1": real, "T": real}, {"0": 15, "1": 15, "T": 15})
+    dry = ladder.directory("L1", dry_run=True)  # a different champion in the dry-run directory
+    dry.mkdir(parents=True)
+    (dry / "selection.json").write_text(json.dumps(dict(
+        step="L1", spec=_mlp_spec(), configs={"0": other, "T": other}, updates={"0": 15, "T": 15},
+        fold_val_ce=[0.], score=0., seeds=[0], champion_before=None, n_configs_step=1, n_configs_total=1)),
+        encoding="utf-8")
+    challenger = _mlp_config("L10-00", lr=.03, lookback=12)
+    out = ladder.directory("L10", dry_run=True)
+    out.mkdir(parents=True)
+    (out / "selection.json").write_text(json.dumps(dict(
+        step="L10", spec=_mlp_spec(), configs={"0": challenger, "T": challenger}, updates={"0": 10, "T": 10},
+        fold_val_ce=[0.], score=0., seeds=[0], champion_before="L1", n_configs_step=1, n_configs_total=1)),
+        encoding="utf-8")
+
+    def champion_ce(selection):
+        policy, = tune.materialize(selection, [0], [0], p)[0]
+        return metrics.annual_ce(policy.execute(fee).net, gamma)
+
+    expected = champion_ce(ladder.selection("L1"))
+    wrong = champion_ce(ladder.selection("L1", dry_run=True))
+    assert abs(expected - wrong) > 1e-6  # the two champions are distinguishable
+    evaluate.evaluate_step("L10", dry_run=True, workers=1)
+    fold = pd.read_csv(out / "fold_table.csv", index_col="fold")
+    assert fold.loc["0", "champion"] == pytest.approx(expected)
+    assert fold.loc["0", "champion"] != pytest.approx(wrong, abs=1e-6)
+    assert not (tmp_path / "results/L10").exists()  # still a dry run
+
+
+# ---- R12: summary rows come from the fold rows only -------------------------------------------------------
+
+
+def test_fold_table_summaries_are_computed_from_the_fold_rows_only():
+    gamma = 5.
+    folds = [0, 1, 2, 3]
+    rng = np.random.default_rng(5)
+    nets = {name: {f: [SimpleNamespace(net=rng.normal(0.001 * (f + 1) + shift, 0.01, 52)) for _ in range(2)]
+                   for f in folds} for name, shift in (("1/N", 0.), ("challenger", .002))}
+    selected = dict(updates={str(f): 5 for f in folds})
+    table = evaluate._fold_table(nets, folds, gamma, selected).set_index("fold")
+    assert list(table.index) == ["0", "1", "2", "3", "mean", "median", "min", "max"]
+    for name in ("1/N", "challenger"):
+        per_fold = np.array([np.mean([metrics.annual_ce(r.net, gamma) for r in nets[name][f]]) for f in folds])
+        assert per_fold.std() > 1e-4  # the folds differ, so a polluted summary would show
+        assert table.loc[["0", "1", "2", "3"], name].to_numpy() == pytest.approx(per_fold)
+        for label, value in (("mean", per_fold.mean()), ("median", np.median(per_fold)),
+                             ("min", per_fold.min()), ("max", per_fold.max())):
+            assert table.loc[label, name] == pytest.approx(value, abs=1e-12)
+    low = np.array([min(metrics.annual_ce(r.net, gamma) for r in nets["challenger"][f]) for f in folds])
+    high = np.array([max(metrics.annual_ce(r.net, gamma) for r in nets["challenger"][f]) for f in folds])
+    assert table.loc["min", "challenger_seed_min"] == pytest.approx(low.min())
+    assert table.loc["median", "challenger_seed_max"] == pytest.approx(np.median(high))
+    assert table.loc["max", "challenger_seed_max"] == pytest.approx(high.max())
+    assert table.loc["median", "challenger_updates"] == 5

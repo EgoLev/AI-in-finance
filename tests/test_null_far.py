@@ -56,3 +56,53 @@ def test_null_far_runs_in_a_temporary_root(tmp_path):
     changes = ladder._changes(l1["spec"], ladder.resolve_spec(l3, l1["spec"]))
     assert list(changes) == ["features.noise"]
     ladder.one_change_check(l1["spec"], ladder.resolve_spec(l3, l1["spec"]))
+
+
+class _Stop(Exception):
+    pass
+
+
+def test_work_dir_must_be_new_or_empty(tmp_path, monkeypatch):
+    """R02: a non-empty --work-dir is refused before anything is built or deleted."""
+    import pytest
+    from aif import ladder, manifest
+
+    null_far = _load_script()
+    monkeypatch.setattr(null_far, "build_root", lambda *a, **k: pytest.fail("built in a non-empty directory"))
+    monkeypatch.setattr(null_far, "run_replicates", lambda *a, **k: pytest.fail("ran in a non-empty directory"))
+    work = tmp_path / "work"
+    (work / "results/L1").mkdir(parents=True)
+    (work / "results/L1/selection.json").write_text("{}", encoding="utf-8")
+    (work / "notes.txt").write_text("keep me", encoding="utf-8")
+    before = _snapshot(work)
+    root, gate = ladder.ROOT, manifest.gate
+    with pytest.raises(SystemExit) as error:
+        null_far.main(["--replicates", "1", "--work-dir", str(work)])
+    assert error.value.code == 2
+    assert _snapshot(work) == before
+    assert (work / "notes.txt").read_text(encoding="utf-8") == "keep me"
+    assert ladder.ROOT == root and manifest.gate is gate
+
+
+def test_work_dir_new_or_empty_is_accepted(tmp_path, monkeypatch):
+    import pytest
+    from aif import ladder, manifest
+
+    null_far = _load_script()
+    root, gate = ladder.ROOT, manifest.gate
+    seen = []
+
+    def stop(work, args, workers):
+        seen.append((work, manifest.gate is not gate, ladder.ROOT == work))
+        raise _Stop
+
+    monkeypatch.setattr(null_far, "run_replicates", stop)
+    for name in ("new", "empty"):
+        work = tmp_path / name
+        if name == "empty":
+            work.mkdir()
+        with pytest.raises(_Stop):
+            null_far.main(["--replicates", "1", "--work-dir", str(work)])
+        assert (work / "configs/protocol.yaml").is_file()  # build_root ran
+        assert seen[-1] == (work.resolve(), True, True)  # inside: the gate is bypassed, the root switched
+        assert ladder.ROOT == root and manifest.gate is gate  # both restored afterwards

@@ -334,3 +334,63 @@ def test_decision_carries_the_regime_flag_and_totals_stay_cumulative(tmp_path, m
     assert ladder.history().set_index("step").loc["L4", "n_configs_total"] == 14
     from aif import tune
     assert tune.fit_budget("L4") == (0, 0)
+
+
+# ---- decided steps need a recorded digest; re-deciding verifies the file (R07) ---------------
+
+
+def _blank_digest(step):
+    path = ladder.ROOT / "results/ladder.csv"
+    rows = pd.read_csv(path, dtype=str, keep_default_na=False)
+    rows.loc[rows.step == step, "selection_sha256"] = ""
+    rows.to_csv(path, index=False)
+
+
+@pytest.mark.parametrize("step,reverted", [("L1", False), ("L2", False), ("L2", True)])
+def test_selection_refuses_a_decided_row_with_an_empty_digest(tmp_path, monkeypatch, step, reverted):
+    toy_project(tmp_path, monkeypatch)
+    _select("L0", None, [10] * 5)
+    ladder.decide("L0")
+    _select("L1", "L0", [1, 2, 7, 9, 10])
+    assert ladder.decide("L1")["decision"] == "root"
+    _select("L2", "L1", [9, 9, 7, 8, 8] if reverted else [2, 3, 9, 8, 8])
+    assert ladder.decide("L2")["decision"] == ("reverted" if reverted else "kept")
+    assert ladder.selection(step)  # intact: verified and readable
+    _blank_digest(step)
+    with pytest.raises(ladder.LadderError, match="no selection sha256"):
+        ladder.selection(step)
+    assert ladder.selection(step, verify=False)["fold_val_ce"]  # the explicit opt-out still reads it
+    dry = ladder.directory(step, dry_run=True)
+    dry.mkdir(parents=True)
+    (dry / "selection.json").write_text('{"spec": {}}', encoding="utf-8")
+    assert ladder.selection(step, dry_run=True) == {"spec": {}}  # dry runs are never verified
+
+
+def test_missing_digest_column_of_a_decided_row_is_refused_too(tmp_path, monkeypatch):
+    toy_project(tmp_path, monkeypatch)
+    _select("L0", None, [10] * 5)
+    ladder.decide("L0")
+    path = tmp_path / "results/ladder.csv"
+    rows = pd.read_csv(path, dtype=str, keep_default_na=False).drop(columns="selection_sha256")
+    rows.to_csv(path, index=False)
+    with pytest.raises(ladder.LadderError, match="no selection sha256"):
+        ladder.selection("L0")
+
+
+def test_redeciding_after_the_selection_was_edited_is_refused(tmp_path, monkeypatch):
+    toy_project(tmp_path, monkeypatch)
+    _select("L0", None, [10] * 5)
+    first = ladder.decide("L0")  # a first decision still works
+    _select("L1", "L0", [1, 2, 7, 9, 10])
+    row = ladder.decide("L1")
+    csv = (tmp_path / "results/ladder.csv").read_bytes()
+    assert ladder.decide("L1") == row  # an unchanged file: idempotent
+    assert first["selection_sha256"]
+    path = ladder.directory("L1") / "selection.json"
+    original = path.read_bytes()
+    path.write_text(json.dumps({**json.loads(original), "fold_val_ce": [0.5] * 5}), encoding="utf-8")
+    with pytest.raises(ladder.LadderError, match="differs from the version decided"):
+        ladder.decide("L1")
+    assert (tmp_path / "results/ladder.csv").read_bytes() == csv  # nothing was rewritten
+    path.write_bytes(original)
+    assert ladder.decide("L1") == row

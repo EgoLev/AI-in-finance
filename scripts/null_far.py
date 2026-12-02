@@ -165,13 +165,20 @@ def main(argv=None) -> dict:
         root = Path(root).resolve()
         if root == original.resolve():
             parser.error("the work directory must not be the repository root")
+        if args.work_dir and root.exists() and any(root.iterdir()):
+            parser.error(f"--work-dir must be a new or empty directory (its results/ would be replaced): {root}")
         build_root(root, args)
+        from aif import manifest
+        gate = manifest.gate
         ladder.ROOT = root
+        # A simulation in a throw-away root: no run manifest, and the working tree may be dirty.
+        manifest.gate = lambda: None
         try:
             rows = run_replicates(root, args, workers)
             keep_rule = ladder.protocol()["ladder"]["keep_rule"]
         finally:
             ladder.ROOT = original
+            manifest.gate = gate
     table = pd.DataFrame(rows)
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)

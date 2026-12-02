@@ -24,8 +24,9 @@ def stationary_bootstrap(champion, benchmark, *, gamma, expected_block_weeks, n_
                          periods_per_year=52):
     """Resample paired weeks, with circular geometric blocks common to every policy.
 
-    For a non-ensemble champion, the statistic is the median of individual seed
-    CEs minus the benchmark CE. Each seed retains its own portfolio and costs.
+    For a non-ensemble champion, the statistic is the mean of individual seed
+    CEs minus the benchmark CE (the same mean over seeds as the ladder scores).
+    Each seed retains its own portfolio and costs.
     """
     series = np.atleast_2d(np.asarray(champion, dtype=np.float64))
     base = np.asarray(benchmark, dtype=np.float64)
@@ -46,7 +47,7 @@ def stationary_bootstrap(champion, benchmark, *, gamma, expected_block_weeks, n_
         positions = np.arange(n)
         last = np.maximum.accumulate(np.where(restart, positions, 0), axis=1)
         indices = (np.take_along_axis(starts, last, axis=1) + positions - last) % n
-        samples[first:first+size] = np.median([ce(s[indices]) for s in series], axis=0) - ce(base[indices])
+        samples[first:first+size] = np.mean([ce(s[indices]) for s in series], axis=0) - ce(base[indices])
     lower, upper = np.quantile(samples, [.05, .95])
     return dict(mean=float(samples.mean()), lower_90=float(lower), upper_90=float(upper),
                 share_nonpositive=float(np.mean(samples <= 0)))
@@ -213,8 +214,10 @@ def preflight(final: bool, *, rehearse=False):
         raise ValueError("Empty development or evaluation window")
     x, v = train.standardise_split(development, test)
     seeds = p["tuning"]["stage2_seeds"]
+    if spec["model.kind"] == "linear":  # a linear fit does not depend on the seed, as in the ladder
+        seeds = seeds[:1]
     tune._model(spec, config, x.shape[-1], seeds[0])
-    k, alpha = tune._strategy(spec, config)
+    k, alpha = tune.one_over_n_strategy(spec, config, updates)  # U = 0: the weekly 1/N benchmark itself
     floor_ds = build_dataset(daily, calendar, {}).slice(fold.val_idx)
     momentum_ds = build_dataset(daily, calendar, {"momentum": [26]}).slice(fold.val_idx)
     out = ladder.directory("final", dry_run=rehearse)
@@ -270,6 +273,8 @@ def run_final(final: bool, *, rehearse=False, workers=1, resume=False):
         raise ValueError("--resume-final requires --final")
     if workers < 1:
         raise ValueError("workers must be positive")
+    if not rehearse:  # committed code and the results' manifest, also when called directly
+        manifest.gate()
     # ---- Lock check, preflight, lock
     out = ladder.directory("final", dry_run=rehearse)
     lock = out / "LOCK"
@@ -294,6 +299,8 @@ def run_final(final: bool, *, rehearse=False, workers=1, resume=False):
 
     # ---- Retraining per cost level on development data only (frozen vs retrained evaluation)
     def retrain(bp):
+        if updates == 0:  # U_T = 0: nothing is trained, the champion is 1/N
+            return [tune.Policy(test, tune.equal_weight(test).weights, k, alpha)]
         jobs = {s: (spec, config, x, development, updates, s, bp / 10000, gamma) for s in seeds}
         models = dict(tune._jobs(_train_seed, jobs, workers))
         weights = [train.predict_weights(models[s], v, test.mask) for s in seeds]
@@ -313,7 +320,7 @@ def run_final(final: bool, *, rehearse=False, workers=1, resume=False):
     summary = []
     for name, runs in (("champion", tested), ("1/N", [base]),
                        ("momentum_top_tercile (report only)", [momentum.execute(default / 10000)])):
-        stats = pd.DataFrame([metrics.summary(r, base, gamma) for r in runs]).median().to_dict()
+        stats = pd.DataFrame([metrics.summary(r, base, gamma) for r in runs]).mean().to_dict()
         summary.append(dict(policy=name, champion_step=champion, weeks=len(base.net), **stats))
     cost = []
     for bp in p["evaluation"]["cost_grid_bp"]:
@@ -322,10 +329,10 @@ def run_final(final: bool, *, rehearse=False, workers=1, resume=False):
         retrained = runs if bp == default else [policy.execute(fee) for policy in trained[bp]]
         cost.append({"kappa_bp": bp, "1/N": metrics.annual_ce((base if bp == default else floor.execute(fee)).net, gamma),
                      "momentum_top_tercile": metrics.annual_ce(momentum.execute(fee).net, gamma),
-                     "frozen": np.median([metrics.annual_ce(r.net, gamma) for r in runs]),
-                     "retrained": np.median([metrics.annual_ce(r.net, gamma) for r in retrained]),
-                     "frozen_turnover": np.median([r.turnover.mean() for r in runs]),
-                     "retrained_turnover": np.median([r.turnover.mean() for r in retrained])})
+                     "frozen": np.mean([metrics.annual_ce(r.net, gamma) for r in runs]),
+                     "retrained": np.mean([metrics.annual_ce(r.net, gamma) for r in retrained]),
+                     "frozen_turnover": np.mean([r.turnover.mean() for r in runs]),
+                     "retrained_turnover": np.mean([r.turnover.mean() for r in retrained])})
     # ---- Paired bootstrap, pre-registered reading, atomic publication
     net = np.array([r.net for r in tested])
     inference = stationary_bootstrap(net, base.net, gamma=gamma, **p["evaluation"]["bootstrap"],
@@ -339,7 +346,7 @@ def run_final(final: bool, *, rehearse=False, workers=1, resume=False):
     plt = ctx["plt"]
     fig, ax = plt.subplots(figsize=(8, 4))
     dates = test.weeks["next execution"]
-    ax.plot(dates, np.median((1 + net).cumprod(axis=1), axis=0), label=f"{champion} (median wealth)")
+    ax.plot(dates, np.mean((1 + net).cumprod(axis=1), axis=0), label=f"{champion} (mean wealth over seeds)")
     ax.plot(dates, (1 + base.net).cumprod(), label="1/N")
     ax.set(ylabel="Growth of one unit after costs", xlabel="Execution close")
     ax.legend()

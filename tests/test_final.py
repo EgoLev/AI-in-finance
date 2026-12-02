@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from aif import final_test, ladder, manifest, train, tune
+from aif import final_test, ladder, manifest, metrics, train, tune
 from aif.data import Dataset, build_calendar
 from aif.folds import development_fold, make_folds
 from test_tune import toy_project
@@ -358,3 +358,222 @@ def test_final_on_a_real_selection_json(tmp_path, monkeypatch):
         (json.dumps(selected["configs"]["T"], sort_keys=True), int(selected["updates"]["T"]))}
     lock = json.loads((ladder.directory("final") / "LOCK").read_text(encoding="utf-8"))
     assert lock["selection_sha256"] == ladder.selection_sha256("L1")
+
+
+# ---- Review round 1 --------------------------------------------------------------------------------
+
+
+def test_final_with_zero_updates_is_exactly_one_over_n(tmp_path, monkeypatch):
+    """R01: U_T = 0 -> the champion series is the weekly 1/N series (k = 1, alpha = 1), and nothing is trained."""
+    p, daily, spec = _tiny_final(tmp_path, monkeypatch)
+    selected = ladder.selection("L7")
+    selected["updates"]["T"] = 0
+    assert tune._strategy(spec, selected["configs"]["T"]) == (2, .35)  # tuned, so the old code would use these
+    monkeypatch.setattr(ladder, "final_champion", lambda: ("L7", spec))
+    monkeypatch.setattr(final_test, "load_daily", lambda **kw: daily)
+    monkeypatch.setattr(final_test, "_train_seed", lambda *a, **k: pytest.fail("a training job for U_T = 0"))
+    monkeypatch.setattr(train, "fit_fixed", lambda *a, **k: pytest.fail("a training job for U_T = 0"))
+    monkeypatch.setattr(train, "fit", lambda *a, **k: pytest.fail("a training job for U_T = 0"))
+    ctx = final_test.preflight(True)
+    assert (ctx["k"], ctx["alpha"], ctx["updates"]) == (1, 1., 0)
+    seen = []
+    bootstrap = final_test.stationary_bootstrap
+    def spy(champion, benchmark, **kw):
+        seen.append((np.array(champion), np.array(benchmark)))
+        return bootstrap(champion, benchmark, **kw)
+    monkeypatch.setattr(final_test, "stationary_bootstrap", spy)
+    final_test.run_final(True)
+    (net, base), = seen
+    assert net.shape == (1, len(base))
+    np.testing.assert_array_equal(net[0], base)  # the exact 1/N series, not a tuned-k, tuned-alpha variant
+    out = ladder.directory("final")
+    summary = pd.read_csv(out / "summary.csv").set_index("policy")
+    cost = pd.read_csv(out / "cost_table.csv").set_index("kappa_bp")
+    boot = pd.read_csv(out / "bootstrap.csv").iloc[0]
+    pd.testing.assert_series_equal(summary.loc["champion"].drop("champion_step"),
+                                   summary.loc["1/N"].drop("champion_step"), check_names=False)
+    assert (cost["frozen"] == cost["1/N"]).all() and (cost["retrained"] == cost["1/N"]).all()
+    assert (cost["frozen_turnover"] == cost["retrained_turnover"]).all()
+    assert boot.ce_difference_5bp == 0. and boot.verdict == "no out-of-sample edge"
+
+
+def test_rehearsal_with_zero_updates_is_one_over_n(tmp_path, monkeypatch):
+    p, daily, spec = _tiny_final(tmp_path, monkeypatch)
+    last = str(len(p["folds"]["validation_blocks"]) - 1)
+    ladder.selection("L7")["updates"][last] = 0
+    monkeypatch.setattr(final_test, "load_daily", lambda **kw: daily.loc[:p["data"]["development_end"]])
+    monkeypatch.setattr(final_test, "_train_seed", lambda *a, **k: pytest.fail("a training job for U = 0"))
+    ctx = final_test.preflight(False, rehearse=True)
+    assert (ctx["k"], ctx["alpha"]) == (1, 1.)
+    final_test.run_final(False, rehearse=True)
+    summary = pd.read_csv(ladder.directory("final", True) / "summary.csv").set_index("policy")
+    assert summary.loc["champion", "annual_ce"] == summary.loc["1/N", "annual_ce"]
+
+
+def test_stationary_bootstrap_statistic_is_the_mean_of_the_seed_ces():
+    """R03: the statistic is mean over seeds of CE minus the benchmark CE (a hand computation, mean != median)."""
+    rng = np.random.default_rng(5)
+    n, gamma, block, resamples, seed = 40, 3., 5, 6, 11
+    series = np.array([rng.normal(m, .01, n) for m in (0., .001, .03)])
+    base = rng.normal(.0005, .01, n)
+    def ce(x):
+        return 52 * (x.mean() - gamma / 2 * x.var(ddof=1))
+    assert not np.isclose(np.mean([ce(s) for s in series]), np.median([ce(s) for s in series]), atol=1e-3)
+    gen = np.random.default_rng(seed)  # the same draws as stationary_bootstrap: starts, then restarts
+    starts = gen.integers(n, size=(resamples, n))
+    restart = gen.random((resamples, n)) < 1 / block
+    expected = []
+    for r in range(resamples):
+        index, current = [], 0
+        for t in range(n):
+            current = starts[r, t] if (t == 0 or restart[r, t]) else (current + 1) % n
+            index.append(current)
+        index = np.array(index)
+        expected.append(np.mean([ce(s[index]) for s in series]) - ce(base[index]))
+    expected = np.array(expected)
+    got = final_test.stationary_bootstrap(series, base, gamma=gamma, expected_block_weeks=block,
+                                          n_resamples=resamples, seed=seed)
+    assert got["mean"] == pytest.approx(expected.mean(), rel=1e-9, abs=1e-12)
+    assert got["lower_90"] == pytest.approx(np.quantile(expected, .05), rel=1e-9, abs=1e-12)
+    assert got["upper_90"] == pytest.approx(np.quantile(expected, .95), rel=1e-9, abs=1e-12)
+    assert got["share_nonpositive"] == pytest.approx(np.mean(expected <= 0))
+
+
+def test_final_reports_the_mean_over_seeds(tmp_path, monkeypatch):
+    """R03: summary annual_ce, the cost table (frozen, retrained, turnover) and the plot use the mean over seeds."""
+    p, daily, spec = _tiny_final(tmp_path, monkeypatch)
+    p["tuning"]["stage2_seeds"] = [0, 1, 2]
+    gamma = p["objective"]["gamma"]
+    monkeypatch.setattr(ladder, "final_champion", lambda: ("L7", spec))
+    monkeypatch.setattr(final_test, "load_daily", lambda **kw: daily)
+    spec["strategy.ensemble"] = 1  # one policy per seed: the median and the mean over seeds can differ
+    executed, nets, labels = [], [], []
+    execute = tune.Policy.execute
+    def record(policy, fee, k=None):
+        result = execute(policy, fee, k)
+        executed.append((fee, result))
+        return result
+    monkeypatch.setattr(tune.Policy, "execute", record)
+    bootstrap = final_test.stationary_bootstrap
+    def spy(champion, benchmark, **kw):
+        nets.append(np.array(champion))
+        return bootstrap(champion, benchmark, **kw)
+    monkeypatch.setattr(final_test, "stationary_bootstrap", spy)
+    from matplotlib.axes import Axes
+    plot = Axes.plot
+    def label_spy(ax, *a, **kw):
+        labels.append(kw.get("label"))
+        return plot(ax, *a, **kw)
+    monkeypatch.setattr(Axes, "plot", label_spy)
+    final_test.run_final(True)
+    (net,) = nets
+    assert net.shape[0] == 3
+    ces = [metrics.annual_ce(s, gamma) for s in net]
+    assert abs(np.mean(ces) - np.median(ces)) > 1e-9  # the guard: the two statistics differ here
+    out = ladder.directory("final")
+    summary = pd.read_csv(out / "summary.csv").set_index("policy")
+    cost = pd.read_csv(out / "cost_table.csv").set_index("kappa_bp")
+    assert summary.loc["champion", "annual_ce"] == pytest.approx(np.mean(ces), rel=1e-9)
+    assert cost.loc[5, "frozen"] == pytest.approx(np.mean(ces), rel=1e-9)
+    assert cost.loc[5, "retrained"] == pytest.approx(np.mean(ces), rel=1e-9)
+    first = [r for fee, r in executed if fee == .0005][:3]  # the frozen champion runs come first
+    np.testing.assert_array_equal(np.array([r.net for r in first]), net)
+    turnover = np.mean([r.turnover.mean() for r in first])
+    assert cost.loc[5, "frozen_turnover"] == pytest.approx(turnover, rel=1e-9)
+    assert summary.loc["champion", "mean_turnover"] == pytest.approx(turnover, rel=1e-9)
+    at_10 = [r for fee, r in executed if fee == .001]
+    frozen, retrained = at_10[:3], at_10[3:6]
+    assert cost.loc[10, "frozen"] == pytest.approx(np.mean([metrics.annual_ce(r.net, gamma) for r in frozen]), rel=1e-9)
+    assert cost.loc[10, "retrained"] == pytest.approx(np.mean([metrics.annual_ce(r.net, gamma) for r in retrained]), rel=1e-9)
+    assert cost.loc[10, "frozen_turnover"] == pytest.approx(np.mean([r.turnover.mean() for r in frozen]), rel=1e-9)
+    assert cost.loc[10, "retrained_turnover"] == pytest.approx(np.mean([r.turnover.mean() for r in retrained]), rel=1e-9)
+    assert any("mean wealth over seeds" in (label or "") for label in labels)
+    assert not any("median" in (label or "") for label in labels)
+
+
+@pytest.mark.real_gate
+def test_run_final_called_directly_refuses_a_dirty_tree_before_the_lock(tmp_path, monkeypatch):
+    """R05: run_final(final=True) is gated by itself (not only by run.py)."""
+    _, daily, spec = _tiny_final(tmp_path, monkeypatch)
+    monkeypatch.setattr(ladder, "final_champion", lambda: ("L7", spec))
+    monkeypatch.setattr(final_test, "load_daily", lambda **kw: pytest.fail("data opened on a dirty tree"))
+    monkeypatch.setattr(tune, "git_stamp", lambda *a, **k: dict(git_commit="abc", git_dirty=True))
+    monkeypatch.setattr(manifest, "check", lambda: pytest.fail("the manifest is checked after the clean-tree test"))
+    for kwargs in ({}, {"resume": True}):
+        with pytest.raises(manifest.DirtyTree, match="committed code"):
+            final_test.run_final(True, **kwargs)
+    assert not ladder.directory("final").exists()  # no LOCK, no probe file, no results/final at all
+
+
+@pytest.mark.real_gate
+def test_rehearsal_is_not_gated(tmp_path, monkeypatch):
+    p, daily, spec = _tiny_final(tmp_path, monkeypatch)
+    monkeypatch.setattr(final_test, "load_daily", lambda **kw: daily.loc[:p["data"]["development_end"]])
+    monkeypatch.setattr(tune, "git_stamp", lambda *a, **k: dict(git_commit="abc", git_dirty=True))
+    monkeypatch.setattr(manifest, "gate", lambda: pytest.fail("a rehearsal is not gated"))
+    final_test.run_final(False, rehearse=True)
+    assert (ladder.directory("final", True) / "summary.csv").is_file()
+    assert not ladder.directory("final").exists()
+
+
+def test_estimate_checks_the_lock_identity_before_any_fit(tmp_path, monkeypatch):
+    """R09: estimate("T", resume_final=True) refuses a LOCK written for another champion before inner_fit runs."""
+    p, daily, spec = _tiny_final(tmp_path, monkeypatch)
+    monkeypatch.setattr(ladder, "final_champion", lambda: ("L7", spec))
+    monkeypatch.setattr(tune, "inner_fit", lambda *a, **k: pytest.fail("a fit before the LOCK identity check"))
+    lock = ladder.directory("final") / "LOCK"
+    lock.parent.mkdir(parents=True)
+    record = dict(status="started", test_metrics_computed=False, attempts=1, resumed_at=[],
+                  **final_test.identity("L7", spec))
+    record["champion_step"] = "L6"
+    record["selection_sha256"] = "0" * 64
+    lock.write_text(json.dumps(record), encoding="utf-8")
+    with pytest.raises(RuntimeError, match=r"LOCK is final.*differs: champion_step, selection_sha256"):
+        tune.estimate("T", 1, resume_final=True)
+    # Control: the same LOCK for this champion is accepted and the fits are then measured.
+    record.update(final_test.identity("L7", spec))
+    lock.write_text(json.dumps(record), encoding="utf-8")
+    calls = []
+    monkeypatch.setattr(tune, "inner_fit", lambda *a, **k: calls.append(a))
+    estimate = tune.estimate("T", 1, resume_final=True)
+    assert len(calls) == 3 and estimate["fits_remaining"] == 4  # 2 cost levels x 2 seeds
+
+
+def _linear_champion(tmp_path, monkeypatch):
+    p, daily, spec = _tiny_final(tmp_path, monkeypatch)
+    spec.update({"model.kind": "linear", "strategy.ensemble": 1})  # the same dict as selection["spec"]
+    monkeypatch.setattr(ladder, "final_champion", lambda: ("L7", spec))
+    monkeypatch.setattr(final_test, "load_daily", lambda **kw: daily)
+    return p, daily, spec
+
+
+def test_final_with_a_linear_champion_trains_seed_zero_only(tmp_path, monkeypatch):
+    """R15: a linear fit does not depend on the seed: preflight seeds == [0], one training job per cost level."""
+    p, daily, spec = _linear_champion(tmp_path, monkeypatch)
+    assert len(p["tuning"]["stage2_seeds"]) == 2
+    assert final_test.preflight(True)["seeds"] == [0]
+    jobs = []
+    original = final_test._train_seed
+    def checked(spec, config, x, dev, updates, seed, fee, gamma):
+        jobs.append((seed, fee))
+        return original(spec, config, x, dev, updates, seed, fee, gamma)
+    monkeypatch.setattr(final_test, "_train_seed", checked)
+    final_test.run_final(True)
+    assert sorted(jobs) == [(0, .0005), (0, .001)]
+    summary = pd.read_csv(ladder.directory("final") / "summary.csv")
+    assert list(summary.policy)[0] == "champion"
+
+
+def test_rehearsal_with_a_linear_champion_trains_seed_zero_only(tmp_path, monkeypatch):
+    p, daily, spec = _linear_champion(tmp_path, monkeypatch)
+    monkeypatch.setattr(final_test, "load_daily", lambda **kw: daily.loc[:p["data"]["development_end"]])
+    monkeypatch.setattr(ladder, "current_champion", lambda: ("L7", spec))
+    assert final_test.preflight(False, rehearse=True)["seeds"] == [0]
+    jobs = []
+    original = final_test._train_seed
+    def checked(spec, config, x, dev, updates, seed, fee, gamma):
+        jobs.append(seed)
+        return original(spec, config, x, dev, updates, seed, fee, gamma)
+    monkeypatch.setattr(final_test, "_train_seed", checked)
+    final_test.run_final(False, rehearse=True)
+    assert jobs == [0, 0]  # one job at each of the two cost levels

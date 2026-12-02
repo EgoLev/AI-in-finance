@@ -82,6 +82,20 @@ def _amended(manifest_id: str) -> bool:
     return False
 
 
+def existing_results() -> list[str]:
+    """Real (not dry-run) result files that a manifest would have to cover."""
+    results = ladder.ROOT / "results"
+    found = [results / name for name in ("trials.csv", "ladder.csv") if (results / name).exists()]
+    found += sorted(results.glob("L*/selection.json"))
+    return [f.relative_to(ladder.ROOT).as_posix() for f in found]
+
+
+def gate() -> dict:
+    """Everything a real run needs before it writes a result: committed code and a matching manifest."""
+    require_clean()
+    return check()
+
+
 def require_clean() -> dict:
     """Refuse a real run unless the result-relevant code is committed (git_dirty is False)."""
     stamp = tune.git_stamp()
@@ -101,6 +115,13 @@ def check() -> dict:
     now = current()
     file = path()
     if not file.exists():
+        unbound = existing_results()
+        if unbound and not _amended(now["manifest_id"]):
+            raise ManifestMismatch(
+                f"{file} is missing but real results exist ({', '.join(unbound[:3])}"
+                f"{', ...' if len(unbound) > 3 else ''}): they cannot be bound to the current code silently. "
+                f"Restore the manifest from git, or record a dated Protocol amendments entry containing "
+                f"{now['manifest_id'][:12]} in docs/DECISIONS.md.")
         file.parent.mkdir(parents=True, exist_ok=True)
         record = dict(now, created=datetime.now(timezone.utc).isoformat(), history=[])
         _write(file, record)
