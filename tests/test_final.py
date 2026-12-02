@@ -63,7 +63,7 @@ def test_final_costs_and_training_boundary(tmp_path, monkeypatch):
     out = ladder.directory("final")
     loads = []
     def load(**kw):
-        assert kw["final"] and json.loads((out / "LOCK").read_text(encoding="utf-8"))["status"] == "started"
+        assert kw["final"] and not (out / "LOCK").exists()  # the preflight loads the data before the LOCK
         loads.append(True)
         return daily
     monkeypatch.setattr(final_test, "load_daily", load)
@@ -90,6 +90,8 @@ def test_final_costs_and_training_boundary(tmp_path, monkeypatch):
     assert cost.loc[5, "frozen"] == pytest.approx(summary.loc["champion", "annual_ce"])
     lock = json.loads((out / "LOCK").read_text(encoding="utf-8"))
     assert lock["champion_step"] == "L1" and lock["status"] == "done"
+    assert lock["test_metrics_computed"] is True and lock["attempts"] == 1 and lock["resumed_at"] == []
+    assert lock["git_dirty"] in (True, False, "unknown")
     with pytest.raises(RuntimeError, match="locked.*done"):
         final_test.run_final(True)
     assert loads == [True]
@@ -182,12 +184,15 @@ def test_interrupted_final_keeps_started_lock(tmp_path, monkeypatch, failure):
         monkeypatch.setattr(final_test.os, "replace", fail)
     with pytest.raises(OSError, match="interrupted"):
         final_test.run_final(True)
-    assert json.loads((out / "LOCK").read_text(encoding="utf-8"))["status"] == "started"
+    record = json.loads((out / "LOCK").read_text(encoding="utf-8"))
+    assert record["status"] == "started" and record["test_metrics_computed"] is True
     published = {n for n in names if (out / n).exists()}
     assert published == (set() if failure == "plot" else {"cost_table.csv"})
     monkeypatch.setattr(final_test, "load_daily", lambda **kw: pytest.fail("reopened final data"))
-    with pytest.raises(RuntimeError, match=r"started.*dated entry.*DECISIONS.md.*deleting results/final/"):
+    with pytest.raises(RuntimeError, match=r"started.*LOCK is final.*dated entry.*DECISIONS.md.*deleting results/final/"):
         final_test.run_final(True)
+    with pytest.raises(RuntimeError, match="LOCK is final"):
+        final_test.run_final(True, resume=True)
 
 
 def test_rehearsal_arguments_and_champion_gate(monkeypatch):
@@ -199,8 +204,9 @@ def test_rehearsal_arguments_and_champion_gate(monkeypatch):
         assert err.value.code == 2
     monkeypatch.setattr(ladder, "current_champion", lambda: (None, {}))
     monkeypatch.setattr(final_test, "load_daily", lambda **kwargs: pytest.fail("loaded without a champion"))
-    with pytest.raises(ladder.LadderError, match="decided model champion"):
+    with pytest.raises(final_test.PreflightError, match="decided model champion") as error:
         final_test.run_final(False, rehearse=True)
+    assert isinstance(error.value.__cause__, ladder.LadderError)
     with pytest.raises(ValueError, match="mutually exclusive"):
         final_test.run_final(True, rehearse=True)
 
