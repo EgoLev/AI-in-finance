@@ -10,8 +10,9 @@ Deadline: **6.12.2026, end of day**. This is the only planning document; updated
 - [x] Docs (README, PROTOCOL, DECISIONS, report skeleton, CI)
 - [x] Audit by Codex and Gemini
 - [x] Fixes after audit and protocol amendment (ladder L0-L10, 50 configurations)
-- [ ] STOP 2 report, PR `setup` → `new_project`
-- [ ] PR merged into `new_project`
+- [x] STOP 2 report, PR `setup` → `new_project`
+- [x] PR merged into `new_project` (PR #3)
+- [ ] Housekeeping (PR `housekeeping` into `new_project`): cleanup after the readiness audit; check when merged
 
 ## Phase B: ladder (run by Egor outside VS Code with `scripts/run.ps1`)
 For each step: estimate → run → review the standard outputs → keep/revert decision → commit the step summary.
@@ -34,13 +35,12 @@ For each step: estimate → run → review the standard outputs → keep/revert 
 - [ ] Record the results
 
 ## Phase D: deliverables (6.12.2026)
-- [ ] `notebooks/report.ipynb`: 6-step structure from Lecture 1, the two ladder limitations, the exploration-phase summary; HTML (and PDF) export
+- [ ] `notebooks/report.ipynb`: 6-step structure from Lecture 1, the three ladder limitations, the exploration-phase summary; HTML (and PDF) export
 - [ ] Slides (one slide from `results/ladder.png`)
 - [ ] LLM-use declaration (final version of `docs/LLM_USAGE.md`)
 - [ ] Final README
 - [ ] Final tidy-up and repo check (stale worktrees, results)
-- [ ] Merge into `main` and tag
 - [ ] Submission
 
 ## Open decisions
-- Merge of the final state into `main`.
+- Make the new project the default branch (rename plan agreed with the team) and tag.

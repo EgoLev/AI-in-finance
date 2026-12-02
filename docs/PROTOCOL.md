@@ -18,7 +18,7 @@ The protocol numbers come from `configs/protocol.yaml`. The hash covers that fil
 12. **Final test only.** Champion retrained on the development weeks from the champion's start year (1996 unless L2 selects an earlier year) through 2020, minus the 4-week embargo (updates = median early-stop step over folds), evaluated once with 1/N; paired stationary bootstrap of the CE difference vs 1/N.
 13. **Metrics.** Sharpe uses net returns without a risk-free rate (the ZIP has none). Effective number of holdings = mean of 1/Σw². Cost share = annual cost / (annual gross return − 1/N gross return), undefined if the gross edge is not positive.
 
-Steps L2, L4 and L7 (start year, cross-sectional normalisation, market-state features) were added by the amendment of 2026-12-01 (docs/DECISIONS.md). Industries unavailable in early years carry weight 0 (availability mask), 1/N uses the available industries only, and a feature needs a complete lookback.
+Steps L2 and L4 (start year, cross-sectional normalisation) were added by the first amendment of 2026-12-01 and the market-state features (L7, placed after the MLP) by the second amendment of the same day (docs/DECISIONS.md). Industries unavailable in early years carry weight 0 (availability mask), 1/N uses the available industries only, and a feature needs a complete lookback.
 
 ## Decision & interpretation rules (pre-registered 2026-12-02, before any ladder run)
 
