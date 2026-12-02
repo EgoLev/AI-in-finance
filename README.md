@@ -43,9 +43,9 @@ Order: run L0 first, then L1, L2, and so on (`-Step L0` before `-Step L1`). A st
 
 Without the launcher: `.venv\Scripts\python run.py --step L1 [--dry-run] [--estimate] [--status] [--workers auto]`. A dry run (2 configurations, 1 seed, 1 fold) writes to the git-ignored `results/dryrun/`. A step that cannot affect the current champion (for example market-state features with a linear champion) is refused before tuning and recorded as "not applicable".
 
-Decision rule: a challenger is kept if it wins at least 3 of 5 paired folds and the mean of the paired fold differences (challenger minus champion) is greater than 0; a tie within 1e-10 keeps the simpler model. A run lock file `.run/run.lock` prevents two runs from writing results at the same time. `results/trials.csv` and `selection.json` record `git_commit` and `git_dirty` (`no-git` when git is unavailable).
+Decision rule: a challenger is kept if it wins at least 3 of 5 paired folds and the mean of the paired fold differences (challenger minus champion) is greater than 0; a tie within 1e-10 keeps the simpler model. An operating-system lock on `.run/run.lock` prevents two runs from writing results at the same time (the lock is released when the process ends, also after a crash). `results/trials.csv` and `selection.json` record `git_commit` and `git_dirty` (`no-git` when git is unavailable).
 
-The final test (2021 to 2025) runs once: `.venv\Scripts\python run.py --step T --final`. A preflight runs before `results/final/LOCK` is written. The LOCK records `test_metrics_computed` and refuses a second run. If a run fails before any test metric exists, it can be continued with `.venv\Scripts\python run.py --step T --final --resume-final`, only if the LOCK status is `started`, no test metric was computed and no test outputs exist; otherwise the LOCK is final. `.\scripts\run.ps1 -Step T -Final` (and `-ResumeFinal`) asks you to type exactly `RUN FINAL TEST`; `-Yes` does not skip this. `.venv\Scripts\python run.py --step T --rehearse` runs the same pipeline on development data only (output in `results/dryrun/final/`).
+The final test (2021 to 2025) runs once: `.venv\Scripts\python run.py --step T --final`. A preflight runs before `results/final/LOCK` is written. The LOCK records `test_metrics_computed` and refuses a second run. If a run fails before any test metric exists, it can be continued with `.venv\Scripts\python run.py --step T --final --resume-final`, only if the LOCK status is `started`, no test metric was computed and no test outputs exist; otherwise the LOCK is final. `.\scripts\run.ps1 -Step T -Final` (and `-ResumeFinal`) asks you to type exactly `RUN FINAL TEST` at an interactive console (piped input is refused; `-Yes` does not skip this). `.venv\Scripts\python run.py --step T --rehearse` runs the same pipeline on development data only (output in `results/dryrun/final/`).
 
 ## Report
 
@@ -84,6 +84,13 @@ The code in `src/aif/` reads best in this order, each module builds on the ones 
 | `docs/` | protocol, decisions, roadmap, exploration log, LLM usage |
 | `notebooks/` | `report.ipynb` and the archived exploration notebook |
 | `data/` | frozen French ZIP (SHA-256 checked in code) |
+
+## Known limitations
+
+- The archived exploration notebook (`notebooks/exploration/Code.ipynb`) parses the whole daily table, including the test years, before it slices at 2020-12-31. It is kept unchanged as history. The ladder code never does this: its loader stops at 2020-12-31 unless `--final` is given.
+- `results/trials.csv` written by a version without the `git_dirty` column is refused on resume (the error says so). No such results exist for the current protocol.
+- The launcher tests run on Windows only (the launcher uses `taskkill`). The final-test confirmation stops a phrase piped through standard input; it is not a defence against a caller who deliberately redefines PowerShell functions.
+- The error text "a test-period metric was already computed" also appears when a run stopped after the flag was set but before the first metric; the LOCK is final in both cases by design.
 
 ## Status
 
