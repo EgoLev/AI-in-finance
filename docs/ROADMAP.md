@@ -25,7 +25,7 @@ For each step: estimate → run → review the standard outputs → keep/revert 
 - [ ] L6 MLP
 - [ ] L7 market-state features (skipped as not applicable if the champion is linear)
 - [ ] L8 rebalancing frequency (retrained)
-- [ ] L9 seed ensemble
+- [ ] L9 seed ensemble (skipped as not applicable if the champion is linear)
 - [ ] L10 smoothing overlay α (post-hoc, last)
 
 ## Phase C: final
