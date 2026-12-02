@@ -23,6 +23,7 @@ import psutil
 # check_environment(), so that a broken environment gets the guidance message, not an ImportError.
 
 CHECKED_PACKAGES = ("numpy", "pandas", "torch")
+FINAL_CONFIRMATION = "RUN FINAL TEST"  # the one-time final test needs --confirm with exactly this text
 RECREATE = ("Recreate the environment from the repository root:\n"
             "  uv venv .venv --python 3.12 --seed --prompt aif   (or: py -3.12 -m venv .venv --prompt aif)\n"
             "  .venv\\Scripts\\python -m pip install -r requirements.txt "
@@ -129,6 +130,7 @@ def main(argv=None):
     parser.add_argument("--workers", default="auto", metavar="N|auto")
     for flag in ("dry-run", "status", "estimate", "final", "resume-final", "rehearse", "print-runtime"):
         parser.add_argument("--" + flag, action="store_true")
+    parser.add_argument("--confirm", metavar="TEXT", help='required by --final: --confirm "RUN FINAL TEST"')
     args = parser.parse_args(argv)
     command = " ".join(["run.py", *(sys.argv[1:] if argv is None else argv)])
     try:
@@ -154,6 +156,8 @@ def main(argv=None):
             parser.error("choose a ladder step with --step Lx or --step T")
         if step == "T" and (not (args.final or args.rehearse) or args.dry_run):
             parser.error("--step T requires --final or --rehearse and cannot be a dry run")
+        if args.confirm is not None and not args.final:
+            parser.error("--confirm applies only to --final")
         workers = _workers(args.workers, p["runtime"])
         if args.estimate:
             estimated = tune.estimate(step, workers, dry_run=args.dry_run, rehearse=args.rehearse,
@@ -165,6 +169,8 @@ def main(argv=None):
             print(f"Estimated wall time: {wall / 60:.2f} min ({workers} workers)")
             print(tune.shrinkage_table(p).to_string(index=False))
             return 10 if wall > p["runtime"]["confirm_above_seconds"] else 0
+        if args.final and args.confirm != FINAL_CONFIRMATION:
+            parser.error(f'the one-time final test needs the explicit argument --confirm "{FINAL_CONFIRMATION}"')
         # Every invocation that writes results holds .run/run.lock; --status/--estimate/--print-runtime do not.
         with runlock.hold(ladder.ROOT / ".run/run.lock", command):
             if step == "T":

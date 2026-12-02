@@ -23,6 +23,8 @@ sys.path.insert(0, str(REPO))
 import run  # noqa: E402
 
 
+CONFIRM = ["--confirm", "RUN FINAL TEST"]
+
 # ---- Final test: preflight, LOCK flag, --resume-final ----------------------------------------
 
 
@@ -107,7 +109,7 @@ def test_failure_before_metrics_is_resumable(tmp_path, monkeypatch, error):
             refused()
     assert _lock(out) == record
     monkeypatch.setattr(final_test, "_train_seed", original)
-    assert run.main(["--step", "T", "--final", "--resume-final", "--workers", "1"]) == 0
+    assert run.main(["--step", "T", "--final", "--resume-final", "--workers", "1", *CONFIRM]) == 0
     resumed = _lock(out)
     assert resumed["status"] == "done" and resumed["attempts"] == 2 and len(resumed["resumed_at"]) == 1
     assert resumed["test_metrics_computed"] is True and resumed["timestamp"] == record["timestamp"]
@@ -187,7 +189,7 @@ def test_outputs_without_lock_refuse_a_fresh_start(tmp_path, monkeypatch, leftov
         with pytest.raises(RuntimeError, match=message):
             refused()
     with pytest.raises(SystemExit) as error:
-        run.main(["--step", "T", "--final", "--workers", "1"])
+        run.main(["--step", "T", "--final", "--workers", "1", *CONFIRM])
     assert error.value.code == 1
     assert [f.name for f in out.iterdir()] == [leftover]
 
@@ -248,7 +250,7 @@ def test_resume_refusals(tmp_path, monkeypatch, case, message):
     with pytest.raises(RuntimeError, match=message):
         tune.estimate("T", 1, resume_final=True)
     with pytest.raises(SystemExit) as error:
-        run.main(["--step", "T", "--final", "--resume-final", "--workers", "1"])
+        run.main(["--step", "T", "--final", "--resume-final", "--workers", "1", *CONFIRM])
     assert error.value.code == 1
     assert {f.name: f.read_bytes() for f in out.iterdir()} == before
 
@@ -380,7 +382,7 @@ def test_cli_takes_the_lock_only_for_writing_runs(tmp_path, monkeypatch):
         seconds_per_fit=1.))
     with runlock.hold(path, "run.py --step L2"):
         for argv in (["--step", "L1", "--workers", "1"], ["--step", "T", "--rehearse", "--workers", "1"],
-                     ["--step", "T", "--final", "--workers", "1"]):
+                     ["--step", "T", "--final", "--workers", "1", *CONFIRM]):
             with pytest.raises(SystemExit) as error:
                 run.main(argv)
             assert error.value.code == 1
@@ -571,7 +573,7 @@ def _launch(tmp_path, arguments, answer=None, console=False, stdin=""):
         "function Read-Host { param($Prompt) Add-Content asked.txt $Prompt; '%s' }" % answer)
     body = f"""
     {prompt}
-    function Start-Process {{ throw 'injected launch failure' }}
+    function Start-Process {{ param($FilePath, $ArgumentList) Add-Content startargs.txt ($ArgumentList -join '|'); throw 'injected launch failure' }}
     try {{ & ./scripts/run.ps1 {arguments}; Write-Output "exit=$LASTEXITCODE" }}
     catch {{ Write-Output $_.Exception.Message }}
     """
@@ -617,6 +619,8 @@ def test_launcher_final_needs_typed_confirmation(tmp_path, venv, arguments):
     assert "injected launch failure" in out and "standard input is redirected" not in out
     expected = "run.py --step T --workers 1 --final" + (" --resume-final" if "ResumeFinal" in arguments else "")
     assert calls == [expected + " --estimate"]
+    started = (root / "startargs.txt").read_text(encoding="utf-8").strip()
+    assert started.endswith('--final|--confirm|"RUN FINAL TEST"') or started.endswith('--resume-final|--confirm|"RUN FINAL TEST"')
 
 
 @pytest.mark.parametrize("arguments", ["-Step T -Final -Workers 1", "-Step T -Final -Yes -Workers 1",
@@ -669,3 +673,21 @@ def test_launcher_pid_file_recovery(tmp_path, venv):
     pid.write_text(str(finished.pid), encoding="ascii")
     out, calls = _launch(root, "-Step L1 -Workers 1")
     assert f"process {finished.pid} is no longer running" in out and not pid.exists() and len(calls) == 2
+
+
+def test_final_needs_explicit_confirmation_argument(tmp_path, monkeypatch):
+    """run.py --step T --final is refused without --confirm "RUN FINAL TEST", before any lock or data access."""
+    monkeypatch.syspath_prepend(str(ladder.ROOT))
+    import run
+    called = []
+    monkeypatch.setattr(final_test, "run_final", lambda **kw: called.append(kw) or [])
+    monkeypatch.setattr(runlock, "hold", lambda *a, **k: pytest.fail("took the run lock without confirmation"))
+    for extra in ([], ["--confirm", "run final test"], ["--confirm", "RUN FINAL TEST "], ["--confirm", ""],
+                  ["--resume-final"]):
+        with pytest.raises(SystemExit) as error:
+            run.main(["--step", "T", "--final", "--workers", "1", *extra])
+        assert error.value.code == 2
+    with pytest.raises(SystemExit) as error:  # --confirm without --final is a mistake, not a bypass
+        run.main(["--step", "T", "--rehearse", "--workers", "1", *CONFIRM])
+    assert error.value.code == 2
+    assert called == []

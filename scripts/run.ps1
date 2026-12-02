@@ -128,11 +128,13 @@ try {
             if ((Read-Host "Estimated about $minutes min. Continue? (Y/N)") -notmatch '^(y|yes)$') { exit 0 }
         }
     } elseif ($code -ne 0) { exit $code }
+    $startArgs = @($runArgs)
+    if ($Final) { $startArgs += @('--confirm', '"RUN FINAL TEST"') }  # run.py refuses --final without it
     [void][IO.Directory]::CreateDirectory((Split-Path $pidFile))
     $stream = [IO.File]::Open($pidFile, 'CreateNew', 'Write', 'Read')
     $job = $null
     try {
-        $job = Start-Process -FilePath $python -ArgumentList $runArgs -NoNewWindow -PassThru
+        $job = Start-Process -FilePath $python -ArgumentList $startArgs -NoNewWindow -PassThru
         $null = $job.Handle
         $bytes = [Text.Encoding]::ASCII.GetBytes([string]$job.Id)
         $stream.Write($bytes, 0, $bytes.Length)
