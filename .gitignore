@@ -4,17 +4,12 @@ __pycache__/
 *.pyc
 .pytest_cache/
 pytest-cache-files-*/
-.pytest_tmp/
-.mypy_cache/
-.ruff_cache/
-.hypothesis/
 .ipynb_checkpoints/
 
-# generated outputs: raw per-fit data, checkpoints, dry runs
+# generated outputs: raw per-fit data, dry runs, exported report
 results/**/raw/
 results/dryrun/
-results/*.lock
-*.pt
+notebooks/report.html
 
 # local run state (PID files, logs)
 .run/

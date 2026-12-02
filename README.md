@@ -6,12 +6,16 @@ The work is organised as a ladder of steps L0 to L10. Each step changes exactly 
 
 ## Install
 
-Python 3.12 is required. From the repository root, create the environment explicitly with 3.12:
+Python 3.12 is required, and the code needs a git checkout (clone), not a ZIP download: results record the `git_commit` (and `git_dirty`), with `no-git` as a fallback when git is unavailable. From the repository root, create the environment explicitly with 3.12:
 
 ```powershell
-py -3.12 -m venv .venv
+uv venv .venv --python 3.12 --seed --prompt aif
 .venv\Scripts\python -m pip install -r requirements.txt --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
 ```
+
+Alternative to `uv venv`: `py -3.12 -m venv .venv --prompt aif`. It fails if Python 3.12 is managed by uv and not registered with the `py` launcher; then use the uv command. Never reuse an old `.venv`: delete and recreate it. The prompt should show `(aif)`.
+
+`scripts\run.ps1` needs `.venv\Scripts\python.exe` (there is no fallback to the PATH), and `run.py` stops at startup if Python is not 3.12 or if numpy, pandas or torch differ from `requirements.txt`.
 
 Linux and macOS: `python3.12 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple`, and use `.venv/bin/python` wherever `.venv\Scripts\python` appears below.
 
@@ -33,9 +37,15 @@ Run from Windows Terminal (outside VS Code, so that all RAM is available). The l
 .\scripts\run.ps1 -Stop         # stop a running job
 ```
 
+Order: run L0 first, then L1, L2, and so on (`-Step L0` before `-Step L1`). A step can be run only after all earlier steps are decided; L7 and L9 may be recorded as "not applicable". A dry run of L2 or later also needs the earlier steps decided in `results/`, so on a fresh checkout only L0 and L1 can be dry-run. The estimate does not check this.
+
+`run.ps1` parameters: `-Step <Lx|T>` (the step to run, for example `L1`), `-Status`, `-Stop`, `-Yes` (skip the 10-minute confirmation; it never skips the final-test confirmation), `-Workers <n|auto>` (parallel fits), `-Final` and `-ResumeFinal` (final test, see below).
+
 Without the launcher: `.venv\Scripts\python run.py --step L1 [--dry-run] [--estimate] [--status] [--workers auto]`. A dry run (2 configurations, 1 seed, 1 fold) writes to the git-ignored `results/dryrun/`. A step that cannot affect the current champion (for example market-state features with a linear champion) is refused before tuning and recorded as "not applicable".
 
-The final test (2021 to 2025) runs once: `.venv\Scripts\python run.py --step T --final`. It writes `results/final/LOCK` and refuses a second run. `.venv\Scripts\python run.py --step T --rehearse` runs the same pipeline on development data only (output in `results/dryrun/final/`).
+Decision rule: a challenger is kept if it wins at least 3 of 5 paired folds and the mean of the paired fold differences (challenger minus champion) is greater than 0; a tie within 1e-10 keeps the simpler model. A run lock file `.run/run.lock` prevents two runs from writing results at the same time. `results/trials.csv` and `selection.json` record `git_commit` and `git_dirty` (`no-git` when git is unavailable).
+
+The final test (2021 to 2025) runs once: `.venv\Scripts\python run.py --step T --final`. A preflight runs before `results/final/LOCK` is written. The LOCK records `test_metrics_computed` and refuses a second run. If a run fails before any test metric exists, it can be continued with `.venv\Scripts\python run.py --step T --final --resume-final`, only if the LOCK status is `started`, no test metric was computed and no test outputs exist; otherwise the LOCK is final. `.\scripts\run.ps1 -Step T -Final` (and `-ResumeFinal`) asks you to type exactly `RUN FINAL TEST`; `-Yes` does not skip this. `.venv\Scripts\python run.py --step T --rehearse` runs the same pipeline on development data only (output in `results/dryrun/final/`).
 
 ## Report
 
@@ -64,6 +74,11 @@ The code in `src/aif/` reads best in this order, each module builds on the ones 
 | Path | Content |
 | --- | --- |
 | `src/aif/` | data, folds, backtest, metrics, models, train, tune, ladder, evaluate, final_test |
+| `run.py` | command-line entry point (steps, estimate, status, final test) |
+| `scripts/` | `run.ps1`, the Windows launcher |
+| `tests/` | pytest suite, one file per module plus the notebook regression test |
+| `requirements.txt` | pinned packages (Python 3.12) |
+| `.github/workflows/ci.yml` | CI: tests on every push |
 | `configs/` | frozen protocol and one file per ladder step |
 | `results/` | `trials.csv` (one row per fit), `ladder.csv`, `ladder.png`, `<step>/` step summaries |
 | `docs/` | protocol, decisions, roadmap, exploration log, LLM usage |
@@ -72,4 +87,4 @@ The code in `src/aif/` reads best in this order, each module builds on the ones 
 
 ## Status
 
-Phase A (infrastructure) done pending the merge; Phase B (ladder runs) not started. See the roadmap.
+Phase A (infrastructure) is done and merged into `new_project` (PR #3). A housekeeping PR is in progress. Phase B (ladder runs) is not started. See the roadmap.
