@@ -93,7 +93,8 @@ def _write_selection(step, spec, configs, updates, *, champion_before=None, seed
     out = ladder.directory(step)
     out.mkdir(parents=True, exist_ok=True)
     selection = dict(step=step, spec=spec, configs=configs, updates=updates, fold_val_ce=[0., 0.], score=0.,
-                     seeds=list(seeds), champion_before=champion_before, n_configs_step=7, n_configs_total=9)
+                     seeds=list(seeds), champion_before=champion_before, n_configs_step=7, n_configs_total=9,
+                     n_candidates=14)
     (out / "selection.json").write_text(json.dumps(selection), encoding="utf-8")
     return selection
 
@@ -167,7 +168,8 @@ def test_dry_run_tables(tmp_path, monkeypatch, step):
     assert selected["fold_val_ce"][0] == pytest.approx(fold.loc["0", "challenger" if step == "L1" else "1/N"])
     assert selected["score"] == pytest.approx(selected["fold_val_ce"][0])
     assert pd.read_csv(out / "trials_count.csv").iloc[0].to_dict() == dict(
-        step=step, n_configs_step=selected["n_configs_step"], n_configs_total=selected["n_configs_total"])
+        step=step, n_configs_step=selected["n_configs_step"], n_configs_total=selected["n_configs_total"],
+        n_candidates=selected["n_candidates"])
 
     if step == "L1":
         assert fold.loc["0", "challenger_updates"] == selected["updates"]["0"]
@@ -376,7 +378,7 @@ def test_multifold_evaluate_matches_independent_recomputation(tmp_path, monkeypa
     assert (regime.regime_dependent == any(flips)).all()
 
     assert pd.read_csv(out / "trials_count.csv").iloc[0].to_dict() == dict(step="L10", n_configs_step=7,
-                                                                           n_configs_total=9)
+                                                                           n_configs_total=9, n_candidates=14)
 
 
 # ---- Ensemble (L9) ------------------------------------------------------------------------------------------
@@ -408,6 +410,39 @@ def test_ensemble_averages_seed_target_weights_before_costs(tmp_path, monkeypatc
 
 
 # ---- Overlay (L10) ------------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("ensemble", [False, True])
+@pytest.mark.parametrize("updates", [[0, 0, 0], [0, 0, 4], [0, 2, 4]])
+def test_inner_overlay_zero_updates_uses_weekly_one_over_n(monkeypatch, ensemble, updates):
+    p = ladder.protocol()
+    data = Dataset(pd.DataFrame({"execution": pd.date_range("2000-01-01", periods=6, freq="7D")}),
+                   np.zeros((6, 2, 1)), np.array([[1.2, .9], [.8, 1.3], [1.1, .9]] * 2),
+                   np.ones((6, 2), dtype=bool), ("momentum",))
+    weights = np.full((6, 2), .5)
+
+    def fake(spec, config, seed, block, protocol):
+        fit = SimpleNamespace(best_update=updates[seed], stopped_update=10, flagged_dead=False, history=None)
+        fitted_weights = weights if updates[seed] == 0 else np.tile([.7, .3], (6, 1))
+        return fit, data, data, fitted_weights, fitted_weights
+
+    monkeypatch.setattr(tune, "_inner_models", fake)
+    spec = _mlp_spec(**{"strategy.ensemble": 5 if ensemble else 1, "strategy.rebalance_weeks": "tuned"})
+    alphas = [0., .2, 1.]
+    scored, _ = tune.inner_overlay(spec, {"rebalance_weeks": 4}, [0, 1, 2], 0, alphas, p)
+    fee, gamma = _objective(p)
+    benchmark = tune.equal_weight(data).execute(fee)
+    assert np.max(np.abs(benchmark.net - tune.Policy(data, weights, 4, 0.).execute(fee).net)) > 1e-4
+    group_updates = [int(round(float(np.median(updates))))] if ensemble else updates
+    group_weights = [np.mean([fake(spec, {}, s, 0, p)[3] for s in range(3)], axis=0)] if ensemble else [
+        fake(spec, {}, s, 0, p)[3] for s in range(3)]
+    for alpha, rows in scored.items():
+        for update, target, row in zip(group_updates, group_weights, rows, strict=True):
+            expected = benchmark if update == 0 else tune.Policy(data, target, 4, alpha).execute(fee)
+            np.testing.assert_array_equal(row["series"]["net"], expected.net)
+            np.testing.assert_array_equal(row["series"]["turnover"], expected.turnover)
+            assert row["ce"] == pytest.approx(metrics.annual_ce(expected.net, gamma))
+            assert row["train_ce"] == pytest.approx(metrics.annual_ce(expected.net, gamma))
 
 
 def test_overlay_averages_the_ensemble_before_alpha(tmp_path, monkeypatch):
@@ -599,14 +634,16 @@ def test_dry_run_evaluate_uses_the_real_prior_selection_not_the_dry_run_copy(tmp
     dry.mkdir(parents=True)
     (dry / "selection.json").write_text(json.dumps(dict(
         step="L1", spec=_mlp_spec(), configs={"0": other, "T": other}, updates={"0": 15, "T": 15},
-        fold_val_ce=[0.], score=0., seeds=[0], champion_before=None, n_configs_step=1, n_configs_total=1)),
+        fold_val_ce=[0.], score=0., seeds=[0], champion_before=None, n_configs_step=1, n_configs_total=1,
+        n_candidates=1)),
         encoding="utf-8")
     challenger = _mlp_config("L10-00", lr=.03, lookback=12)
     out = ladder.directory("L10", dry_run=True)
     out.mkdir(parents=True)
     (out / "selection.json").write_text(json.dumps(dict(
         step="L10", spec=_mlp_spec(), configs={"0": challenger, "T": challenger}, updates={"0": 10, "T": 10},
-        fold_val_ce=[0.], score=0., seeds=[0], champion_before="L1", n_configs_step=1, n_configs_total=1)),
+        fold_val_ce=[0.], score=0., seeds=[0], champion_before="L1", n_configs_step=1, n_configs_total=1,
+        n_candidates=1)),
         encoding="utf-8")
 
     def champion_ce(selection):

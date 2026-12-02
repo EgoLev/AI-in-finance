@@ -3,6 +3,7 @@ import json
 import shutil
 import subprocess
 from concurrent.futures import Future
+from collections import Counter
 
 import numpy as np
 import pandas as pd
@@ -26,7 +27,7 @@ def test_estimate_decided_has_no_work(tmp_path, monkeypatch, outcome):
     ladder.decide("L1")
     step = "L1"
     if outcome != "root":
-        _select("L2", "L1", [2, 3, 9, 8, 8] if outcome == "kept" else [9, 9, 7, 8, 8])
+        _select("L2", "L1", [2, 3, 9, 9, 10] if outcome == "kept" else [9, 9, 7, 8, 8])
         assert ladder.decide("L2")["decision"] == outcome
         step = "L2"
     monkeypatch.setattr(tune, "inner_fit", lambda *a, **k: pytest.fail("unexpected fit"))
@@ -189,6 +190,54 @@ def test_shrinkage_table():
     np.testing.assert_allclose(table.shrinkage, 1 - (1 - table.lr * table.weight_decay)**table.updates)
 
 
+@pytest.mark.parametrize("search_seed", [20261201, 7, 99])
+def test_l6_stratifies_all_cells_without_changing_common_draws(search_seed):
+    p = ladder.protocol()
+    p["tuning"]["search_seed"] = search_seed
+    cfg = ladder.step_config("L6")
+    draws = tune.sample_configs(cfg, p)
+    counts = Counter((d["width"], d["depth"], d["activation"], d["dropout"]) for d in draws)
+    allowed = {(w, d, a, r) for w in (4, 16, 32) for d in (1, 2)
+               for a in ("leaky_relu", "tanh") for r in (0., .2)}
+    assert set(counts) == allowed and min(counts.values()) >= 2
+    assert Counter(counts.values()) == {2: 22, 3: 2} and len(draws) == 50
+    assert tune.sample_configs(cfg, p) == draws
+    assert tune.sample_configs(cfg, p, 2) == draws[:2]
+    # Reproduce the original common stream independently, including draw order.
+    rng = np.random.default_rng(search_seed)
+    expected = [(float(np.exp(rng.uniform(np.log(1e-3), np.log(1e-1)))),
+                 float(np.exp(rng.uniform(np.log(1e-4), np.log(3.))))) for _ in range(50)]
+    assert [(d["lr"], d["weight_decay"]) for d in draws] == expected
+    for step in p["ladder"]["order"]:
+        if ladder.step_config(step)["kind"] == "learn":
+            other = tune.sample_configs(ladder.step_config(step), p)
+            assert [(d["lr"], d["weight_decay"]) for d in other] == expected
+
+
+@pytest.mark.parametrize("dry_run", [False, True])
+def test_configuration_counts_use_base_draws_and_keep_tagged_candidates(tmp_path, monkeypatch, dry_run):
+    p, _ = toy_project(tmp_path, monkeypatch)
+    tune.run_step("L0", workers=1)
+    ladder.decide("L0")
+    parent = tune.run_step("L1", workers=1)
+    # Distinct inherited keys force three tags per base draw in the next step.
+    for target, lookback in zip(("0", "1", "T"), (4, 12, 26)):
+        parent["configs"][target]["momentum_lookback_weeks"] = lookback
+    (ladder.directory("L1") / "selection.json").write_text(json.dumps(parent), encoding="utf-8")
+    ladder.decide("L1")
+    second = tune.run_step("L2", workers=1)
+    assert second["n_configs_step"] == 2 and second["n_configs_total"] == 4
+    assert second["n_candidates"] == 6
+    row = ladder.decide("L2")
+    assert row["n_candidates"] == 6 and row["n_configs_step"] == 2 and row["n_configs_total"] == 4
+    third = tune.run_step("L3", workers=1, dry_run=dry_run)
+    path = ladder.directory("L3", dry_run) / "trials.csv" if dry_run else tmp_path / "results/trials.csv"
+    rows = pd.read_csv(path)
+    tagged = rows[(rows.step == "L3") & (rows.part == "inner")].config_id.nunique()
+    assert third["n_configs_step"] == 2 and third["n_configs_total"] == 6
+    assert third["n_candidates"] == tagged and tagged > 2
+
+
 def test_targets_and_allowed_blocks():
     p = ladder.protocol()
     assert tune.targets(p) == [0, 1, 2, 3, 4, "T"]
@@ -313,6 +362,7 @@ def test_stages_and_partial_resume(tmp_path, monkeypatch, linear):
     assert selection["validation_blocks"] == [[1999, 1999], [2000, 2000]]
     assert selection["protocol_hash"] == tune.protocol_hash(tmp_path / "configs/protocol.yaml")
     assert selection["n_configs_step"] == selection["n_configs_total"] == 2
+    assert selection["n_candidates"] == 2
     assert selection["n_fits"] == len(inner) + len(outer) and len(calls) == len(inner)
     assert set(selection["inner_blocks"]) == {"0", "1", "T"}
     # the budget: stage 1 distinct fits + the stage-2 upper bound + the outer refits

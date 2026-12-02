@@ -27,6 +27,11 @@ Continuation of [Log.md](Log.md) (Matthieu's exploration phase, archive in [../n
 
 ## Protocol amendments
 
+- **2026-12-02, hash `1355a317ee25`** (protocol.yaml + configs/L*.yaml; supersedes `1971618cb432`, under which no result was produced), after the independent Gemini audit of `5e0c962` confirmed the nested validation design is sound and leakage-free, before any Phase B training:
+  1. F1: L6 uses stratified architecture sampling: each of the 24 width × depth × activation × dropout cells twice (48 draws), plus 2 distinct cells chosen by the step's seeded sampler, followed by a shuffle with the same step RNG. The shared lr/weight-decay stream is unchanged, preserving common random numbers across learning steps; shortened searches take a prefix of the full draw.
+  2. F3: keep iff the mean paired outer difference is at least 0.001 annual net CE (10 bp/yr), at least 3 of 5 paired folds are wins (difference > 1e-9), AND the paired t-statistic is at least `keep_rule.min_t_stat` = 1.0. The existing t-statistic convention of 0 for zero variance is unchanged. L1 remains the ungated root; the nested selection and outer refits are unchanged.
+  3. Bookkeeping and consistency fixes without further protocol changes: F2 counts base draw IDs before `~` in `n_configs_step` and `n_configs_total`, with distinct tagged configurations reported separately as `n_candidates`; F4 makes zero-update inner overlay fits use weekly α = 1, consistent with the outer U = 0 rule.
+
 - **2026-12-01, hash `3cdf5b9d61c9`** (protocol.yaml + configs/L*.yaml), after the external audit (Codex and Gemini: 9 of 9 claims matched, verdict "ready with fixes"):
   1. Ladder renumbered to L0-L10 with every retraining step before the post-hoc overlay (audit D1):
      L0 1/N, L1 linear with one momentum feature, L2 start year of the training sample (1996/1975/1950/1927, availability mask),

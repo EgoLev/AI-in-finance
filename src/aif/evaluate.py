@@ -204,5 +204,5 @@ def evaluate_step(step: str, *, dry_run: bool = False, workers: int = 1) -> None
     _write(regime, out, "regime_check.csv")
     _write(pd.DataFrame(concentration), out, "turnover_concentration.csv")
     _write(pd.DataFrame(subperiods), out, "subperiods.csv")
-    _write(pd.DataFrame([{k: selected[k] for k in ("step", "n_configs_step", "n_configs_total")}]),
+    _write(pd.DataFrame([{k: selected[k] for k in ("step", "n_configs_step", "n_configs_total", "n_candidates")}]),
            out, "trials_count.csv")

@@ -72,12 +72,13 @@ tuning:                            # the SAME budget for every learning step
 ladder:
   order: [L0, L1, L2, L3, L4, L5, L6, L7, L8, L9, L10]
   keep_rule:
-    # A challenger is kept iff BOTH hold on the outer scores (fixed-length refits, no early stopping on the
-    # outer block): (a) it wins (strictly higher CE) in at least min_fold_wins of the 5 paired outer folds AND
-    # (b) the mean of the paired fold differences (challenger - champion) is at least min_mean_diff.
+    # A challenger is kept iff ALL THREE hold on the outer scores (fixed-length refits, no early stopping on
+    # the outer block): (a) it wins (CE difference > 1e-9) in at least min_fold_wins of the 5 paired outer folds,
+    # (b) the mean paired difference is at least min_mean_diff, AND (c) the paired t-statistic >= min_t_stat.
     # Otherwise the champion stays (a tie keeps the simpler, earlier model). Pre-registered 2026-12-02.
     min_fold_wins: 3
     min_mean_diff: 0.001           # annual net CE, i.e. 10 bp per year
+    min_t_stat: 1.0
   root: L1                         # L0 is the 1/N floor; L1 starts the model line
 
 # Sharpe uses net returns without a risk-free rate (the ZIP has no RF series); see docs/PROTOCOL.md item 13.

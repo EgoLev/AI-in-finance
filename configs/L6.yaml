@@ -4,7 +4,7 @@ description: MLP instead of the linear model (a model-class change, capacity + n
 patch:
   model.kind: mlp
 search:
-  width: {dist: choice, values: [4, 16, 32]}           # 3 x 2 x 2 x 2 = 24 cells, 50 draws
+  width: {dist: choice, values: [4, 16, 32]}           # 24 cells twice + 2 seeded extra cells, then seeded shuffle
   depth: {dist: choice, values: [1, 2]}
   activation: {dist: choice, values: [leaky_relu, tanh]}
   dropout: {dist: choice, values: [0.0, 0.2]}

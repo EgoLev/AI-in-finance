@@ -197,7 +197,7 @@ def record_not_applicable(step: str, reason: str) -> dict:
                mean_ce_challenger=float(np.mean(values)), mean_ce_champion=float(np.mean(values)),
                mean_ce_1n=float(np.mean(selection(p["order"][0])["fold_val_ce"])),
                median_ce_challenger=float(np.median(values)), fold_wins=0,
-               mean_fold_diff=0.0, t_stat=0.0, folds_json=json.dumps(values), n_configs_step=0,
+               mean_fold_diff=0.0, t_stat=0.0, folds_json=json.dumps(values), n_configs_step=0, n_candidates=0,
                n_configs_total=int(max([parent["n_configs_total"], *rows.n_configs_total.astype(float)])),
                date=date.today().isoformat(), reason=reason, selection_sha256="")
     _save(rows, row)
@@ -235,7 +235,7 @@ def _update_document(rows):
 
 
 def paired_t(differences) -> float:
-    """t-statistic of the paired fold differences (information only; 0 when they do not vary)."""
+    """t-statistic of the paired fold differences (0 when they do not vary)."""
     d = np.asarray(differences, dtype=float)
     sd = d.std(ddof=1) if len(d) > 1 else 0.
     return float(d.mean() / (sd / np.sqrt(len(d)))) if sd > 0 else 0.
@@ -244,8 +244,8 @@ def paired_t(differences) -> float:
 def decide(step: str) -> dict:
     """Keep the challenger iff the mean paired outer difference (challenger - champion) is at least
     keep_rule.min_mean_diff (annual net CE; 0.001 = 10 bp/yr) AND it wins (strictly higher CE) in at
-    least keep_rule.min_fold_wins paired outer folds; otherwise the champion stays (a tie keeps the
-    simpler, earlier model). The paired t-statistic is reported for information only.
+    least keep_rule.min_fold_wins paired outer folds (difference > NUMERIC_TIE), AND the paired
+    t-statistic is at least keep_rule.min_t_stat; otherwise the champion stays.
     Ladder order defines simplicity (fewer features, linear before MLP).
     L0 records the floor and L1 starts the model line regardless of its score.
     """
@@ -270,6 +270,7 @@ def decide(step: str) -> dict:
     # up to rounding, e.g. built from a different start year) must tie, not count as a win.
     wins = int((values > reference + NUMERIC_TIE).sum())
     mean_diff = float(np.mean(values - reference))
+    t_stat = paired_t(values - reference)
     decision = "root"
     changes = _changes(parent["spec"], candidate["spec"])
     if prior and step != p["root"]:
@@ -277,14 +278,16 @@ def decide(step: str) -> dict:
             raise LadderError("Selection was trained against a different champion")
         one_change_check(parent["spec"], candidate["spec"])
         rule = p["keep_rule"]
-        decision = "kept" if (wins >= rule["min_fold_wins"] and mean_diff >= rule["min_mean_diff"]) else "reverted"
+        decision = "kept" if (wins >= rule["min_fold_wins"] and mean_diff >= rule["min_mean_diff"]
+                              and t_stat >= rule["min_t_stat"]) else "reverted"
     floor = selection(p["order"][0])["fold_val_ce"]
     row = dict(step=step, champion_before=prior or "", challenger_spec_change=json.dumps(changes),
                decision=decision, mean_ce_challenger=float(np.mean(values)), mean_ce_champion=float(np.mean(reference)),
                mean_ce_1n=float(np.mean(floor)), median_ce_challenger=float(np.median(values)),
-               fold_wins=wins, mean_fold_diff=mean_diff, t_stat=paired_t(values - reference),
+               fold_wins=wins, mean_fold_diff=mean_diff, t_stat=t_stat,
                folds_json=json.dumps(values.tolist()),
                n_configs_step=candidate["n_configs_step"], n_configs_total=candidate["n_configs_total"],
+               n_candidates=candidate["n_candidates"],
                date=date.today().isoformat(), reason="", regime_dependent=_regime_dependent(step),
                selection_sha256=selection_sha256(step))
     _save(rows, row)

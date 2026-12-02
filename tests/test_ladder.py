@@ -34,12 +34,12 @@ def _select(step, prior, values):
     out = ladder.directory(step)
     out.mkdir(parents=True, exist_ok=True)
     (out / "selection.json").write_text(json.dumps(dict(spec=spec, fold_val_ce=values, champion_before=prior,
-                                                        n_configs_step=2, n_configs_total=4)), encoding="utf-8")
+                                                        n_configs_step=2, n_configs_total=4, n_candidates=2)), encoding="utf-8")
 
 
 @pytest.mark.parametrize("challenger,decision", [
     ([9, 9, 7, 8, 8], "reverted"),   # higher median, only two strict wins
-    ([2, 3, 9, 8, 8], "kept"),
+    ([2, 3, 9, 8, 8], "reverted"),   # margin and wins pass, t < 1
     ([1.00000000001, 2.00000000001, 7.00000000001, 9, 10], "reverted"),  # five wins, but below the margin
 ])
 def test_paired_decisions(tmp_path, monkeypatch, challenger, decision):
@@ -86,7 +86,7 @@ def _plus(reference, diffs):
 
 def test_keep_rule_is_frozen_in_the_protocol():
     rule = ladder.protocol()["ladder"]["keep_rule"]
-    assert rule == {"min_fold_wins": 3, "min_mean_diff": 0.001}  # tie_tolerance is gone
+    assert rule == {"min_fold_wins": 3, "min_mean_diff": 0.001, "min_t_stat": 1.0}
 
 
 REFERENCE = [0.05, 0.04, 0.06, 0.05, 0.07]
@@ -97,12 +97,12 @@ REFERENCE = [0.05, 0.04, 0.06, 0.05, 0.07]
     ([0.002, 0.002, 0.002, 0.0, 0.0], 3, "kept"),           # 3 wins, mean 0.0012
     ([0.05, 0.05, 0.0, 0.0, 0.0], 2, "reverted"),           # large mean but only 2 wins
     ([0.0, 0.0, 0.0, 0.0, 0.0], 0, "reverted"),             # a tie keeps the earlier model
-    ([0.001, 0.001, 0.001, 0.001, 0.001], 5, "kept"),       # mean at the margin
+    ([0.001, 0.001, 0.001, 0.001, 0.001], 5, "reverted"),   # constant differences: existing t = 0 convention
     ([0.001 - 1e-9] * 5, 5, "reverted"),                    # mean just below the margin
     ([0.0005, 0.0005, 0.0005, 0.01, 0.0], 4, "kept"),       # mean 0.00255
     ([0.0001, 0.0001, 0.0001, 0.0001, -0.0003], 4, "reverted"),
 ])
-def test_keep_rule_needs_three_wins_and_the_mean_margin(tmp_path, monkeypatch, diffs, wins, decision):
+def test_keep_rule_needs_three_wins_the_mean_margin_and_t(tmp_path, monkeypatch, diffs, wins, decision):
     challenger = _plus(REFERENCE, diffs)
     row = _decide_l2(tmp_path, monkeypatch, REFERENCE, challenger)
     assert row["fold_wins"] == wins
@@ -111,10 +111,28 @@ def test_keep_rule_needs_three_wins_and_the_mean_margin(tmp_path, monkeypatch, d
 
 
 def test_mean_exactly_at_the_margin_is_kept(tmp_path, monkeypatch):
-    # reference 0 and challenger = margin everywhere: the mean paired difference equals the margin exactly
+    # Nonconstant differences give a defined t-statistic, with the mean exactly at the margin.
     margin = ladder.protocol()["ladder"]["keep_rule"]["min_mean_diff"]
-    row = _decide_l2(tmp_path, monkeypatch, [0.0] * 5, [margin] * 5)
-    assert row["mean_fold_diff"] == margin and row["fold_wins"] == 5 and row["decision"] == "kept"
+    row = _decide_l2(tmp_path, monkeypatch, [0.0] * 5, [0., margin, margin, margin, 2 * margin])
+    assert row["mean_fold_diff"] == margin and row["fold_wins"] == 4 and row["decision"] == "kept"
+
+
+@pytest.mark.parametrize("diffs,passes", [
+    ([.002, .002, .002, 0., 0.], (True, True, True)),
+    ([.01, .01, .01, -.01, -.01], (True, True, False)),
+    ([.0002, .0002, .0002, 0., 0.], (False, True, True)),
+    ([.01, .01, 0., 0., 0.], (True, False, True)),
+], ids=["passes-all", "fails-only-t", "fails-only-margin", "fails-only-wins"])
+def test_keep_rule_requires_all_three_conditions(tmp_path, monkeypatch, diffs, passes):
+    row = _decide_l2(tmp_path, monkeypatch, [0.] * 5, diffs)
+    assert (row["mean_fold_diff"] >= .001, row["fold_wins"] >= 3, row["t_stat"] >= 1.) == passes
+    assert row["t_stat"] == pytest.approx(_paired_t(diffs))
+    assert row["decision"] == ("kept" if all(passes) else "reverted")
+
+
+def test_t_exactly_at_threshold_is_kept(tmp_path, monkeypatch):
+    row = _decide_l2(tmp_path, monkeypatch, [0.] * 5, [1., 1., 1., 1., -1.5])
+    assert row["t_stat"] == 1. and row["decision"] == "kept"
 
 
 def test_three_tiny_wins_with_one_large_loss_are_reverted(tmp_path, monkeypatch):
@@ -160,7 +178,7 @@ def test_paired_t_is_written_and_matches_an_independent_computation(tmp_path, mo
     assert rows.loc["L1", "t_stat"] == pytest.approx(_paired_t(np.subtract(reference, [10] * 5)))
     assert rows.loc["L0", "t_stat"] == 0
     assert ladder.paired_t([0.0] * 5) == 0.0 and ladder.paired_t([0.3]) == 0.0
-    # information only: a large t without the margin is still reverted
+    # A large t without the margin is still reverted.
     tiny = _plus(REFERENCE, [0.0001, 0.0002, 0.0001, 0.0002, 0.0001])
     row = _decide_l2(tmp_path / "second", monkeypatch, REFERENCE, tiny)
     assert row["t_stat"] > 4 and row["fold_wins"] == 5 and row["decision"] == "reverted"
@@ -172,14 +190,14 @@ def test_selection_sha256_is_stored_and_tampering_is_detected(tmp_path, monkeypa
     row0 = ladder.decide("L0")
     _select("L1", "L0", [1, 2, 7, 9, 10])
     row1 = ladder.decide("L1")
-    _select("L2", "L1", [2, 3, 9, 8, 8])
+    _select("L2", "L1", [2, 3, 9, 9, 10])
     row2 = ladder.decide("L2")
     for step, row in (("L0", row0), ("L1", row1), ("L2", row2)):
         path = ladder.directory(step) / "selection.json"
         assert row["selection_sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
         assert ladder.selection_sha256(step) == row["selection_sha256"]
         assert ladder.history().set_index("step").loc[step, "selection_sha256"] == row["selection_sha256"]
-    assert ladder.selection("L2")["fold_val_ce"] == [2, 3, 9, 8, 8]
+    assert ladder.selection("L2")["fold_val_ce"] == [2, 3, 9, 9, 10]
     assert ladder.current_champion()[0] == "L2"
 
     # tamper with the decided champion L2 (different bytes)
@@ -200,7 +218,7 @@ def test_selection_sha256_is_stored_and_tampering_is_detected(tmp_path, monkeypa
         ladder.decide("L3")
     # restoring the exact bytes heals it
     path.write_bytes(original)
-    assert ladder.selection("L2")["fold_val_ce"] == [2, 3, 9, 8, 8]
+    assert ladder.selection("L2")["fold_val_ce"] == [2, 3, 9, 9, 10]
     assert ladder.current_champion()[0] == "L2"
 
 
@@ -227,13 +245,13 @@ def test_reverted_step_selection_is_protected_and_dry_runs_and_undecided_steps_a
 
 def test_mean_fold_diff_t_and_hash_are_written_to_the_csv_and_the_decisions_table(tmp_path, monkeypatch):
     row = _decide_l2(tmp_path, monkeypatch, [1, 2, 7, 9, 10], [2, 3, 9, 8, 8])
-    assert row["decision"] == "kept"
+    assert row["decision"] == "reverted"  # t < 1
     rows = ladder.history().set_index("step")
     assert rows.loc["L2", "mean_fold_diff"] == pytest.approx(0.2)
     # L0 is compared with itself; the root L1 only reports its difference to 1/N (not gated)
     assert rows.loc["L0", "mean_fold_diff"] == 0 and rows.loc["L1", "mean_fold_diff"] == pytest.approx(-4.2)
     for column in ("mean_ce_challenger", "mean_ce_champion", "mean_ce_1n", "median_ce_challenger",
-                   "t_stat", "selection_sha256"):
+                   "t_stat", "selection_sha256", "n_candidates"):
         assert column in rows.columns
     assert "tie_tolerance" not in rows.columns
     assert rows.loc["L2", "mean_ce_champion"] == pytest.approx(5.8) and rows.loc["L2", "mean_ce_1n"] == 10
@@ -246,7 +264,7 @@ def test_mean_fold_diff_t_and_hash_are_written_to_the_csv_and_the_decisions_tabl
 
 
 def test_not_applicable_rows_carry_zero_mean_difference_zero_t_and_no_hash(tmp_path, monkeypatch):
-    _decide_l2(tmp_path, monkeypatch, [1, 2, 7, 9, 10], [2, 3, 9, 8, 8])
+    _decide_l2(tmp_path, monkeypatch, [1, 2, 7, 9, 10], [2, 3, 9, 9, 10])
     row = ladder.record_not_applicable("L3", "no effect")
     assert row["t_stat"] == 0.0 and row["selection_sha256"] == "" and row["mean_fold_diff"] == 0.0
     rows = ladder.history().set_index("step")
@@ -325,7 +343,7 @@ def test_decision_carries_the_regime_flag_and_totals_stay_cumulative(tmp_path, m
     assert ladder.decide("L2")["regime_dependent"] is True
     assert "Regime-dependent" in (tmp_path / "docs/DECISIONS.md").read_text(encoding="utf-8")
     # a reverted step still counts: a later "not applicable" row keeps the cumulative number of configurations
-    _select("L3", "L2", [1, 1, 1, 1, 1])
+    _select("L3", "L1", [1, 1, 1, 1, 1])
     selection = json.loads((ladder.directory("L3") / "selection.json").read_text(encoding="utf-8"))
     (ladder.directory("L3") / "selection.json").write_text(json.dumps({**selection, "n_configs_total": 14}), encoding="utf-8")
     assert ladder.decide("L3")["decision"] == "reverted"
@@ -353,7 +371,7 @@ def test_selection_refuses_a_decided_row_with_an_empty_digest(tmp_path, monkeypa
     ladder.decide("L0")
     _select("L1", "L0", [1, 2, 7, 9, 10])
     assert ladder.decide("L1")["decision"] == "root"
-    _select("L2", "L1", [9, 9, 7, 8, 8] if reverted else [2, 3, 9, 8, 8])
+    _select("L2", "L1", [9, 9, 7, 8, 8] if reverted else [2, 3, 9, 9, 10])
     assert ladder.decide("L2")["decision"] == ("reverted" if reverted else "kept")
     assert ladder.selection(step)  # intact: verified and readable
     _blank_digest(step)

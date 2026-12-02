@@ -899,7 +899,7 @@ def _decided(tmp_path, monkeypatch, outcome, stub_search=True):
     if outcome == "not applicable":
         ladder.record_not_applicable("L2", "no effect for this champion")
     elif outcome != "root":
-        _select("L2", "L1", [2, 3, 9, 8, 8] if outcome == "kept" else [9, 9, 7, 8, 8])
+        _select("L2", "L1", [2, 3, 9, 9, 10] if outcome == "kept" else [9, 9, 7, 8, 8])
         assert ladder.decide("L2")["decision"] == outcome
     if stub_search:
         monkeypatch.setattr(tune, "run_step", lambda *a, **k: pytest.fail("a decided step was searched again"))

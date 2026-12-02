@@ -186,7 +186,7 @@ def main(argv=None) -> dict:
     s = summarize(rows, keep_rule)
     print(f"\nNull challenger (one iid N(0,1) feature) through the nested pipeline, {s['replicates']} replicates")
     print(f"Rule: kept iff fold wins >= {keep_rule['min_fold_wins']} and mean paired diff >= "
-          f"{keep_rule['min_mean_diff'] * 1e4:g} bp/yr")
+          f"{keep_rule['min_mean_diff'] * 1e4:g} bp/yr and paired t >= {keep_rule['min_t_stat']:g}")
     print(f"  accepted {s['accepted']}/{s['replicates']}  FAR {s['far']:.1%}  "
           f"95% Wilson [{s['ci'][0]:.1%}, {s['ci'][1]:.1%}]")
     print(f"  mean of mean paired differences: {s['mean_diff_bp']:+.2f} bp/yr")

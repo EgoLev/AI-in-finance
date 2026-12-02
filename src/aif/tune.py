@@ -18,6 +18,7 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from dataclasses import dataclass, replace
 from datetime import date, datetime, timezone
 from functools import lru_cache
+from itertools import product
 from pathlib import Path
 from time import perf_counter
 
@@ -153,13 +154,21 @@ def sample_configs(step_cfg: dict, protocol: dict, n: int | None = None) -> list
     common = np.random.default_rng(tuning["search_seed"])
     local = np.random.default_rng([tuning["search_seed"], int(step[1:])])
     shared = tuning["common_search"] if step_cfg["kind"] == "learn" else {}
+    if step == "L6":
+        cells = list(product(*(dist["values"] for dist in own.values())))
+        repeats, extra = divmod(max(tuning["n_configs"], count), len(cells))
+        indices = list(range(len(cells))) * repeats + local.choice(len(cells), extra, replace=False).tolist()
+        local.shuffle(indices)
     configs = []
     for i in range(count):
         config = {"config_id": f"{step}-{i:02d}"}
         for name, dist in shared.items():
             config[name] = _draw(common, dist)
-        for name, dist in own.items():
-            config[name] = _draw(local, dist)
+        if step == "L6":
+            config.update(zip(own, cells[indices[i]]))
+        else:
+            for name, dist in own.items():
+                config[name] = _draw(local, dist)
         configs.append(config)
     return configs
 
@@ -415,20 +424,23 @@ def inner_overlay(spec, config, seeds, block, alphas, p):
     k = _rebalance(spec, config)  # the overlay alpha is applied only after training
     fee, gamma = _objective(p)
     evaluation, training = fits[0][1], fits[0][2]
+    best = float(np.median([f[0].best_update for f in fits]))
     if spec.get("strategy.ensemble", 1) != 1:
-        groups = [(np.mean([f[3] for f in fits], axis=0), np.mean([f[4] for f in fits], axis=0))]
+        groups = [(np.mean([f[3] for f in fits], axis=0), np.mean([f[4] for f in fits], axis=0),
+                   int(round(best)) == 0)]
     else:
-        groups = [(f[3], f[4]) for f in fits]
+        groups = [(f[3], f[4], f[0].best_update == 0) for f in fits]
     scored = {}
     for alpha in alphas:
         rows = []
-        for weights, train_weights in groups:
-            stats, series = _ce_stats(Policy(evaluation, weights, k, alpha), fee, gamma)
-            rows.append(dict(stats, train_ce=annual_ce(Policy(training, train_weights, k, alpha).execute(fee).net, gamma),
+        for weights, train_weights, zero_updates in groups:
+            policy = equal_weight(evaluation) if zero_updates else Policy(evaluation, weights, k, alpha)
+            train_policy = equal_weight(training) if zero_updates else Policy(training, train_weights, k, alpha)
+            stats, series = _ce_stats(policy, fee, gamma)
+            rows.append(dict(stats, train_ce=annual_ce(train_policy.execute(fee).net, gamma),
                              series=series))
         scored[alpha] = rows
     first = fits[0][0]
-    best = float(np.median([f[0].best_update for f in fits]))
     return scored, dict(best_update=best, stopped_update=first.stopped_update, flagged_dead=first.flagged_dead,
                         history=first.history)
 
@@ -754,7 +766,7 @@ def _learn(cfg, parent, spec, p, seeds, dry, workers, existing, record):
     updates = {t: int(round(float(np.median([float(existing["inner", chosen[t]["config_id"], s, _key_str(t)]["best_update"])
                                              for s in seeds["stage2"]])))) for t in tlist}
     scores = {t: _inner_score(existing, chosen[t], blocks[t], seeds["stage2"]) for t in tlist}
-    return chosen, updates, scores, sum(len(v) for v in by_target.values())
+    return chosen, updates, scores
 
 
 def _overlay_tag(config):
@@ -798,7 +810,7 @@ def _overlay(cfg, parent, spec, p, seeds, dry, workers, existing, record):
     chosen = {t: rank(by_target[t], lambda c, t=t: _inner_score(existing, c, blocks[t], first))[0] for t in tlist}
     scores = {t: _inner_score(existing, chosen[t], blocks[t], first) for t in tlist}
     updates = {t: int(parent["updates"][_key_str(t)]) for t in tlist}
-    return chosen, updates, scores, sum(len(v) for v in by_target.values())
+    return chosen, updates, scores
 
 
 def _outer(spec, chosen, updates, p, folds, seeds, workers, existing, record, out):
@@ -894,17 +906,16 @@ def run_step(step: str, *, workers: int, dry_run: bool = False) -> dict:
                                      f"{regenerated}. Record a dated amendment in docs/DECISIONS.md and delete "
                                      f"{step}'s rows from {path} before resuming.")
         search = _learn if kind == "learn" else _overlay
-        chosen, updates, inner_scores, n_candidates = search(cfg, parent, spec, p, seeds, dry_run, workers,
-                                                             existing, record)
+        chosen, updates, inner_scores = search(cfg, parent, spec, p, seeds, dry_run, workers, existing, record)
     elif kind == "ensemble":
         chosen = {t: dict(_parent_configs(parent, p)[t], config_id=parent["configs"][_key_str(t)]["config_id"])
                   for t in _targets_for(p, dry_run)}
         updates = {t: int(parent["updates"][_key_str(t)]) for t in _targets_for(p, dry_run)}
-        inner_scores, n_candidates = {}, 0
+        inner_scores = {}
     else:
         chosen = {t: {"config_id": "1/N"} for t in _targets_for(p, dry_run)}
         updates = {t: 0 for t in _targets_for(p, dry_run)}
-        inner_scores, n_candidates = {}, 0
+        inner_scores = {}
     for row in rows:
         if row["step"] == step and row["part"] == "outer":
             f = int(row["block"])
@@ -926,10 +937,11 @@ def run_step(step: str, *, workers: int, dry_run: bool = False) -> dict:
         fold_seed = _outer(spec, chosen, updates, p, folds, seeds, workers, existing, record, out)
     fold_ce = [float(np.mean(fold_seed[f])) for f in folds]
     inner_rows = {r["config_id"] for k, r in existing.items() if k[0] == "inner"}
+    base_draws = {ident.split("~", 1)[0] for ident in inner_rows}
     n_fits = fit_budget(step, dry_run=dry_run, parent=parent, recorded=True)[0]  # physical fits (alphas are free)
     earlier = set(p["ladder"]["order"][:p["ladder"]["order"].index(step)])
     prior_rows = _rows(ladder.ROOT / "results/trials.csv", repair=False) if dry_run else rows
-    total = len(inner_rows) + len({(r["step"], r["config_id"]) for r in prior_rows
+    total = len(base_draws) + len({(r["step"], r["config_id"].split("~", 1)[0]) for r in prior_rows
                                    if r["step"] in earlier and r.get("part") == "inner"})
     result = dict(step=step, spec=spec,
                   configs={_key_str(t): c for t, c in chosen.items()},
@@ -940,7 +952,7 @@ def run_step(step: str, *, workers: int, dry_run: bool = False) -> dict:
                   fold_val_ce=fold_ce, score=float(np.mean(fold_ce)), median=float(np.median(fold_ce)),
                   min=float(np.min(fold_ce)), max=float(np.max(fold_ce)),
                   fold_is_1N=[bool(updates[f] == 0) for f in folds],
-                  n_candidates=n_candidates, n_configs_step=len(inner_rows), n_configs_total=total, n_fits=n_fits,
+                  n_candidates=len(inner_rows), n_configs_step=len(base_draws), n_configs_total=total, n_fits=n_fits,
                   champion_before=prior, seeds=seeds["report"],
                   validation_blocks=[p["folds"]["validation_blocks"][f] for f in folds],
                   inner_blocks=_inner_dates(p), **stamp)
