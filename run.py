@@ -2,7 +2,8 @@
 
 import os
 
-# Before torch is imported (via aif), so that the main process also runs single-threaded kernels.
+# Before torch is imported (via aif, after the environment check), so that the main process also
+# runs single-threaded kernels.
 os.environ.setdefault("OMP_NUM_THREADS", "1")
 os.environ.setdefault("MKL_NUM_THREADS", "1")
 
@@ -18,7 +19,8 @@ sys.path.insert(0, str(HERE / "src"))
 
 import psutil
 
-from aif import final_test, ladder, runlock, tune
+# The aif modules import numpy, pandas and torch. They are imported inside the functions, after
+# check_environment(), so that a broken environment gets the guidance message, not an ImportError.
 
 CHECKED_PACKAGES = ("numpy", "pandas", "torch")
 RECREATE = ("Recreate the environment from the repository root:\n"
@@ -66,6 +68,7 @@ def _workers(raw, runtime):
 
 
 def _status(p):
+    from aif import ladder, tune
     rows = ladder.history()
     decisions = dict(zip(rows.step, rows.decision)) if len(rows) else {}
     print("Step  Fits done/needed  Selected config  Decision")
@@ -81,6 +84,7 @@ def _status(p):
 
 def _refused(exc, record):
     """A step refused before any tuning: the change cannot affect the champion's model class."""
+    from aif import ladder
     print(f"{exc}")
     if record:
         row = ladder.record_not_applicable(exc.step, exc.reason)
@@ -90,7 +94,7 @@ def _refused(exc, record):
 
 def _run_step(args, p, step, workers):
     """A ladder step: search, evaluation and decision (runs under the process lock)."""
-    from aif import evaluate
+    from aif import evaluate, ladder, tune
     if not args.dry_run:
         ladder.predecessor(step)
         order, decided = p["ladder"]["order"], ladder.history()
@@ -128,7 +132,11 @@ def main(argv=None):
     args = parser.parse_args(argv)
     command = " ".join(["run.py", *(sys.argv[1:] if argv is None else argv)])
     try:
-        check_environment()
+        check_environment()  # importlib.metadata only: nothing here imports torch
+    except (RuntimeError, OSError) as exc:
+        parser.exit(1, f"{parser.prog}: {exc}\n")
+    from aif import final_test, ladder, runlock, tune
+    try:
         tune.check_protocol_guard()
         p = ladder.protocol()
         step = args.step

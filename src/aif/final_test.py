@@ -89,15 +89,31 @@ class PreflightError(RuntimeError):
     """The final test (or rehearsal) cannot run; nothing was locked or evaluated."""
 
 
+def _lock_tmp(lock):
+    """The temporary file of an atomic LOCK write; it is bookkeeping, not a test output."""
+    return lock.with_name(lock.name + ".tmp")
+
+
+def _test_outputs(lock):
+    """Published outputs and output temp files in the LOCK's directory (LOCK.tmp excluded)."""
+    try:
+        files = list(lock.parent.iterdir())
+    except FileNotFoundError:
+        return []
+    return sorted(f.name for f in files
+                  if f.name != _lock_tmp(lock).name and (f.name in OUTPUTS or f.suffix == ".tmp"))
+
+
 def _not_resumable(lock, record):
-    """Why an existing LOCK cannot be resumed, or None if no test-period metric was computed."""
+    """Why an existing LOCK cannot be resumed, or None if test evaluation cannot have started."""
     if not isinstance(record, dict) or record.get("status") != "started":
         return "its status is not 'started'"
     if "test_metrics_computed" not in record:
         return "it predates the test_metrics_computed flag"
     if record["test_metrics_computed"] is not False:
+        # The flag is set just before the first test-period evaluation: it may have started.
         return "a test-period metric was already computed"
-    leftovers = sorted(f.name for f in lock.parent.iterdir() if f.name in OUTPUTS or f.suffix == ".tmp")
+    leftovers = _test_outputs(lock)
     if leftovers:
         return f"test outputs exist ({', '.join(leftovers)})"
     return None
@@ -107,7 +123,8 @@ def check_final_lock(lock, *, resume=False):
     """Refuse a second final run. With resume=True, return the record of a resumable LOCK.
 
     A LOCK is resumable only if its status is 'started', test_metrics_computed is exactly false and
-    results/final holds no test outputs; every other LOCK is final.
+    results/final holds no test outputs (LOCK.tmp does not count); every other LOCK is final.
+    Without a LOCK, a fresh start is refused when test outputs exist (the LOCK was deleted).
     """
     try:
         content = lock.read_bytes()
@@ -115,6 +132,11 @@ def check_final_lock(lock, *, resume=False):
         if resume:
             raise RuntimeError(f"--resume-final: there is no {lock} to resume. "
                                "Start the final test with --step T --final.") from None
+        leftovers = _test_outputs(lock)
+        if leftovers:
+            raise RuntimeError(f"Final evaluation refused: test outputs exist in {lock.parent} "
+                               f"({', '.join(leftovers)}) although {lock.name} is missing; the LOCK was "
+                               f"deleted after an earlier final run. {_RECOVERY}") from None
         return None
     try:
         record = json.loads(content)
@@ -137,9 +159,31 @@ def check_final_lock(lock, *, resume=False):
 
 def _write_lock(lock, record):
     """Atomic rewrite of the LOCK record (tmp file, then os.replace)."""
-    tmp = lock.with_name(lock.name + ".tmp")
+    tmp = _lock_tmp(lock)
     tmp.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
     os.replace(tmp, lock)
+
+
+def _create_lock(lock, record):
+    """Publish the first LOCK atomically: the complete record in LOCK.tmp, then a hard link to LOCK.
+
+    os.link fails if LOCK exists (FileExistsError), so a stop at any point leaves either no LOCK or a
+    complete one, never an empty LOCK. A leftover LOCK.tmp is harmless and is overwritten.
+    """
+    tmp = _lock_tmp(lock)
+    tmp.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    try:
+        os.link(tmp, lock)
+    except FileExistsError:
+        tmp.unlink(missing_ok=True)
+        check_final_lock(lock)
+        raise
+    except OSError as exc:
+        tmp.unlink(missing_ok=True)
+        raise PreflightError(f"Cannot create {lock} atomically: creating a hard link failed "
+                             f"({type(exc).__name__}: {exc}); the file system of results/ must support "
+                             "hard links (NTFS or a POSIX file system). Nothing was locked or evaluated.") from exc
+    tmp.unlink(missing_ok=True)
 
 
 def preflight(final: bool, *, rehearse=False):
@@ -199,16 +243,12 @@ def _open_lock(lock, champion, spec, resume):
                                f"(spec {spec_hash[:12]}). {_RECOVERY}")
         record["attempts"] = int(record.get("attempts", 1)) + 1
         record["resumed_at"] = [*record.get("resumed_at", []), now]
+        _lock_tmp(lock).unlink(missing_ok=True)  # left by a stop during an earlier LOCK rewrite
         _write_lock(lock, record)
         return record
     record = dict(status="started", timestamp=now, **tune.git_stamp(), champion_step=champion,
                   spec_hash=spec_hash, test_metrics_computed=False, attempts=1, resumed_at=[])
-    try:
-        with lock.open("x", encoding="utf-8") as stream:
-            json.dump(record, stream, indent=2)
-    except FileExistsError:
-        check_final_lock(lock)
-        raise
+    _create_lock(lock, record)
     return record
 
 
@@ -255,7 +295,7 @@ def run_final(final: bool, *, rehearse=False, workers=1, resume=False):
     trained = {bp: retrain(bp) for bp in [default, *(b for b in p["evaluation"]["cost_grid_bp"] if b != default)]}
     frozen = trained[default]
     if not rehearse:
-        # From here on test-period returns are evaluated: the LOCK can no longer be resumed.
+        # From here on test evaluation may have started: the LOCK can no longer be resumed.
         record["test_metrics_computed"] = True
         _write_lock(lock, record)
     tested = [policy.execute(default / 10000) for policy in frozen]

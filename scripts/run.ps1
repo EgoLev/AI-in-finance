@@ -31,9 +31,30 @@ function Read-PidFile([string]$Path) {
     return $null
 }
 
+# True if .run/pid is empty and younger than 5 s: a start is about to write its process id.
+function Test-PidFileStarting([string]$Path) {
+    $item = Get-Item -LiteralPath $Path -ErrorAction SilentlyContinue
+    return [bool]($item -and $item.Length -eq 0 -and ((Get-Date) - $item.LastWriteTime).TotalSeconds -lt 5)
+}
+
 function Test-RunPyProcess([int]$ProcessId) {
     $process = Get-CimInstance Win32_Process -Filter "ProcessId=$ProcessId"
     return [bool]($process -and $process.CommandLine -match '\brun\.py\b')
+}
+
+# The one-time test needs a person at an interactive console who types the phrase. Redirected
+# standard input (a wrapper or an agent piping the phrase) is refused; -Yes does not bypass this.
+function Confirm-FinalTest {
+    if ([Console]::IsInputRedirected) {
+        Write-Host 'The final test must be confirmed at an interactive console (standard input is redirected).'
+        return $false
+    }
+    $answer = Read-Host 'This starts the ONE-TIME final test on the 2021-2025 data. Type RUN FINAL TEST to continue'
+    if ($answer -cne 'RUN FINAL TEST') {
+        Write-Host 'Confirmation text did not match; nothing was run.'
+        return $false
+    }
+    return $true
 }
 
 Push-Location -LiteralPath $projectDir
@@ -42,6 +63,10 @@ try {
     if ($Stop) {
         if (Test-Path -LiteralPath $pidFile) {
             $jobPid = Read-PidFile $pidFile
+            if ($null -eq $jobPid -and (Test-PidFileStarting $pidFile)) {
+                Write-Host 'A run is starting; try -Stop again in a few seconds.'
+                exit 1
+            }
             if ($null -eq $jobPid) {
                 Write-Host 'Removing .run/pid: it is empty or does not contain a process id.'
             } elseif (Test-RunPyProcess $jobPid) {
@@ -63,11 +88,12 @@ try {
     if ($Step -eq 'T' -and -not $Final) { throw 'The final test requires -Final.' }
     if ($Final -and $Step -ne 'T') { throw '-Final is only valid with -Step T.' }
     if ($ResumeFinal -and -not ($Step -eq 'T' -and $Final)) { throw '-ResumeFinal requires -Step T -Final.' }
+    # Before any estimate or pid file: the final test runs only after an interactive confirmation.
+    if ($Final -and -not (Confirm-FinalTest)) { exit 1 }
     if (Test-Path -LiteralPath $pidFile) {
         $jobPid = Read-PidFile $pidFile
-        $item = Get-Item -LiteralPath $pidFile -ErrorAction SilentlyContinue
         if ($null -eq $jobPid) {
-            if ($item -and $item.Length -eq 0 -and ((Get-Date) - $item.LastWriteTime).TotalSeconds -lt 5) {
+            if (Test-PidFileStarting $pidFile) {
                 throw 'Another start is in progress (.run/pid was just created). Use -Status or -Stop.'
             }
             Write-Host 'Removing stale .run/pid: it is empty or does not contain a process id.'
@@ -77,14 +103,6 @@ try {
             Write-Host "Removing stale .run/pid: process $jobPid is no longer running."
         }
         Remove-Item -LiteralPath $pidFile -ErrorAction SilentlyContinue
-    }
-    if ($Final) {
-        # The one-time test: an explicit typed confirmation that -Yes does not bypass.
-        $answer = Read-Host 'This starts the ONE-TIME final test on the 2021-2025 data. Type RUN FINAL TEST to continue'
-        if ($answer -cne 'RUN FINAL TEST') {
-            Write-Host 'Confirmation text did not match; nothing was run.'
-            exit 1
-        }
     }
     if ($Workers -eq 'auto') {
         $runtimeJson = & $python run.py --print-runtime
