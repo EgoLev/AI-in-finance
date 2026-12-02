@@ -15,7 +15,7 @@ if not __package__:
     from pathlib import Path
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from aif import ladder, metrics, train, tune
+from aif import ladder, manifest, metrics, train, tune
 from aif.data import build_calendar, build_dataset, load_daily
 from aif.folds import final_split, make_folds
 
@@ -24,8 +24,9 @@ def stationary_bootstrap(champion, benchmark, *, gamma, expected_block_weeks, n_
                          periods_per_year=52):
     """Resample paired weeks, with circular geometric blocks common to every policy.
 
-    For a non-ensemble champion, the statistic is the median of individual seed
-    CEs minus the benchmark CE. Each seed retains its own portfolio and costs.
+    For a non-ensemble champion, the statistic is the mean of individual seed
+    CEs minus the benchmark CE (the same mean over seeds as the ladder scores).
+    Each seed retains its own portfolio and costs.
     """
     series = np.atleast_2d(np.asarray(champion, dtype=np.float64))
     base = np.asarray(benchmark, dtype=np.float64)
@@ -46,7 +47,7 @@ def stationary_bootstrap(champion, benchmark, *, gamma, expected_block_weeks, n_
         positions = np.arange(n)
         last = np.maximum.accumulate(np.where(restart, positions, 0), axis=1)
         indices = (np.take_along_axis(starts, last, axis=1) + positions - last) % n
-        samples[first:first+size] = np.median([ce(s[indices]) for s in series], axis=0) - ce(base[indices])
+        samples[first:first+size] = np.mean([ce(s[indices]) for s in series], axis=0) - ce(base[indices])
     lower, upper = np.quantile(samples, [.05, .95])
     return dict(mean=float(samples.mean()), lower_90=float(lower), upper_90=float(upper),
                 share_nonpositive=float(np.mean(samples <= 0)))
@@ -60,95 +61,246 @@ def interpret(ce_difference, share_nonpositive, share_max):
 
 
 def _train_seed(spec, config, x, development, updates, seed, fee, gamma):
-    """Take exactly the prescribed AdamW steps. No test batch enters training."""
+    """Take exactly the prescribed AdamW steps (chosen on the inner block B_T). No test batch enters training."""
     k, _ = tune._strategy(spec, config)
-    batch = tune._batch(x, development)
     model = tune._model(spec, config, x.shape[-1], seed)
-    groups = [{"params": [v for n, v in model.named_parameters() if not n.endswith("bias")],
-               "weight_decay": config["weight_decay"]},
-              {"params": [v for n, v in model.named_parameters() if n.endswith("bias")], "weight_decay": 0.}]
-    optimizer = torch.optim.AdamW(groups, lr=config["lr"])
-    with torch.random.fork_rng(devices=[]):
-        torch.manual_seed(seed)
-        model.train()
-        for _ in range(updates):
-            loss = train._loss(model, batch, gamma, fee, k)
-            if not torch.isfinite(loss):
-                raise ValueError("Nonfinite final training loss")
-            optimizer.zero_grad()
-            loss.backward()
-            optimizer.step()
-    return model.eval().requires_grad_(False)
+    train.fit_fixed(model, tune._batch(x, development), lr=config["lr"], weight_decay=config["weight_decay"],
+                    updates=updates, fee=fee, k=k, gamma=gamma, seed=seed)
+    return model
 
 
-def check_final_lock(lock):
-    """Raise if results/final/LOCK exists, whether the earlier run finished or crashed."""
+OUTPUTS = ("summary.csv", "cost_table.csv", "bootstrap.csv", "final.png")
+_RECOVERY = "Manual recovery requires a dated entry in docs/DECISIONS.md before deleting results/final/."
+
+
+class PreflightError(RuntimeError):
+    """The final test (or rehearsal) cannot run; nothing was locked or evaluated."""
+
+
+def _lock_tmp(lock):
+    """The temporary file of an atomic LOCK write; it is bookkeeping, not a test output."""
+    return lock.with_name(lock.name + ".tmp")
+
+
+def _test_outputs(lock):
+    """Published outputs and output temp files in the LOCK's directory (LOCK.tmp excluded)."""
+    try:
+        files = list(lock.parent.iterdir())
+    except FileNotFoundError:
+        return []
+    return sorted(f.name for f in files
+                  if f.name != _lock_tmp(lock).name and (f.name in OUTPUTS or f.suffix == ".tmp"))
+
+
+def _not_resumable(lock, record):
+    """Why an existing LOCK cannot be resumed, or None if test evaluation cannot have started."""
+    if not isinstance(record, dict) or record.get("status") != "started":
+        return "its status is not 'started'"
+    if "test_metrics_computed" not in record:
+        return "it predates the test_metrics_computed flag"
+    if record["test_metrics_computed"] is not False:
+        # The flag is set just before the first test-period evaluation: it may have started.
+        return "a test-period metric was already computed"
+    leftovers = _test_outputs(lock)
+    if leftovers:
+        return f"test outputs exist ({', '.join(leftovers)})"
+    return None
+
+
+def check_final_lock(lock, *, resume=False):
+    """Refuse a second final run. With resume=True, return the record of a resumable LOCK.
+
+    A LOCK is resumable only if its status is 'started', test_metrics_computed is exactly false and
+    results/final holds no test outputs (LOCK.tmp does not count); every other LOCK is final.
+    Without a LOCK, a fresh start is refused when test outputs exist (the LOCK was deleted).
+    """
     try:
         content = lock.read_bytes()
     except FileNotFoundError:
-        return
+        if resume:
+            raise RuntimeError(f"--resume-final: there is no {lock} to resume. "
+                               "Start the final test with --step T --final.") from None
+        leftovers = _test_outputs(lock)
+        if leftovers:
+            raise RuntimeError(f"Final evaluation refused: test outputs exist in {lock.parent} "
+                               f"({', '.join(leftovers)}) although {lock.name} is missing; the LOCK was "
+                               f"deleted after an earlier final run. {_RECOVERY}") from None
+        return None
     try:
         record = json.loads(content)
     except ValueError:
         record = {}
     status = record.get("status") if isinstance(record, dict) else None
     if status == "done":
-        raise RuntimeError("Final evaluation already locked (done): the final results have been published.")
-    raise RuntimeError(f"Final evaluation already locked ({status or 'unknown status'}). "
-                       "An earlier run may have crashed. Manual recovery requires a dated entry in "
-                       "docs/DECISIONS.md before deleting results/final/.")
+        raise RuntimeError("Final evaluation already locked (done): the final results have been published. "
+                           "LOCK is final.")
+    reason = _not_resumable(lock, record)
+    if reason is None:
+        if resume:
+            return record
+        raise RuntimeError("Final evaluation already locked (started): an earlier run stopped before any "
+                           "test-period metric was computed. Resume it with --step T --final --resume-final "
+                           "(scripts/run.ps1 -Step T -Final -ResumeFinal).")
+    raise RuntimeError(f"Final evaluation already locked ({status or 'unknown status'}). LOCK is final: "
+                       f"{reason}. An earlier run may have crashed. {_RECOVERY}")
 
 
-def run_final(final: bool, *, rehearse=False, workers=1):
-    """Run the one-time final test (or the development-data rehearsal) and return the summary rows."""
-    if final and rehearse:
-        raise ValueError("--rehearse and --final are mutually exclusive")
-    if final is not True and not rehearse:
-        raise RuntimeError("The final test requires --final")
-    if workers < 1:
-        raise ValueError("workers must be positive")
-    # ---- Lock, champion and output directory
-    out = ladder.directory("final", dry_run=rehearse)
-    lock = out / "LOCK"
-    if not rehearse:
+def _write_lock(lock, record):
+    """Atomic rewrite of the LOCK record (tmp file, then os.replace)."""
+    tmp = _lock_tmp(lock)
+    tmp.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    os.replace(tmp, lock)
+
+
+def _create_lock(lock, record):
+    """Publish the first LOCK atomically: the complete record in LOCK.tmp, then a hard link to LOCK.
+
+    os.link fails if LOCK exists (FileExistsError), so a stop at any point leaves either no LOCK or a
+    complete one, never an empty LOCK. A leftover LOCK.tmp is harmless and is overwritten.
+    """
+    tmp = _lock_tmp(lock)
+    tmp.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    try:
+        os.link(tmp, lock)
+    except FileExistsError:
+        tmp.unlink(missing_ok=True)
         check_final_lock(lock)
+        raise
+    except OSError as exc:
+        tmp.unlink(missing_ok=True)
+        raise PreflightError(f"Cannot create {lock} atomically: creating a hard link failed "
+                             f"({type(exc).__name__}: {exc}); the file system of results/ must support "
+                             "hard links (NTFS or a POSIX file system). Nothing was locked or evaluated.") from exc
+    tmp.unlink(missing_ok=True)
+
+
+def identity(champion, spec) -> dict:
+    """What a final LOCK is bound to: champion step, spec, its selection.json bytes and the run manifest."""
+    return dict(champion_step=champion,
+                spec_hash=hashlib.sha256(json.dumps(spec, sort_keys=True).encode("utf-8")).hexdigest(),
+                selection_sha256=ladder.selection_sha256(champion),
+                manifest_id=manifest.current()["manifest_id"])
+
+
+def preflight(final: bool, *, rehearse=False):
+    """Prepare everything the run needs before results/final/LOCK exists; computes no test metric.
+
+    Imports the Agg plotting backend, loads the champion and its selection, reads the ZIP (load_daily
+    verifies its SHA-256), builds the calendar, split, features, standardisation and one model
+    instance exactly as the run does, and writes and deletes a probe file in the output directory.
+    --final uses the champion's configuration for T (selected on B_0..B_{n-1} and B_T) and U_T;
+    --rehearse uses the last outer fold, its own configuration and U, and no test rows.
+    """
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
     champion, spec = ladder.current_champion() if rehearse else ladder.final_champion()
     if not champion or spec["model.kind"] == "equal_weight":
         raise ladder.LadderError("Final evaluation requires a decided model champion")
     selected = ladder.selection(champion)
-    config = selected["config"]
     p = ladder.protocol()
-    out.mkdir(parents=True, exist_ok=True)
-    if not rehearse:
-        record = dict(status="started", timestamp=datetime.now(timezone.utc).isoformat(),
-                      git_commit=tune.git_commit(), champion_step=champion,
-                      spec_hash=hashlib.sha256(json.dumps(spec, sort_keys=True).encode("utf-8")).hexdigest())
-        try:
-            with lock.open("x", encoding="utf-8") as stream:
-                json.dump(record, stream, indent=2)
-        except FileExistsError:
-            check_final_lock(lock)
-            raise
-
-    # ---- Data window and split (same logic as the ladder steps)
+    target = str(len(p["folds"]["validation_blocks"]) - 1) if rehearse else tune.T
+    config, updates = selected["configs"][target], int(selected["updates"][target])
     # Same data window logic as the ladder steps: respect data.start_year and the feature warm-up.
     start = tune._start(spec, config, p)
+    features = tune._feature_spec(spec, config, p)
     daily = load_daily(final=final is True, start=tune._warmup(spec, config, p), root=ladder.ROOT, protocol=p)
     calendar = build_calendar(daily.index)
     fold = (make_folds(calendar, p, train_start=start)[-1] if rehearse
             else final_split(calendar, p, final=True, train_start=start))
-    ds = build_dataset(daily, calendar, tune._feature_spec(spec, config, p))
+    ds = build_dataset(daily, calendar, features)
     development, test = tune._investable(ds.slice(fold.train_idx)), ds.slice(fold.val_idx)
+    if not len(development.weeks) or not len(test.weeks):
+        raise ValueError("Empty development or evaluation window")
     x, v = train.standardise_split(development, test)
-    updates = int(np.median(selected["fold_best_update"]))
     seeds = p["tuning"]["stage2_seeds"]
-    gamma, default = p["objective"]["gamma"], p["objective"]["kappa_bp"]
-    k, alpha = tune._strategy(spec, config)
+    if spec["model.kind"] == "linear":  # a linear fit does not depend on the seed, as in the ladder
+        seeds = seeds[:1]
+    tune._model(spec, config, x.shape[-1], seeds[0])
+    k, alpha = tune.one_over_n_strategy(spec, config, updates)  # U = 0: the weekly 1/N benchmark itself
     floor_ds = build_dataset(daily, calendar, {}).slice(fold.val_idx)
-    floor = tune.Policy(floor_ds, floor_ds.mask / floor_ds.mask.sum(axis=1, keepdims=True))
+    momentum_ds = build_dataset(daily, calendar, {"momentum": [26]}).slice(fold.val_idx)
+    out = ladder.directory("final", dry_run=rehearse)
+    out.mkdir(parents=True, exist_ok=True)
+    probe = out / f".preflight-{os.getpid()}.probe"
+    try:
+        probe.write_bytes(b"probe")
+    finally:
+        probe.unlink(missing_ok=True)
+    return dict(plt=plt, champion=champion, spec=spec, config=config, p=p, test=test, x=x, v=v,
+                development=development, updates=updates, seeds=seeds, k=k, alpha=alpha,
+                floor=tune.equal_weight(floor_ds), momentum=tune.momentum_tercile(momentum_ds))
 
-    # ---- Retraining per cost level, frozen vs retrained evaluation
+
+def _check_identity(record, expected):
+    """Refuse a resume unless the LOCK was written for exactly this champion, selection and manifest."""
+    differing = [k for k in expected if record.get(k) != expected[k]]
+    if differing:
+        raise RuntimeError(f"LOCK is final: it was written for {record.get('champion_step')} "
+                           f"(spec {str(record.get('spec_hash'))[:12]}, selection "
+                           f"{str(record.get('selection_sha256'))[:12]}, manifest {str(record.get('manifest_id'))[:12]}), "
+                           f"not for {expected['champion_step']} (differs: {', '.join(differing)}). {_RECOVERY}")
+
+
+def _open_lock(lock, expected, resume):
+    """Write a new LOCK, or take over a resumable one (attempts + 1, resumed_at appended)."""
+    now = datetime.now(timezone.utc).isoformat()
+    if resume:
+        record = check_final_lock(lock, resume=True)  # re-checked after the preflight
+        _check_identity(record, expected)
+        record["attempts"] = int(record.get("attempts", 1)) + 1
+        record["resumed_at"] = [*record.get("resumed_at", []), now]
+        _lock_tmp(lock).unlink(missing_ok=True)  # left by a stop during an earlier LOCK rewrite
+        _write_lock(lock, record)
+        return record
+    record = dict(status="started", timestamp=now, **tune.git_stamp(), **expected,
+                  test_metrics_computed=False, attempts=1, resumed_at=[])
+    _create_lock(lock, record)
+    return record
+
+
+def run_final(final: bool, *, rehearse=False, workers=1, resume=False):
+    """Run the one-time final test (or the development-data rehearsal) and return the summary rows.
+
+    Order: LOCK check, preflight (no LOCK yet), LOCK with test_metrics_computed false, training on
+    development data for every cost level, flag set to true, then every test-period metric.
+    """
+    if final and rehearse:
+        raise ValueError("--rehearse and --final are mutually exclusive")
+    if final is not True and not rehearse:
+        raise RuntimeError("The final test requires --final")
+    if resume and final is not True:
+        raise ValueError("--resume-final requires --final")
+    if workers < 1:
+        raise ValueError("workers must be positive")
+    if not rehearse:  # committed code and the results' manifest, also when called directly
+        manifest.gate()
+    # ---- Lock check, preflight, lock
+    out = ladder.directory("final", dry_run=rehearse)
+    lock = out / "LOCK"
+    expected = None
+    if not rehearse:
+        record = check_final_lock(lock, resume=resume)
+        champion_now, spec_now = ladder.final_champion()
+        expected = identity(champion_now, spec_now)
+        if resume:  # before any input is reopened
+            _check_identity(record, expected)
+    try:
+        ctx = preflight(final, rehearse=rehearse)
+    except Exception as exc:
+        raise PreflightError(f"Preflight failed, nothing was locked or evaluated: "
+                             f"{type(exc).__name__}: {exc}") from exc
+    champion, spec, config, p = ctx["champion"], ctx["spec"], ctx["config"], ctx["p"]
+    test, x, v, development = ctx["test"], ctx["x"], ctx["v"], ctx["development"]
+    updates, seeds, k, alpha, floor = ctx["updates"], ctx["seeds"], ctx["k"], ctx["alpha"], ctx["floor"]
+    gamma, default = p["objective"]["gamma"], p["objective"]["kappa_bp"]
+    if not rehearse:
+        record = _open_lock(lock, expected, resume)
+
+    # ---- Retraining per cost level on development data only (frozen vs retrained evaluation)
     def retrain(bp):
+        if updates == 0:  # U_T = 0: nothing is trained, the champion is 1/N
+            return [tune.Policy(test, tune.equal_weight(test).weights, k, alpha)]
         jobs = {s: (spec, config, x, development, updates, s, bp / 10000, gamma) for s in seeds}
         models = dict(tune._jobs(_train_seed, jobs, workers))
         weights = [train.predict_weights(models[s], v, test.mask) for s in seeds]
@@ -156,23 +308,31 @@ def run_final(final: bool, *, rehearse=False, workers=1):
             weights = [np.mean(weights, axis=0)]
         return [tune.Policy(test, w, k, alpha) for w in weights]
 
-    frozen = retrain(default)
+    trained = {bp: retrain(bp) for bp in [default, *(b for b in p["evaluation"]["cost_grid_bp"] if b != default)]}
+    frozen = trained[default]
+    if not rehearse:
+        # From here on test evaluation may have started: the LOCK can no longer be resumed.
+        record["test_metrics_computed"] = True
+        _write_lock(lock, record)
     tested = [policy.execute(default / 10000) for policy in frozen]
     base = floor.execute(default / 10000)
+    momentum = ctx["momentum"]
     summary = []
-    for name, runs in (("champion", tested), ("1/N", [base])):
-        stats = pd.DataFrame([metrics.summary(r, base, gamma) for r in runs]).median().to_dict()
+    for name, runs in (("champion", tested), ("1/N", [base]),
+                       ("momentum_top_tercile (report only)", [momentum.execute(default / 10000)])):
+        stats = pd.DataFrame([metrics.summary(r, base, gamma) for r in runs]).mean().to_dict()
         summary.append(dict(policy=name, champion_step=champion, weeks=len(base.net), **stats))
     cost = []
     for bp in p["evaluation"]["cost_grid_bp"]:
         fee = bp / 10000
         runs = tested if bp == default else [policy.execute(fee) for policy in frozen]
-        retrained = runs if bp == default else [policy.execute(fee) for policy in retrain(bp)]
+        retrained = runs if bp == default else [policy.execute(fee) for policy in trained[bp]]
         cost.append({"kappa_bp": bp, "1/N": metrics.annual_ce((base if bp == default else floor.execute(fee)).net, gamma),
-                     "frozen": np.median([metrics.annual_ce(r.net, gamma) for r in runs]),
-                     "retrained": np.median([metrics.annual_ce(r.net, gamma) for r in retrained]),
-                     "frozen_turnover": np.median([r.turnover.mean() for r in runs]),
-                     "retrained_turnover": np.median([r.turnover.mean() for r in retrained])})
+                     "momentum_top_tercile": metrics.annual_ce(momentum.execute(fee).net, gamma),
+                     "frozen": np.mean([metrics.annual_ce(r.net, gamma) for r in runs]),
+                     "retrained": np.mean([metrics.annual_ce(r.net, gamma) for r in retrained]),
+                     "frozen_turnover": np.mean([r.turnover.mean() for r in runs]),
+                     "retrained_turnover": np.mean([r.turnover.mean() for r in retrained])})
     # ---- Paired bootstrap, pre-registered reading, atomic publication
     net = np.array([r.net for r in tested])
     inference = stationary_bootstrap(net, base.net, gamma=gamma, **p["evaluation"]["bootstrap"],
@@ -183,12 +343,10 @@ def run_final(final: bool, *, rehearse=False, workers=1):
     inference.update(ce_difference_5bp=float(edge), verdict=interpret(
         edge, inference["share_nonpositive"], p["interpretation"]["share_nonpositive_max"]))
     pd.DataFrame([inference]).to_csv(out / "bootstrap.csv.tmp", index=False)
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
+    plt = ctx["plt"]
     fig, ax = plt.subplots(figsize=(8, 4))
     dates = test.weeks["next execution"]
-    ax.plot(dates, np.median((1 + net).cumprod(axis=1), axis=0), label=f"{champion} (median wealth)")
+    ax.plot(dates, np.mean((1 + net).cumprod(axis=1), axis=0), label=f"{champion} (mean wealth over seeds)")
     ax.plot(dates, (1 + base.net).cumprod(), label="1/N")
     ax.set(ylabel="Growth of one unit after costs", xlabel="Execution close")
     ax.legend()
@@ -204,7 +362,5 @@ def run_final(final: bool, *, rehearse=False, workers=1):
         os.replace(out / (name + ".tmp"), out / name)
     if not rehearse:
         record["status"] = "done"
-        tmp = out / "LOCK.tmp"
-        tmp.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
-        os.replace(tmp, lock)
+        _write_lock(lock, record)
     return summary

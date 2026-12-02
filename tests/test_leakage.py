@@ -66,3 +66,46 @@ def test_feature_values_and_masked_normalization():
     mask = np.array([[True, False, True]])
     np.testing.assert_array_equal(cross_sectional_norm(sample, mask, "rank"), [[0.5, 0, 1]])
     np.testing.assert_array_equal(cross_sectional_norm(sample, mask, "zscore"), [[-1, 0, 1]])
+
+
+@pytest.mark.parametrize("mode", ["none", "rank", "zscore"])
+def test_future_holding_gap_does_not_change_earlier_or_same_week(mode):
+    """Eligibility is causal: a missing return inside a future holding period is invisible at the signal."""
+    rng = np.random.default_rng(8)
+    daily = pd.DataFrame(rng.normal(0, 0.01, (120, 4)), index=pd.bdate_range("2001-01-01", periods=120))
+    calendar = build_calendar(daily.index)
+    spec = {"momentum": [2, 3], "vol": [2], "market_state": [3], "cross_sectional_norm": mode}
+    j, industry = 12, 1
+    gapped = daily.copy()
+    gapped.loc[calendar["first return"].iloc[j], industry] = np.nan  # inside the holding period of signal week j
+
+    reference = build_dataset(daily, calendar, spec)
+    with pytest.raises(ValueError, match="missing returns while held"):
+        build_dataset(gapped, calendar, spec)
+    altered = build_dataset(gapped, calendar, spec, allow_holding_gaps=True)
+
+    upto = slice(0, j + 1)  # every earlier signal week and the same one
+    np.testing.assert_array_equal(altered.mask[upto], reference.mask[upto])
+    np.testing.assert_array_equal(altered.X[upto], reference.X[upto])
+    assert altered.mask[j, industry]                      # still eligible at the signal close
+    assert altered.growth[j, industry] != reference.growth[j, industry]   # the missing day is a zero return
+    np.testing.assert_array_equal(np.delete(altered.growth[j], industry), np.delete(reference.growth[j], industry))
+    np.testing.assert_array_equal(altered.growth[:j], reference.growth[:j])
+
+    features = reference.X.shape[-1]
+    linear = LinearScore(features)
+    mlp = MLP(features, 4, 1, "tanh", 0, seed=42)
+    with torch.no_grad():
+        linear.linear.weight.fill_(1)
+        mlp.output.weight.fill_(0.5)
+    ready = reference.mask.any(axis=1)
+    ready[j + 1:] = False
+    for model in (linear, mlp):
+        weights = [predict_weights(model, ds.X[ready], ds.mask[ready]) for ds in (reference, altered)]
+        np.testing.assert_array_equal(*weights)
+        assert np.ptp(weights[0], axis=1).max() > 0
+
+    # only from the next signal week on does the gap enter the feature history (and make the industry ineligible)
+    after = slice(j + 1, j + 1 + 3)
+    assert not altered.mask[after, industry].any() and reference.mask[after, industry].all()
+    assert (altered.growth[after, industry] == 1).all()

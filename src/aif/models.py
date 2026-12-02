@@ -1,5 +1,6 @@
 """Shared industry scores and long-only, fully invested portfolio weights."""
 
+import numpy as np
 import torch
 from torch import nn
 
@@ -57,15 +58,24 @@ def scores_to_weights(model: nn.Module, X: torch.Tensor, mask: torch.Tensor) -> 
 
 @torch.no_grad()
 def dead_unit_report(model: MLP, X: torch.Tensor, mask: torch.Tensor) -> dict[str, int | float | bool]:
-    """Diagnose first-layer units over the available inputs.
+    """Diagnose the units of every hidden layer over the available inputs.
 
     A unit is dead only if its gradient is zero on every input. That happens for relu with a
-    nonpositive preactivation everywhere; leaky_relu and tanh units are never dead.
-    ``negative_share`` (information only) is the share of available inputs with a negative
-    preactivation, averaged over units.
+    nonpositive preactivation everywhere; leaky_relu and tanh units are never dead. ``all_dead`` is
+    true when any hidden layer has only dead units (the score is then constant). ``negative_share``
+    (information only) is the share of negative preactivations, averaged over layers.
     """
-    preactivation = model.hidden[0](X[mask])
-    n_units = int(preactivation.shape[1])
-    n_dead = int((preactivation <= 0).all(dim=0).sum()) if model.activation == "relu" else 0
-    return {"n_units": n_units, "n_dead": n_dead, "all_dead": n_dead == n_units,
-            "negative_share": float((preactivation < 0).double().mean())}
+    h = X[mask]
+    n_units, n_dead, all_dead, negative = 0, 0, False, []
+    for layer in model.hidden:
+        if isinstance(layer, nn.Linear):
+            preactivation = layer(h)
+            dead = int((preactivation <= 0).all(dim=0).sum()) if model.activation == "relu" else 0
+            width = int(preactivation.shape[1])
+            n_units, n_dead = n_units + width, n_dead + dead
+            all_dead = all_dead or dead == width  # one fully dead layer makes the score constant
+            negative.append(float((preactivation < 0).double().mean()))
+            h = preactivation
+        elif not isinstance(layer, nn.Dropout):  # dropout is off at evaluation
+            h = layer(h)
+    return {"n_units": n_units, "n_dead": n_dead, "all_dead": all_dead, "negative_share": float(np.mean(negative))}

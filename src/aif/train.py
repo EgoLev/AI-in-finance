@@ -106,3 +106,35 @@ def fit(model: nn.Module, train: Batch, val: Batch, *, optimizer: str = _PROTOCO
     history = pd.DataFrame(records, columns=["update", "train_loss", "val_loss"])
     return FitResult(history, best_update, update, records[best_update][2], init, best,
                      best is not None and best["all_dead"])
+
+
+def fit_fixed(model: nn.Module, train: Batch, *, lr: float, weight_decay: float, updates: int,
+              gamma: float = _OBJECTIVE["gamma"], fee: float, k: int = _OBJECTIVE["rebalance_weeks"],
+              seed: int | None = None) -> pd.DataFrame:
+    """Take exactly ``updates`` AdamW steps (no early stopping, no evaluation data); return the train losses.
+
+    Used for every outer refit and the final test: the number of updates was chosen on an inner block.
+    ``updates == 0`` leaves the zero-initialised output, i.e. the 1/N policy.
+    """
+    if updates < 0:
+        raise ValueError("Invalid number of updates")
+    model.requires_grad_(True)
+    opt = torch.optim.AdamW(
+        [{"params": [p for n, p in model.named_parameters() if not n.endswith("bias")], "weight_decay": weight_decay},
+         {"params": [p for n, p in model.named_parameters() if n.endswith("bias")], "weight_decay": 0.0}], lr=lr)
+    records = []
+    with torch.random.fork_rng(devices=[], enabled=seed is not None):
+        if seed is not None:
+            torch.manual_seed(seed)
+        model.train()
+        for update in range(updates):
+            loss = _loss(model, train, gamma, fee, k)
+            if not torch.isfinite(loss):
+                raise ValueError(f"Nonfinite training loss at update {update}")
+            records.append((update, loss.item()))
+            opt.zero_grad()
+            loss.backward()
+            opt.step()
+    model.eval().requires_grad_(False)
+    return pd.DataFrame(records, columns=["update", "train_loss"])
+

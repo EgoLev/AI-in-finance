@@ -1,5 +1,6 @@
 # Momentum allocation: model summary and next steps
 
+> Historical exploration notes by Matthieu; superseded by ROADMAP.md. "L2 regularization" here is unrelated to ladder step L2.
 HSG AI in Finance · Discussion draft for Egor, Matthieu and our professor
 
 > Planning now lives in [ROADMAP.md](ROADMAP.md); frozen rules in [PROTOCOL.md](PROTOCOL.md); decisions in [DECISIONS.md](DECISIONS.md). This file stays as the exploration-phase history.

@@ -1,0 +1,2 @@
+# selection.json digests are recorded in results/ladder.csv: keep their bytes identical on every platform.
+results/**/*.json text eol=lf

@@ -100,7 +100,11 @@ def _complete(daily: pd.DataFrame, first: np.ndarray, end: np.ndarray) -> np.nda
 
 
 def industry_growth(daily: pd.DataFrame, calendar: pd.DataFrame) -> np.ndarray:
-    """Compound each holding period, assigning neutral growth to missing industries."""
+    """Compound each holding period over the observed days (a missing day counts as a zero return).
+
+    Eligibility is decided at the signal close (`build_dataset`); in the protocol period no eligible
+    industry has a missing day while held, which `build_dataset` asserts.
+    """
     first, end = _holding_bounds(daily, calendar)
     returns = daily.fillna(0).to_numpy(dtype=np.float64)
     # Account for a total loss without introducing -inf into later prefix sums.
@@ -113,7 +117,12 @@ def industry_growth(daily: pd.DataFrame, calendar: pd.DataFrame) -> np.ndarray:
     if total_loss.any():
         losses = np.vstack((np.zeros(daily.shape[1], dtype=int), total_loss.cumsum(axis=0)))
         growth[losses[end] != losses[first]] = 0
-    return np.where(_complete(daily, first, end), growth, 1.0)
+    return growth
+
+
+def holding_gaps(daily: pd.DataFrame, calendar: pd.DataFrame) -> np.ndarray:
+    """True where an industry has a missing daily return inside the holding period."""
+    return ~_complete(daily, *_holding_bounds(daily, calendar))
 
 
 def _feature_bounds(daily: pd.DataFrame, calendar: pd.DataFrame, window: int
@@ -128,23 +137,25 @@ def _feature_bounds(daily: pd.DataFrame, calendar: pd.DataFrame, window: int
 
 
 def availability(daily: pd.DataFrame, calendar: pd.DataFrame, lookback_weeks_max: int) -> np.ndarray:
-    """Require complete feature history and complete returns while invested."""
+    """Eligibility known at the signal close: a complete feature history, nothing from the holding period."""
     first, end, ready = _feature_bounds(daily, calendar, lookback_weeks_max)
-    return ready[:, None] & _complete(daily, first, end) & _complete(daily, *_holding_bounds(daily, calendar))
+    return ready[:, None] & _complete(daily, first, end)
 
 
 def momentum(daily: pd.DataFrame, calendar: pd.DataFrame, lookback_weeks: int) -> np.ndarray:
-    """Compound weekly industry growth through the signal close (notebook cell 4)."""
+    """Compounded return over the trailing calendar weeks through the signal close.
+
+    The window is counted in calendar weeks (the same definition as `volatility`), so a week without
+    any trading day still counts as one of the lookback weeks.
+    """
     if lookback_weeks < 1:
         raise ValueError("Momentum lookback must be positive")
-    weekly = (1 + daily.astype(np.float64)).groupby(daily.index.to_period(_WEEK)).prod()
-    values = weekly.to_numpy()
-    compounded = np.full(weekly.shape, np.nan)
-    if len(weekly) >= lookback_weeks:
-        windows = np.lib.stride_tricks.sliding_window_view(values, lookback_weeks, axis=0)
-        compounded[lookback_weeks - 1:] = windows.prod(axis=-1) - 1
-    signal_weeks = calendar["signal"].dt.to_period(_WEEK)
-    return pd.DataFrame(compounded, index=weekly.index).loc[signal_weeks].to_numpy()
+    first, end, ready = _feature_bounds(daily, calendar, lookback_weeks)
+    values = 1 + daily.to_numpy(dtype=np.float64)
+    result = np.full((len(calendar), daily.shape[1]), np.nan)
+    for i in np.flatnonzero(ready & (end > first)):
+        result[i] = np.nanprod(values[first[i]:end[i]], axis=0) - 1
+    return result
 
 
 def volatility(daily: pd.DataFrame, calendar: pd.DataFrame, window_weeks: int) -> np.ndarray:
@@ -219,8 +230,15 @@ class Dataset:
         return Dataset(self.weeks.iloc[idx], self.X[idx], self.growth[idx], self.mask[idx], self.feature_names)
 
 
-def build_dataset(daily: pd.DataFrame, calendar: pd.DataFrame, feature_spec: dict) -> Dataset:
-    """Build raw signal-close features; fit their standardizer separately per split."""
+def build_dataset(daily: pd.DataFrame, calendar: pd.DataFrame, feature_spec: dict, *,
+                  allow_holding_gaps: bool = False) -> Dataset:
+    """Build raw signal-close features; fit their standardizer separately per split.
+
+    Eligibility (the mask) uses only information at the signal close: a complete feature history.
+    A missing daily return inside an eligible holding period would need information from after the
+    signal; the protocol period (from 1975, complete data from 1972) has none, and this is asserted.
+    ``allow_holding_gaps`` exists only for engine tests on the pre-1972 history.
+    """
     features = {}
     windows = []
     for kind in ("momentum", "vol", "market_state"):
@@ -233,15 +251,17 @@ def build_dataset(daily: pd.DataFrame, calendar: pd.DataFrame, feature_spec: dic
             else:
                 compute = momentum if kind == "momentum" else volatility
                 features[f"{kind}_{window}"] = compute(daily, calendar, window)
-    first, end, ready = _feature_bounds(daily, calendar, max(windows, default=1))
-    known = ready[:, None] & _complete(daily, first, end)
-    mask = known & _complete(daily, *_holding_bounds(daily, calendar))
+    mask = availability(daily, calendar, max(windows, default=1))
+    gaps = mask & holding_gaps(daily, calendar)
+    if gaps.any() and not allow_holding_gaps:
+        weeks = calendar["signal"][gaps.any(axis=1)].dt.date.tolist()
+        raise ValueError(f"Eligible industries with missing returns while held (signal weeks {weeks[:5]}); "
+                         "the protocol period must not contain in-holding gaps")
     mode = feature_spec.get("cross_sectional_norm", "none")
-    # Normalization at signal close cannot use future holding-period availability. Market-state
-    # features are the same for every industry: a weekly cross-sectional rank or z-score would turn
-    # them into constants, so only industry-specific features are normalized (the train-only
+    # Market-state features are the same for every industry: a weekly cross-sectional rank or z-score
+    # would turn them into constants, so only industry-specific features are normalized (the train-only
     # Standardizer scales the market-state features).
-    arrays = [cross_sectional_norm(x, known, "none" if name.startswith("market_") else mode)
+    arrays = [cross_sectional_norm(x, mask, "none" if name.startswith("market_") else mode)
               for name, x in features.items()]
-    X = np.stack(arrays, axis=-1) if arrays else np.empty((*known.shape, 0))
+    X = np.stack(arrays, axis=-1) if arrays else np.empty((*mask.shape, 0))
     return Dataset(calendar, X, np.where(mask, industry_growth(daily, calendar), 1.0), mask, tuple(features))
