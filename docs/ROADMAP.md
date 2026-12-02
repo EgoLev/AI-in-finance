@@ -13,12 +13,13 @@ Deadline: **6.12.2026, end of day**. This is the only planning document; updated
 - [x] STOP 2 report, PR `setup` → `new_project`
 - [x] PR merged into `new_project` (PR #3)
 - [ ] Housekeeping (PR `housekeeping` into `new_project`): cleanup after the readiness audit; check when merged
+- [x] Nested-validation amendment after the three-way review of 366cf3b (PR #4)
 
 ## Phase B: ladder (run by Egor outside VS Code with `scripts/run.ps1`)
 For each step: estimate → run → review the standard outputs → keep/revert decision → commit the step summary.
 - [ ] L0 1/N floor
 - [ ] L1 linear, one momentum feature
-- [ ] L2 start year of the training sample
+- [ ] L2 start year of the training sample (1996 / 1985 / 1975)
 - [ ] L3 four momentum features
 - [ ] L4 cross-sectional normalisation (rank vs zscore)
 - [ ] L5 + volatility
@@ -26,7 +27,7 @@ For each step: estimate → run → review the standard outputs → keep/revert 
 - [ ] L7 market-state features (skipped as not applicable if the champion is linear)
 - [ ] L8 rebalancing frequency (retrained)
 - [ ] L9 seed ensemble (skipped as not applicable if the champion is linear)
-- [ ] L10 smoothing overlay α (post-hoc, last)
+- [ ] L10 smoothing overlay α (post-hoc, last; deterministic grid 0, 0.05, …, 1.0)
 
 ## Phase C: final
 - [ ] Update `docs/LLM_USAGE.md` (rows for Phase B and C)

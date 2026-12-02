@@ -15,7 +15,7 @@ if not __package__:
     from pathlib import Path
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from aif import ladder, metrics, train, tune
+from aif import ladder, manifest, metrics, train, tune
 from aif.data import build_calendar, build_dataset, load_daily
 from aif.folds import final_split, make_folds
 
@@ -60,25 +60,12 @@ def interpret(ce_difference, share_nonpositive, share_max):
 
 
 def _train_seed(spec, config, x, development, updates, seed, fee, gamma):
-    """Take exactly the prescribed AdamW steps. No test batch enters training."""
+    """Take exactly the prescribed AdamW steps (chosen on the inner block B_T). No test batch enters training."""
     k, _ = tune._strategy(spec, config)
-    batch = tune._batch(x, development)
     model = tune._model(spec, config, x.shape[-1], seed)
-    groups = [{"params": [v for n, v in model.named_parameters() if not n.endswith("bias")],
-               "weight_decay": config["weight_decay"]},
-              {"params": [v for n, v in model.named_parameters() if n.endswith("bias")], "weight_decay": 0.}]
-    optimizer = torch.optim.AdamW(groups, lr=config["lr"])
-    with torch.random.fork_rng(devices=[]):
-        torch.manual_seed(seed)
-        model.train()
-        for _ in range(updates):
-            loss = train._loss(model, batch, gamma, fee, k)
-            if not torch.isfinite(loss):
-                raise ValueError("Nonfinite final training loss")
-            optimizer.zero_grad()
-            loss.backward()
-            optimizer.step()
-    return model.eval().requires_grad_(False)
+    train.fit_fixed(model, tune._batch(x, development), lr=config["lr"], weight_decay=config["weight_decay"],
+                    updates=updates, fee=fee, k=k, gamma=gamma, seed=seed)
+    return model
 
 
 OUTPUTS = ("summary.csv", "cost_table.csv", "bootstrap.csv", "final.png")
@@ -186,13 +173,22 @@ def _create_lock(lock, record):
     tmp.unlink(missing_ok=True)
 
 
+def identity(champion, spec) -> dict:
+    """What a final LOCK is bound to: champion step, spec, its selection.json bytes and the run manifest."""
+    return dict(champion_step=champion,
+                spec_hash=hashlib.sha256(json.dumps(spec, sort_keys=True).encode("utf-8")).hexdigest(),
+                selection_sha256=ladder.selection_sha256(champion),
+                manifest_id=manifest.current()["manifest_id"])
+
+
 def preflight(final: bool, *, rehearse=False):
     """Prepare everything the run needs before results/final/LOCK exists; computes no test metric.
 
     Imports the Agg plotting backend, loads the champion and its selection, reads the ZIP (load_daily
     verifies its SHA-256), builds the calendar, split, features, standardisation and one model
     instance exactly as the run does, and writes and deletes a probe file in the output directory.
-    --final loads the test rows here; --rehearse uses the last development fold instead.
+    --final uses the champion's configuration for T (selected on B_0..B_{n-1} and B_T) and U_T;
+    --rehearse uses the last outer fold, its own configuration and U, and no test rows.
     """
     import matplotlib
     matplotlib.use("Agg")
@@ -201,8 +197,9 @@ def preflight(final: bool, *, rehearse=False):
     if not champion or spec["model.kind"] == "equal_weight":
         raise ladder.LadderError("Final evaluation requires a decided model champion")
     selected = ladder.selection(champion)
-    config = selected["config"]
     p = ladder.protocol()
+    target = str(len(p["folds"]["validation_blocks"]) - 1) if rehearse else tune.T
+    config, updates = selected["configs"][target], int(selected["updates"][target])
     # Same data window logic as the ladder steps: respect data.start_year and the feature warm-up.
     start = tune._start(spec, config, p)
     features = tune._feature_spec(spec, config, p)
@@ -219,6 +216,7 @@ def preflight(final: bool, *, rehearse=False):
     tune._model(spec, config, x.shape[-1], seeds[0])
     k, alpha = tune._strategy(spec, config)
     floor_ds = build_dataset(daily, calendar, {}).slice(fold.val_idx)
+    momentum_ds = build_dataset(daily, calendar, {"momentum": [26]}).slice(fold.val_idx)
     out = ladder.directory("final", dry_run=rehearse)
     out.mkdir(parents=True, exist_ok=True)
     probe = out / f".preflight-{os.getpid()}.probe"
@@ -227,27 +225,33 @@ def preflight(final: bool, *, rehearse=False):
     finally:
         probe.unlink(missing_ok=True)
     return dict(plt=plt, champion=champion, spec=spec, config=config, p=p, test=test, x=x, v=v,
-                development=development, updates=int(np.median(selected["fold_best_update"])), seeds=seeds,
-                k=k, alpha=alpha, floor=tune.Policy(floor_ds, floor_ds.mask / floor_ds.mask.sum(axis=1, keepdims=True)))
+                development=development, updates=updates, seeds=seeds, k=k, alpha=alpha,
+                floor=tune.equal_weight(floor_ds), momentum=tune.momentum_tercile(momentum_ds))
 
 
-def _open_lock(lock, champion, spec, resume):
+def _check_identity(record, expected):
+    """Refuse a resume unless the LOCK was written for exactly this champion, selection and manifest."""
+    differing = [k for k in expected if record.get(k) != expected[k]]
+    if differing:
+        raise RuntimeError(f"LOCK is final: it was written for {record.get('champion_step')} "
+                           f"(spec {str(record.get('spec_hash'))[:12]}, selection "
+                           f"{str(record.get('selection_sha256'))[:12]}, manifest {str(record.get('manifest_id'))[:12]}), "
+                           f"not for {expected['champion_step']} (differs: {', '.join(differing)}). {_RECOVERY}")
+
+
+def _open_lock(lock, expected, resume):
     """Write a new LOCK, or take over a resumable one (attempts + 1, resumed_at appended)."""
     now = datetime.now(timezone.utc).isoformat()
-    spec_hash = hashlib.sha256(json.dumps(spec, sort_keys=True).encode("utf-8")).hexdigest()
     if resume:
         record = check_final_lock(lock, resume=True)  # re-checked after the preflight
-        if record.get("champion_step") != champion or record.get("spec_hash") != spec_hash:
-            raise RuntimeError(f"LOCK is final: it was written for {record.get('champion_step')} "
-                               f"(spec {str(record.get('spec_hash'))[:12]}), not for {champion} "
-                               f"(spec {spec_hash[:12]}). {_RECOVERY}")
+        _check_identity(record, expected)
         record["attempts"] = int(record.get("attempts", 1)) + 1
         record["resumed_at"] = [*record.get("resumed_at", []), now]
         _lock_tmp(lock).unlink(missing_ok=True)  # left by a stop during an earlier LOCK rewrite
         _write_lock(lock, record)
         return record
-    record = dict(status="started", timestamp=now, **tune.git_stamp(), champion_step=champion,
-                  spec_hash=spec_hash, test_metrics_computed=False, attempts=1, resumed_at=[])
+    record = dict(status="started", timestamp=now, **tune.git_stamp(), **expected,
+                  test_metrics_computed=False, attempts=1, resumed_at=[])
     _create_lock(lock, record)
     return record
 
@@ -269,8 +273,13 @@ def run_final(final: bool, *, rehearse=False, workers=1, resume=False):
     # ---- Lock check, preflight, lock
     out = ladder.directory("final", dry_run=rehearse)
     lock = out / "LOCK"
+    expected = None
     if not rehearse:
-        check_final_lock(lock, resume=resume)
+        record = check_final_lock(lock, resume=resume)
+        champion_now, spec_now = ladder.final_champion()
+        expected = identity(champion_now, spec_now)
+        if resume:  # before any input is reopened
+            _check_identity(record, expected)
     try:
         ctx = preflight(final, rehearse=rehearse)
     except Exception as exc:
@@ -281,7 +290,7 @@ def run_final(final: bool, *, rehearse=False, workers=1, resume=False):
     updates, seeds, k, alpha, floor = ctx["updates"], ctx["seeds"], ctx["k"], ctx["alpha"], ctx["floor"]
     gamma, default = p["objective"]["gamma"], p["objective"]["kappa_bp"]
     if not rehearse:
-        record = _open_lock(lock, champion, spec, resume)
+        record = _open_lock(lock, expected, resume)
 
     # ---- Retraining per cost level on development data only (frozen vs retrained evaluation)
     def retrain(bp):
@@ -300,8 +309,10 @@ def run_final(final: bool, *, rehearse=False, workers=1, resume=False):
         _write_lock(lock, record)
     tested = [policy.execute(default / 10000) for policy in frozen]
     base = floor.execute(default / 10000)
+    momentum = ctx["momentum"]
     summary = []
-    for name, runs in (("champion", tested), ("1/N", [base])):
+    for name, runs in (("champion", tested), ("1/N", [base]),
+                       ("momentum_top_tercile (report only)", [momentum.execute(default / 10000)])):
         stats = pd.DataFrame([metrics.summary(r, base, gamma) for r in runs]).median().to_dict()
         summary.append(dict(policy=name, champion_step=champion, weeks=len(base.net), **stats))
     cost = []
@@ -310,6 +321,7 @@ def run_final(final: bool, *, rehearse=False, workers=1, resume=False):
         runs = tested if bp == default else [policy.execute(fee) for policy in frozen]
         retrained = runs if bp == default else [policy.execute(fee) for policy in trained[bp]]
         cost.append({"kappa_bp": bp, "1/N": metrics.annual_ce((base if bp == default else floor.execute(fee)).net, gamma),
+                     "momentum_top_tercile": metrics.annual_ce(momentum.execute(fee).net, gamma),
                      "frozen": np.median([metrics.annual_ce(r.net, gamma) for r in runs]),
                      "retrained": np.median([metrics.annual_ce(r.net, gamma) for r in retrained]),
                      "frozen_turnover": np.median([r.turnover.mean() for r in runs]),

@@ -8,7 +8,7 @@ data:
   table_header: "  Average Value Weighted Returns -- Daily"
   missing_codes: [-99.99, -999]
   warmup_start: "1994-11-01"       # needed for the 52-week lookback and volatility window
-  development_start: "1996-01-01"  # first training execution
+  development_start: "1996-01-01"  # first training execution (L2 may start in 1985 or 1975; complete data from 1972)
   development_end: "2020-12-31"
   test_start: "2021-01-01"
   test_end: "2025-12-31"           # loaded only with --final
@@ -18,7 +18,8 @@ calendar:
                                    # first return = the following close, holding ends at the next execution
 
 folds:
-  embargo_weeks: 4                 # every boundary: train->val (each fold) and development->test
+  embargo_weeks: 4                 # every boundary: train->val (each fold), inner train->inner block, development->test
+  inner_block_weeks: 104           # nested selection: the last 104 weeks of every outer training window
   validation_blocks:               # inclusive calendar years
     - [2006, 2008]
     - [2009, 2011]
@@ -61,20 +62,22 @@ tuning:                            # the SAME budget for every learning step
   stage1_seeds: [0, 1, 2]
   shortlist: 3
   stage2_seeds: [0, 1, 2, 3, 4]
-  search_seed: 20261201
-                                   # step score (fixed in code): median over folds of the median over seeds
+  search_seed: 20261201            # common random numbers: the lr/weight_decay draws are identical in every step
+                                   # selection score (fixed in code): mean over the allowed inner blocks of the
+                                   # per-block mean over seeds; step score: mean over the outer folds
   common_search:
-    lr: {dist: loguniform, low: 1.0e-3, high: 5.0e-2}
+    lr: {dist: loguniform, low: 1.0e-3, high: 1.0e-1}
     weight_decay: {dist: loguniform, low: 1.0e-4, high: 3.0}   # AdamW shrinkage per update = lr * weight_decay
 
 ladder:
   order: [L0, L1, L2, L3, L4, L5, L6, L7, L8, L9, L10]
   keep_rule:
-    # A challenger is kept iff BOTH hold: (a) it wins (strictly higher CE) in at least min_fold_wins of the
-    # 5 paired folds (same folds and seeds) AND (b) the mean of the paired fold differences
-    # (challenger - champion) is > 0 and >= tie_tolerance. Otherwise it is reverted.
+    # A challenger is kept iff BOTH hold on the outer scores (fixed-length refits, no early stopping on the
+    # outer block): (a) it wins (strictly higher CE) in at least min_fold_wins of the 5 paired outer folds AND
+    # (b) the mean of the paired fold differences (challenger - champion) is at least min_mean_diff.
+    # Otherwise the champion stays (a tie keeps the simpler, earlier model). Pre-registered 2026-12-02.
     min_fold_wins: 3
-    tie_tolerance: 1.0e-10         # applies to the mean paired difference; a tie -> the simpler/earlier model stays
+    min_mean_diff: 0.001           # annual net CE, i.e. 10 bp per year
   root: L1                         # L0 is the 1/N floor; L1 starts the model line
 
 # Sharpe uses net returns without a risk-free rate (the ZIP has no RF series); see docs/PROTOCOL.md item 13.

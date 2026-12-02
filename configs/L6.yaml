@@ -1,10 +1,10 @@
 step: L6
 kind: learn
-description: MLP instead of the linear model
+description: MLP instead of the linear model (a model-class change, capacity + nonlinearity, not a single-mechanism ablation)
 patch:
   model.kind: mlp
 search:
-  width: {dist: choice, values: [4, 8, 16, 32]}
+  width: {dist: choice, values: [4, 16, 32]}           # 3 x 2 x 2 x 2 = 24 cells, 50 draws
   depth: {dist: choice, values: [1, 2]}
-  activation: {dist: choice, values: [relu, leaky_relu, tanh]}
-  dropout: {dist: choice, values: [0.0, 0.1, 0.3]}
+  activation: {dist: choice, values: [leaky_relu, tanh]}
+  dropout: {dist: choice, values: [0.0, 0.2]}

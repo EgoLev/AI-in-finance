@@ -137,7 +137,7 @@ def main(argv=None):
         check_environment()  # importlib.metadata only: nothing here imports torch
     except (RuntimeError, OSError) as exc:
         parser.exit(1, f"{parser.prog}: {exc}\n")
-    from aif import final_test, ladder, runlock, tune
+    from aif import final_test, ladder, manifest, runlock, tune
     try:
         tune.check_protocol_guard()
         p = ladder.protocol()
@@ -167,10 +167,16 @@ def main(argv=None):
                   f"(selection/final: {estimated['selection_fits_remaining']}, "
                   f"report refits: {estimated['evaluation_refits']})\nSeconds per fit: {estimated['seconds_per_fit']:.3f}")
             print(f"Estimated wall time: {wall / 60:.2f} min ({workers} workers)")
+            if estimated.get("stand_in"):
+                print("Earlier steps are undecided: the estimate assumes every earlier step was kept with its first draw.")
             print(tune.shrinkage_table(p).to_string(index=False))
             return 10 if wall > p["runtime"]["confirm_above_seconds"] else 0
         if args.final and args.confirm != FINAL_CONFIRMATION:
             parser.error(f'the one-time final test needs the explicit argument --confirm "{FINAL_CONFIRMATION}"')
+        if not (args.dry_run or args.rehearse):
+            # Real runs are bound to committed code and to results/manifest.json (written on the first one).
+            manifest.require_clean()
+            manifest.check()
         # Every invocation that writes results holds .run/run.lock; --status/--estimate/--print-runtime do not.
         with runlock.hold(ladder.ROOT / ".run/run.lock", command):
             if step == "T":

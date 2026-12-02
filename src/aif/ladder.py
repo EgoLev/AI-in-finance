@@ -1,5 +1,6 @@
 """Paired walk-forward decisions and the persistent champion history."""
 
+import hashlib
 import json
 from datetime import date
 from pathlib import Path
@@ -46,9 +47,26 @@ def directory(step, dry_run=False):
     return (base / "dryrun" if dry_run else base) / step
 
 
-def selection(step, dry_run=False):
-    """A step's selection.json: spec, selected configuration and per-fold CE."""
-    return json.loads((directory(step, dry_run) / "selection.json").read_text(encoding="utf-8"))
+def selection_sha256(step, dry_run=False):
+    """SHA-256 of a step's selection.json bytes (stored in results/ladder.csv when the step is decided)."""
+    return hashlib.sha256((directory(step, dry_run) / "selection.json").read_bytes()).hexdigest()
+
+
+def selection(step, dry_run=False, *, verify=True):
+    """A step's selection.json: spec, configurations per target and outer fold scores.
+
+    For a decided step the file must match the sha256 recorded in results/ladder.csv.
+    """
+    path = directory(step, dry_run) / "selection.json"
+    data = path.read_bytes()
+    if verify and not dry_run:
+        rows = history()
+        if len(rows) and "selection_sha256" in rows and (rows.step == step).any():
+            recorded = str(rows.loc[rows.step == step, "selection_sha256"].item())
+            if recorded and recorded != hashlib.sha256(data).hexdigest():
+                raise LadderError(f"{path} differs from the version decided in results/ladder.csv "
+                                  f"(sha256 {recorded[:12]}); restore it from git or record an amendment.")
+    return json.loads(data.decode("utf-8"))
 
 
 def resolve_spec(step_cfg: dict, champion_spec: dict) -> dict:
@@ -169,10 +187,12 @@ def record_not_applicable(step: str, reason: str) -> dict:
     parent = selection(prior)
     values = [float(v) for v in parent["fold_val_ce"]]
     row = dict(step=step, champion_before=prior, challenger_spec_change="{}", decision="not applicable",
-               median_ce_challenger=float(np.median(values)), median_ce_champion=float(np.median(values)),
-               median_ce_1n=float(np.median(selection(p["order"][0])["fold_val_ce"])), fold_wins=0,
-               mean_fold_diff=0.0, folds_json=json.dumps(values), n_configs_step=0, n_configs_total=int(max([parent["n_configs_total"], *rows.n_configs_total.astype(float)])),
-               date=date.today().isoformat(), reason=reason)
+               mean_ce_challenger=float(np.mean(values)), mean_ce_champion=float(np.mean(values)),
+               mean_ce_1n=float(np.mean(selection(p["order"][0])["fold_val_ce"])),
+               median_ce_challenger=float(np.median(values)), fold_wins=0,
+               mean_fold_diff=0.0, t_stat=0.0, folds_json=json.dumps(values), n_configs_step=0,
+               n_configs_total=int(max([parent["n_configs_total"], *rows.n_configs_total.astype(float)])),
+               date=date.today().isoformat(), reason=reason, selection_sha256="")
     _save(rows, row)
     return row
 
@@ -185,8 +205,8 @@ def _update_document(rows):
     _, closing, after = rest.partition(end)
     if not marker or not closing:
         raise LadderError("Missing ladder markers in docs/DECISIONS.md")
-    lines = ["| Step | Compared with | Decision | Median annual CE | Fold wins | Mean paired difference |",
-             "| --- | --- | --- | ---: | ---: | ---: |"]
+    lines = ["| Step | Compared with | Decision | Mean outer annual CE | Fold wins | Mean paired difference | Paired t |",
+             "| --- | --- | --- | ---: | ---: | ---: | ---: |"]
     for row in rows.itertuples():
         label = row.decision
         if label == "reverted":
@@ -197,21 +217,28 @@ def _update_document(rows):
             label += " Regime-dependent: the edge changes sign without 2008 or 2020."
         diff = getattr(row, "mean_fold_diff", float("nan"))
         diff = f"{float(diff):.6g}" if pd.notna(diff) and diff != "" else ""
+        t = getattr(row, "t_stat", "")
+        t = f"{float(t):.3g}" if t != "" and pd.notna(t) else ""
         lines.append(f"| {row.step} | {row.champion_before} | {label} | "
-                     f"{row.median_ce_challenger:.6g} | {row.fold_wins} | {diff} |")
+                     f"{row.mean_ce_challenger:.6g} | {row.fold_wins} | {diff} | {t} |")
     tmp = path.with_suffix(".md.tmp")
     tmp.write_text(before + start + "\n\n" + "\n".join(lines) + "\n\n" + end + after,
                    encoding="utf-8")
     tmp.replace(path)
 
 
+def paired_t(differences) -> float:
+    """t-statistic of the paired fold differences (information only; 0 when they do not vary)."""
+    d = np.asarray(differences, dtype=float)
+    sd = d.std(ddof=1) if len(d) > 1 else 0.
+    return float(d.mean() / (sd / np.sqrt(len(d)))) if sd > 0 else 0.
+
+
 def decide(step: str) -> dict:
-    """Keep the challenger iff it wins (strictly higher CE) in at least keep_rule.min_fold_wins
-    paired folds AND the mean paired fold difference (challenger - champion) is > 0 and
-    >= keep_rule.tie_tolerance; otherwise it is reverted. A tie keeps the earlier champion.
-    The median alone is not used: it can be exactly 0 when folds fall back to 1/N, and the
-    mean also blocks several tiny wins paired with one large loss. The step's own tuning
-    score (median over folds of the median over seeds) is unchanged.
+    """Keep the challenger iff the mean paired outer difference (challenger - champion) is at least
+    keep_rule.min_mean_diff (annual net CE; 0.001 = 10 bp/yr) AND it wins (strictly higher CE) in at
+    least keep_rule.min_fold_wins paired outer folds; otherwise the champion stays (a tie keeps the
+    simpler, earlier model). The paired t-statistic is reported for information only.
     Ladder order defines simplicity (fewer features, linear before MLP).
     L0 records the floor and L1 starts the model line regardless of its score.
     """
@@ -222,7 +249,7 @@ def decide(step: str) -> dict:
         if later:
             raise LadderError(f"Cannot decide {step} after later decisions: {', '.join(later)}")
     prior = predecessor(step)
-    candidate = selection(step)
+    candidate = selection(step, verify=False)
     parent = selection(prior) if prior else candidate
     values = np.asarray(candidate["fold_val_ce"], dtype=float)
     reference = np.asarray(parent["fold_val_ce"], dtype=float)
@@ -232,8 +259,6 @@ def decide(step: str) -> dict:
     for key in ("validation_blocks", "seeds"):
         if key in candidate and key in parent and candidate[key] != parent[key]:
             raise LadderError(f"Cannot pair challenger and champion with different {key}")
-    median = float(np.median(values))
-    baseline = float(np.median(reference))
     wins = int((values > reference).sum())
     mean_diff = float(np.mean(values - reference))
     decision = "root"
@@ -243,15 +268,16 @@ def decide(step: str) -> dict:
             raise LadderError("Selection was trained against a different champion")
         one_change_check(parent["spec"], candidate["spec"])
         rule = p["keep_rule"]
-        decision = "kept" if (wins >= rule["min_fold_wins"] and mean_diff > 0
-                              and mean_diff >= rule["tie_tolerance"]) else "reverted"
+        decision = "kept" if (wins >= rule["min_fold_wins"] and mean_diff >= rule["min_mean_diff"]) else "reverted"
     floor = selection(p["order"][0])["fold_val_ce"]
     row = dict(step=step, champion_before=prior or "", challenger_spec_change=json.dumps(changes),
-               decision=decision, median_ce_challenger=median, median_ce_champion=baseline,
-               median_ce_1n=float(np.median(floor)), fold_wins=wins, mean_fold_diff=mean_diff,
+               decision=decision, mean_ce_challenger=float(np.mean(values)), mean_ce_champion=float(np.mean(reference)),
+               mean_ce_1n=float(np.mean(floor)), median_ce_challenger=float(np.median(values)),
+               fold_wins=wins, mean_fold_diff=mean_diff, t_stat=paired_t(values - reference),
                folds_json=json.dumps(values.tolist()),
                n_configs_step=candidate["n_configs_step"], n_configs_total=candidate["n_configs_total"],
-               date=date.today().isoformat(), reason="", regime_dependent=_regime_dependent(step))
+               date=date.today().isoformat(), reason="", regime_dependent=_regime_dependent(step),
+               selection_sha256=selection_sha256(step))
     _save(rows, row)
     return row
 
@@ -265,14 +291,14 @@ def _plot(rows):
     path = []
     for i, row in enumerate(rows.itertuples()):
         vals = json.loads(row.folds_json)
-        mid = row.median_ce_challenger
+        mid = row.mean_ce_challenger
         kept = row.decision in ("root", "kept")
         path.append(mid if kept or not path else path[-1])
         ax.errorbar(i, mid, yerr=[[max(0, mid-min(vals))], [max(0, max(vals)-mid)]],
                     fmt="o", color="tab:blue", mfc="tab:blue" if kept else "white", capsize=4)
     ax.plot(range(len(rows)), path, color="tab:blue", drawstyle="steps-post", label="Champion")
-    ax.axhline(rows.iloc[0].median_ce_1n, color="gray", ls="--", label="1/N")
-    ax.set(xticks=range(len(rows)), xticklabels=rows.step, ylabel="Annual net CE")
+    ax.axhline(rows.iloc[0].mean_ce_1n, color="gray", ls="--", label="1/N")
+    ax.set(xticks=range(len(rows)), xticklabels=rows.step, ylabel="Mean outer annual net CE")
     ax.legend()
     fig.tight_layout()
     output = ROOT / "results/ladder.png"
