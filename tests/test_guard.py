@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -110,18 +111,99 @@ def test_failure_before_metrics_is_resumable(tmp_path, monkeypatch, error):
     assert resumed["status"] == "done" and resumed["attempts"] == 2 and len(resumed["resumed_at"]) == 1
     assert resumed["test_metrics_computed"] is True and resumed["timestamp"] == record["timestamp"]
     assert {f.name for f in out.iterdir()} == {*final_test.OUTPUTS, "LOCK"}
-    assert not (tmp_path / ".run/run.lock").exists()
+    with runlock.hold(tmp_path / ".run/run.lock", "check"):  # the run lock was released
+        pass
     with pytest.raises(RuntimeError, match="LOCK is final"):
         final_test.run_final(True, resume=True)
 
 
-def test_failure_after_first_test_metric_is_final(tmp_path, monkeypatch):
+def test_leftover_lock_tmp_does_not_block_resume(tmp_path, monkeypatch):
+    """A stop during the resume bookkeeping leaves LOCK (started, false) and LOCK.tmp."""
     out = _final(tmp_path, monkeypatch)
-    def fail(*args, **kwargs):
-        raise MemoryError("out of memory")
-    monkeypatch.setattr(tune.Policy, "execute", fail)
+    original = final_test._train_seed
+    def failing(*args):
+        raise ValueError("Nonfinite final training loss")
+    monkeypatch.setattr(final_test, "_train_seed", failing)
+    with pytest.raises(ValueError):
+        final_test.run_final(True)
+    monkeypatch.setattr(final_test, "_train_seed", original)
+    replace = final_test.os.replace
+    def stop(src, dest):
+        if Path(dest).name == "LOCK":
+            raise KeyboardInterrupt
+        return replace(src, dest)
+    monkeypatch.setattr(final_test.os, "replace", stop)
+    with pytest.raises(KeyboardInterrupt):
+        final_test.run_final(True, resume=True)
+    monkeypatch.setattr(final_test.os, "replace", replace)
+    assert {f.name for f in out.iterdir()} == {"LOCK", "LOCK.tmp"} and _lock(out)["attempts"] == 1
+    assert final_test.check_final_lock(out / "LOCK", resume=True)["test_metrics_computed"] is False
+    with pytest.raises(RuntimeError, match="--resume-final"):
+        final_test.run_final(True)  # without --resume-final the LOCK still refuses
+    final_test.run_final(True, resume=True)
+    record = _lock(out)
+    assert record["status"] == "done" and record["attempts"] == 2 and len(record["resumed_at"]) == 1
+    assert {f.name for f in out.iterdir()} == {*final_test.OUTPUTS, "LOCK"}
+
+
+def test_stop_between_lock_write_and_link_leaves_no_lock(tmp_path, monkeypatch):
+    out = _final(tmp_path, monkeypatch)
+    link = final_test.os.link
+    def stop(src, dest):
+        raise KeyboardInterrupt
+    monkeypatch.setattr(final_test.os, "link", stop)
+    with pytest.raises(KeyboardInterrupt):
+        final_test.run_final(True)
+    monkeypatch.setattr(final_test.os, "link", link)
+    assert not (out / "LOCK").exists()
+    assert json.loads((out / "LOCK.tmp").read_text(encoding="utf-8"))["status"] == "started"  # never published
+    assert final_test.check_final_lock(out / "LOCK") is None  # a leftover LOCK.tmp alone is no test output
+    final_test.run_final(True)
+    assert _lock(out)["status"] == "done" and _lock(out)["attempts"] == 1
+    assert {f.name for f in out.iterdir()} == {*final_test.OUTPUTS, "LOCK"}
+
+
+def test_lock_requires_hard_links(tmp_path, monkeypatch):
+    out = _final(tmp_path, monkeypatch)
+    _no_test_work(monkeypatch)
+    def unsupported(src, dest):
+        raise OSError("hard links are not supported")
+    monkeypatch.setattr(final_test.os, "link", unsupported)
+    with pytest.raises(final_test.PreflightError, match="hard link failed.*Nothing was locked or evaluated"):
+        final_test.run_final(True)
+    assert not list(out.iterdir())
+
+
+@pytest.mark.parametrize("leftover", ["summary.csv", "final.png", "bootstrap.csv.tmp", "final.png.tmp"])
+def test_outputs_without_lock_refuse_a_fresh_start(tmp_path, monkeypatch, leftover):
+    out = _final(tmp_path, monkeypatch)
+    out.mkdir(parents=True)
+    (out / leftover).write_bytes(b"x")
+    _no_test_work(monkeypatch)
+    monkeypatch.setattr(final_test, "load_daily", lambda **kw: pytest.fail("loaded final data"))
+    message = rf"test outputs exist .*\({re.escape(leftover)}\) although LOCK is missing.*dated entry.*DECISIONS.md"
+    for refused in (lambda: final_test.run_final(True), lambda: tune.estimate("T", 1)):
+        with pytest.raises(RuntimeError, match=message):
+            refused()
+    with pytest.raises(SystemExit) as error:
+        run.main(["--step", "T", "--final", "--workers", "1"])
+    assert error.value.code == 1
+    assert [f.name for f in out.iterdir()] == [leftover]
+
+
+def test_failure_after_first_test_metric_is_final(tmp_path, monkeypatch):
+    """The flag (test evaluation may have started) is set; here one test-period metric completed."""
+    out = _final(tmp_path, monkeypatch)
+    execute, calls = tune.Policy.execute, []
+    def fail_second(policy, *args, **kwargs):
+        calls.append(policy)
+        if len(calls) == 2:
+            raise MemoryError("out of memory")
+        return execute(policy, *args, **kwargs)
+    monkeypatch.setattr(tune.Policy, "execute", fail_second)
     with pytest.raises(MemoryError):
         final_test.run_final(True)
+    assert len(calls) == 2  # the first test-period execution completed
     assert _lock(out)["test_metrics_computed"] is True
     _no_test_work(monkeypatch)
     monkeypatch.setattr(final_test, "load_daily", lambda **kw: pytest.fail("reopened final data"))
@@ -137,6 +219,7 @@ def test_failure_after_first_test_metric_is_final(tmp_path, monkeypatch):
     ("old", "LOCK is final: it predates the test_metrics_computed flag"),
     ("outputs", r"LOCK is final: test outputs exist \(summary.csv\)"),
     ("tmp", r"LOCK is final: test outputs exist \(cost_table.csv.tmp\)"),
+    ("tmp+lock_tmp", r"LOCK is final: test outputs exist \(final.png.tmp\)"),
     ("missing", "no .*LOCK to resume"),
 ])
 def test_resume_refusals(tmp_path, monkeypatch, case, message):
@@ -151,6 +234,9 @@ def test_resume_refusals(tmp_path, monkeypatch, case, message):
         (out / "summary.csv").write_text("policy\n", encoding="utf-8")
     elif case == "tmp":
         (out / "cost_table.csv.tmp").write_text("kappa_bp\n", encoding="utf-8")
+    elif case == "tmp+lock_tmp":  # LOCK.tmp is ignored, other temp files still count
+        (out / "final.png.tmp").write_bytes(b"png")
+        (out / "LOCK.tmp").write_text("{", encoding="utf-8")
     if case != "missing":
         (out / "LOCK").write_text(json.dumps(record), encoding="utf-8")
     before = {f.name: f.read_bytes() for f in out.iterdir()}
@@ -196,59 +282,76 @@ def test_yes_flag_was_removed():
 # ---- Process lock --------------------------------------------------------------------------
 
 
-def _write(path, **record):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(record), encoding="utf-8")
+# runlock imports only the standard library, so a holder process can load it without the project.
+HOLDER = ("import os, sys\nsys.path.insert(0, sys.argv[1])\nimport runlock\n"
+          "with runlock.hold(sys.argv[2], 'run.py --step L5'):\n"
+          "    print('locked', os.getpid(), flush=True)\n"
+          "    sys.stdin.readline()\n")
 
 
-def test_run_lock_is_exclusive_and_released(tmp_path):
+def _holder(path):
+    """Another process that holds the run lock until a line arrives on its stdin.
+
+    Returns (process, pid of the interpreter): a venv python.exe may be a redirector with another pid.
+    """
+    proc = subprocess.Popen([sys.executable, "-c", HOLDER, str(REPO / "src/aif"), str(path)],
+                            stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+    word, pid = proc.stdout.readline().split()
+    assert word == "locked"
+    return proc, int(pid)
+
+
+def test_run_lock_held_by_another_process_blocks(tmp_path):
     path = tmp_path / ".run/run.lock"
-    assert not path.parent.exists()
-    with runlock.hold(path, "run.py --step L1") as record:
-        stored = json.loads(path.read_text(encoding="utf-8"))
-        assert stored == record and stored["pid"] == os.getpid() and stored["command"] == "run.py --step L1"
-        assert stored["create_time"] == psutil.Process().create_time() and stored["started"]
-        with pytest.raises(runlock.LockHeld, match=f"pid {os.getpid()}"):
+    holder, pid = _holder(path)
+    try:
+        with pytest.raises(runlock.LockHeld, match=rf"pid {pid} \(run.py --step L5, started "):
+            with runlock.hold(path, "run.py --step L6"):
+                pytest.fail("acquired a held lock")
+        assert json.loads(path.read_text(encoding="utf-8"))["pid"] == pid
+    finally:
+        holder.communicate("\n", timeout=60)
+    assert holder.returncode == 0
+    assert path.read_text(encoding="utf-8") == ""  # released and emptied, never deleted
+    with runlock.hold(path, "run.py --step L6") as record:
+        assert json.loads(path.read_text(encoding="utf-8")) == record and record["pid"] == os.getpid()
+
+
+def test_dead_holder_leaves_the_lock_free(tmp_path):
+    path = tmp_path / ".run/run.lock"
+    holder, pid = _holder(path)
+    interpreter = psutil.Process(pid)
+    interpreter.kill()  # like taskkill /F: no cleanup runs in the holder
+    interpreter.wait(timeout=60)
+    holder.communicate(timeout=60)
+    assert json.loads(path.read_text(encoding="utf-8"))["pid"] == pid  # killed: its details remain
+    with runlock.hold(path, "new"):
+        assert json.loads(path.read_text(encoding="utf-8"))["command"] == "new"
+
+
+def test_run_lock_content_does_not_decide(tmp_path):
+    path = tmp_path / ".run/run.lock"
+    path.parent.mkdir()
+    path.write_text("{garbled", encoding="utf-8")  # no holder: free whatever the content
+    with runlock.hold(path, "first") as record:
+        assert record["command"] == "first" and record["started"]
+        with pytest.raises(runlock.LockHeld, match=rf"pid {os.getpid()} \(first"):
+            with runlock.hold(path, "second"):  # a second open file in the same process is refused too
+                pass
+        path.write_text("{garbled", encoding="utf-8")
+        with pytest.raises(runlock.LockHeld, match="details are not readable yet"):
             with runlock.hold(path, "second"):
                 pass
-        assert json.loads(path.read_text(encoding="utf-8")) == record
-    assert not path.exists()
+
+
+def test_run_lock_released_on_exception(tmp_path):
+    path = tmp_path / ".run/run.lock"
     with pytest.raises(OSError, match="boom"):
         with runlock.hold(path, "x"):
             raise OSError("boom")
-    assert not path.exists()
-
-
-def test_live_lock_of_another_record_refuses(tmp_path):
-    path = tmp_path / ".run/run.lock"
-    _write(path, pid=os.getpid(), create_time=psutil.Process().create_time(), command="run.py --step L3",
-           started="2026-12-02T10:00:00+00:00")
-    with pytest.raises(runlock.LockHeld, match=rf"pid {os.getpid()} \(run.py --step L3"):
-        with runlock.hold(path, "run.py --step L4"):
-            pytest.fail("acquired a live lock")
-    assert json.loads(path.read_text(encoding="utf-8"))["command"] == "run.py --step L3"
-
-
-def test_stale_locks_are_replaced(tmp_path, capsys):
-    path = tmp_path / ".run/run.lock"
-    finished = subprocess.Popen([sys.executable, "-c", "pass"])
-    finished.wait()
-    stale = [dict(pid=finished.pid, create_time=1.0),                       # dead process
-             dict(pid=os.getpid(), create_time=psutil.Process().create_time() - 100)]  # reused pid
-    for record in stale:
-        _write(path, command="old", started="earlier", **record)
-        with runlock.hold(path, "new"):
-            assert json.loads(path.read_text(encoding="utf-8"))["command"] == "new"
-        assert "stale run lock" in capsys.readouterr().err
-    path.write_text("{garbled", encoding="utf-8")
-    with pytest.raises(runlock.LockHeld, match="another start in progress"):
-        with runlock.hold(path, "new"):
-            pass
-    old = time.time() - 60
-    os.utime(path, (old, old))
-    with runlock.hold(path, "new"):
+    with runlock.hold(path, "y"):
         pass
-    assert not path.exists()
+    assert path.exists()
 
 
 def test_cli_takes_the_lock_only_for_writing_runs(tmp_path, monkeypatch):
@@ -257,33 +360,38 @@ def test_cli_takes_the_lock_only_for_writing_runs(tmp_path, monkeypatch):
     seen = []
     def step(args, p, step, workers):
         seen.append(json.loads(path.read_text(encoding="utf-8"))["command"])
+        with pytest.raises(runlock.LockHeld):
+            with runlock.hold(path, "probe"):
+                pass
         return 0
     monkeypatch.setattr(run, "_run_step", step)
     assert run.main(["--step", "L1", "--dry-run", "--workers", "1"]) == 0
-    assert seen == ["run.py --step L1 --dry-run --workers 1"] and not path.exists()
-    _write(path, pid=os.getpid(), create_time=psutil.Process().create_time(), command="run.py --step L2")
-    for argv in (["--step", "L1", "--workers", "1"], ["--step", "T", "--rehearse", "--workers", "1"],
-                 ["--step", "T", "--final", "--workers", "1"]):
-        with pytest.raises(SystemExit) as error:
-            run.main(argv)
-        assert error.value.code == 1
-    assert len(seen) == 1
+    assert seen == ["run.py --step L1 --dry-run --workers 1"] and path.read_text(encoding="utf-8") == ""
     monkeypatch.setattr(tune, "estimate", lambda *a, **k: dict(
         estimated_wall_seconds=1, fits_remaining=1, selection_fits_remaining=1, evaluation_refits=0,
         seconds_per_fit=1.))
-    assert run.main(["--print-runtime"]) == 0
-    assert run.main(["--step", "L1", "--estimate", "--workers", "1"]) == 0
-    assert json.loads(path.read_text(encoding="utf-8"))["command"] == "run.py --step L2"
+    with runlock.hold(path, "run.py --step L2"):
+        for argv in (["--step", "L1", "--workers", "1"], ["--step", "T", "--rehearse", "--workers", "1"],
+                     ["--step", "T", "--final", "--workers", "1"]):
+            with pytest.raises(SystemExit) as error:
+                run.main(argv)
+            assert error.value.code == 1
+        assert len(seen) == 1
+        assert run.main(["--print-runtime"]) == 0
+        assert run.main(["--step", "L1", "--estimate", "--workers", "1"]) == 0
+        assert json.loads(path.read_text(encoding="utf-8"))["command"] == "run.py --step L2"
 
 
-def test_cli_lock_refusal_names_the_pid(tmp_path, monkeypatch, capsys):
+def test_cli_lock_refusal_names_the_other_process(tmp_path, monkeypatch, capsys):
     toy_project(tmp_path, monkeypatch)
-    _write(tmp_path / ".run/run.lock", pid=os.getpid(), create_time=psutil.Process().create_time(),
-           command="run.py --step L2")
-    with pytest.raises(SystemExit):
-        run.main(["--step", "L1", "--workers", "1"])
+    holder, pid = _holder(tmp_path / ".run/run.lock")
+    try:
+        with pytest.raises(SystemExit):
+            run.main(["--step", "L1", "--workers", "1"])
+    finally:
+        holder.communicate("\n", timeout=60)
     err = capsys.readouterr().err
-    assert "Another run holds" in err and f"pid {os.getpid()} (run.py --step L2" in err
+    assert "Another run holds" in err and f"pid {pid} (run.py --step L5" in err
 
 
 # ---- Environment pins ----------------------------------------------------------------------
@@ -323,6 +431,37 @@ def test_cli_stops_on_a_mismatched_environment(monkeypatch, capsys, argv):
     with pytest.raises(SystemExit):
         run.main(argv)
     assert "python: expected 3.12.x, installed 3.11.4" in capsys.readouterr().err
+
+
+# A fresh interpreter in which torch is neither importable nor an installed distribution.
+NO_TORCH = """
+import importlib.abc, sys
+from importlib import metadata
+class Missing(importlib.abc.MetaPathFinder):
+    def find_spec(self, name, path=None, target=None):
+        if name.split(".")[0] == "torch":
+            raise ModuleNotFoundError(f"No module named {name!r}", name=name)
+sys.meta_path.insert(0, Missing())
+version = metadata.version
+def fake(name):
+    if name == "torch":
+        raise metadata.PackageNotFoundError(name)
+    return version(name)
+metadata.version = fake
+sys.path.insert(0, sys.argv[1])
+import run
+assert "torch" not in sys.modules
+sys.exit(run.main(["--print-runtime"]))
+"""
+
+
+def test_missing_torch_gives_the_guidance_message():
+    proc = subprocess.run([sys.executable, "-c", NO_TORCH, str(REPO)], capture_output=True, text=True,
+                          cwd=REPO, timeout=120)
+    assert proc.returncode == 1, proc.stderr
+    assert "torch: expected" in proc.stderr and "installed not installed" in proc.stderr
+    assert "uv venv .venv --python 3.12" in proc.stderr
+    assert "Traceback" not in proc.stderr and "ModuleNotFoundError" not in proc.stderr
 
 
 # ---- Git stamps ----------------------------------------------------------------------------
@@ -412,20 +551,34 @@ def _project(tmp_path, venv=None):
     return tmp_path
 
 
-def _launch(tmp_path, arguments, answer=None):
+def _launch(tmp_path, arguments, answer=None, console=False, stdin=""):
+    """Run the launcher with Start-Process (and optionally Read-Host) stubbed.
+
+    By default standard input is a pipe carrying `stdin` (redirected). With console=True PowerShell
+    gets its own hidden console, so standard input is not redirected, as for a person at a terminal;
+    its output then goes through a file.
+    """
     shell = shutil.which("powershell") or shutil.which("pwsh")
     prompt = "" if answer is None else (
         "function Read-Host { param($Prompt) Add-Content asked.txt $Prompt; '%s' }" % answer)
-    command = f"""
+    body = f"""
     {prompt}
     function Start-Process {{ throw 'injected launch failure' }}
     try {{ & ./scripts/run.ps1 {arguments}; Write-Output "exit=$LASTEXITCODE" }}
     catch {{ Write-Output $_.Exception.Message }}
     """
-    proc = subprocess.run([shell, "-NoProfile", "-NonInteractive", "-Command", command], cwd=tmp_path,
-                          capture_output=True, text=True, check=True)
+    if console:
+        log = tmp_path / "launch.txt"
+        log.unlink(missing_ok=True)
+        command = f"& {{ {body} }} *>&1 | Out-File -Encoding utf8 launch.txt"
+        subprocess.run([shell, "-NoProfile", "-NonInteractive", "-Command", command], cwd=tmp_path,
+                       creationflags=subprocess.CREATE_NO_WINDOW, check=True, timeout=120)
+        out = log.read_text(encoding="utf-8-sig")
+    else:
+        out = subprocess.run([shell, "-NoProfile", "-NonInteractive", "-Command", body], cwd=tmp_path,
+                             input=stdin, capture_output=True, text=True, check=True, timeout=120).stdout
     calls = tmp_path / "calls.txt"
-    return proc.stdout, calls.read_text(encoding="utf-8").splitlines() if calls.exists() else []
+    return out, calls.read_text(encoding="utf-8").splitlines() if calls.exists() else []
 
 
 def test_launcher_releases_pid_if_start_throws(tmp_path, venv):
@@ -448,13 +601,25 @@ def test_launcher_requires_the_project_venv(tmp_path, venv):
 def test_launcher_final_needs_typed_confirmation(tmp_path, venv, arguments):
     root = _project(tmp_path, venv)
     for wrong in ("run final test", "RUN FINAL TEST ", "y"):
-        out, calls = _launch(root, arguments, answer=wrong)
+        out, calls = _launch(root, arguments, answer=wrong, console=True)
         assert "exit=1" in out and "nothing was run" in out and calls == []
+        assert not (root / ".run").exists()
     assert len((root / "asked.txt").read_text(encoding="utf-8").splitlines()) == 3
-    out, calls = _launch(root, arguments, answer="RUN FINAL TEST")
-    assert "injected launch failure" in out
+    out, calls = _launch(root, arguments, answer="RUN FINAL TEST", console=True)
+    assert "injected launch failure" in out and "standard input is redirected" not in out
     expected = "run.py --step T --workers 1 --final" + (" --resume-final" if "ResumeFinal" in arguments else "")
     assert calls == [expected + " --estimate"]
+
+
+@pytest.mark.parametrize("arguments", ["-Step T -Final -Workers 1", "-Step T -Final -Yes -Workers 1",
+                                       "-Step T -Final -ResumeFinal -Yes -Workers 1"])
+def test_launcher_final_refuses_redirected_input(tmp_path, venv, arguments):
+    root = _project(tmp_path, venv)
+    for answer in (None, "RUN FINAL TEST"):  # the real prompt, and a stub that would confirm
+        out, calls = _launch(root, arguments, answer=answer, stdin="RUN FINAL TEST\n")
+        assert "The final test must be confirmed at an interactive console (standard input is redirected)." in out
+        assert "exit=1" in out and calls == []
+        assert not (root / "asked.txt").exists() and not (root / ".run").exists()
 
 
 @pytest.mark.parametrize("arguments,message", [("-Step L3 -Final", "-Final is only valid with -Step T"),
@@ -470,14 +635,21 @@ def test_launcher_pid_file_recovery(tmp_path, venv):
     root = _project(tmp_path, venv)
     pid = root / ".run/pid"
     pid.parent.mkdir()
+    old = time.time() - 60
+    pid.write_text("", encoding="ascii")  # just created by a start that has not written its pid yet
+    out, _ = _launch(root, "-Stop")
+    assert "A run is starting; try -Stop again in a few seconds." in out and "exit=1" in out and pid.exists()
     for content in ("", "garbage\r\n"):
         pid.write_text(content, encoding="ascii")
+        os.utime(pid, (old, old))  # an empty file older than 5 s is stale; garbage is stale at any age
         out, _ = _launch(root, "-Stop")
         assert "exit=0" in out and "does not contain a process id" in out and not pid.exists()
+    pid.write_text("garbage", encoding="ascii")
+    out, _ = _launch(root, "-Stop")
+    assert "exit=0" in out and not pid.exists()
     pid.write_text("", encoding="ascii")  # just created by another start
     out, calls = _launch(root, "-Step L1 -Workers 1")
     assert "Another start is in progress" in out and pid.exists() and calls == []
-    old = time.time() - 60
     os.utime(pid, (old, old))
     out, calls = _launch(root, "-Step L1 -Workers 1")
     assert "Removing stale .run/pid" in out and "injected launch failure" in out and len(calls) == 1

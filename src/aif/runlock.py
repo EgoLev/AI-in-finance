@@ -1,82 +1,84 @@
-"""Single-writer process lock: two runs never write the same results at the same time."""
+"""Single-writer process lock: two runs never write the same results at the same time.
+
+The lock is an operating-system lock on the stable file .run/run.lock (msvcrt.locking on Windows,
+fcntl.flock elsewhere), held through an open file descriptor for the whole run. The operating
+system releases it when the process ends, also after a crash or taskkill, so there is no stale-lock
+logic and the file is never deleted. The JSON content (pid, command, started) only names the holder
+in the refusal message; it does not decide anything.
+"""
 
 import json
 import os
 import sys
-import time
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
-import psutil
+if sys.platform == "win32":
+    import msvcrt
 
-GRACE_SECONDS = 5  # an unreadable lock this young may still be being written by another start
+    # Windows byte-range locks are mandatory: lock one byte far beyond the JSON content, so that a
+    # refused start can still read who holds the lock.
+    _LOCK_OFFSET = 1 << 30
+
+    def _lock(fd):
+        os.lseek(fd, _LOCK_OFFSET, os.SEEK_SET)
+        msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)  # OSError if another handle holds it
+
+    def _unlock(fd):
+        os.lseek(fd, _LOCK_OFFSET, os.SEEK_SET)
+        msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+else:
+    import fcntl
+
+    def _lock(fd):
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)  # OSError if another open file holds it
+
+    def _unlock(fd):
+        fcntl.flock(fd, fcntl.LOCK_UN)
 
 
 class LockHeld(RuntimeError):
     """Another live run holds the lock."""
 
 
-def _create_time(pid):
-    """Process start time, None if the process does not exist, "unknown" if it cannot be queried."""
+def _refusal(path):
+    """LockHeld naming the holder when its metadata is readable (best effort)."""
     try:
-        return psutil.Process(pid).create_time()
-    except psutil.NoSuchProcess:
-        return None
-    except psutil.Error:
-        return "unknown"
-
-
-def _holder(path):
-    """(record, live) of an existing lock file. A dead pid or a different start time is stale."""
-    try:
-        record = json.loads(path.read_text(encoding="utf-8"))
-        pid, created = int(record["pid"]), float(record["create_time"])
-    except FileNotFoundError:
-        return None, False
+        record = json.loads(Path(path).read_text(encoding="utf-8"))
+        holder = (f"pid {record['pid']} ({record.get('command', '?')}, "
+                  f"started {record.get('started', '?')})")
     except (OSError, ValueError, KeyError, TypeError):
-        try:
-            young = time.time() - path.stat().st_mtime < GRACE_SECONDS
-        except OSError:
-            young = False
-        return {"pid": "unknown", "command": "another start in progress"}, young
-    actual = _create_time(pid)
-    live = actual == "unknown" or (actual is not None and abs(actual - created) < 0.01)
-    return record, live
+        holder = "a process whose details are not readable yet (it may be starting)"
+    return LockHeld(f"Another run holds {path}: {holder}. "
+                    "Wait for it to finish or stop it (scripts/run.ps1 -Stop).")
 
 
 @contextmanager
 def hold(path, command):
-    """Hold `path` (for example .run/run.lock) for the duration of the block; always released."""
+    """Hold the OS lock on `path` (for example .run/run.lock) for the block; always released."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    me = os.getpid()
-    record = dict(pid=me, create_time=psutil.Process(me).create_time(), command=command,
-                  started=datetime.now(timezone.utc).isoformat())
-    for _ in range(3):
-        try:
-            fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-        except FileExistsError:
-            holder, live = _holder(path)
-            if live:
-                raise LockHeld(f"Another run holds {path}: pid {holder.get('pid')} "
-                               f"({holder.get('command', '?')}, started {holder.get('started', '?')}). "
-                               "Wait for it to finish or stop it (scripts/run.ps1 -Stop).") from None
-            if holder is not None:
-                print(f"Removing stale run lock {path} (pid {holder.get('pid')} is no longer running).",
-                      file=sys.stderr)
-                path.unlink(missing_ok=True)
-            continue
-        with os.fdopen(fd, "w", encoding="utf-8") as stream:
-            json.dump(record, stream)
-        break
-    else:
-        raise LockHeld(f"Could not acquire {path}; another run keeps recreating it.")
+    fd = os.open(path, os.O_RDWR | os.O_CREAT | getattr(os, "O_BINARY", 0), 0o644)
     try:
-        yield record
-    finally:
         try:
-            if json.loads(path.read_text(encoding="utf-8")).get("pid") == me:
-                path.unlink()
-        except (OSError, ValueError):
-            pass
+            _lock(fd)
+        except OSError:
+            raise _refusal(path) from None
+        try:
+            record = dict(pid=os.getpid(), command=command, started=datetime.now(timezone.utc).isoformat())
+            os.ftruncate(fd, 0)
+            os.lseek(fd, 0, os.SEEK_SET)
+            os.write(fd, json.dumps(record).encode("utf-8"))
+            yield record
+        finally:
+            try:
+                os.ftruncate(fd, 0)  # still locked: a later refusal never names a finished run
+            except OSError:
+                pass
+            try:
+                _unlock(fd)
+            except OSError:
+                pass  # closing the descriptor below releases it as well
+    finally:
+        os.close(fd)
