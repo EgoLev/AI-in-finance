@@ -336,9 +336,14 @@ def momentum_tercile(ds: Dataset) -> Policy:
     return Policy(ds, top / top.sum(axis=1, keepdims=True))
 
 
-def _strategy(spec, config):
+def _rebalance(spec, config):
+    """Rebalancing frequency k (the only strategy parameter that enters training)."""
     k = spec["strategy.rebalance_weeks"]
-    return (config["rebalance_weeks"] if k == "tuned" else k,
+    return config["rebalance_weeks"] if k == "tuned" else k
+
+
+def _strategy(spec, config):
+    return (_rebalance(spec, config),
             config["alpha"] if spec["strategy.alpha"] == "tuned" else 1.)
 
 
@@ -361,7 +366,7 @@ def _inner_models(spec, config, seed, block, p):
     training, evaluation = _split(spec, config, block, p, "inner")
     x, v = train.standardise_split(training, evaluation)
     model = _model(spec, config, x.shape[-1], seed)
-    k, _ = _strategy(spec, config)
+    k = _rebalance(spec, config)  # the overlay alpha is applied only after training
     fee, gamma = _objective(p)
     fit = train.fit(model, _batch(x, training), _batch(v, evaluation), lr=config["lr"],
                     weight_decay=config["weight_decay"], max_updates=p["training"]["max_updates"],
@@ -389,7 +394,7 @@ def inner_overlay(spec, config, seeds, block, alphas, p):
     Returns {alpha: [stats per seed group]} and the first seed's fit diagnostics.
     """
     fits = [_inner_models(spec, config, s, block, p) for s in seeds]
-    k, _ = _strategy(spec, config)
+    k = _rebalance(spec, config)  # the overlay alpha is applied only after training
     fee, gamma = _objective(p)
     evaluation, training = fits[0][1], fits[0][2]
     if spec.get("strategy.ensemble", 1) != 1:

@@ -55,19 +55,40 @@ def test_missing_growth_and_availability():
     dates = pd.bdate_range("2000-01-03", periods=35)
     daily = pd.DataFrame(0.01, index=dates, columns=["a", "b"])
     cal = data.build_calendar(dates)
-    daily.loc[cal["first return"].iloc[1], "a"] = np.nan
+    gap_day = cal["first return"].iloc[1]  # first return of signal week 1, i.e. a day of week 2
+    daily.loc[gap_day, "a"] = np.nan
     with pytest.raises(ValueError, match="Missing"):
         data.check_complete(daily)
     mask = data.availability(daily, cal, 2)
     assert not mask[0].any()  # partial lookback
-    assert not mask[1, 0] and mask[1, 1]  # holding-period gap
-    assert not mask[2, 0] and not mask[3, 0]  # gap in signal history
+    # Eligibility is causal: the gap lies in the holding period of week 1 and does not affect week 1's mask.
+    assert mask[1, 0] and mask[1, 1]
+    assert not mask[2, 0] and not mask[3, 0]  # the gap is inside the feature history of weeks 2 and 3
+    assert mask[2, 1] and mask[3, 1]
     assert mask[4:].all()
+    assert data.holding_gaps(daily, cal)[:, 0].nonzero()[0].tolist() == [1]
+    assert not data.holding_gaps(daily, cal)[:, 1].any()
+
     growth = data.industry_growth(daily, cal)
     for i, (_, row) in enumerate(cal.iterrows()):
         segment = daily.loc[row["first return"]:row["next execution"]]
-        expected = (1 + segment).prod(skipna=False).fillna(1)
+        expected = (1 + segment.fillna(0)).prod()  # a missing day is a zero return
         np.testing.assert_allclose(growth[i], expected, atol=1e-12, rtol=0)
+    # the old rule would have set growth to 1 here; the new rule compounds the observed days
+    segment = daily.loc[cal["first return"].iloc[1]:cal["next execution"].iloc[1], "a"]
+    assert growth[1, 0] == pytest.approx(1.01 ** (len(segment) - 1)) and growth[1, 0] != 1
+
+    spec = {"momentum": [2]}
+    with pytest.raises(ValueError, match="missing returns while held"):
+        data.build_dataset(daily, cal, spec)
+    ds = data.build_dataset(daily, cal, spec, allow_holding_gaps=True)
+    np.testing.assert_array_equal(ds.mask, mask)
+    np.testing.assert_allclose(ds.growth[ds.mask], growth[ds.mask], atol=1e-12, rtol=0)
+    assert (ds.growth[~ds.mask] == 1).all()  # growth is neutral where the industry is not eligible
+    assert ds.growth[1, 0] == growth[1, 0] != 1 and ds.growth[2, 0] == 1
+    # no gap, no flag needed
+    complete = daily.fillna(0.01)
+    assert data.build_dataset(complete, cal, spec).mask[2:].all()
 
 
 def test_development_available(daily, calendar, protocol):
@@ -95,3 +116,78 @@ def test_cross_sectional_norm_leaves_market_state_untouched(daily, mode):
         np.testing.assert_array_equal(normed.X[..., i], raw.X[..., i])   # and is not rank/z-score transformed
         assert np.ptp(normed.X[ok][:, :, i], axis=1).max() == 0          # constant across industries within a week
     assert not np.allclose(normed.X[..., industry], raw.X[..., industry])  # momentum is normalised
+
+
+def _window(daily, calendar, i, weeks):
+    week = calendar["signal"].iloc[i].to_period(data._WEEK)
+    return daily.loc[(week - (weeks - 1)).start_time:calendar["signal"].iloc[i]]
+
+
+def test_momentum_counts_calendar_weeks_like_volatility():
+    rng = np.random.default_rng(5)
+    dates = pd.bdate_range("2001-01-01", periods=80)
+    dates = dates[~((dates >= "2001-02-12") & (dates <= "2001-02-16"))]  # one whole week without trading
+    daily = pd.DataFrame(rng.normal(0, 0.01, (len(dates), 3)), index=dates)
+    cal = data.build_calendar(dates)
+    weeks = cal["signal"].dt.to_period(data._WEEK)
+    assert (weeks.diff().dropna().map(lambda gap: gap.n) == 1).sum() == len(cal) - 2  # exactly one gap of 2 weeks
+    assert pd.Period("2001-02-12", data._WEEK) not in set(weeks)
+    for lookback in (1, 2, 3, 5):
+        momentum = data.momentum(daily, cal, lookback)
+        vol = data.volatility(daily, cal, lookback)
+        for i in range(len(cal)):
+            first_week = weeks.iloc[i] - (lookback - 1)
+            if first_week < dates[0].to_period(data._WEEK):
+                assert np.isnan(momentum[i]).all()
+                continue
+            window = _window(daily, cal, i, lookback)
+            np.testing.assert_allclose(momentum[i], (1 + window).prod() - 1, rtol=0, atol=1e-14)
+            if len(window) > 1:
+                np.testing.assert_allclose(vol[i], window.std(ddof=1), rtol=0, atol=1e-14)
+            assert window.index[0] >= first_week.start_time
+    # The empty week still counts as one of the lookback weeks: signals just after it reach one trading
+    # week less far back than a count of weekly groups would.
+    after = np.flatnonzero((weeks == pd.Period("2001-02-19", data._WEEK)).to_numpy())[0]
+    window = _window(daily, cal, after, 3)
+    assert window.index[0] == pd.Timestamp("2001-02-05")  # 3 calendar weeks: 02-05, (empty) 02-12, 02-19
+    assert len(window) == 5 + 5
+    np.testing.assert_allclose(data.momentum(daily, cal, 3)[after], (1 + window).prod() - 1, rtol=0, atol=1e-14)
+    # a window that only touches the empty week and one trading week is the single week
+    one = data.momentum(daily, cal, 2)[after]
+    np.testing.assert_allclose(one, (1 + daily.loc["2001-02-19":cal["signal"].iloc[after]]).prod() - 1,
+                               rtol=0, atol=1e-14)
+
+
+def _weekly_group_momentum(daily, calendar, lookback):
+    """The previous definition: compound the last `lookback` weekly groups of trading days."""
+    weekly = (1 + daily).groupby(daily.index.to_period(data._WEEK)).prod()
+    windows = np.lib.stride_tricks.sliding_window_view(weekly.to_numpy(), lookback, axis=0)
+    compounded = np.full(weekly.shape, np.nan)
+    compounded[lookback - 1:] = windows.prod(axis=-1) - 1
+    return pd.DataFrame(compounded, index=weekly.index).loc[calendar["signal"].dt.to_period(data._WEEK)].to_numpy()
+
+
+@pytest.mark.parametrize("lookback", [4, 12, 26, 52])
+def test_momentum_equals_weekly_groups_on_real_data_without_empty_weeks(daily, lookback):
+    sample = daily.loc["1996-01-01":"2020-12-31"]
+    cal = data.build_calendar(sample.index)
+    weeks = cal["signal"].dt.to_period(data._WEEK)
+    assert (weeks.diff().dropna().map(lambda gap: gap.n) == 1).all()  # no calendar week without trading days
+    np.testing.assert_allclose(data.momentum(sample, cal, lookback), _weekly_group_momentum(sample, cal, lookback),
+                               rtol=0, atol=1e-12, equal_nan=True)
+
+
+def test_development_data_from_1972_has_no_gaps_for_eligible_industries():
+    daily = data.load_daily(start="1972-01-01")
+    assert daily.index[0] == pd.Timestamp("1972-01-03")
+    assert not daily.isna().any().any()
+    data.check_complete(daily, "1972-01-01")
+    cal = data.build_calendar(daily.index)
+    lookback = 52
+    mask = data.availability(daily, cal, lookback)
+    assert mask[cal["execution"] >= "1973-02-01"].all()
+    assert not (mask & data.holding_gaps(daily, cal)).any()
+    # the strict build (no allow_holding_gaps) succeeds and carries the observed holding growth
+    ds = data.build_dataset(daily, cal, {"momentum": [4, lookback], "vol": [26], "market_state": [26]})
+    np.testing.assert_array_equal(ds.mask, mask)
+    assert (ds.growth[ds.mask] > 0).all() and (ds.growth[~ds.mask] == 1).all()

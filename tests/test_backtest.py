@@ -129,7 +129,8 @@ def test_forced_liquidation_of_an_industry_that_loses_its_data():
 def early_dataset():
     from aif.data import build_calendar, build_dataset, load_daily
     daily = load_daily(start="1926-07-01")
-    return build_dataset(daily, build_calendar(daily.index), {"momentum": [26]})
+    # the pre-1972 history has industries that go missing while held: only for engine tests
+    return build_dataset(daily, build_calendar(daily.index), {"momentum": [26]}, allow_holding_gaps=True)
 
 
 def _early_window(ds, start):
@@ -139,7 +140,10 @@ def _early_window(ds, start):
     return sub, weights
 
 
-@pytest.mark.parametrize("start", [1927, 1950, 1975, 1996])
+FORCED_SALE_STARTS = (1927, 1930)  # windows in which an eligible industry loses its data while held (causal mask)
+
+
+@pytest.mark.parametrize("start", [1927, 1930, 1950, 1975, 1996])
 @pytest.mark.parametrize("k", [1, 2, 4])
 @pytest.mark.parametrize("alpha", [1.0, 0.5])
 def test_numpy_and_torch_engines_are_identical_with_data_gaps(early_dataset, start, k, alpha):
@@ -151,12 +155,24 @@ def test_numpy_and_torch_engines_are_identical_with_data_gaps(early_dataset, sta
     np.testing.assert_allclose(net, reference.net, atol=1e-10, rtol=0)
     assert abs(annual_ce(net, 3) - annual_ce(reference.net, 3)) < 1e-10
     lost = (sub.mask[:-1] & ~sub.mask[1:]).any()
-    assert lost == (start == 1927)  # the 1927 window contains industries that lose their data while held
-    if start == 1927 and (k > 1 or alpha < 1):
+    # with the causal mask (no holding-period information) the 1927 and 1930 windows still contain industries
+    # that lose their data while held; the later windows have none
+    assert lost == (start in FORCED_SALE_STARTS)
+    if start in FORCED_SALE_STARTS and (k > 1 or alpha < 1):
         # the forced sale is not a no-op: without the availability mask the portfolio keeps the dead holding
         ignored = run_backtest(weights.numpy(), sub.growth, fee=fee, k=k, alpha=alpha)
         assert np.abs(ignored.net - reference.net).max() > 1e-8
         assert reference.turnover[1:].sum() > ignored.turnover[1:].sum()
+
+
+def test_early_dataset_has_in_holding_gaps_that_the_strict_build_refuses():
+    from aif.data import build_calendar, build_dataset, holding_gaps, load_daily
+    daily = load_daily(start="1926-07-01")
+    calendar = build_calendar(daily.index)
+    ds = build_dataset(daily, calendar, {"momentum": [26]}, allow_holding_gaps=True)
+    assert (ds.mask & holding_gaps(daily, calendar)).any()
+    with pytest.raises(ValueError, match="missing returns while held"):
+        build_dataset(daily, calendar, {"momentum": [26]})
 
 
 def test_forced_sale_is_differentiable(early_dataset):

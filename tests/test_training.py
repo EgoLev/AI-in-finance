@@ -7,7 +7,7 @@ import torch
 from aif.backtest import net_returns_torch
 from aif.data import Standardizer
 from aif.models import LinearScore, MLP, dead_unit_report, scores_to_weights
-from aif.train import fit
+from aif.train import fit, fit_fixed
 
 
 def _batch(X, growth):
@@ -117,3 +117,128 @@ def test_dropout_repeatable_and_off_for_validation():
         assert -_ce(model, val, 0) == result.best_val_loss
         histories.append(result.history)
     np.testing.assert_array_equal(*histories)
+
+
+def _depth2(activation="relu", width=3, n_features=2):
+    model = MLP(n_features, width, 2, activation, 0, 7)
+    assert isinstance(model.hidden[0], torch.nn.Linear) and isinstance(model.hidden[3], torch.nn.Linear)
+    with torch.no_grad():
+        model.hidden[0].weight.fill_(1)
+        model.hidden[0].bias.fill_(1)       # first layer alive: positive for the positive inputs
+        model.hidden[3].weight.fill_(1)
+        model.hidden[3].bias.fill_(1)       # second layer alive as well
+    return model
+
+
+def _positive_inputs():
+    X = torch.tensor(np.random.default_rng(3).uniform(0.5, 2, (6, 4, 2)))
+    return X, torch.ones(X.shape[:2], dtype=torch.bool)
+
+
+def test_dead_unit_report_checks_every_hidden_layer():
+    X, mask = _positive_inputs()
+    alive = dead_unit_report(_depth2(), X, mask)
+    assert alive["n_units"] == 6 and alive["n_dead"] == 0 and not alive["all_dead"]
+    assert alive["negative_share"] == 0.0
+
+    second_dead = _depth2()
+    with torch.no_grad():
+        second_dead.hidden[3].weight.zero_()
+        second_dead.hidden[3].bias.fill_(-1)  # second layer never positive, first layer alive
+    assert (second_dead.hidden[0](X[mask]) > 0).all()
+    report = dead_unit_report(second_dead, X, mask)
+    assert report["n_units"] == 6 and report["n_dead"] == 3 and report["all_dead"]
+    assert report["negative_share"] == pytest.approx(0.5)  # layer 1 never negative, layer 2 always
+
+    first_dead = _depth2()
+    with torch.no_grad():
+        first_dead.hidden[0].weight.zero_()
+        first_dead.hidden[0].bias.fill_(-1)   # first layer dead, so the second sees constant zeros (bias 1: alive)
+    report = dead_unit_report(first_dead, X, mask)
+    assert report["n_units"] == 6 and report["n_dead"] == 3 and report["all_dead"]
+
+    partial = _depth2()
+    with torch.no_grad():
+        partial.hidden[3].weight.zero_()
+        partial.hidden[3].bias[:] = torch.tensor([-1., 1., 1.])  # only one unit of the second layer is dead
+    report = dead_unit_report(partial, X, mask)
+    assert report["n_units"] == 6 and report["n_dead"] == 1 and not report["all_dead"]
+
+    # only relu units can be dead (tanh and leaky_relu always carry a gradient)
+    for activation in ("tanh", "leaky_relu"):
+        model = _depth2(activation)
+        with torch.no_grad():
+            model.hidden[3].weight.zero_()
+            model.hidden[3].bias.fill_(-1)
+        report = dead_unit_report(model, X, mask)
+        assert report["n_units"] == 6 and report["n_dead"] == 0 and not report["all_dead"]
+
+
+def test_fit_flags_a_dead_second_layer():
+    train, val = _opposite_splits()
+    model = MLP(1, 2, 2, "relu", 0, 5)
+    with torch.no_grad():
+        model.hidden[0].weight.fill_(1)
+        model.hidden[0].bias.fill_(1)
+        model.hidden[3].weight.zero_()
+        model.hidden[3].bias.fill_(-1)
+    result = fit(model, train, val, lr=0.01, max_updates=3, fee=0)
+    assert result.flagged_dead and result.dead_at_init["all_dead"] and result.dead_at_best["n_units"] == 4
+
+
+def _manual_adamw(model, batch, lr, weight_decay, updates, fee, k=1):
+    from aif.train import _loss
+    weights = [p for n, p in model.named_parameters() if not n.endswith("bias")]
+    biases = [p for n, p in model.named_parameters() if n.endswith("bias")]
+    opt = torch.optim.AdamW([{"params": weights, "weight_decay": weight_decay},
+                             {"params": biases, "weight_decay": 0.0}], lr=lr)
+    losses = []
+    model.train()
+    for _ in range(updates):
+        loss = _loss(model, batch, 3, fee, k)
+        losses.append(loss.item())
+        opt.zero_grad()
+        loss.backward()
+        opt.step()
+    model.eval()
+    return losses
+
+
+@pytest.mark.parametrize("make", [lambda: LinearScore(1), lambda: MLP(1, 4, 2, "tanh", 0, 11)])
+@pytest.mark.parametrize("updates", [1, 7, 25])
+def test_fit_fixed_takes_exactly_the_requested_steps(make, updates):
+    train, _ = _opposite_splits()
+    model, reference = make(), make()
+    history = fit_fixed(model, train, lr=0.05, weight_decay=0.3, updates=updates, fee=0.0005)
+    expected = _manual_adamw(reference, train, 0.05, 0.3, updates, 0.0005)
+    assert len(history) == updates and list(history.columns) == ["update", "train_loss"]
+    assert history["update"].tolist() == list(range(updates))
+    np.testing.assert_array_equal(history.train_loss.to_numpy(), expected)
+    for a, b in zip(model.parameters(), reference.parameters()):
+        np.testing.assert_array_equal(a.detach().numpy(), b.detach().numpy())
+    assert not model.training and not any(p.requires_grad for p in model.parameters())
+    # the first recorded loss is that of the 1/N initialisation
+    assert history.train_loss.iloc[0] == -_ce(make(), train, 0.0005)
+
+
+def test_fit_fixed_without_updates_is_the_equal_weight_policy():
+    train, _ = _opposite_splits()
+    for model in (LinearScore(1), MLP(1, 4, 1, "relu", 0, 3)):
+        history = fit_fixed(model, train, lr=0.1, weight_decay=0.1, updates=0, fee=0.0005)
+        assert len(history) == 0
+        weights = scores_to_weights(model, train[0], train[2])
+        np.testing.assert_array_equal(weights.numpy(), np.full(weights.shape, 1 / weights.shape[1]))
+    with pytest.raises(ValueError, match="updates"):
+        fit_fixed(LinearScore(1), train, lr=0.1, weight_decay=0.0, updates=-1, fee=0)
+
+
+def test_fit_fixed_is_repeatable_with_dropout_and_follows_the_loss_down():
+    train, _ = _opposite_splits()
+    runs = []
+    for _ in range(2):
+        model = MLP(1, 8, 2, "tanh", 0.5, 17)
+        runs.append((fit_fixed(model, train, lr=0.02, weight_decay=0.0, updates=10, fee=0, seed=5), model))
+    np.testing.assert_array_equal(runs[0][0], runs[1][0])
+    linear = LinearScore(1)
+    history = fit_fixed(linear, train, lr=0.1, weight_decay=0.0, updates=30, fee=0)
+    assert history.train_loss.iloc[-1] < history.train_loss.iloc[0]

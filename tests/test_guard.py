@@ -14,7 +14,7 @@ import pandas as pd
 import psutil
 import pytest
 
-from aif import final_test, ladder, runlock, tune
+from aif import final_test, ladder, manifest, runlock, tune
 from test_final import _tiny_final
 from test_tune import toy_project
 
@@ -28,8 +28,15 @@ CONFIRM = ["--confirm", "RUN FINAL TEST"]
 # ---- Final test: preflight, LOCK flag, --resume-final ----------------------------------------
 
 
+def _ungated(monkeypatch):
+    """Tests that drive a real run through run.main are not about the clean-tree and manifest gates."""
+    monkeypatch.setattr(manifest, "require_clean", lambda: dict(git_commit="a" * 40, git_dirty=False))
+    monkeypatch.setattr(manifest, "check", lambda: {})
+
+
 def _final(tmp_path, monkeypatch):
     _, daily, spec = _tiny_final(tmp_path, monkeypatch)
+    _ungated(monkeypatch)
     monkeypatch.setattr(ladder, "final_champion", lambda: ("L7", spec))
     monkeypatch.setattr(final_test, "load_daily", lambda **kw: daily)
     return ladder.directory("final")
@@ -56,7 +63,8 @@ def test_preflight_failure_leaves_no_lock(tmp_path, monkeypatch, failure):
         monkeypatch.setitem(sys.modules, "matplotlib.pyplot", None)
     elif failure == "config":
         selected = ladder.selection("L7")
-        monkeypatch.setattr(ladder, "selection", lambda step: {**selected, "config": {"lr": .01}})
+        monkeypatch.setattr(ladder, "selection", lambda step, dry_run=False, **kw: {
+            **selected, "configs": {**selected["configs"], "T": {"lr": .01}}})
     else:
         write = Path.write_bytes
         def refuse(path, data):
@@ -255,16 +263,91 @@ def test_resume_refusals(tmp_path, monkeypatch, case, message):
     assert {f.name: f.read_bytes() for f in out.iterdir()} == before
 
 
+def _started_lock(out, spec, **changes):
+    """A resumable LOCK (started, no test metric) written for the identity of champion L7, with changes."""
+    record = dict(status="started", **final_test.identity("L7", spec), test_metrics_computed=False,
+                  attempts=1, resumed_at=[])
+    record.update(changes)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "LOCK").write_text(json.dumps(record), encoding="utf-8")
+    return out / "LOCK"
+
+
 def test_resume_refuses_a_different_champion(tmp_path, monkeypatch):
     out = _final(tmp_path, monkeypatch)
-    out.mkdir(parents=True)
-    (out / "LOCK").write_text(json.dumps(dict(status="started", champion_step="L6", spec_hash="0" * 64,
-                                              test_metrics_computed=False, attempts=1, resumed_at=[])),
-                              encoding="utf-8")
+    _, spec = ladder.final_champion()
+    lock = _started_lock(out, spec, champion_step="L6")
+    before = lock.read_bytes()
     _no_test_work(monkeypatch)
-    with pytest.raises(RuntimeError, match="LOCK is final: it was written for L6"):
+    monkeypatch.setattr(final_test, "load_daily", lambda **kw: pytest.fail("loaded final data"))
+    with pytest.raises(RuntimeError, match=r"LOCK is final: it was written for L6.*not for L7 \(differs: champion_step\)"):
         final_test.run_final(True, resume=True)
-    assert _lock(out)["attempts"] == 1
+    assert lock.read_bytes() == before and _lock(out)["attempts"] == 1
+
+
+@pytest.mark.parametrize("field", ["champion_step", "spec_hash", "selection_sha256", "manifest_id"])
+def test_lock_records_and_resume_checks_the_identity(tmp_path, monkeypatch, capsys, field):
+    """The LOCK binds champion step, spec, selection.json bytes and manifest; a mismatch is refused first."""
+    out = _final(tmp_path, monkeypatch)
+    _, spec = ladder.final_champion()
+    original = final_test._train_seed
+    def stop(*args):
+        raise ValueError("Nonfinite final training loss")
+    monkeypatch.setattr(final_test, "_train_seed", stop)
+    with pytest.raises(ValueError):
+        final_test.run_final(True)  # a resumable LOCK written by a real (failed) start
+    monkeypatch.setattr(final_test, "_train_seed", original)
+    record = _lock(out)
+    assert {k: record[k] for k in ("champion_step", "spec_hash", "selection_sha256", "manifest_id")} == \
+        final_test.identity("L7", spec)
+    assert record["status"] == "started" and record["test_metrics_computed"] is False
+    if field == "selection_sha256":  # the selection.json bytes changed after the LOCK
+        path = ladder.directory("L7") / "selection.json"
+        path.write_text(path.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+    elif field == "manifest_id":
+        current = manifest.current()
+        monkeypatch.setattr(manifest, "current", lambda: {**current, "manifest_id": "f" * 64})
+    elif field == "spec_hash":
+        changed = {**spec, "strategy.rebalance_weeks": 7}
+        monkeypatch.setattr(ladder, "final_champion", lambda: ("L7", changed))
+    else:  # another champion step whose selection.json has the same bytes
+        (ladder.directory("L8") / "selection.json").parent.mkdir(parents=True)
+        shutil.copy(ladder.directory("L7") / "selection.json", ladder.directory("L8") / "selection.json")
+        monkeypatch.setattr(ladder, "final_champion", lambda: ("L8", spec))
+    before = (out / "LOCK").read_bytes()
+    _no_test_work(monkeypatch)
+    monkeypatch.setattr(final_test, "load_daily", lambda **kw: pytest.fail("loaded final data before the identity check"))
+    with pytest.raises(RuntimeError, match=rf"LOCK is final: it was written for L7.*differs: {field}\)"):
+        final_test.run_final(True, resume=True)
+    assert (out / "LOCK").read_bytes() == before  # attempts and resumed_at untouched
+    capsys.readouterr()
+    with pytest.raises(SystemExit) as error:
+        run.main(["--step", "T", "--final", "--resume-final", "--workers", "1", *CONFIRM])
+    assert error.value.code == 1
+    assert f"differs: {field})" in capsys.readouterr().err
+    assert (out / "LOCK").read_bytes() == before and {f.name for f in out.iterdir()} == {"LOCK"}
+
+
+def test_resume_refuses_a_lock_without_identity_fields(tmp_path, monkeypatch):
+    out = _final(tmp_path, monkeypatch)
+    out.mkdir(parents=True)
+    old = dict(status="started", champion_step="L7", test_metrics_computed=False, attempts=1, resumed_at=[])
+    (out / "LOCK").write_text(json.dumps(old), encoding="utf-8")
+    before = (out / "LOCK").read_bytes()
+    monkeypatch.setattr(final_test, "load_daily", lambda **kw: pytest.fail("loaded final data"))
+    with pytest.raises(RuntimeError, match=r"LOCK is final: it was written for L7.*differs: spec_hash, selection_sha256, manifest_id"):
+        final_test.run_final(True, resume=True)
+    assert (out / "LOCK").read_bytes() == before
+
+
+def test_resume_with_the_same_identity_is_accepted(tmp_path, monkeypatch):
+    out = _final(tmp_path, monkeypatch)
+    _, spec = ladder.final_champion()
+    _started_lock(out, spec)
+    final_test.run_final(True, resume=True)
+    record = _lock(out)
+    assert record["status"] == "done" and record["attempts"] == 2 and len(record["resumed_at"]) == 1
+    assert record["selection_sha256"] == ladder.selection_sha256("L7")
 
 
 @pytest.mark.parametrize("argv", [["--step", "L1", "--resume-final"], ["--step", "T", "--resume-final"],
@@ -366,6 +449,7 @@ def test_run_lock_released_on_exception(tmp_path):
 
 def test_cli_takes_the_lock_only_for_writing_runs(tmp_path, monkeypatch):
     toy_project(tmp_path, monkeypatch)
+    _ungated(monkeypatch)  # the lock refusal, not the clean-tree gate, must stop the real runs below
     path = tmp_path / ".run/run.lock"
     seen = []
     def step(args, p, step, workers):
@@ -394,6 +478,7 @@ def test_cli_takes_the_lock_only_for_writing_runs(tmp_path, monkeypatch):
 
 def test_cli_lock_refusal_names_the_other_process(tmp_path, monkeypatch, capsys):
     toy_project(tmp_path, monkeypatch)
+    _ungated(monkeypatch)
     holder, pid = _holder(tmp_path / ".run/run.lock")
     try:
         with pytest.raises(SystemExit):
@@ -522,16 +607,101 @@ def test_trials_and_selection_carry_git_dirty(tmp_path, monkeypatch):
     assert (ladder.directory("L1") / "selection.json").read_bytes() == saved
 
 
-def test_old_trials_header_is_refused(tmp_path, monkeypatch):
+# The columns of the previous (fold-based) design; its files cannot be resumed by the nested design.
+OLD_COLUMNS = ["step", "stage", "config_id", "config_json", "lr", "weight_decay", "seed", "fold", "val_ce", "train_ce",
+               "val_turnover", "best_update", "stopped_update", "flagged_dead", "git_commit", "git_dirty",
+               "protocol_hash", "timestamp", "seed_replicated"]
+
+
+@pytest.mark.parametrize("columns", [OLD_COLUMNS, [c for c in tune.TRIAL_COLUMNS if c != "git_dirty"]])
+def test_old_trials_header_is_refused(tmp_path, monkeypatch, columns):
     toy_project(tmp_path, monkeypatch)
     path = tmp_path / "results/trials.csv"
     path.parent.mkdir(parents=True)
-    old = [c for c in tune.TRIAL_COLUMNS if c != "git_dirty"]
-    path.write_text(",".join(old) + "\n", encoding="utf-8")
-    monkeypatch.setattr(tune, "run_fit", lambda *a: pytest.fail("fitted before the header check"))
-    with pytest.raises(ValueError, match="columns.*git_dirty"):
+    path.write_text(",".join(columns) + "\n", encoding="utf-8")
+    monkeypatch.setattr(tune, "inner_fit", lambda *a, **k: pytest.fail("fitted before the header check"))
+    monkeypatch.setattr(tune, "outer_fit", lambda *a, **k: pytest.fail("fitted before the header check"))
+    with pytest.raises(ValueError, match=r"has the columns.*expected.*written by an older version"):
         tune.run_step("L1", workers=1)
-    assert path.read_text(encoding="utf-8") == ",".join(old) + "\n"
+    assert path.read_text(encoding="utf-8") == ",".join(columns) + "\n"
+    if columns is OLD_COLUMNS:
+        with pytest.raises(ValueError, match=r"columns.*'fold'.*'seed_replicated'"):
+            tune.run_step("L1", workers=1)
+
+
+# ---- Gates of a real run: committed code and the manifest -------------------------------------------
+
+
+def _gated(tmp_path, monkeypatch):
+    """A toy project whose run.main never reaches the work or the run lock; the gates are the real ones."""
+    toy_project(tmp_path, monkeypatch)
+    ran = []
+    monkeypatch.setattr(run, "_run_step", lambda *a: ran.append("step") or 0)
+    monkeypatch.setattr(final_test, "run_final", lambda **kw: ran.append("final") or [])
+    return ran
+
+
+REAL_RUNS = [["--step", "L1", "--workers", "1"], ["--step", "T", "--final", "--workers", "1", *CONFIRM],
+             ["--step", "T", "--final", "--resume-final", "--workers", "1", *CONFIRM]]
+
+
+@pytest.mark.parametrize("dirty", [True, "unknown"])
+@pytest.mark.parametrize("argv", REAL_RUNS)
+def test_real_runs_are_refused_on_a_dirty_or_unknown_tree(tmp_path, monkeypatch, capsys, argv, dirty):
+    ran = _gated(tmp_path, monkeypatch)
+    monkeypatch.setattr(tune, "git_stamp", lambda: dict(git_commit="a" * 40, git_dirty=dirty))
+    monkeypatch.setattr(manifest, "check", lambda: pytest.fail("the manifest was checked on a dirty tree"))
+    monkeypatch.setattr(runlock, "hold", lambda *a, **k: pytest.fail("took the run lock on a dirty tree"))
+    with pytest.raises(SystemExit) as error:
+        run.main(argv)
+    assert error.value.code == 1
+    assert "git_dirty" in capsys.readouterr().err
+    assert ran == [] and not (tmp_path / "results").exists() and not (tmp_path / ".run").exists()
+
+
+def test_a_clean_tree_passes_the_gate_and_writes_the_manifest(tmp_path, monkeypatch):
+    ran = _gated(tmp_path, monkeypatch)
+    monkeypatch.setattr(tune, "git_stamp", lambda: dict(git_commit="a" * 40, git_dirty=False))
+    assert run.main(["--step", "L1", "--workers", "1"]) == 0
+    assert ran == ["step"]
+    record = json.loads((tmp_path / "results/manifest.json").read_text(encoding="utf-8"))
+    assert record["manifest_id"] == manifest.current()["manifest_id"] and record["history"] == []
+    assert run.main(["--step", "L1", "--workers", "1"]) == 0 and ran == ["step", "step"]
+
+
+@pytest.mark.parametrize("argv", [["--step", "L1", "--dry-run", "--workers", "1"],
+                                  ["--step", "T", "--rehearse", "--workers", "1"], ["--print-runtime"], ["--status"],
+                                  ["--step", "L1", "--estimate", "--workers", "1"]])
+def test_dry_runs_and_reports_are_not_gated(tmp_path, monkeypatch, argv):
+    ran = _gated(tmp_path, monkeypatch)
+    monkeypatch.setattr(run, "_status", lambda p: ran.append("status"))
+    monkeypatch.setattr(tune, "estimate", lambda *a, **k: dict(
+        estimated_wall_seconds=1, fits_remaining=1, selection_fits_remaining=1, evaluation_refits=0,
+        seconds_per_fit=1.))
+    monkeypatch.setattr(tune, "git_stamp", lambda: dict(git_commit="a" * 40, git_dirty=True))
+    monkeypatch.setattr(manifest, "require_clean", lambda: pytest.fail("gated a run that writes no results"))
+    monkeypatch.setattr(manifest, "check", lambda: pytest.fail("bound a run that writes no results"))
+    assert run.main(argv) == 0
+    assert not (tmp_path / "results/manifest.json").exists()
+
+
+@pytest.mark.parametrize("argv", REAL_RUNS)
+def test_a_manifest_mismatch_is_refused_before_the_run_lock(tmp_path, monkeypatch, capsys, argv):
+    ran = _gated(tmp_path, monkeypatch)
+    monkeypatch.setattr(tune, "git_stamp", lambda: dict(git_commit="a" * 40, git_dirty=False))
+    first = manifest.check()  # results/manifest.json of the earlier results
+    before = (tmp_path / "results/manifest.json").read_bytes()
+    other = {**first, "source_hash": "9" * 64}
+    other["manifest_id"] = manifest.identity(other)
+    monkeypatch.setattr(manifest, "current", lambda: other)
+    monkeypatch.setattr(runlock, "hold", lambda *a, **k: pytest.fail("took the run lock after a manifest mismatch"))
+    with pytest.raises(SystemExit) as error:
+        run.main(argv)
+    assert error.value.code == 1
+    err = capsys.readouterr().err
+    assert "manifest" in err and "changed: source_hash" in err and "Protocol amendments" in err
+    assert ran == [] and (tmp_path / "results/manifest.json").read_bytes() == before
+    assert not (tmp_path / ".run/run.lock").exists()
 
 
 # ---- Launcher (scripts/run.ps1) --------------------------------------------------------------
@@ -691,3 +861,59 @@ def test_final_needs_explicit_confirmation_argument(tmp_path, monkeypatch):
         run.main(["--step", "T", "--rehearse", "--workers", "1", *CONFIRM])
     assert error.value.code == 2
     assert called == []
+
+
+# ---- Real runs: committed code and the run manifest ------------------------------------------
+
+
+@pytest.mark.parametrize("dirty", [True, "unknown"])
+def test_real_runs_need_committed_code(tmp_path, monkeypatch, capsys, dirty):
+    """A real step or the final test is refused (exit 1) before the run lock when git_dirty is not False."""
+    toy_project(tmp_path, monkeypatch)
+    monkeypatch.setattr(tune, "git_stamp", lambda *a: dict(git_commit="a" * 40, git_dirty=dirty))
+    monkeypatch.setattr(runlock, "hold", lambda *a, **k: pytest.fail("took the run lock"))
+    monkeypatch.setattr(final_test, "run_final", lambda **kw: pytest.fail("ran the final test"))
+    for argv in (["--step", "L1", "--workers", "1"], ["--step", "T", "--final", "--workers", "1", *CONFIRM],
+                 ["--step", "T", "--final", "--resume-final", "--workers", "1", *CONFIRM]):
+        with pytest.raises(SystemExit) as error:
+            run.main(argv)
+        assert error.value.code == 1
+        assert "git_dirty" in capsys.readouterr().err
+    assert not (tmp_path / "results/manifest.json").exists()
+
+
+def test_a_different_manifest_is_refused_before_the_lock(tmp_path, monkeypatch, capsys):
+    toy_project(tmp_path, monkeypatch)
+    monkeypatch.setattr(manifest, "require_clean", lambda: dict(git_commit="a" * 40, git_dirty=False))
+    def mismatch():
+        raise manifest.ManifestMismatch("produced under manifest 0123456789ab; the current one is fedcba987654")
+    monkeypatch.setattr(manifest, "check", mismatch)
+    monkeypatch.setattr(runlock, "hold", lambda *a, **k: pytest.fail("took the run lock"))
+    with pytest.raises(SystemExit) as error:
+        run.main(["--step", "L1", "--workers", "1"])
+    assert error.value.code == 1 and "fedcba987654" in capsys.readouterr().err
+
+
+def test_dry_runs_rehearsal_estimate_and_status_are_not_gated(tmp_path, monkeypatch):
+    toy_project(tmp_path, monkeypatch)
+    monkeypatch.setattr(manifest, "require_clean", lambda: pytest.fail("gated a non-real run"))
+    monkeypatch.setattr(manifest, "check", lambda: pytest.fail("gated a non-real run"))
+    monkeypatch.setattr(final_test, "run_final", lambda **kw: [])
+    monkeypatch.setattr(tune, "estimate", lambda *a, **k: dict(
+        estimated_wall_seconds=1, fits_remaining=1, selection_fits_remaining=1, evaluation_refits=0,
+        seconds_per_fit=1., stand_in=False))
+    for argv in (["--step", "L1", "--dry-run", "--workers", "1"], ["--step", "T", "--rehearse", "--workers", "1"],
+                 ["--step", "L1", "--estimate", "--workers", "1"], ["--status"], ["--print-runtime"]):
+        assert run.main(argv) == 0, argv
+    assert not (tmp_path / "results/manifest.json").exists()
+
+
+def test_first_real_run_writes_the_manifest(tmp_path, monkeypatch):
+    toy_project(tmp_path, monkeypatch)
+    monkeypatch.setattr(manifest, "require_clean", lambda: dict(git_commit="a" * 40, git_dirty=False))
+    seen = []
+    monkeypatch.setattr(run, "_run_step", lambda args, p, step, workers: seen.append(step) or 0)
+    assert run.main(["--step", "L0", "--workers", "1"]) == 0
+    record = json.loads((tmp_path / "results/manifest.json").read_text(encoding="utf-8"))
+    assert seen == ["L0"] and record["manifest_id"] == manifest.current()["manifest_id"]
+    assert run.main(["--step", "L0", "--workers", "1"]) == 0  # same manifest: accepted again
