@@ -77,10 +77,35 @@ def check_protocol_guard() -> None:
                           "in docs/DECISIONS.md before continuing.")
 
 
-def git_commit():
-    """Current commit hash, stamped on every trial row."""
-    return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=Path(__file__).resolve().parents[2],
-                                   text=True).strip()
+CODE_ROOT = Path(__file__).resolve().parents[2]
+# Paths whose uncommitted changes can affect results; results/ and docs/ are written during a run.
+RESULT_CODE = ("src", "configs", "run.py", "requirements.txt", "data")
+
+
+def _git(args, cwd):
+    return subprocess.check_output(["git", *args], cwd=cwd, text=True, stderr=subprocess.DEVNULL)
+
+
+def git_commit(cwd=CODE_ROOT):
+    """Current commit hash, stamped on every trial row; "no-git" without git, repository or commit."""
+    try:
+        return _git(["rev-parse", "--verify", "HEAD"], cwd).strip()
+    except (OSError, subprocess.SubprocessError):
+        return "no-git"
+
+
+def git_dirty(cwd=CODE_ROOT):
+    """True if code that affects results has uncommitted or untracked changes; "unknown" without git."""
+    try:
+        return bool(_git(["status", "--porcelain", "--untracked-files=all", "--", *RESULT_CODE], cwd).strip())
+    except (OSError, subprocess.SubprocessError):
+        return "unknown"
+
+
+def git_stamp(cwd=CODE_ROOT):
+    """git_commit and git_dirty as stored with trial rows, selection.json and the final LOCK."""
+    commit = git_commit(cwd)
+    return dict(git_commit=commit, git_dirty="unknown" if commit == "no-git" else git_dirty(cwd))
 
 
 # ---- Random search space and amendment guard ------------------------------------------------
@@ -309,8 +334,24 @@ def _jobs(function, jobs, workers):
         pool.shutdown(wait=True, cancel_futures=True)
 
 
+TRIAL_COLUMNS = ["step", "stage", "config_id", "config_json", "lr", "weight_decay", "seed", "fold",
+                 "val_ce", "train_ce", "val_turnover", "best_update", "stopped_update", "flagged_dead",
+                 "git_commit", "git_dirty", "protocol_hash", "timestamp", "seed_replicated"]
+
+
 def _trials_path(step, dry):
     return (ladder.directory(step, True) if dry else ladder.ROOT / "results") / "trials.csv"
+
+
+def _check_trials_header(path):
+    """Refuse to append to a trials file written with other columns (for example before git_dirty)."""
+    if not path.exists():
+        return
+    with path.open(encoding="utf-8", newline="") as stream:
+        header = next(csv.reader(stream), None)
+    if header is not None and header != TRIAL_COLUMNS:
+        raise ValueError(f"{path} has the columns {header}, expected {TRIAL_COLUMNS}. It was written by an "
+                         "older version; move it away (or record an amendment and convert it) before resuming.")
 
 
 def _rows(path, *, repair=True, finite_only=True):
@@ -484,37 +525,31 @@ def _overlay_fits(spec, group):
 # ---- One ladder step, budget and estimate ----------------------------------------------------
 
 
-def run_step(step: str, *, workers: int, dry_run: bool = False, resume: bool = True) -> dict:
+def run_step(step: str, *, workers: int, dry_run: bool = False) -> dict:
     """Run one ladder step resumably (search, overlay or ensemble) and write its selection.json."""
     if workers < 1:
         raise ValueError("workers must be positive")
     cfg, prior, parent, spec, p, folds, seeds = _context(step, dry_run)
     out = ladder.directory(step, dry_run)
     path = _trials_path(step, dry_run)
+    _check_trials_header(path)
     out.mkdir(parents=True, exist_ok=True)
     rows = _rows(path)
     existing = {_key(r): r for r in rows if r["step"] == step}
-    if not resume and existing:
-        rows = [r for r in rows if r["step"] != step]
-        tmp = path.with_suffix(".csv.tmp")
-        pd.DataFrame(rows, columns=list(next(iter(existing.values())))).to_csv(tmp, index=False)
-        tmp.replace(path)
-        existing.clear()
     kind = cfg["kind"]
     configs = [{**parent["config"], **c} for c in sample_configs(cfg, p, 2 if dry_run else None)]
-    if resume:
-        generated = {c["config_id"]: json.dumps(c, sort_keys=True) for c in configs}
-        for row in rows:
-            if row["step"] != step:
-                continue
-            ident = row["config_id"]
-            expected = generated.get(ident, "<no regenerated configuration>")
-            if row["config_json"] != expected:
-                raise ResumeMismatch(f"{step} {ident}: stored {row['config_json']}; regenerated {expected}. "
-                                     f"Record a dated amendment in docs/DECISIONS.md and delete {step}'s "
-                                     f"rows from {path} before resuming.")
-        existing = {key: row for key, row in existing.items() if key[1] in seeds and key[2] in folds}
-    stamp = dict(git_commit=git_commit(), protocol_hash=protocol_hash(ladder.ROOT / "configs/protocol.yaml"))
+    generated = {c["config_id"]: json.dumps(c, sort_keys=True) for c in configs}
+    for row in rows:
+        if row["step"] != step:
+            continue
+        ident = row["config_id"]
+        expected = generated.get(ident, "<no regenerated configuration>")
+        if row["config_json"] != expected:
+            raise ResumeMismatch(f"{step} {ident}: stored {row['config_json']}; regenerated {expected}. "
+                                 f"Record a dated amendment in docs/DECISIONS.md and delete {step}'s "
+                                 f"rows from {path} before resuming.")
+    existing = {key: row for key, row in existing.items() if key[1] in seeds and key[2] in folds}
+    stamp = dict(**git_stamp(), protocol_hash=protocol_hash(ladder.ROOT / "configs/protocol.yaml"))
     fee = p["objective"]["kappa_bp"] / 10000
     gamma = p["objective"]["gamma"]
     selected = {}
@@ -529,7 +564,7 @@ def run_step(step: str, *, workers: int, dry_run: bool = False, resume: bool = T
                            config_json=json.dumps(config, sort_keys=True), lr=config["lr"],
                            weight_decay=config["weight_decay"], seed=seed, fold=fold, **metrics, **stamp,
                            timestamp=datetime.now(timezone.utc).isoformat(), seed_replicated=replicated)
-                writer = csv.DictWriter(stream, fieldnames=list(row))
+                writer = csv.DictWriter(stream, fieldnames=TRIAL_COLUMNS)
                 if not stream.tell():
                     writer.writeheader()
                 writer.writerow(row)
@@ -574,8 +609,10 @@ def run_step(step: str, *, workers: int, dry_run: bool = False, resume: bool = T
     if kind == "overlay":
         result["alpha"] = selected["alpha"]
     path = out / "selection.json"
-    previous = ladder.selection(step, dry_run) if resume and path.exists() else None
-    unchanged = previous is not None and previous == dict(result, git_commit=previous.get("git_commit"))
+    previous = ladder.selection(step, dry_run) if path.exists() else None
+    # The stamps alone never make a selection "changed": a rerun from another commit keeps the old file.
+    unchanged = previous is not None and previous == dict(result, git_commit=previous.get("git_commit"),
+                                                          git_dirty=previous.get("git_dirty"))
     if unchanged:
         result = previous
     else:
@@ -629,7 +666,8 @@ def fit_budget(step, *, dry_run=False):
     return done, total
 
 
-def estimate(step: str, workers: int, *, dry_run: bool = False, rehearse: bool = False) -> dict:
+def estimate(step: str, workers: int, *, dry_run: bool = False, rehearse: bool = False,
+             resume_final: bool = False) -> dict:
     """Fits still to run and the wall-time estimate from three measured fits on the last fold."""
     if workers < 1:
         raise ValueError("workers must be positive")
@@ -637,7 +675,8 @@ def estimate(step: str, workers: int, *, dry_run: bool = False, rehearse: bool =
     if step == "T":
         from .final_test import check_final_lock
         if not rehearse:
-            check_final_lock(ladder.directory("final") / "LOCK")
+            # Same refusal as run_final: a final LOCK, or an existing LOCK without --resume-final.
+            check_final_lock(ladder.directory("final") / "LOCK", resume=resume_final)
         champion, _ = ladder.current_champion() if rehearse else ladder.final_champion()
         p = ladder.protocol()
         if not champion or champion == p["ladder"]["order"][0]:
@@ -646,12 +685,10 @@ def estimate(step: str, workers: int, *, dry_run: bool = False, rehearse: bool =
         cfg, spec, config = {"spec": parent["spec"]}, {}, parent["config"]
         fees = set(p["evaluation"]["cost_grid_bp"]) | {p["objective"]["kappa_bp"]}
         remaining = len(fees) * len(p["tuning"]["stage2_seeds"])
-        refits = remaining
     else:
         cfg, _, parent, resolved, p, folds, seeds = _context(step, dry_run)
         done, total = fit_budget(step, dry_run=dry_run)
         remaining = total - done
-        refits = remaining if cfg["kind"] in ("ensemble", "overlay") else 0
         spec = parent["spec"]
         config = {**parent["config"], **sample_configs(cfg, p, 1)[0]}
         from .evaluate import OUTPUTS
@@ -672,5 +709,4 @@ def estimate(step: str, workers: int, *, dry_run: bool = False, rehearse: bool =
         seconds = (perf_counter() - start) / 3
     return dict(fits_remaining=remaining, selection_fits_remaining=selection_fits,
                 evaluation_refits=evaluation_refits, seconds_per_fit=seconds,
-                estimated_wall_seconds=remaining * seconds / workers, refit_fits=refits,
-                refit_wall_seconds=refits * seconds / workers)
+                estimated_wall_seconds=remaining * seconds / workers)

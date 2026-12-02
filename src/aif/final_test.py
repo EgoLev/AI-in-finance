@@ -81,73 +81,169 @@ def _train_seed(spec, config, x, development, updates, seed, fee, gamma):
     return model.eval().requires_grad_(False)
 
 
-def check_final_lock(lock):
-    """Raise if results/final/LOCK exists, whether the earlier run finished or crashed."""
+OUTPUTS = ("summary.csv", "cost_table.csv", "bootstrap.csv", "final.png")
+_RECOVERY = "Manual recovery requires a dated entry in docs/DECISIONS.md before deleting results/final/."
+
+
+class PreflightError(RuntimeError):
+    """The final test (or rehearsal) cannot run; nothing was locked or evaluated."""
+
+
+def _not_resumable(lock, record):
+    """Why an existing LOCK cannot be resumed, or None if no test-period metric was computed."""
+    if not isinstance(record, dict) or record.get("status") != "started":
+        return "its status is not 'started'"
+    if "test_metrics_computed" not in record:
+        return "it predates the test_metrics_computed flag"
+    if record["test_metrics_computed"] is not False:
+        return "a test-period metric was already computed"
+    leftovers = sorted(f.name for f in lock.parent.iterdir() if f.name in OUTPUTS or f.suffix == ".tmp")
+    if leftovers:
+        return f"test outputs exist ({', '.join(leftovers)})"
+    return None
+
+
+def check_final_lock(lock, *, resume=False):
+    """Refuse a second final run. With resume=True, return the record of a resumable LOCK.
+
+    A LOCK is resumable only if its status is 'started', test_metrics_computed is exactly false and
+    results/final holds no test outputs; every other LOCK is final.
+    """
     try:
         content = lock.read_bytes()
     except FileNotFoundError:
-        return
+        if resume:
+            raise RuntimeError(f"--resume-final: there is no {lock} to resume. "
+                               "Start the final test with --step T --final.") from None
+        return None
     try:
         record = json.loads(content)
     except ValueError:
         record = {}
     status = record.get("status") if isinstance(record, dict) else None
     if status == "done":
-        raise RuntimeError("Final evaluation already locked (done): the final results have been published.")
-    raise RuntimeError(f"Final evaluation already locked ({status or 'unknown status'}). "
-                       "An earlier run may have crashed. Manual recovery requires a dated entry in "
-                       "docs/DECISIONS.md before deleting results/final/.")
+        raise RuntimeError("Final evaluation already locked (done): the final results have been published. "
+                           "LOCK is final.")
+    reason = _not_resumable(lock, record)
+    if reason is None:
+        if resume:
+            return record
+        raise RuntimeError("Final evaluation already locked (started): an earlier run stopped before any "
+                           "test-period metric was computed. Resume it with --step T --final --resume-final "
+                           "(scripts/run.ps1 -Step T -Final -ResumeFinal).")
+    raise RuntimeError(f"Final evaluation already locked ({status or 'unknown status'}). LOCK is final: "
+                       f"{reason}. An earlier run may have crashed. {_RECOVERY}")
 
 
-def run_final(final: bool, *, rehearse=False, workers=1):
-    """Run the one-time final test (or the development-data rehearsal) and return the summary rows."""
-    if final and rehearse:
-        raise ValueError("--rehearse and --final are mutually exclusive")
-    if final is not True and not rehearse:
-        raise RuntimeError("The final test requires --final")
-    if workers < 1:
-        raise ValueError("workers must be positive")
-    # ---- Lock, champion and output directory
-    out = ladder.directory("final", dry_run=rehearse)
-    lock = out / "LOCK"
-    if not rehearse:
-        check_final_lock(lock)
+def _write_lock(lock, record):
+    """Atomic rewrite of the LOCK record (tmp file, then os.replace)."""
+    tmp = lock.with_name(lock.name + ".tmp")
+    tmp.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    os.replace(tmp, lock)
+
+
+def preflight(final: bool, *, rehearse=False):
+    """Prepare everything the run needs before results/final/LOCK exists; computes no test metric.
+
+    Imports the Agg plotting backend, loads the champion and its selection, reads the ZIP (load_daily
+    verifies its SHA-256), builds the calendar, split, features, standardisation and one model
+    instance exactly as the run does, and writes and deletes a probe file in the output directory.
+    --final loads the test rows here; --rehearse uses the last development fold instead.
+    """
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
     champion, spec = ladder.current_champion() if rehearse else ladder.final_champion()
     if not champion or spec["model.kind"] == "equal_weight":
         raise ladder.LadderError("Final evaluation requires a decided model champion")
     selected = ladder.selection(champion)
     config = selected["config"]
     p = ladder.protocol()
-    out.mkdir(parents=True, exist_ok=True)
-    if not rehearse:
-        record = dict(status="started", timestamp=datetime.now(timezone.utc).isoformat(),
-                      git_commit=tune.git_commit(), champion_step=champion,
-                      spec_hash=hashlib.sha256(json.dumps(spec, sort_keys=True).encode("utf-8")).hexdigest())
-        try:
-            with lock.open("x", encoding="utf-8") as stream:
-                json.dump(record, stream, indent=2)
-        except FileExistsError:
-            check_final_lock(lock)
-            raise
-
-    # ---- Data window and split (same logic as the ladder steps)
     # Same data window logic as the ladder steps: respect data.start_year and the feature warm-up.
     start = tune._start(spec, config, p)
+    features = tune._feature_spec(spec, config, p)
     daily = load_daily(final=final is True, start=tune._warmup(spec, config, p), root=ladder.ROOT, protocol=p)
     calendar = build_calendar(daily.index)
     fold = (make_folds(calendar, p, train_start=start)[-1] if rehearse
             else final_split(calendar, p, final=True, train_start=start))
-    ds = build_dataset(daily, calendar, tune._feature_spec(spec, config, p))
+    ds = build_dataset(daily, calendar, features)
     development, test = tune._investable(ds.slice(fold.train_idx)), ds.slice(fold.val_idx)
+    if not len(development.weeks) or not len(test.weeks):
+        raise ValueError("Empty development or evaluation window")
     x, v = train.standardise_split(development, test)
-    updates = int(np.median(selected["fold_best_update"]))
     seeds = p["tuning"]["stage2_seeds"]
-    gamma, default = p["objective"]["gamma"], p["objective"]["kappa_bp"]
+    tune._model(spec, config, x.shape[-1], seeds[0])
     k, alpha = tune._strategy(spec, config)
     floor_ds = build_dataset(daily, calendar, {}).slice(fold.val_idx)
-    floor = tune.Policy(floor_ds, floor_ds.mask / floor_ds.mask.sum(axis=1, keepdims=True))
+    out = ladder.directory("final", dry_run=rehearse)
+    out.mkdir(parents=True, exist_ok=True)
+    probe = out / f".preflight-{os.getpid()}.probe"
+    try:
+        probe.write_bytes(b"probe")
+    finally:
+        probe.unlink(missing_ok=True)
+    return dict(plt=plt, champion=champion, spec=spec, config=config, p=p, test=test, x=x, v=v,
+                development=development, updates=int(np.median(selected["fold_best_update"])), seeds=seeds,
+                k=k, alpha=alpha, floor=tune.Policy(floor_ds, floor_ds.mask / floor_ds.mask.sum(axis=1, keepdims=True)))
 
-    # ---- Retraining per cost level, frozen vs retrained evaluation
+
+def _open_lock(lock, champion, spec, resume):
+    """Write a new LOCK, or take over a resumable one (attempts + 1, resumed_at appended)."""
+    now = datetime.now(timezone.utc).isoformat()
+    spec_hash = hashlib.sha256(json.dumps(spec, sort_keys=True).encode("utf-8")).hexdigest()
+    if resume:
+        record = check_final_lock(lock, resume=True)  # re-checked after the preflight
+        if record.get("champion_step") != champion or record.get("spec_hash") != spec_hash:
+            raise RuntimeError(f"LOCK is final: it was written for {record.get('champion_step')} "
+                               f"(spec {str(record.get('spec_hash'))[:12]}), not for {champion} "
+                               f"(spec {spec_hash[:12]}). {_RECOVERY}")
+        record["attempts"] = int(record.get("attempts", 1)) + 1
+        record["resumed_at"] = [*record.get("resumed_at", []), now]
+        _write_lock(lock, record)
+        return record
+    record = dict(status="started", timestamp=now, **tune.git_stamp(), champion_step=champion,
+                  spec_hash=spec_hash, test_metrics_computed=False, attempts=1, resumed_at=[])
+    try:
+        with lock.open("x", encoding="utf-8") as stream:
+            json.dump(record, stream, indent=2)
+    except FileExistsError:
+        check_final_lock(lock)
+        raise
+    return record
+
+
+def run_final(final: bool, *, rehearse=False, workers=1, resume=False):
+    """Run the one-time final test (or the development-data rehearsal) and return the summary rows.
+
+    Order: LOCK check, preflight (no LOCK yet), LOCK with test_metrics_computed false, training on
+    development data for every cost level, flag set to true, then every test-period metric.
+    """
+    if final and rehearse:
+        raise ValueError("--rehearse and --final are mutually exclusive")
+    if final is not True and not rehearse:
+        raise RuntimeError("The final test requires --final")
+    if resume and final is not True:
+        raise ValueError("--resume-final requires --final")
+    if workers < 1:
+        raise ValueError("workers must be positive")
+    # ---- Lock check, preflight, lock
+    out = ladder.directory("final", dry_run=rehearse)
+    lock = out / "LOCK"
+    if not rehearse:
+        check_final_lock(lock, resume=resume)
+    try:
+        ctx = preflight(final, rehearse=rehearse)
+    except Exception as exc:
+        raise PreflightError(f"Preflight failed, nothing was locked or evaluated: "
+                             f"{type(exc).__name__}: {exc}") from exc
+    champion, spec, config, p = ctx["champion"], ctx["spec"], ctx["config"], ctx["p"]
+    test, x, v, development = ctx["test"], ctx["x"], ctx["v"], ctx["development"]
+    updates, seeds, k, alpha, floor = ctx["updates"], ctx["seeds"], ctx["k"], ctx["alpha"], ctx["floor"]
+    gamma, default = p["objective"]["gamma"], p["objective"]["kappa_bp"]
+    if not rehearse:
+        record = _open_lock(lock, champion, spec, resume)
+
+    # ---- Retraining per cost level on development data only (frozen vs retrained evaluation)
     def retrain(bp):
         jobs = {s: (spec, config, x, development, updates, s, bp / 10000, gamma) for s in seeds}
         models = dict(tune._jobs(_train_seed, jobs, workers))
@@ -156,7 +252,12 @@ def run_final(final: bool, *, rehearse=False, workers=1):
             weights = [np.mean(weights, axis=0)]
         return [tune.Policy(test, w, k, alpha) for w in weights]
 
-    frozen = retrain(default)
+    trained = {bp: retrain(bp) for bp in [default, *(b for b in p["evaluation"]["cost_grid_bp"] if b != default)]}
+    frozen = trained[default]
+    if not rehearse:
+        # From here on test-period returns are evaluated: the LOCK can no longer be resumed.
+        record["test_metrics_computed"] = True
+        _write_lock(lock, record)
     tested = [policy.execute(default / 10000) for policy in frozen]
     base = floor.execute(default / 10000)
     summary = []
@@ -167,7 +268,7 @@ def run_final(final: bool, *, rehearse=False, workers=1):
     for bp in p["evaluation"]["cost_grid_bp"]:
         fee = bp / 10000
         runs = tested if bp == default else [policy.execute(fee) for policy in frozen]
-        retrained = runs if bp == default else [policy.execute(fee) for policy in retrain(bp)]
+        retrained = runs if bp == default else [policy.execute(fee) for policy in trained[bp]]
         cost.append({"kappa_bp": bp, "1/N": metrics.annual_ce((base if bp == default else floor.execute(fee)).net, gamma),
                      "frozen": np.median([metrics.annual_ce(r.net, gamma) for r in runs]),
                      "retrained": np.median([metrics.annual_ce(r.net, gamma) for r in retrained]),
@@ -183,9 +284,7 @@ def run_final(final: bool, *, rehearse=False, workers=1):
     inference.update(ce_difference_5bp=float(edge), verdict=interpret(
         edge, inference["share_nonpositive"], p["interpretation"]["share_nonpositive_max"]))
     pd.DataFrame([inference]).to_csv(out / "bootstrap.csv.tmp", index=False)
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
+    plt = ctx["plt"]
     fig, ax = plt.subplots(figsize=(8, 4))
     dates = test.weeks["next execution"]
     ax.plot(dates, np.median((1 + net).cumprod(axis=1), axis=0), label=f"{champion} (median wealth)")
@@ -204,7 +303,5 @@ def run_final(final: bool, *, rehearse=False, workers=1):
         os.replace(out / (name + ".tmp"), out / name)
     if not rehearse:
         record["status"] = "done"
-        tmp = out / "LOCK.tmp"
-        tmp.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
-        os.replace(tmp, lock)
+        _write_lock(lock, record)
     return summary

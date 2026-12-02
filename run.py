@@ -8,14 +8,51 @@ os.environ.setdefault("MKL_NUM_THREADS", "1")
 
 import argparse
 import json
+import re
 import sys
+from importlib import metadata
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE / "src"))
 
 import psutil
 
-from aif import final_test, ladder, tune
+from aif import final_test, ladder, runlock, tune
+
+CHECKED_PACKAGES = ("numpy", "pandas", "torch")
+RECREATE = ("Recreate the environment from the repository root:\n"
+            "  uv venv .venv --python 3.12 --seed --prompt aif   (or: py -3.12 -m venv .venv --prompt aif)\n"
+            "  .venv\\Scripts\\python -m pip install -r requirements.txt "
+            "--index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple")
+
+
+def _installed(name):
+    try:
+        return metadata.version(name)
+    except metadata.PackageNotFoundError:
+        return "not installed"
+
+
+def _python_version():
+    return tuple(sys.version_info[:3])
+
+
+def check_environment(requirements=HERE / "requirements.txt", python=None, installed=None):
+    """Raise unless Python is 3.12.x and numpy, pandas and torch match the pins in requirements.txt
+    (torch compared without a local suffix such as +cpu)."""
+    python = tuple(_python_version() if python is None else python)
+    installed = installed or _installed
+    text = Path(requirements).read_text(encoding="utf-8")
+    pins = dict(re.findall(r"^\s*([A-Za-z0-9_.-]+)==([^\s;#]+)", text, re.M))
+    problems = [] if python[:2] == (3, 12) else [f"python: expected 3.12.x, installed {'.'.join(map(str, python))}"]
+    for name in CHECKED_PACKAGES:
+        found = installed(name)
+        if name not in pins or found.split("+")[0] != pins[name]:
+            problems.append(f"{name}: expected {pins.get(name, 'a pin in requirements.txt')}, installed {found}")
+    if problems:
+        raise RuntimeError("The environment does not match requirements.txt:\n  " + "\n  ".join(problems)
+                           + "\n" + RECREATE)
 
 
 def _workers(raw, runtime):
@@ -42,19 +79,63 @@ def _status(p):
         print("Pending fit budgets use the current champion, or the root model before its first decision.")
 
 
+def _refused(exc, record):
+    """A step refused before any tuning: the change cannot affect the champion's model class."""
+    print(f"{exc}")
+    if record:
+        row = ladder.record_not_applicable(exc.step, exc.reason)
+        print(f"{exc.step} recorded as not applicable; the champion stays {row['champion_before']}.")
+    return 0
+
+
+def _run_step(args, p, step, workers):
+    """A ladder step: search, evaluation and decision (runs under the process lock)."""
+    from aif import evaluate
+    if not args.dry_run:
+        ladder.predecessor(step)
+        order, decided = p["ladder"]["order"], ladder.history()
+        later = [s for s in order[order.index(step) + 1:] if len(decided) and s in decided.step.values]
+        if later:  # refuse before any file of an already decided step is touched
+            raise ladder.LadderError(f"{step} cannot be re-run after later decisions: {', '.join(later)}")
+    out = ladder.directory(step, args.dry_run)
+    previous = ladder.selection(step, args.dry_run) if (out / "selection.json").exists() else None
+    selected = previous
+    if previous is None or ladder.step_config(step)["kind"] in ("learn", "overlay"):
+        selected = tune.run_step(step, workers=workers, dry_run=args.dry_run)
+    changed = previous != selected
+    if (changed and not args.dry_run) or not all((out / name).is_file() for name in evaluate.OUTPUTS):
+        evaluate.evaluate_step(step, dry_run=args.dry_run, workers=workers)
+    decision = "dry run"
+    if not args.dry_run:
+        rows = ladder.history()
+        doc = (ladder.ROOT / "docs/DECISIONS.md").read_text(encoding="utf-8")
+        if (not changed and len(rows) and step in rows.step.values and f"| {step} |" in doc
+                and (out.parent / "ladder.png").exists()):
+            decision = rows.loc[rows.step == step, "decision"].item()
+        else:
+            decision = ladder.decide(step)["decision"]
+    print(f"{step} {decision} | annual net CE {selected['score']:.6g} | "
+          f"{selected['n_configs_step']} configurations | {out}")
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--step", metavar="Lx|T")
     parser.add_argument("--workers", default="auto", metavar="N|auto")
-    for flag in ("dry-run", "status", "estimate", "yes", "final", "rehearse", "print-runtime"):
+    for flag in ("dry-run", "status", "estimate", "final", "resume-final", "rehearse", "print-runtime"):
         parser.add_argument("--" + flag, action="store_true")
     args = parser.parse_args(argv)
+    command = " ".join(["run.py", *(sys.argv[1:] if argv is None else argv)])
     try:
+        check_environment()
         tune.check_protocol_guard()
         p = ladder.protocol()
         step = args.step
         if args.rehearse and (step != "T" or args.final or args.dry_run):
             parser.error("--rehearse requires --step T and is incompatible with --final and --dry-run")
+        if args.resume_final and (step != "T" or not args.final or args.rehearse or args.dry_run):
+            parser.error("--resume-final requires --step T --final and is incompatible with --rehearse and --dry-run")
         if args.print_runtime:
             print(json.dumps(p["runtime"]))
             return 0
@@ -67,7 +148,8 @@ def main(argv=None):
             parser.error("--step T requires --final or --rehearse and cannot be a dry run")
         workers = _workers(args.workers, p["runtime"])
         if args.estimate:
-            estimated = tune.estimate(step, workers, dry_run=args.dry_run, rehearse=args.rehearse)
+            estimated = tune.estimate(step, workers, dry_run=args.dry_run, rehearse=args.rehearse,
+                                      resume_final=args.resume_final)
             wall = estimated["estimated_wall_seconds"]
             print(f"Fits remaining: {estimated['fits_remaining']} "
                   f"(selection/final: {estimated['selection_fits_remaining']}, "
@@ -75,43 +157,19 @@ def main(argv=None):
             print(f"Estimated wall time: {wall / 60:.2f} min ({workers} workers)")
             print(tune.shrinkage_table(p).to_string(index=False))
             return 10 if wall > p["runtime"]["confirm_above_seconds"] else 0
-        if step == "T":
-            for row in final_test.run_final(final=args.final, rehearse=args.rehearse, workers=workers):
-                print(f"{row['policy']}: annual net CE {row['annual_ce']:.6g}")
-            return 0
-        from aif import evaluate
-        if not args.dry_run:
-            ladder.predecessor(step)
-            order, decided = p["ladder"]["order"], ladder.history()
-            later = [s for s in order[order.index(step) + 1:] if len(decided) and s in decided.step.values]
-            if later:  # refuse before any file of an already decided step is touched
-                raise ladder.LadderError(f"{step} cannot be re-run after later decisions: {', '.join(later)}")
-        out = ladder.directory(step, args.dry_run)
-        previous = ladder.selection(step, args.dry_run) if (out / "selection.json").exists() else None
-        selected = previous
-        if previous is None or ladder.step_config(step)["kind"] in ("learn", "overlay"):
-            selected = tune.run_step(step, workers=workers, dry_run=args.dry_run)
-        changed = previous != selected
-        if (changed and not args.dry_run) or not all((out / name).is_file() for name in evaluate.OUTPUTS):
-            evaluate.evaluate_step(step, dry_run=args.dry_run, workers=workers)
-        decision = "dry run"
-        if not args.dry_run:
-            rows = ladder.history()
-            doc = (ladder.ROOT / "docs/DECISIONS.md").read_text(encoding="utf-8")
-            if (not changed and len(rows) and step in rows.step.values and f"| {step} |" in doc
-                    and (out.parent / "ladder.png").exists()):
-                decision = rows.loc[rows.step == step, "decision"].item()
-            else:
-                decision = ladder.decide(step)["decision"]
-        print(f"{step} {decision} | annual net CE {selected['score']:.6g} | "
-              f"{selected['n_configs_step']} configurations | {out}")
+        # Every invocation that writes results holds .run/run.lock; --status/--estimate/--print-runtime do not.
+        with runlock.hold(ladder.ROOT / ".run/run.lock", command):
+            if step == "T":
+                for row in final_test.run_final(final=args.final, rehearse=args.rehearse, workers=workers,
+                                                resume=args.resume_final):
+                    print(f"{row['policy']}: annual net CE {row['annual_ce']:.6g}")
+                return 0
+            try:
+                return _run_step(args, p, step, workers)
+            except ladder.NoOpStep as exc:
+                return _refused(exc, record=not args.dry_run)
     except ladder.NoOpStep as exc:
-        # Refused before any tuning: the change cannot affect the champion's model class.
-        print(f"{exc}")
-        if not (args.estimate or args.dry_run):
-            row = ladder.record_not_applicable(exc.step, exc.reason)
-            print(f"{exc.step} recorded as not applicable; the champion stays {row['champion_before']}.")
-        return 0
+        return _refused(exc, record=False)  # --estimate only reports
     except (ValueError, RuntimeError, OSError) as exc:
         parser.exit(1, f"{parser.prog}: {exc}\n")
     return 0

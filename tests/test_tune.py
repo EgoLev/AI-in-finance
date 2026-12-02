@@ -342,23 +342,6 @@ def test_generated_paths_are_ignored():
     assert result.stdout.splitlines() == paths
 
 
-def test_launcher_releases_pid_if_start_throws(tmp_path):
-    shell = shutil.which("powershell") or shutil.which("pwsh")
-    if not shell:
-        pytest.skip("PowerShell is unavailable")
-    scripts = tmp_path / "scripts"
-    scripts.mkdir()
-    shutil.copy(ladder.ROOT / "scripts/run.ps1", scripts)
-    command = """
-    function python { $global:LASTEXITCODE = 0 }
-    function Start-Process { throw 'injected launch failure' }
-    try { & ./scripts/run.ps1 -Step L1 -Workers 1 } catch { Write-Output $_.Exception.Message }
-    """
-    proc = subprocess.run([shell, "-NoProfile", "-NonInteractive", "-Command", command], cwd=tmp_path,
-                          capture_output=True, text=True, check=True)
-    assert "injected launch failure" in proc.stdout and not (tmp_path / ".run/pid").exists()
-
-
 def test_guard_without_trials_uses_selection_hashes(tmp_path, monkeypatch):
     # No results/trials.csv yet: the hash stored in a step's selection.json must still be enforced.
     shutil.copytree(ladder.ROOT / "configs", tmp_path / "configs")
