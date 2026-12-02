@@ -1070,6 +1070,12 @@ def estimate(step: str, workers: int, *, dry_run: bool = False, rehearse: bool =
         fees = set(p["evaluation"]["cost_grid_bp"]) | {p["objective"]["kappa_bp"]}
         remaining = 0 if int(parent["updates"][target]) == 0 else len(fees) * len(seeds)  # U = 0: nothing trained
     else:
+        rows = ladder.history() if not dry_run else None
+        if rows is not None and len(rows) and (rows.step == step).any():
+            if rows.loc[rows.step == step, "decision"].iloc[0] in ("root", "kept", "reverted"):
+                ladder.selection(step)
+            return dict(fits_remaining=0, selection_fits_remaining=0, evaluation_refits=0,
+                        seconds_per_fit=0, estimated_wall_seconds=0, stand_in=False)
         cfg = ladder.step_config(step)
         prior = ladder.predecessor(step, require=False)
         undecided = "patch" in cfg and (prior is None or prior == p["ladder"]["order"][0])

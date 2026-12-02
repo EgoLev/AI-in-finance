@@ -16,6 +16,25 @@ from aif.data import build_calendar
 REAL_ROOT = ladder.ROOT  # before any test replaces it
 
 
+@pytest.mark.parametrize("outcome", ["root", "kept", "reverted"])
+def test_estimate_decided_has_no_work(tmp_path, monkeypatch, outcome):
+    from test_ladder import _select
+    toy_project(tmp_path, monkeypatch)
+    _select("L0", None, [10] * 5)
+    ladder.decide("L0")
+    _select("L1", "L0", [1, 2, 7, 9, 10])
+    ladder.decide("L1")
+    step = "L1"
+    if outcome != "root":
+        _select("L2", "L1", [2, 3, 9, 8, 8] if outcome == "kept" else [9, 9, 7, 8, 8])
+        assert ladder.decide("L2")["decision"] == outcome
+        step = "L2"
+    monkeypatch.setattr(tune, "inner_fit", lambda *a, **k: pytest.fail("unexpected fit"))
+    assert tune.estimate(step, 1) == dict(fits_remaining=0, selection_fits_remaining=0,
+                                         evaluation_refits=0, seconds_per_fit=0,
+                                         estimated_wall_seconds=0, stand_in=False)
+
+
 def amend(root, note="toy protocol"):
     """Append a dated amendment naming the current protocol hash, as the guard requires for every run."""
     digest = tune.protocol_hash(root / "configs/protocol.yaml")

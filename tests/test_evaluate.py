@@ -18,6 +18,30 @@ from test_tune import toy_project
 MOMENTUM = evaluate.MOMENTUM
 
 
+def test_decided_evaluation_does_not_write(tmp_path, monkeypatch):
+    from test_ladder import _select
+    toy_project(tmp_path, monkeypatch)
+    _select("L0", None, [10] * 5)
+    ladder.decide("L0")
+    path = tmp_path / "results/L0/selection.json"
+    path.write_bytes(path.read_bytes() + b" ")
+    before = {p.relative_to(tmp_path): p.read_bytes() for p in (tmp_path / "results").rglob("*") if p.is_file()}
+    with pytest.raises(ladder.LadderError, match="already decided"):
+        evaluate.evaluate_step("L0")
+    assert before == {p.relative_to(tmp_path): p.read_bytes() for p in (tmp_path / "results").rglob("*") if p.is_file()}
+
+
+@pytest.mark.real_gate
+def test_evaluation_dirty_gate_writes_nothing(tmp_path, monkeypatch):
+    from aif import manifest
+    toy_project(tmp_path, monkeypatch)
+    monkeypatch.setattr(tune, "check_protocol_guard", lambda: None)
+    monkeypatch.setattr(tune, "git_stamp", lambda: dict(git_commit="a" * 40, git_dirty=True))
+    with pytest.raises(manifest.DirtyTree):
+        evaluate.evaluate_step("L0")
+    assert not (tmp_path / "results").exists()
+
+
 # ---- Independent helpers --------------------------------------------------------------------------------
 
 

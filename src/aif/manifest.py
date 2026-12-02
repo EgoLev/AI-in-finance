@@ -86,7 +86,8 @@ def existing_results() -> list[str]:
     """Every real result file (anything under results/ except results/dryrun/ and the manifest itself)."""
     results = ladder.ROOT / "results"
     found = [f for f in sorted(results.rglob("*")) if f.is_file()
-             and f.relative_to(results).parts[0] != "dryrun" and not f.name.startswith("manifest.json")]
+             and f.relative_to(results).parts[0] != "dryrun"
+             and f.relative_to(results).as_posix() not in ("manifest.json", "manifest.json.tmp")]
     return [f.relative_to(ladder.ROOT).as_posix() for f in found]
 
 

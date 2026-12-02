@@ -13,6 +13,23 @@ from test_tune import toy_project
 GIT = ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false"]
 
 
+@pytest.mark.parametrize("name, expected", [("manifest.json.bak", True), ("L1/manifest.json", True),
+                                           ("manifest.json.tmp", False)])
+def test_manifest_exemptions_are_exact(tmp_path, monkeypatch, name, expected):
+    monkeypatch.setattr(ladder, "ROOT", tmp_path)
+    file = tmp_path / "results" / name
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.write_bytes(b"test")
+    assert bool(manifest.existing_results()) is expected
+    monkeypatch.setattr(manifest, "current", lambda: {"manifest_id": "a" * 64})
+    monkeypatch.setattr(manifest, "_amended", lambda _: False)
+    if expected:
+        with pytest.raises(manifest.ManifestMismatch):
+            manifest.check()
+    else:
+        manifest.check()
+
+
 def _tree(root, source="x = 1\n", config="a: 1\n", newline="\n"):
     """A minimal result-code tree: src module, run.py, requirements and one configuration."""
     for name, text in {"src/aif/a.py": source, "run.py": "import sys\n", "requirements.txt": "numpy==1\n",

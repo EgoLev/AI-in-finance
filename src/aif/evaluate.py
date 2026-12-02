@@ -146,6 +146,12 @@ def _fold_table(runs, folds, gamma, selected):
 
 def evaluate_step(step: str, *, dry_run: bool = False, workers: int = 1) -> None:
     """Write all standard outputs of a step (tables, inner loss curves, regime check) from outer refits."""
+    if not dry_run:
+        from . import manifest
+        manifest.gate()
+        rows = ladder.history()
+        if len(rows) and (rows.step == step).any():
+            raise ladder.LadderError(f"{step} already decided")
     p = ladder.protocol()
     ev, obj = p["evaluation"], p["objective"]
     fee, gamma = obj["kappa_bp"] / 10000, obj["gamma"]
