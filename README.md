@@ -71,6 +71,7 @@ The code in `src/aif/` reads best in this order, each module builds on the ones 
 8. `tune.py`: nested selection on the inner blocks (random search, shortlist, strategy parameters), outer refits, resumable trial records, worker pool.
 9. `manifest.py`: run identity (commit, source hash, protocol hash, data hash, package versions) and the amendment check.
 10. `final_test.py`: the one-time test, cost retraining, bootstrap and the pre-registered reading.
+11. `runlock.py`: operating-system lock preventing concurrent runs from writing results.
 
 `run.py` is the command-line entry point; `tests/` mirrors the modules (start with `test_regression_notebook.py`).
 
@@ -78,7 +79,7 @@ The code in `src/aif/` reads best in this order, each module builds on the ones 
 
 | Path | Content |
 | --- | --- |
-| `src/aif/` | data, folds, backtest, metrics, models, train, tune, manifest, ladder, evaluate, final_test |
+| `src/aif/` | data, folds, backtest, metrics, models, train, tune, manifest, runlock, ladder, evaluate, final_test |
 | `run.py` | command-line entry point (steps, estimate, status, final test) |
 | `scripts/` | `run.ps1`, the Windows launcher; `null_far.py`, false-acceptance rate of the keep rule on a null challenger |
 | `tests/` | pytest suite, one file per module plus the notebook regression test |
@@ -89,6 +90,8 @@ The code in `src/aif/` reads best in this order, each module builds on the ones 
 | `docs/` | protocol, decisions, roadmap, exploration log, LLM usage |
 | `notebooks/` | `report.ipynb` and the archived exploration notebook |
 | `data/` | frozen French ZIP (SHA-256 checked in code) |
+
+Keep `results/*/raw/` locally until the report computes PBO (probability of backtest overfitting) and the deflated Sharpe ratio; these per-fit artifacts are git-ignored.
 
 ## Known limitations
 
@@ -105,4 +108,4 @@ The code in `src/aif/` reads best in this order, each module builds on the ones 
 
 ## Status
 
-Phase A done (PR #3); PR #4 (housekeeping + nested-validation amendment) open; Phase B not started. See the roadmap.
+Phase A and PR #4 (housekeeping + nested validation) merged into new_project; Phase B not started. See the roadmap.

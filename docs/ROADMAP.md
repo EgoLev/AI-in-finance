@@ -12,7 +12,7 @@ Deadline: **6.12.2026, end of day**. This is the only planning document; updated
 - [x] Fixes after audit and protocol amendment (ladder L0-L10, 50 configurations)
 - [x] STOP 2 report, PR `setup` → `new_project`
 - [x] PR merged into `new_project` (PR #3)
-- [ ] Housekeeping (PR `housekeeping` into `new_project`): cleanup after the readiness audit; check when merged
+- [x] Housekeeping (PR #4 merged into `new_project`): cleanup after the readiness audit
 - [x] Nested-validation amendment after the three-way review of 366cf3b (PR #4)
 
 ## Phase B: ladder (run by Egor outside VS Code with `scripts/run.ps1`)
@@ -36,7 +36,7 @@ For each step: estimate → run → review the standard outputs → keep/revert 
 - [ ] Record the results
 
 ## Phase D: deliverables (6.12.2026)
-- [ ] `notebooks/report.ipynb`: 6-step structure from Lecture 1, the three ladder limitations, the exploration-phase summary; HTML (and PDF) export
+- [ ] `notebooks/report.ipynb`: 6-step structure from Lecture 1, the limitations list in the report, the exploration-phase summary; HTML (and PDF) export
 - [ ] Slides (one slide from `results/ladder.png`)
 - [ ] LLM-use declaration (final version of `docs/LLM_USAGE.md`)
 - [ ] Final README
