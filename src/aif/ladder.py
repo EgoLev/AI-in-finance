@@ -171,7 +171,7 @@ def record_not_applicable(step: str, reason: str) -> dict:
     row = dict(step=step, champion_before=prior, challenger_spec_change="{}", decision="not applicable",
                median_ce_challenger=float(np.median(values)), median_ce_champion=float(np.median(values)),
                median_ce_1n=float(np.median(selection(p["order"][0])["fold_val_ce"])), fold_wins=0,
-               folds_json=json.dumps(values), n_configs_step=0, n_configs_total=int(max([parent["n_configs_total"], *rows.n_configs_total.astype(float)])),
+               mean_fold_diff=0.0, folds_json=json.dumps(values), n_configs_step=0, n_configs_total=int(max([parent["n_configs_total"], *rows.n_configs_total.astype(float)])),
                date=date.today().isoformat(), reason=reason)
     _save(rows, row)
     return row
@@ -185,8 +185,8 @@ def _update_document(rows):
     _, closing, after = rest.partition(end)
     if not marker or not closing:
         raise LadderError("Missing ladder markers in docs/DECISIONS.md")
-    lines = ["| Step | Compared with | Decision | Median annual CE | Fold wins |",
-             "| --- | --- | --- | ---: | ---: |"]
+    lines = ["| Step | Compared with | Decision | Median annual CE | Fold wins | Mean paired difference |",
+             "| --- | --- | --- | ---: | ---: | ---: |"]
     for row in rows.itertuples():
         label = row.decision
         if label == "reverted":
@@ -195,8 +195,10 @@ def _update_document(rows):
             label += f": {row.reason}. Not run."
         if str(getattr(row, "regime_dependent", "")) == "True":
             label += " Regime-dependent: the edge changes sign without 2008 or 2020."
+        diff = getattr(row, "mean_fold_diff", float("nan"))
+        diff = f"{float(diff):.6g}" if pd.notna(diff) and diff != "" else ""
         lines.append(f"| {row.step} | {row.champion_before} | {label} | "
-                     f"{row.median_ce_challenger:.6g} | {row.fold_wins} |")
+                     f"{row.median_ce_challenger:.6g} | {row.fold_wins} | {diff} |")
     tmp = path.with_suffix(".md.tmp")
     tmp.write_text(before + start + "\n\n" + "\n".join(lines) + "\n\n" + end + after,
                    encoding="utf-8")
@@ -204,8 +206,13 @@ def _update_document(rows):
 
 
 def decide(step: str) -> dict:
-    """Compare medians and paired fold wins. Within tolerance the earlier champion
-    stays. Ladder order defines simplicity (fewer features, linear before MLP).
+    """Keep the challenger iff it wins (strictly higher CE) in at least keep_rule.min_fold_wins
+    paired folds AND the mean paired fold difference (challenger - champion) is > 0 and
+    >= keep_rule.tie_tolerance; otherwise it is reverted. A tie keeps the earlier champion.
+    The median alone is not used: it can be exactly 0 when folds fall back to 1/N, and the
+    mean also blocks several tiny wins paired with one large loss. The step's own tuning
+    score (median over folds of the median over seeds) is unchanged.
+    Ladder order defines simplicity (fewer features, linear before MLP).
     L0 records the floor and L1 starts the model line regardless of its score.
     """
     p = protocol()["ladder"]
@@ -228,6 +235,7 @@ def decide(step: str) -> dict:
     median = float(np.median(values))
     baseline = float(np.median(reference))
     wins = int((values > reference).sum())
+    mean_diff = float(np.mean(values - reference))
     decision = "root"
     changes = _changes(parent["spec"], candidate["spec"])
     if prior and step != p["root"]:
@@ -235,22 +243,17 @@ def decide(step: str) -> dict:
             raise LadderError("Selection was trained against a different champion")
         one_change_check(parent["spec"], candidate["spec"])
         rule = p["keep_rule"]
-        gain = median - baseline
-        decision = "kept" if (gain > 0 and gain >= rule["tie_tolerance"]
-                              and wins >= rule["min_fold_wins"]) else "reverted"
+        decision = "kept" if (wins >= rule["min_fold_wins"] and mean_diff > 0
+                              and mean_diff >= rule["tie_tolerance"]) else "reverted"
     floor = selection(p["order"][0])["fold_val_ce"]
     row = dict(step=step, champion_before=prior or "", challenger_spec_change=json.dumps(changes),
                decision=decision, median_ce_challenger=median, median_ce_champion=baseline,
-               median_ce_1n=float(np.median(floor)), fold_wins=wins, folds_json=json.dumps(values.tolist()),
+               median_ce_1n=float(np.median(floor)), fold_wins=wins, mean_fold_diff=mean_diff,
+               folds_json=json.dumps(values.tolist()),
                n_configs_step=candidate["n_configs_step"], n_configs_total=candidate["n_configs_total"],
                date=date.today().isoformat(), reason="", regime_dependent=_regime_dependent(step))
     _save(rows, row)
     return row
-
-
-def plot_ladder() -> Path:
-    """Redraw results/ladder.png from the decisions so far."""
-    return _plot(history())
 
 
 def _plot(rows):

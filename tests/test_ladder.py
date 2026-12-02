@@ -60,6 +60,64 @@ def test_paired_decisions(tmp_path, monkeypatch, challenger, decision):
     assert ("L2 did not help after costs" in first.decode()) == (decision == "reverted")
 
 
+def _decide_l2(tmp_path, monkeypatch, reference, challenger):
+    toy_project(tmp_path, monkeypatch)
+    _select("L0", None, [10] * 5)
+    ladder.decide("L0")
+    _select("L1", "L0", reference)
+    ladder.decide("L1")
+    _select("L2", "L1", challenger)
+    return ladder.decide("L2")
+
+
+def test_win_with_zero_median_difference_is_kept_by_the_mean(tmp_path, monkeypatch):
+    # the middle fold is identical (best update 0, i.e. 1/N), so the difference of medians is exactly 0
+    reference, challenger = [1, 2, 7, 9, 10], [2, 3, 7, 10, 11]
+    row = _decide_l2(tmp_path, monkeypatch, reference, challenger)
+    assert np.median(challenger) - np.median(reference) == 0
+    assert row["fold_wins"] == 4 and row["mean_fold_diff"] == pytest.approx(0.8)
+    assert row["decision"] == "kept"
+
+
+def test_tiny_wins_with_one_large_loss_are_reverted(tmp_path, monkeypatch):
+    reference, challenger = [5, 6, 7, 8, 9], [0, 5.9, 7.01, 8.01, 9.01]
+    row = _decide_l2(tmp_path, monkeypatch, reference, challenger)
+    # the old median rule would have kept it: 3 wins and a positive median gain
+    assert row["fold_wins"] == 3 and np.median(challenger) > np.median(reference)
+    assert row["mean_fold_diff"] < 0 and row["decision"] == "reverted"
+
+
+def test_two_wins_with_a_large_mean_are_reverted(tmp_path, monkeypatch):
+    row = _decide_l2(tmp_path, monkeypatch, [1, 2, 7, 9, 10], [20, 30, 7, 9, 10])
+    assert row["fold_wins"] == 2 and row["mean_fold_diff"] > 9 and row["decision"] == "reverted"
+
+
+def test_mean_difference_within_tolerance_is_a_tie(tmp_path, monkeypatch):
+    row = _decide_l2(tmp_path, monkeypatch, [1, 2, 7, 9, 10],
+                     [1 + 1e-11, 2 + 1e-11, 7 + 1e-11, 9 + 1e-11, 10 + 1e-11])
+    assert row["fold_wins"] == 5 and 0 < row["mean_fold_diff"] < ladder.protocol()["ladder"]["keep_rule"]["tie_tolerance"]
+    assert row["decision"] == "reverted"
+
+
+def test_mean_fold_diff_is_written_to_the_csv_and_the_decisions_table(tmp_path, monkeypatch):
+    row = _decide_l2(tmp_path, monkeypatch, [1, 2, 7, 9, 10], [2, 3, 9, 8, 8])
+    assert row["decision"] == "kept"
+    rows = ladder.history().set_index("step")
+    assert rows.loc["L2", "mean_fold_diff"] == pytest.approx(0.2)
+    # L0 is compared with itself; the root L1 only reports its difference to 1/N (not gated)
+    assert rows.loc["L0", "mean_fold_diff"] == 0 and rows.loc["L1", "mean_fold_diff"] == pytest.approx(-4.2)
+    doc = (tmp_path / "docs/DECISIONS.md").read_text(encoding="utf-8")
+    assert "| Fold wins | Mean paired difference |" in doc
+    assert "| 3 | 0.2 |" in doc
+
+
+def test_not_applicable_rows_carry_a_zero_mean_difference(tmp_path, monkeypatch):
+    _decide_l2(tmp_path, monkeypatch, [1, 2, 7, 9, 10], [2, 3, 9, 8, 8])
+    ladder.record_not_applicable("L3", "no effect")
+    assert ladder.history().set_index("step").loc["L3", "mean_fold_diff"] == 0.0
+    assert "| 0 | 0 |" in (tmp_path / "docs/DECISIONS.md").read_text(encoding="utf-8")
+
+
 def test_real_ladder_chain_is_one_change_each_and_overlay_is_last():
     order = ladder.protocol()["ladder"]["order"]
     assert order == [f"L{i}" for i in range(11)]

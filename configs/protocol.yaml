@@ -1,5 +1,4 @@
 # Frozen protocol (see docs/PROTOCOL.md). Changes during Phase B need a dated entry in docs/DECISIONS.md.
-version: 1
 
 runtime: {confirm_above_seconds: 600, gb_per_worker: 0.6}
 
@@ -53,12 +52,9 @@ evaluation:
     seed: 20261206
 
 training:
-  optimizer: adamw
-  full_batch: true
-  dtype: float64
+  optimizer: adamw                 # full-batch updates in float64 (fixed in code, not configurable)
   max_updates: 2000
-  patience: 100                    # updates without a new best validation loss
-  early_stopping_metric: validation_loss   # -net CE after costs
+  patience: 100                    # updates without a new best validation loss; early stopping metric is the validation loss (-net CE after costs)
 
 tuning:                            # the SAME budget for every learning step
   n_configs: 50
@@ -66,7 +62,7 @@ tuning:                            # the SAME budget for every learning step
   shortlist: 3
   stage2_seeds: [0, 1, 2, 3, 4]
   search_seed: 20261201
-  score: median_over_folds_of_median_over_seeds
+                                   # step score (fixed in code): median over folds of the median over seeds
   common_search:
     lr: {dist: loguniform, low: 1.0e-3, high: 5.0e-2}
     weight_decay: {dist: loguniform, low: 1.0e-4, high: 3.0}   # AdamW shrinkage per update = lr * weight_decay
@@ -74,12 +70,14 @@ tuning:                            # the SAME budget for every learning step
 ladder:
   order: [L0, L1, L2, L3, L4, L5, L6, L7, L8, L9, L10]
   keep_rule:
-    min_fold_wins: 3               # of 5 folds, paired (same folds and seeds)
-    tie_tolerance: 1.0e-10         # tie -> the simpler model stays
+    # A challenger is kept iff BOTH hold: (a) it wins (strictly higher CE) in at least min_fold_wins of the
+    # 5 paired folds (same folds and seeds) AND (b) the mean of the paired fold differences
+    # (challenger - champion) is > 0 and >= tie_tolerance. Otherwise it is reverted.
+    min_fold_wins: 3
+    tie_tolerance: 1.0e-10         # applies to the mean paired difference; a tie -> the simpler/earlier model stays
   root: L1                         # L0 is the 1/N floor; L1 starts the model line
 
-metrics:
-  sharpe_risk_free: 0.0            # the ZIP has no RF series
+# Sharpe uses net returns without a risk-free rate (the ZIP has no RF series); see docs/PROTOCOL.md item 13.
 
 interpretation:                    # pre-registered reading of the one-time final test (docs/PROTOCOL.md, rules a-c)
   share_nonpositive_max: 0.05      # edge is statistically supported only if the bootstrap share of non-positive differences is below this
