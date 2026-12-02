@@ -238,6 +238,15 @@ def test_configuration_counts_use_base_draws_and_keep_tagged_candidates(tmp_path
     assert third["n_candidates"] == tagged and tagged > 2
 
 
+@pytest.mark.parametrize("space", [{"dist": "unknown", "values": [4, 16, 32]},
+                                  {"dist": "choice", "values": []}])
+def test_l6_stratification_preserves_distribution_validation(space):
+    cfg = ladder.step_config("L6")
+    cfg["search"]["width"] = space
+    with pytest.raises(ValueError, match="non-empty choice distributions"):
+        tune.sample_configs(cfg, ladder.protocol())
+
+
 def test_targets_and_allowed_blocks():
     p = ladder.protocol()
     assert tune.targets(p) == [0, 1, 2, 3, 4, "T"]

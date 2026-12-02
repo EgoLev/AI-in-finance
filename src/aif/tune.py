@@ -155,6 +155,8 @@ def sample_configs(step_cfg: dict, protocol: dict, n: int | None = None) -> list
     local = np.random.default_rng([tuning["search_seed"], int(step[1:])])
     shared = tuning["common_search"] if step_cfg["kind"] == "learn" else {}
     if step == "L6":
+        if any(dist["dist"] != "choice" or not dist["values"] for dist in own.values()):
+            raise ValueError("L6 stratified sampling requires non-empty choice distributions")
         cells = list(product(*(dist["values"] for dist in own.values())))
         repeats, extra = divmod(max(tuning["n_configs"], count), len(cells))
         indices = list(range(len(cells))) * repeats + local.choice(len(cells), extra, replace=False).tolist()
