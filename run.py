@@ -97,8 +97,16 @@ def _run_step(args, p, step, workers):
     """A ladder step: search, evaluation and decision (runs under the process lock)."""
     from aif import evaluate, ladder, tune
     if not args.dry_run:
+        decided = ladder.history()
+        if len(decided) and (decided.step == step).any():
+            # A decided step is never re-run or re-evaluated: report the recorded decision, write nothing.
+            row = decided.loc[decided.step == step].iloc[0]
+            if row["decision"] != "not applicable":
+                ladder.selection(step)  # refuses a selection.json that differs from the decided one
+            print(f"{step} already decided: {row['decision']} | {ladder.directory(step)}")
+            return 0
         ladder.predecessor(step)
-        order, decided = p["ladder"]["order"], ladder.history()
+        order = p["ladder"]["order"]
         later = [s for s in order[order.index(step) + 1:] if len(decided) and s in decided.step.values]
         if later:  # refuse before any file of an already decided step is touched
             raise ladder.LadderError(f"{step} cannot be re-run after later decisions: {', '.join(later)}")
@@ -110,15 +118,8 @@ def _run_step(args, p, step, workers):
     changed = previous != selected
     if (changed and not args.dry_run) or not all((out / name).is_file() for name in evaluate.OUTPUTS):
         evaluate.evaluate_step(step, dry_run=args.dry_run, workers=workers)
-    decision = "dry run"
-    if not args.dry_run:
-        rows = ladder.history()
-        doc = (ladder.ROOT / "docs/DECISIONS.md").read_text(encoding="utf-8")
-        if (not changed and len(rows) and step in rows.step.values and f"| {step} |" in doc
-                and (out.parent / "ladder.png").exists()):
-            decision = rows.loc[rows.step == step, "decision"].item()
-        else:
-            decision = ladder.decide(step)["decision"]
+    # The step is not decided yet here (a decided step returned above): decide it once.
+    decision = "dry run" if args.dry_run else ladder.decide(step)["decision"]
     print(f"{step} {decision} | annual net CE {selected['score']:.6g} | "
           f"{selected['n_configs_step']} configurations | {out}")
     return 0

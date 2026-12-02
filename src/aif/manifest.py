@@ -83,15 +83,17 @@ def _amended(manifest_id: str) -> bool:
 
 
 def existing_results() -> list[str]:
-    """Real (not dry-run) result files that a manifest would have to cover."""
+    """Every real result file (anything under results/ except results/dryrun/ and the manifest itself)."""
     results = ladder.ROOT / "results"
-    found = [results / name for name in ("trials.csv", "ladder.csv") if (results / name).exists()]
-    found += sorted(results.glob("L*/selection.json"))
+    found = [f for f in sorted(results.rglob("*")) if f.is_file()
+             and f.relative_to(results).parts[0] != "dryrun" and not f.name.startswith("manifest.json")]
     return [f.relative_to(ladder.ROOT).as_posix() for f in found]
 
 
 def gate() -> dict:
-    """Everything a real run needs before it writes a result: committed code and a matching manifest."""
+    """Everything a real run needs before it writes a result: the approved protocol hash, committed code
+    and a matching manifest (the same checks for run.py and for direct calls)."""
+    tune.check_protocol_guard()
     require_clean()
     return check()
 

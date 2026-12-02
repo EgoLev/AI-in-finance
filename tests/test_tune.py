@@ -404,7 +404,7 @@ def test_later_data_never_enters_selection_or_outer_weights(tmp_path, monkeypatc
     assert moved == list(range(protected[-1], 2))
     # the final test's inner block B_T lies in the perturbed period: the sanity check that it did bite
     final = merged[(merged.part == "inner") & (merged.block == "T")]
-    assert len(final) and not (final.ce_a == final.ce_b).all() if since == "2000-01-01" else True
+    assert len(final) and not (final.ce_a == final.ce_b).all()   # B_T lies in the perturbed period for both dates
 
 
 @pytest.mark.parametrize("linear", [True, False])
@@ -1051,3 +1051,54 @@ def test_overlay_saves_inner_loss_curves_and_counts_its_budget(tmp_path, monkeyp
     total = len(fits) * seeds + 2 * seeds
     (out / "selection.json").unlink()
     assert tune.fit_budget("L10") == (total, total)
+
+
+# ---- Review round 2 --------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("ensemble", [False, True])
+def test_overlay_group_is_done_only_with_all_its_alpha_rows(tmp_path, monkeypatch, ensemble):
+    """C6: 1 of 21 alpha rows of a (tag, block, seed) group -> not done (the overlay would refit it); all 21 -> done."""
+    _fresh_checkout(tmp_path, monkeypatch)
+    p = ladder.protocol()
+    seeds = len(p["tuning"]["stage2_seeds"])
+    spec = ladder.resolve_spec(ladder.step_config("L6"), ladder.resolve_spec(ladder.step_config("L1"), {}))
+    if ensemble:
+        spec = ladder.resolve_spec(ladder.step_config("L9"), spec)
+    config = {k: v for k, v in tune.sample_configs(ladder.step_config("L6"), p, 1)[0].items() if k != "config_id"}
+    parent = dict(spec=spec, updates={str(t): 50 for t in tune.targets(p)},
+                  configs={str(t): {**config, "config_id": f"X-{t}"} for t in tune.targets(p)})
+    tag = tune._overlay_tag(config)
+    alphas = len(tune.sample_configs(ladder.step_config("L10"), p))
+    assert alphas == 21
+    per_row = seeds if ensemble else 1
+    rows = []
+    monkeypatch.setattr(tune, "_rows", lambda path, **kwargs: list(rows))
+    total = tune.fit_budget("L10", parent=parent)[1]
+
+    rows[:] = _overlay_rows("L10", tag, [0], [0])[:1]                     # one alpha row of one group
+    assert tune.fit_budget("L10", parent=parent) == (0, total)
+    rows[:] = _overlay_rows("L10", tag, [0], [0])[:alphas - 1]            # 20 of 21
+    assert tune.fit_budget("L10", parent=parent) == (0, total)
+    rows[:] = _overlay_rows("L10", tag, [0], [0])                         # all 21
+    assert tune.fit_budget("L10", parent=parent) == (per_row, total)
+    rows[:] = _overlay_rows("L10", tag, [0], [0]) + _overlay_rows("L10", tag, [1], [0])[:5]   # second group partial
+    assert tune.fit_budget("L10", parent=parent) == (per_row, total)
+    rows[:] = _overlay_rows("L10", tag, [0, 1], [0])
+    assert tune.fit_budget("L10", parent=parent) == (2 * per_row, total)
+
+
+def test_overlay_n_fits_counts_physical_fits_not_alpha_rows(tmp_path, monkeypatch):
+    """C6: selection.json n_fits of an overlay step = fits recorded (alpha rows are free) = fit_budget(recorded=True)."""
+    _mlp_chain(tmp_path, monkeypatch, ["L0", "L1", "L10"])
+    selection = tune.run_step("L10", workers=1)
+    rows = _trials(tmp_path)
+    inner = rows[(rows.step == "L10") & (rows.part == "inner")]
+    outer = rows[(rows.step == "L10") & (rows.part == "outer")]
+    groups = {(c.split("~")[-1], b, s) for c, b, s in zip(inner.config_id, inner.block, inner.seed)}
+    assert len(inner) == 21 * len(groups) and len(groups) > 1             # many alpha rows per physical fit
+    assert selection["n_fits"] == len(groups) + len(outer)
+    assert selection["n_fits"] < len(inner) + len(outer)
+    saved = json.loads((ladder.directory("L10") / "selection.json").read_text(encoding="utf-8"))
+    assert saved["n_fits"] == selection["n_fits"]
+    assert tune.fit_budget("L10", recorded=True)[0] == selection["n_fits"]

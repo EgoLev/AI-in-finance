@@ -302,3 +302,67 @@ def test_dry_run_is_not_gated_by_a_dirty_tree(tmp_path, monkeypatch):
     assert selected["step"] == "L0"
     assert (tmp_path / "results/dryrun/L0/selection.json").is_file()
     assert not (tmp_path / "results/manifest.json").exists() and not (tmp_path / "results/L0").exists()
+
+
+@pytest.mark.real_gate
+@pytest.mark.parametrize("case", ["superseded", "unamended"])
+def test_run_step_called_directly_checks_the_protocol_hash_before_anything_is_written(tmp_path, monkeypatch, case):
+    toy_project(tmp_path, monkeypatch)
+    digest = tune.protocol_hash(tmp_path / "configs/protocol.yaml")
+    doc = tmp_path / "docs/DECISIONS.md"
+    if case == "unamended":
+        text = doc.read_text(encoding="utf-8")
+        assert digest[:12] in text
+        doc.write_text(text.replace(digest[:12], "0" * 12), encoding="utf-8")  # no entry names this protocol
+    else:
+        head, marker, rest = doc.read_text(encoding="utf-8").partition("## Protocol amendments\n")
+        doc.write_text(f"{head}{marker}\n- 2026-12-03 newer protocol abcdefabcdef, supersedes `{digest[:12]}`\n{rest}",
+                       encoding="utf-8")
+    monkeypatch.setattr(tune, "git_stamp", lambda *a, **k: dict(git_commit="a" * 40, git_dirty=False))  # clean tree
+    monkeypatch.setattr(tune, "_context", lambda *a, **k: pytest.fail("reached the run"))
+    with pytest.raises(tune.ProtocolChanged, match=digest[:12]):
+        tune.run_step("L1", workers=1)
+    results = tmp_path / "results"
+    assert not (results / "manifest.json").exists()
+    assert not results.exists() or not [p for p in results.rglob("*") if p.is_file()]
+
+
+@pytest.mark.real_gate
+def test_the_gate_checks_the_protocol_hash_first(tmp_path, monkeypatch):
+    toy_project(tmp_path, monkeypatch)
+    order = []
+    monkeypatch.setattr(tune, "check_protocol_guard", lambda: order.append("guard"))
+    monkeypatch.setattr(manifest, "require_clean", lambda: order.append("clean") or {})
+    monkeypatch.setattr(manifest, "check", lambda: order.append("check") or {"ok": True})
+    assert manifest.gate() == {"ok": True} and order == ["guard", "clean", "check"]
+
+
+# ---- every real result file is covered by the manifest rule (C3) ------------------------------
+
+
+@pytest.mark.parametrize("relative", ["final/LOCK", "L1/fold_table.csv", "L2/figures/fold.png", "notes.txt"])
+def test_any_real_result_file_alone_refuses_a_missing_manifest(project, relative):
+    results = project / "results"
+    (results / relative).parent.mkdir(parents=True, exist_ok=True)
+    (results / relative).write_text("x", encoding="utf-8")
+    assert manifest.existing_results() == [f"results/{relative}"]
+    with pytest.raises(manifest.ManifestMismatch, match="missing but real results exist.*" + re.escape(relative)):
+        manifest.check()
+    assert not (results / "manifest.json").exists()
+
+
+@pytest.mark.parametrize("relative", ["dryrun/L1/fold_table.csv", "dryrun/trials.csv", "dryrun/final/LOCK",
+                                      "manifest.json.tmp", "manifest.json"])
+def test_dry_run_files_and_the_manifest_itself_are_not_real_results(project, relative):
+    results = project / "results"
+    (results / relative).parent.mkdir(parents=True, exist_ok=True)
+    (results / relative).write_text("x", encoding="utf-8")
+    assert manifest.existing_results() == []
+
+
+def test_existing_results_lists_real_files_only(project):
+    results = project / "results"
+    for relative in ("trials.csv", "final/LOCK", "L1/fold_table.csv", "dryrun/L1/selection.json", "manifest.json.tmp"):
+        (results / relative).parent.mkdir(parents=True, exist_ok=True)
+        (results / relative).write_text("x", encoding="utf-8")
+    assert sorted(manifest.existing_results()) == ["results/L1/fold_table.csv", "results/final/LOCK", "results/trials.csv"]

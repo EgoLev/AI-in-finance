@@ -874,3 +874,81 @@ def test_final_needs_explicit_confirmation_argument(tmp_path, monkeypatch):
         run.main(["--step", "T", "--rehearse", "--workers", "1", *CONFIRM])
     assert error.value.code == 2
     assert called == []
+
+
+# ---- A decided step is never re-run (C4) ------------------------------------------------------
+
+
+def _tree(root):
+    """Every file under results/ plus DECISIONS.md, as bytes (the tree a re-run must leave alone)."""
+    files = {p.relative_to(root).as_posix(): p.read_bytes() for p in sorted((root / "results").rglob("*"))
+             if p.is_file()}
+    files["docs/DECISIONS.md"] = (root / "docs/DECISIONS.md").read_bytes()
+    return files
+
+
+def _decided(tmp_path, monkeypatch, outcome, stub_search=True):
+    """A toy project with L0, L1 (root) decided and L2 recorded as ``outcome``; no step may do any work."""
+    from test_ladder import _select
+    toy_project(tmp_path, monkeypatch)
+    _ungated(monkeypatch)
+    _select("L0", None, [10] * 5)
+    ladder.decide("L0")
+    _select("L1", "L0", [1, 2, 7, 9, 10])
+    ladder.decide("L1")
+    if outcome == "not applicable":
+        ladder.record_not_applicable("L2", "no effect for this champion")
+    elif outcome != "root":
+        _select("L2", "L1", [2, 3, 9, 8, 8] if outcome == "kept" else [9, 9, 7, 8, 8])
+        assert ladder.decide("L2")["decision"] == outcome
+    if stub_search:
+        monkeypatch.setattr(tune, "run_step", lambda *a, **k: pytest.fail("a decided step was searched again"))
+    monkeypatch.setattr("aif.evaluate.evaluate_step", lambda *a, **k: pytest.fail("a decided step was re-evaluated"))
+    monkeypatch.setattr(ladder, "decide", lambda *a, **k: pytest.fail("a decided step was decided again"))
+    return "L1" if outcome == "root" else "L2"
+
+
+@pytest.mark.parametrize("outcome", ["root", "kept", "reverted", "not applicable"])
+def test_a_decided_step_is_reported_and_nothing_is_written(tmp_path, monkeypatch, capsys, outcome):
+    step = _decided(tmp_path, monkeypatch, outcome)
+    before = _tree(tmp_path)
+    assert run.main(["--step", step, "--workers", "1"]) == 0
+    assert f"{step} already decided: {outcome}" in capsys.readouterr().out
+    assert _tree(tmp_path) == before
+    assert run.main(["--step", step, "--workers", "1"]) == 0 and _tree(tmp_path) == before  # and again
+
+
+def test_an_edited_selection_of_a_decided_step_is_refused(tmp_path, monkeypatch, capsys):
+    step = _decided(tmp_path, monkeypatch, "reverted")
+    path = tmp_path / f"results/{step}/selection.json"
+    path.write_bytes(path.read_bytes().replace(b"fold_val_ce", b"fold_val_ce ", 1))
+    before = _tree(tmp_path)
+    with pytest.raises(SystemExit) as error:
+        run.main(["--step", step, "--workers", "1"])
+    assert error.value.code == 1
+    err = capsys.readouterr().err
+    assert "differs from the version decided" in err and "already decided" not in err
+    assert _tree(tmp_path) == before
+
+
+def test_tune_run_step_refuses_a_decided_step(tmp_path, monkeypatch):
+    step = _decided(tmp_path, monkeypatch, "kept", stub_search=False)
+    monkeypatch.setattr(tune, "_context", lambda *a, **k: pytest.fail("reached the run"))
+    before = _tree(tmp_path)
+    with pytest.raises(ladder.LadderError, match="already decided"):
+        tune.run_step(step, workers=1)
+    assert _tree(tmp_path) == before
+
+
+def test_a_dry_run_of_a_decided_step_still_runs(tmp_path, monkeypatch, capsys):
+    step = _decided(tmp_path, monkeypatch, "kept")
+    calls = []
+    monkeypatch.setattr(tune, "run_step", lambda s, **k: calls.append(("search", s, k["dry_run"])) or dict(
+        score=0.1, n_configs_step=2))
+    monkeypatch.setattr("aif.evaluate.evaluate_step", lambda s, **k: calls.append(("evaluate", s, k["dry_run"])))
+    before = _tree(tmp_path)
+    assert run.main(["--step", step, "--dry-run", "--workers", "1"]) == 0
+    assert calls == [("search", step, True), ("evaluate", step, True)]
+    out = capsys.readouterr().out
+    assert f"{step} dry run" in out and "already decided" not in out
+    assert _tree(tmp_path) == before  # the stubs wrote nothing; a decided row is untouched by a dry run

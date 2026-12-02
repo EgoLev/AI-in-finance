@@ -577,3 +577,65 @@ def test_rehearsal_with_a_linear_champion_trains_seed_zero_only(tmp_path, monkey
     monkeypatch.setattr(final_test, "_train_seed", checked)
     final_test.run_final(False, rehearse=True)
     assert jobs == [0, 0]  # one job at each of the two cost levels
+
+
+# ---- Review round 2 --------------------------------------------------------------------------------
+
+
+def test_estimate_t_with_a_linear_champion_times_seed_zero_only(tmp_path, monkeypatch):
+    """C5: a linear champion trains seed 0 only: fits = cost levels x 1."""
+    p, daily, spec = _linear_champion(tmp_path, monkeypatch)
+    calls = []
+    monkeypatch.setattr(tune, "inner_fit", lambda *a, **k: calls.append(a))
+    assert len(p["tuning"]["stage2_seeds"]) == 2
+    for rehearse in (False, True):
+        calls.clear()
+        monkeypatch.setattr(ladder, "current_champion", lambda: ("L7", spec))
+        estimate = tune.estimate("T", 1, rehearse=rehearse)
+        assert estimate["fits_remaining"] == estimate["selection_fits_remaining"] == 2  # 2 cost levels x 1 seed
+        assert len(calls) == 3
+    # control: an MLP champion trains every seed
+    spec.update({"model.kind": "mlp", "strategy.ensemble": 5})
+    assert tune.estimate("T", 1)["fits_remaining"] == 4
+
+
+def test_estimate_t_with_zero_updates_has_no_fits_and_no_timing(tmp_path, monkeypatch):
+    """C5: U = 0 for the target -> 0 selection fits, and inner_fit is never called."""
+    p, daily, spec = _tiny_final(tmp_path, monkeypatch)
+    monkeypatch.setattr(ladder, "final_champion", lambda: ("L7", spec))
+    monkeypatch.setattr(tune, "inner_fit", lambda *a, **k: pytest.fail("a timing fit although nothing is trained"))
+    updates = ladder.selection("L7")["updates"]
+    updates["T"] = 0
+    estimate = tune.estimate("T", 1)
+    assert estimate["fits_remaining"] == estimate["selection_fits_remaining"] == 0
+    assert estimate["seconds_per_fit"] == 0 and estimate["estimated_wall_seconds"] == 0
+    # the rehearsal looks at the last fold, not at T: U_T = 0 does not matter, U_last = 0 does
+    calls = []
+    monkeypatch.setattr(tune, "inner_fit", lambda *a, **k: calls.append(a))
+    monkeypatch.setattr(ladder, "current_champion", lambda: ("L7", spec))
+    assert tune.estimate("T", 1, rehearse=True)["fits_remaining"] == 4 and len(calls) == 3
+    updates[str(len(p["folds"]["validation_blocks"]) - 1)] = 0
+    calls.clear()
+    assert tune.estimate("T", 1, rehearse=True)["fits_remaining"] == 0 and not calls
+
+
+def test_estimate_rehearsal_uses_the_last_fold_config_and_updates(tmp_path, monkeypatch):
+    """C5: rehearse -> target = last outer fold; the timing fit gets that fold's configuration, not T's."""
+    p, daily, spec = _tiny_final(tmp_path, monkeypatch)
+    selected = ladder.selection("L7")
+    last = str(len(p["folds"]["validation_blocks"]) - 1)
+    assert selected["configs"][last] != selected["configs"]["T"]
+    monkeypatch.setattr(ladder, "current_champion", lambda: ("L7", spec))
+    monkeypatch.setattr(ladder, "final_champion", lambda: ("L7", spec))
+    seen = []
+    monkeypatch.setattr(tune, "inner_fit", lambda *a, **k: seen.append(a))
+    tune.estimate("T", 1, rehearse=True)
+    assert len(seen) == 3 and all(a[1] == selected["configs"][last] for a in seen)
+    seen.clear()
+    tune.estimate("T", 1)                                                   # control: the final test times T
+    assert len(seen) == 3 and all(a[1] == selected["configs"]["T"] for a in seen)
+    # the rehearsal's U is the last fold's: zero there means no fits although U_T > 0
+    selected["updates"][last] = 0
+    assert selected["updates"]["T"] > 0
+    assert tune.estimate("T", 1, rehearse=True)["fits_remaining"] == 0
+    assert tune.estimate("T", 1)["fits_remaining"] == 4

@@ -167,7 +167,8 @@ def evaluate_step(step: str, *, dry_run: bool = False, workers: int = 1) -> None
     freq = pd.DataFrame([dict(k=k, **_grid_row(policies, fee, gamma, k)) for k in ev["frequency_grid_weeks"]])
     if selected["spec"].get("strategy.rebalance_weeks") == "tuned":
         # The retrained challenger runs at its selected k per fold; the k rows are frozen-policy evaluations.
-        freq["retrained_challenger_k"] = json.dumps({f: selected["configs"][str(f)]["rebalance_weeks"] for f in folds})
+        # Effective k of each fold's policy (a U = 0 fold is 1/N and runs weekly).
+        freq["retrained_challenger_k"] = json.dumps({f: int(policies["challenger"][f][0].k) for f in folds})
     _write(freq, out, "frequency_table.csv")
     _loss_plot(out, folds, selected)
     base = policies["1/N"]

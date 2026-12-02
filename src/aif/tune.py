@@ -7,6 +7,7 @@ selected configuration is then refitted on the full outer training window for a 
 """
 
 import csv
+from collections import Counter
 import hashlib
 import json
 import multiprocessing
@@ -863,6 +864,11 @@ def run_step(step: str, *, workers: int, dry_run: bool = False) -> dict:
     if not dry_run:  # also when called directly, not through run.py
         from . import manifest
         manifest.gate()
+        decided = ladder.history()
+        if len(decided) and (decided.step == step).any():
+            raise ladder.LadderError(
+                f"{step} is already decided ({decided.loc[decided.step == step, 'decision'].item()}): a decided step "
+                f"is never re-run. To redo it, record a dated amendment and remove its row from results/ladder.csv.")
     cfg, prior, parent, spec, p, seeds = _context(step, dry_run)
     out = ladder.directory(step, dry_run)
     path = _trials_path(step, dry_run)
@@ -920,7 +926,7 @@ def run_step(step: str, *, workers: int, dry_run: bool = False) -> dict:
         fold_seed = _outer(spec, chosen, updates, p, folds, seeds, workers, existing, record, out)
     fold_ce = [float(np.mean(fold_seed[f])) for f in folds]
     inner_rows = {r["config_id"] for k, r in existing.items() if k[0] == "inner"}
-    n_fits = sum(1 for k in existing if k[0] == "inner") + sum(1 for k in existing if k[0] == "outer")
+    n_fits = fit_budget(step, dry_run=dry_run, parent=parent, recorded=True)[0]  # physical fits (alphas are free)
     earlier = set(p["ladder"]["order"][:p["ladder"]["order"].index(step)])
     prior_rows = _rows(ladder.ROOT / "results/trials.csv", repair=False) if dry_run else rows
     total = len(inner_rows) + len({(r["step"], r["config_id"]) for r in prior_rows
@@ -976,8 +982,12 @@ def stand_in_parent(step, p):
                 updates={_key_str(t): 100 for t in targets(p)})
 
 
-def fit_budget(step, *, dry_run=False, parent=None):
-    """(done, total) physical fits: inner selection fits (stage 2 as an upper bound) plus outer refits."""
+def fit_budget(step, *, dry_run=False, parent=None, recorded=False):
+    """(done, total) physical fits: inner selection fits (stage 2 as an upper bound) plus outer refits.
+
+    A completed step reports done = total (stage 2 is an upper bound); ``recorded=True`` returns the fits
+    actually recorded instead (``n_fits`` in selection.json).
+    """
     cfg = ladder.step_config(step)
     p = ladder.protocol()
     decided = ladder.history()
@@ -1018,15 +1028,18 @@ def fit_budget(step, *, dry_run=False, parent=None):
     if cfg["kind"] == "overlay":
         # An ensemble records one row per (configuration, block) for all its seeds; otherwise one per seed.
         per_row = len(seeds["stage2"]) if spec.get("strategy.ensemble", 1) != 1 else 1
-        fits = {(r["config_id"].split("~")[-1], r["block"], r["seed"]) for r in rows if r["part"] == "inner"}
-        done = len(fits) * per_row
+        # A physical fit is done only when every alpha row of its group is recorded (else _overlay refits it).
+        alphas = len(sample_configs(cfg, p, 2 if dry_run else None))
+        groups = Counter((r["config_id"].split("~")[-1], r["block"], r["seed"])
+                         for r in {_key(r): r for r in rows if r["part"] == "inner"}.values())
+        done = sum(1 for n in groups.values() if n >= alphas) * per_row
     else:
         done = len({_key(r) for r in rows if r["part"] == "inner"})
     # An ensemble outer row stands for all its seeds' refits.
     done += sum(len(seeds["outer"]) if r["config_id"].endswith("~ens") else 1
                 for r in {_key(r): r for r in rows if r["part"] == "outer"}.values())
     complete = (ladder.directory(step, dry_run) / "selection.json").exists()
-    return (total if complete else min(done, total)), total
+    return (done if recorded else total if complete else min(done, total)), total
 
 
 def estimate(step: str, workers: int, *, dry_run: bool = False, rehearse: bool = False,
@@ -1050,9 +1063,12 @@ def estimate(step: str, workers: int, *, dry_run: bool = False, rehearse: bool =
         if not champion or champion == p["ladder"]["order"][0]:
             raise ladder.LadderError("Final evaluation needs a selected model champion")
         parent = ladder.selection(champion)
-        spec, config = parent["spec"], parent["configs"][T]
+        # Same target, U and seeds as final_test.preflight: the rehearsal uses the last outer fold.
+        target = str(len(p["folds"]["validation_blocks"]) - 1) if rehearse else T
+        spec, config = parent["spec"], parent["configs"][target]
+        seeds = p["tuning"]["stage2_seeds"][:1] if spec["model.kind"] == "linear" else p["tuning"]["stage2_seeds"]
         fees = set(p["evaluation"]["cost_grid_bp"]) | {p["objective"]["kappa_bp"]}
-        remaining = len(fees) * len(p["tuning"]["stage2_seeds"])
+        remaining = 0 if int(parent["updates"][target]) == 0 else len(fees) * len(seeds)  # U = 0: nothing trained
     else:
         cfg = ladder.step_config(step)
         prior = ladder.predecessor(step, require=False)

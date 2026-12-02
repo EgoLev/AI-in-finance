@@ -293,7 +293,7 @@ def test_multifold_evaluate_matches_independent_recomputation(tmp_path, monkeypa
     for name in ("1/N", MOMENTUM, "champion"):
         assert freq.loc[1, name] == pytest.approx(costs.loc[5, name])
     assert freq.loc[1, "challenger"] != pytest.approx(costs.loc[5, "challenger"], abs=1e-9)
-    assert json.loads(freq["retrained_challenger_k"].iloc[0]) == {"0": 2, "1": 4}
+    assert json.loads(freq["retrained_challenger_k"].iloc[0]) == {"0": 2, "1": 1}   # effective k: fold 1 is 1/N
     assert freq["retrained_challenger_k"].nunique() == 1
 
     # concentration: mean over seeds per fold, and over the concatenated series for "overall"

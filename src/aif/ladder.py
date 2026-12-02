@@ -12,6 +12,7 @@ from .data import load_protocol
 
 
 ROOT = Path(__file__).resolve().parents[2]
+NUMERIC_TIE = 1e-9  # annual CE differences up to this size are rounding noise (a tie), not a fold win
 
 
 class LadderError(ValueError):
@@ -265,7 +266,9 @@ def decide(step: str) -> dict:
     for key in ("validation_blocks", "seeds"):
         if key in candidate and key in parent and candidate[key] != parent[key]:
             raise LadderError(f"Cannot pair challenger and champion with different {key}")
-    wins = int((values > reference).sum())
+    # A win needs more than floating-point noise: two policies that are both 1/N (or otherwise identical
+    # up to rounding, e.g. built from a different start year) must tie, not count as a win.
+    wins = int((values > reference + NUMERIC_TIE).sum())
     mean_diff = float(np.mean(values - reference))
     decision = "root"
     changes = _changes(parent["spec"], candidate["spec"])

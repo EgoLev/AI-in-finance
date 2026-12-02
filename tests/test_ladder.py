@@ -394,3 +394,39 @@ def test_redeciding_after_the_selection_was_edited_is_refused(tmp_path, monkeypa
     assert (tmp_path / "results/ladder.csv").read_bytes() == csv  # nothing was rewritten
     path.write_bytes(original)
     assert ladder.decide("L1") == row
+
+
+# ---- numeric ties (C1) ----------------------------------------------------------------------
+
+
+def test_numeric_tie_is_a_documented_constant():
+    assert ladder.NUMERIC_TIE == 1e-9
+
+
+@pytest.mark.parametrize("noise", [2e-16, 1e-12, 1e-9])
+def test_folds_equal_up_to_rounding_are_ties_not_wins(tmp_path, monkeypatch, noise):
+    # Two policies that are both 1/N differ by 2e-16: no fold is won, however many folds show the noise.
+    row = _decide_l2(tmp_path, monkeypatch, REFERENCE, _plus(REFERENCE, [noise] * 5))
+    assert row["fold_wins"] == 0 and row["decision"] == "reverted"
+
+
+def test_three_noise_folds_do_not_make_a_kept_challenger(tmp_path, monkeypatch):
+    # Two real wins plus three rounding-noise folds: the old rule counted five wins and kept it.
+    row = _decide_l2(tmp_path, monkeypatch, REFERENCE, _plus(REFERENCE, [0.05, 0.05, 2e-16, 2e-16, 2e-16]))
+    assert row["fold_wins"] == 2 and row["decision"] == "reverted"
+
+
+def test_noise_folds_do_not_count_but_real_folds_still_do(tmp_path, monkeypatch):
+    row = _decide_l2(tmp_path, monkeypatch, REFERENCE, _plus(REFERENCE, [0.02, 0.02, 0.02, 2e-16, 2e-16]))
+    assert row["fold_wins"] == 3 and row["decision"] == "kept"
+
+
+@pytest.mark.parametrize("diff", [2e-9, 1e-8])
+def test_a_difference_above_the_tie_is_a_win(tmp_path, monkeypatch, diff):
+    row = _decide_l2(tmp_path, monkeypatch, REFERENCE, _plus(REFERENCE, [diff] * 5))
+    assert row["fold_wins"] == 5 and row["decision"] == "reverted"  # five wins, but far below the mean margin
+
+
+def test_the_champion_losing_by_noise_is_no_win_for_the_challenger_either(tmp_path, monkeypatch):
+    row = _decide_l2(tmp_path, monkeypatch, REFERENCE, _plus(REFERENCE, [-2e-16] * 5))
+    assert row["fold_wins"] == 0 and row["decision"] == "reverted"
