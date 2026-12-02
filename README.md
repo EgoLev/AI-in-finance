@@ -90,6 +90,7 @@ The code in `src/aif/` reads best in this order, each module builds on the ones 
 - The archived exploration notebook (`notebooks/exploration/Code.ipynb`) parses the whole daily table, including the test years, before it slices at 2020-12-31. It is kept unchanged as history. The ladder code never does this: its loader stops at 2020-12-31 unless `--final` is given.
 - `results/trials.csv` written by a version without the `git_dirty` column is refused on resume (the error says so). No such results exist for the current protocol.
 - The launcher tests run on Windows only (the launcher uses `taskkill`). The final-test confirmation stops a phrase piped through standard input; it is not a defence against a caller who deliberately redefines PowerShell functions.
+- Accepted after two review rounds (adversarial or very narrow cases): the typed confirmation lives in `run.ps1`, so calling `run.py --step T --final` directly has no prompt (the LOCK and preflight still apply); two callers invoking `final_test.run_final` directly (not through `run.py`, which takes the run lock) share one `LOCK.tmp`; a `-Stop` that arrives within the same few milliseconds in which a start publishes its pid can miss it; the check for leftover final outputs is case-sensitive although Windows file names are not; the subprocess-based launcher tests assume a normal Windows shell.
 - The error text "a test-period metric was already computed" also appears when a run stopped after the flag was set but before the first metric; the LOCK is final in both cases by design.
 
 ## Status

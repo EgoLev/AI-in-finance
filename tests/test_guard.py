@@ -6,6 +6,7 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -296,7 +297,14 @@ def _holder(path):
     """
     proc = subprocess.Popen([sys.executable, "-c", HOLDER, str(REPO / "src/aif"), str(path)],
                             stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
-    word, pid = proc.stdout.readline().split()
+    line = []
+    reader = threading.Thread(target=lambda: line.append(proc.stdout.readline()), daemon=True)
+    reader.start()
+    reader.join(60)  # a stuck start must fail the test, not hang CI
+    if reader.is_alive() or not line:
+        proc.kill()
+        pytest.fail("the lock holder did not report within 60 s")
+    word, pid = line[0].split()
     assert word == "locked"
     return proc, int(pid)
 
@@ -637,6 +645,8 @@ def test_launcher_pid_file_recovery(tmp_path, venv):
     pid.parent.mkdir()
     old = time.time() - 60
     pid.write_text("", encoding="ascii")  # just created by a start that has not written its pid yet
+    ahead = time.time() + 3600
+    os.utime(pid, (ahead, ahead))  # "young" however slowly PowerShell starts on CI
     out, _ = _launch(root, "-Stop")
     assert "A run is starting; try -Stop again in a few seconds." in out and "exit=1" in out and pid.exists()
     for content in ("", "garbage\r\n"):
@@ -648,6 +658,7 @@ def test_launcher_pid_file_recovery(tmp_path, venv):
     out, _ = _launch(root, "-Stop")
     assert "exit=0" in out and not pid.exists()
     pid.write_text("", encoding="ascii")  # just created by another start
+    os.utime(pid, (ahead, ahead))
     out, calls = _launch(root, "-Step L1 -Workers 1")
     assert "Another start is in progress" in out and pid.exists() and calls == []
     os.utime(pid, (old, old))
