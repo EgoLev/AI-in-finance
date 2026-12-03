@@ -1,0 +1,2 @@
+fold,seed,feature,beta,beta_input_units,scaler_mean,scaler_std,label
+T,0,momentum_26_over_vol26,1.0032528405476964,0.08724475318059804,5.966462724139701,11.499291406910704,already seen in iteration 1

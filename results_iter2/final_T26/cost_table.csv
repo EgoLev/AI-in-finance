@@ -1,0 +1,7 @@
+target,label,kappa_bp,frozen,retrained,1/N,momentum_top_tercile
+T26,"indicative, low power; period previously parsed by the exploration notebook",0,0.055001031724021765,0.041789682367952094,0.07780991113587257,0.03932332931211435
+T26,"indicative, low power; period previously parsed by the exploration notebook",2,0.05360317104373888,0.04538137016604019,0.07756473115641656,0.03666675240847029
+T26,"indicative, low power; period previously parsed by the exploration notebook",3,0.052904236542563855,0.04734418444949181,0.07744214107373003,0.03533842995917885
+T26,"indicative, low power; period previously parsed by the exploration notebook",5,0.05150635921815427,0.05150635921815427,0.07719696072243402,0.03268171706565322
+T26,"indicative, low power; period previously parsed by the exploration notebook",7,0.050108470797661,0.055792135909010006,0.0769517801232438,0.030024913512207596
+T26,"indicative, low power; period previously parsed by the exploration notebook",10,0.048011617361761384,0.06180711966137967,0.07658400875966015,0.026039538194684825

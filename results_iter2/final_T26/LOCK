@@ -1,0 +1,15 @@
+{
+  "status": "done",
+  "timestamp": "2026-12-03T17:26:58.118353+00:00",
+  "git_commit": "c01ee174c43a5bf97fe58f4b372001636ae77291",
+  "git_dirty": false,
+  "champion_step": "L2",
+  "spec_hash": "a316508c89fabbfbf80de6df829fdfec010c797d866391632a531208fa43b25a",
+  "selection_sha256": "e2ec4e343c9e7f756251e9768f6fef00c87d52ab7d07fa44284af10874d1a42e",
+  "manifest_id": "d62e07178e2d3b1de10fa43d650b578f16d025b80e793f2ceda0f65dbe519b4b",
+  "target": "T26",
+  "label": "indicative, low power; period previously parsed by the exploration notebook",
+  "test_metrics_computed": true,
+  "attempts": 1,
+  "resumed_at": []
+}

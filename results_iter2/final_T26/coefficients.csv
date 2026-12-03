@@ -1,0 +1,2 @@
+fold,seed,feature,beta,beta_input_units,scaler_mean,scaler_std,label
+T26,0,momentum_26_over_vol26,0.7155582710502587,0.0627005361754145,5.937576071648013,11.41231502468134,"indicative, low power; period previously parsed by the exploration notebook"
