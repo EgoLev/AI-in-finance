@@ -53,9 +53,21 @@ The final test (2021 to 2025) runs once: `.venv\Scripts\python run.py --step T -
 
 ## Report
 
+Run the notebook from the repository root using the project's Python 3.12 environment. The export reads saved outputs only. **Iteration 1** is the original experiment and reads `results/`. **Iteration 2** has its own step definitions and training procedure and reads `results_iter2/`, including the saved T and T26 evaluations. The iteration-2 comparison tables show annualized certainty-equivalent return (CE), net of trading costs. The main comparisons use 5 bp per dollar traded. T covers 2021–2025, which iteration 1 already examined. The 38-week T26 comparison shows the estimate and its bootstrap interval descriptively.
+
+On Windows (PowerShell), run
+
 ```powershell
-.venv\Scripts\python -m jupyter nbconvert --execute --to html notebooks/report.ipynb
+.venv\Scripts\python -m nbconvert --execute --to html notebooks/report.ipynb
 ```
+
+On Linux and macOS, run
+
+```sh
+.venv/bin/python -m nbconvert --execute --to html notebooks/report.ipynb
+```
+
+The export writes `notebooks/report.html`.
 
 ## Where to start reading
 
@@ -108,7 +120,7 @@ Keep `results/*/raw/` locally until the report computes PBO (probability of back
 
 ## Status
 
-Iteration1 is complete: L1 champion, final reading "no out-of-sample edge". Tag `iter1-final` freezes `bd6ef6f`. Iteration2 is implemented on `iter2`, with a separate protocol/results namespace; no real v2 ladder or final evaluation has been run.
+Iteration 1 selected L1 and reported "no out-of-sample edge" on its final period. Tag `iter1-final` freezes `bd6ef6f`. Iteration 2 selected L2, a linear model with volatility-scaled 26-week momentum and a regularization coefficient of zero. Its saved evaluations show lower annual net CE than equal weight in both T and T26 at 5 bp. Both paired 90% bootstrap intervals include zero.
 
 ## Iteration 2 commands
 
@@ -130,7 +142,7 @@ foreach ($step in @('L0','L1','L2','L3','L4','L5','L6','L7','L8','L9')) {
 .venv\Scripts\python scripts/null_far.py --protocol v2 --replicates 20 --workers 4
 # T: secondary, already seen in iteration 1.
 .venv\Scripts\python run.py --protocol v2 --step T --final --confirm "RUN ITER2 T ALREADY SEEN" --workers 4
-# T26: indicative, low power; period previously parsed by the exploration notebook.
+# T26: 38 weeks, descriptive only; period previously parsed by the exploration notebook.
 .venv\Scripts\python run.py --protocol v2 --step T26 --final --confirm "RUN ITER2 T26 INDICATIVE" --workers 4
 ```
 
