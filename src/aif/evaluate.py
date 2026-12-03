@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from . import ladder, metrics, tune
+from . import experiment, ladder, metrics, tune
 from .backtest import BacktestResult
 from .folds import make_folds
 
@@ -148,7 +148,8 @@ def evaluate_step(step: str, *, dry_run: bool = False, workers: int = 1) -> None
     """Write all standard outputs of a step (tables, inner loss curves, regime check) from outer refits."""
     if not dry_run:
         from . import manifest
-        manifest.gate()
+        if not experiment.dry_chain():
+            manifest.gate()
         rows = ladder.history()
         if len(rows) and (rows.step == step).any():
             raise ladder.LadderError(f"{step} already decided")

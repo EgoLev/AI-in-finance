@@ -1,0 +1,4 @@
+step: L0
+kind: benchmark
+description: Weekly equal weight floor
+spec: {model.kind: equal_weight}

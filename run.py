@@ -129,10 +129,19 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--step", metavar="Lx|T")
     parser.add_argument("--workers", default="auto", metavar="N|auto")
+    parser.add_argument("--protocol", choices=["v1", "v2"], default="v1")
+    parser.add_argument("--all", action="store_true", help="v2 miniature whole-ladder dry run only")
+    parser.add_argument("--robustness", action="store_true", help="v2 report-only development start-year refits")
     for flag in ("dry-run", "status", "estimate", "final", "resume-final", "rehearse", "print-runtime"):
         parser.add_argument("--" + flag, action="store_true")
     parser.add_argument("--confirm", metavar="TEXT", help='required by --final: --confirm "RUN FINAL TEST"')
     args = parser.parse_args(argv)
+    os.environ["AIF_PROTOCOL"] = args.protocol
+    os.environ.pop("AIF_DRY_CHAIN", None)
+    if args.all:
+        if args.protocol != "v2" or not args.dry_run or args.step or args.final or args.estimate:
+            parser.error("--all requires --protocol v2 --dry-run, without --step, --final or --estimate")
+        os.environ["AIF_DRY_CHAIN"] = "1"
     command = " ".join(["run.py", *(sys.argv[1:] if argv is None else argv)])
     try:
         check_environment()  # importlib.metadata only: nothing here imports torch
@@ -143,9 +152,29 @@ def main(argv=None):
         tune.check_protocol_guard()
         p = ladder.protocol()
         step = args.step
+        if args.final and step not in ("T", "T26"):
+            parser.error("--final requires --step T or --step T26")
+        if args.all:
+            with runlock.hold(ladder.ROOT / ".run/run.lock", command):
+                # Separate mini protocol: five outer folds, two draws, one seed, 3/8 updates.
+                args.dry_run = False
+                for dry_step in p["ladder"]["order"]:
+                    try:
+                        _run_step(args, p, dry_step, _workers(args.workers, p["runtime"]))
+                    except ladder.NoOpStep as exc:
+                        _refused(exc, record=True)
+            return 0
+        if args.robustness:
+            if args.protocol != "v2" or any((step, args.final, args.dry_run, args.estimate)):
+                parser.error("--robustness requires --protocol v2 without other actions")
+            from aif.v2_reporting import champion_report
+            with runlock.hold(ladder.ROOT / ".run/run.lock", command):
+                manifest.gate()
+                champion_report(_workers(args.workers, p["runtime"]))
+            return 0
         if args.rehearse and (step != "T" or args.final or args.dry_run):
             parser.error("--rehearse requires --step T and is incompatible with --final and --dry-run")
-        if args.resume_final and (step != "T" or not args.final or args.rehearse or args.dry_run):
+        if args.resume_final and (step not in ("T", "T26") or not args.final or args.rehearse or args.dry_run):
             parser.error("--resume-final requires --step T --final and is incompatible with --rehearse and --dry-run")
         if args.print_runtime:
             print(json.dumps(p["runtime"]))
@@ -153,13 +182,21 @@ def main(argv=None):
         if args.status:
             _status(p)
             return 0
-        if step not in [*p["ladder"]["order"], "T"]:
+        if step not in [*p["ladder"]["order"], "T", *( ["T26"] if args.protocol == "v2" else [])]:
             parser.error("choose a ladder step with --step Lx or --step T")
-        if step == "T" and (not (args.final or args.rehearse) or args.dry_run):
+        if step in ("T", "T26") and (not (args.final or args.rehearse) or args.dry_run):
             parser.error("--step T requires --final or --rehearse and cannot be a dry run")
         if args.confirm is not None and not args.final:
             parser.error("--confirm applies only to --final")
         workers = _workers(args.workers, p["runtime"])
+        if args.protocol == "v2" and step in ("T", "T26"):
+            from aif import final_v2
+            if args.rehearse or args.estimate:
+                parser.error("v2 final evaluation supports --final only; ladder estimates use development data")
+            with runlock.hold(ladder.ROOT / ".run/run.lock", command):
+                rows = final_v2.run(step, confirm=args.confirm, resume=args.resume_final, workers=workers)
+            print(json.dumps(rows, indent=2))
+            return 0
         if args.estimate:
             estimated = tune.estimate(step, workers, dry_run=args.dry_run, rehearse=args.rehearse,
                                       resume_final=args.resume_final)

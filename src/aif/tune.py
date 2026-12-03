@@ -26,7 +26,7 @@ import numpy as np
 import pandas as pd
 import torch
 
-from . import ladder, train
+from . import experiment, ladder, train
 from .backtest import run_backtest
 from .data import Dataset, Standardizer, build_calendar, build_dataset, load_daily
 from .folds import development_fold, make_folds
@@ -81,7 +81,7 @@ def check_protocol_guard() -> None:
     This pins the approved baseline from the very first run: an edited protocol or step file is refused
     even before any result exists.
     """
-    digest = protocol_hash(ladder.ROOT / "configs/protocol.yaml")
+    digest = protocol_hash(ladder.protocol_path())
     if digest[:12] in superseded_hashes():
         raise ProtocolChanged(f"Protocol hash {digest[:12]} was superseded by a later amendment in "
                               "docs/DECISIONS.md: restore the current configs from git.")
@@ -92,7 +92,7 @@ def check_protocol_guard() -> None:
 
 CODE_ROOT = Path(__file__).resolve().parents[2]
 # Paths whose uncommitted changes can affect results; results/ and docs/ are written during a run.
-RESULT_CODE = ("src", "configs", "run.py", "requirements.txt", "data")
+RESULT_CODE = ("src", "configs", "run.py", "requirements.txt", "data", "scripts/null_far.py")
 
 
 def _git(args, cwd):
@@ -154,6 +154,10 @@ def sample_configs(step_cfg: dict, protocol: dict, n: int | None = None) -> list
     common = np.random.default_rng(tuning["search_seed"])
     local = np.random.default_rng([tuning["search_seed"], int(step[1:])])
     shared = tuning["common_search"] if step_cfg["kind"] == "learn" else {}
+    zero_l2 = set()
+    if protocol.get("version") == 2:
+        # Exactly ten of the fifty full-budget draws, with prefix-stable CRNs across steps.
+        zero_l2 = set(common.choice(tuning["n_configs"], round(.2 * tuning["n_configs"]), replace=False))
     if step == "L6":
         if any(dist["dist"] != "choice" or not dist["values"] for dist in own.values()):
             raise ValueError("L6 stratified sampling requires non-empty choice distributions")
@@ -166,6 +170,8 @@ def sample_configs(step_cfg: dict, protocol: dict, n: int | None = None) -> list
         config = {"config_id": f"{step}-{i:02d}"}
         for name, dist in shared.items():
             config[name] = _draw(common, dist)
+        if protocol.get("version") == 2 and i in zero_l2:
+            config["l2"] = 0.
         if step == "L6":
             config.update(zip(own, cells[indices[i]]))
         else:
@@ -178,6 +184,10 @@ def sample_configs(step_cfg: dict, protocol: dict, n: int | None = None) -> list
 def shrinkage_table(protocol: dict) -> pd.DataFrame:
     """Cumulative AdamW shrinkage 1-(1-lr*wd)^n at the corners of the search space."""
     space = protocol["tuning"]["common_search"]
+    if protocol.get("version") == 2:
+        return pd.DataFrame([dict(optimizer="Adam + explicit L2", lr_low=space["lr"]["low"],
+                                 lr_high=space["lr"]["high"], l2_zero_share=.2,
+                                 updates=str(space["updates"]["values"]), final_lr_fraction=.05)])
     rows = [(lr, wd, n, -np.expm1(n * np.log1p(-min(lr * wd, 1 - 1e-12))))
             for lr in (space["lr"]["low"], 1e-2, space["lr"]["high"])
             for wd in (space["weight_decay"]["low"], 1e-2, space["weight_decay"]["high"])
@@ -222,6 +232,14 @@ def _feature_spec(spec, config, p):
                     market_state=[ev["market_state_window_weeks"]] if spec["features.market_state"] == "vol_trend" else [])
     if spec.get("features.noise", "none") != "none":  # simulation only (scripts/null_far.py)
         features["noise"] = [int(spec["features.noise"])]
+    if p.get("version") == 2:
+        if spec.get("features.scaling") == "vol_scaled" and spec["features.momentum"] == "single":
+            features["momentum"] = [52 if spec.get("features.skip", 0) else 26]
+        elif spec.get("features.skip", 0) and spec["features.momentum"] == "single":
+            features["momentum"] = [52]
+        features.update(skip_weeks=int(spec.get("features.skip", 0)),
+                        vol_scaled=spec.get("features.scaling") == "vol_scaled",
+                        volatility_floor=p["evaluation"]["volatility_floor"], volatility_window=26)
     return features
 
 
@@ -377,8 +395,14 @@ def one_over_n_strategy(spec, config, updates):
 
 
 def _series(bt, ds):
-    return dict(dates=ds.weeks["execution"].to_numpy().astype("datetime64[ns]").astype(np.int64),
-                net=bt.net, gross=bt.gross, turnover=bt.turnover)
+    saved = dict(dates=ds.weeks["execution"].to_numpy().astype("datetime64[ns]").astype(np.int64),
+                 net=bt.net, gross=bt.gross, turnover=bt.turnover)
+    if experiment.v2():
+        saved.update(signals=ds.weeks["signal"].to_numpy().astype("datetime64[ns]").astype(np.int64),
+                     next_execution=ds.weeks["next execution"].to_numpy().astype("datetime64[ns]").astype(np.int64),
+                     target_weights=bt.target_weights, executed_weights=bt.weights,
+                     growth=ds.growth, mask=ds.mask)
+    return saved
 
 
 def _ce_stats(policy, fee, gamma):
@@ -397,9 +421,14 @@ def _inner_models(spec, config, seed, block, p):
     model = _model(spec, config, x.shape[-1], seed)
     k = _rebalance(spec, config)  # the overlay alpha is applied only after training
     fee, gamma = _objective(p)
-    fit = train.fit(model, _batch(x, training), _batch(v, evaluation), lr=config["lr"],
-                    weight_decay=config["weight_decay"], max_updates=p["training"]["max_updates"],
-                    patience=p["training"]["patience"], fee=fee, k=k, gamma=gamma, seed=seed)
+    if p.get("version") == 2:
+        from . import schedule
+        fit = schedule.fit(model, _batch(x, training), val=_batch(v, evaluation), lr=config["lr"],
+                           l2=config["l2"], updates=int(config["updates"]), fee=fee, k=k, gamma=gamma, seed=seed)
+    else:
+        fit = train.fit(model, _batch(x, training), _batch(v, evaluation), lr=config["lr"],
+                        weight_decay=config["weight_decay"], max_updates=p["training"]["max_updates"],
+                        patience=p["training"]["patience"], fee=fee, k=k, gamma=gamma, seed=seed)
     weights = train.predict_weights(model, v, evaluation.mask)
     train_weights = train.predict_weights(model, x, training.mask)
     return fit, evaluation, training, weights, train_weights
@@ -459,13 +488,23 @@ def outer_fit(spec, config, seed, fold, updates, p, *, keep_model=False):
     model = _model(spec, config, x.shape[-1], seed)
     k, alpha = one_over_n_strategy(spec, config, updates)
     fee, gamma = _objective(p)
-    history = train.fit_fixed(model, _batch(x, training), lr=config["lr"], weight_decay=config["weight_decay"],
-                              updates=int(updates), fee=fee, k=k, gamma=gamma, seed=seed)
+    if p.get("version") == 2:
+        from . import schedule
+        if int(updates) != int(config["updates"]):
+            raise ValueError("V2 refit must use the selected schedule")
+        history = schedule.fit(model, _batch(x, training), lr=config["lr"], l2=config["l2"],
+                               updates=int(updates), fee=fee, k=k, gamma=gamma, seed=seed).history
+    else:
+        history = train.fit_fixed(model, _batch(x, training), lr=config["lr"], weight_decay=config["weight_decay"],
+                                  updates=int(updates), fee=fee, k=k, gamma=gamma, seed=seed)
     weights = (equal_weight(evaluation).weights if int(updates) == 0
                else train.predict_weights(model, v, evaluation.mask))
     result = dict(weights=weights, history=history, k=k, alpha=alpha)
     if keep_model:
         result["artifact"] = dict(scaler_mean=scaler.mean, scaler_std=scaler.std,
+                                  feature_names=training.feature_names,
+                                  training_dates=training.weeks[["signal", "execution", "next execution"]]
+                                  .to_numpy().astype("datetime64[ns]").astype(np.int64),
                                   state={n: t.numpy().copy() for n, t in model.state_dict().items()})
     return result
 
@@ -492,6 +531,22 @@ def materialize(selected, folds, seeds, p, workers=1):
     for f in folds:
         config = selected.get("configs", {}).get(_key_str(f), {})
         updates = selected.get("updates", {}).get(_key_str(f), 0)
+        if p.get("version") == 2 and selected.get("step") and spec["model.kind"] != "equal_weight":
+            _, ds = _split(spec, config, f, p, "outer")
+            fitted = seeds[:1] if spec["model.kind"] == "linear" else seeds
+            policies = []
+            for s in fitted:
+                path = _series_path(ladder.directory(selected["step"], selected.get("dry_run", False)),
+                                    "outer", config["config_id"], s, f)
+                with np.load(path, allow_pickle=False) as saved:
+                    if not np.array_equal(saved["dates"], ds.weeks.execution.to_numpy().astype("datetime64[ns]").astype(np.int64)):
+                        raise ResumeMismatch("Saved outer dates differ from the selected dataset")
+                    k, alpha = _strategy(spec, config)
+                    policies.append(Policy(ds, saved["target_weights"], k, alpha))
+            if spec.get("strategy.ensemble", 1) != 1:
+                policies = [replace(policies[0], weights=np.mean([q.weights for q in policies], axis=0))]
+            out[f] = policies * len(seeds) if len(policies) == 1 else policies
+            continue
         out[f] = outer_policy(spec, config, f, updates, seeds, p, workers)
     return out
 
@@ -541,8 +596,12 @@ TRIAL_COLUMNS = ["step", "part", "stage", "config_id", "config_json", "lr", "wei
                  "git_commit", "git_dirty", "protocol_hash", "timestamp"]
 
 
+def trial_columns():
+    return [*TRIAL_COLUMNS, "l2"] if experiment.v2() else TRIAL_COLUMNS
+
+
 def _trials_path(step, dry):
-    return (ladder.directory(step, True) if dry else ladder.ROOT / "results") / "trials.csv"
+    return (ladder.directory(step, True) if dry else ladder.results_root()) / "trials.csv"
 
 
 def _check_trials_header(path):
@@ -551,8 +610,8 @@ def _check_trials_header(path):
         return
     with path.open(encoding="utf-8", newline="") as stream:
         header = next(csv.reader(stream), None)
-    if header is not None and header != TRIAL_COLUMNS:
-        raise ValueError(f"{path} has the columns {header}, expected {TRIAL_COLUMNS}. It was written by an "
+    if header is not None and header != trial_columns():
+        raise ValueError(f"{path} has the columns {header}, expected {trial_columns()}. It was written by an "
                          "older version; move it away (or record an amendment and convert it) before resuming.")
 
 
@@ -615,7 +674,7 @@ def _capacity(config):
 
 def tie_break(config):
     """Simpler / more shrunk first: lower capacity, higher weight decay, alpha closer to 1, then the id."""
-    return (_capacity(config), -float(config.get("weight_decay", 0.)),
+    return (_capacity(config), -float(config.get("l2", config.get("weight_decay", 0.))),
             abs(1. - float(config.get("alpha", 1.))), config["config_id"])
 
 
@@ -714,6 +773,9 @@ class _Recorder:
                    stopped_update=metrics.get("stopped_update", ""), updates=metrics.get("updates", ""),
                    flagged_dead=metrics.get("flagged_dead", ""), **self.stamp,
                    timestamp=datetime.now(timezone.utc).isoformat())
+        if experiment.v2():
+            row.update(l2=config.get("l2", ""), updates=config.get("updates", metrics.get("updates", "")),
+                       best_update="", stopped_update="")
         if history is not None:
             path = _curve_path(self.out, config["config_id"], seed, _key_str(block))
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -722,7 +784,7 @@ class _Recorder:
             _save_series(self.out, part, config["config_id"], seed, _key_str(block), series)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self.path.open("a", encoding="utf-8", newline="") as stream:
-            writer = csv.DictWriter(stream, fieldnames=TRIAL_COLUMNS)
+            writer = csv.DictWriter(stream, fieldnames=trial_columns())
             if not stream.tell():
                 writer.writeheader()
             writer.writerow(row)
@@ -765,8 +827,11 @@ def _learn(cfg, parent, spec, p, seeds, dry, workers, existing, record):
     run(2, shortlist, seeds["stage2"])
     chosen = {t: rank(shortlist[t], lambda c, t=t: _inner_score(existing, c, blocks[t], seeds["stage2"]))[0]
               for t in tlist}
-    updates = {t: int(round(float(np.median([float(existing["inner", chosen[t]["config_id"], s, _key_str(t)]["best_update"])
-                                             for s in seeds["stage2"]])))) for t in tlist}
+    if p.get("version") == 2:
+        updates = {t: int(chosen[t]["updates"]) for t in tlist}
+    else:
+        updates = {t: int(round(float(np.median([float(existing["inner", chosen[t]["config_id"], s, _key_str(t)]["best_update"])
+                                                 for s in seeds["stage2"]])))) for t in tlist}
     scores = {t: _inner_score(existing, chosen[t], blocks[t], seeds["stage2"]) for t in tlist}
     return chosen, updates, scores
 
@@ -866,9 +931,18 @@ def _save_winner(out, fold, seed, spec, config, updates, result):
     path = out / "raw/winners" / f"fold{fold}_s{seed}.npz"
     path.parent.mkdir(parents=True, exist_ok=True)
     art = result["artifact"]
+    meta = dict(spec=spec, config=config, updates=int(updates))
+    extra = {}
+    if experiment.v2():
+        meta.update(seed=seed, feature_names=art["feature_names"],
+                    features=_feature_spec(spec, config, ladder.protocol()))
+        extra["training_dates"] = art["training_dates"]
     np.savez_compressed(path, scaler_mean=art["scaler_mean"], scaler_std=art["scaler_std"],
+                        **extra,
                         **{f"state.{k}": v for k, v in art["state"].items()},
-                        meta=np.array(json.dumps(dict(spec=spec, config=config, updates=int(updates)))))
+                        meta=np.array(json.dumps(meta)))
+    if experiment.v2():
+        result["history"].to_csv(path.with_suffix(".csv"), index=False)
 
 
 def run_step(step: str, *, workers: int, dry_run: bool = False) -> dict:
@@ -877,7 +951,8 @@ def run_step(step: str, *, workers: int, dry_run: bool = False) -> dict:
         raise ValueError("workers must be positive")
     if not dry_run:  # also when called directly, not through run.py
         from . import manifest
-        manifest.gate()
+        if not experiment.dry_chain():
+            manifest.gate()
         decided = ladder.history()
         if len(decided) and (decided.step == step).any():
             raise ladder.LadderError(
@@ -892,7 +967,7 @@ def run_step(step: str, *, workers: int, dry_run: bool = False) -> dict:
     existing = {_key(r): r for r in rows if r["step"] == step}
     kind = cfg["kind"]
     folds = _folds(p, dry_run)
-    stamp = dict(**git_stamp(), protocol_hash=protocol_hash(ladder.ROOT / "configs/protocol.yaml"))
+    stamp = dict(**git_stamp(), protocol_hash=protocol_hash(ladder.protocol_path()))
     record = _Recorder(step, path, out, existing, stamp)
     if kind in ("learn", "overlay"):
         expected = {}
@@ -942,7 +1017,7 @@ def run_step(step: str, *, workers: int, dry_run: bool = False) -> dict:
     base_draws = {ident.split("~", 1)[0] for ident in inner_rows}
     n_fits = fit_budget(step, dry_run=dry_run, parent=parent, recorded=True)[0]  # physical fits (alphas are free)
     earlier = set(p["ladder"]["order"][:p["ladder"]["order"].index(step)])
-    prior_rows = _rows(ladder.ROOT / "results/trials.csv", repair=False) if dry_run else rows
+    prior_rows = _rows(ladder.results_root() / "trials.csv", repair=False) if dry_run else rows
     total = len(base_draws) + len({(r["step"], r["config_id"].split("~", 1)[0]) for r in prior_rows
                                    if r["step"] in earlier and r.get("part") == "inner"})
     result = dict(step=step, spec=spec,
@@ -960,6 +1035,8 @@ def run_step(step: str, *, workers: int, dry_run: bool = False) -> dict:
                   inner_blocks=_inner_dates(p), **stamp)
     if kind == "overlay":
         result["alpha"] = {_key_str(t): float(c["alpha"]) for t, c in chosen.items()}
+    if experiment.v2():
+        result.update(dry_run=dry_run, miniature_protocol=experiment.dry_chain())
     target = out / "selection.json"
     previous = ladder.selection(step, dry_run, verify=False) if target.exists() else None
     # The stamps alone never make a selection "changed": a rerun from another commit keeps the old file.
@@ -1105,7 +1182,7 @@ def estimate(step: str, workers: int, *, dry_run: bool = False, rehearse: bool =
         config = {**(_parent_configs(parent, p)[0] if parent.get("configs") else {}), **sample_configs(cfg, p, 1)[0]}
         from .evaluate import OUTPUTS
         out = ladder.directory(step, dry_run)
-        if not all((out / name).is_file() for name in OUTPUTS):
+        if p.get("version") != 2 and not all((out / name).is_file() for name in OUTPUTS):
             for candidate in (spec, parent["spec"]):
                 kind = candidate.get("model.kind")
                 if kind in ("linear", "mlp"):
@@ -1116,9 +1193,15 @@ def estimate(step: str, workers: int, *, dry_run: bool = False, rehearse: bool =
     if remaining and spec.get("model.kind") in ("linear", "mlp"):
         last = len(p["folds"]["validation_blocks"]) - 1
         start = perf_counter()
+        timed_config = dict(config)
+        multiplier = 1.
+        if p.get("version") == 2:
+            timed_config["updates"] = 100
+            multiplier = float(np.mean([c["updates"] for c in sample_configs(
+                dict(step="L1", kind="learn", search={}), p)])) / 100
         for _ in range(3):
-            inner_fit(spec, config, 0, last, p)
-        seconds = (perf_counter() - start) / 3
+            inner_fit(spec, timed_config, 0, last, p)
+        seconds = (perf_counter() - start) / 3 * multiplier
     return dict(fits_remaining=remaining, selection_fits_remaining=selection_fits,
                 evaluation_refits=evaluation_refits, seconds_per_fit=seconds,
                 estimated_wall_seconds=remaining * seconds / workers, stand_in=stand_in)

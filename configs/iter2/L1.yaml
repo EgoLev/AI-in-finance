@@ -1,0 +1,17 @@
+step: L1
+kind: learn
+description: Linear score with one raw momentum feature
+spec:
+  data.start_year: 1996
+  features.momentum: single
+  features.scaling: raw
+  features.skip: 0
+  features.vol: none
+  features.cross_sectional_norm: none
+  features.market_state: none
+  model.kind: linear
+  strategy.rebalance_weeks: 1
+  strategy.alpha: none
+  strategy.ensemble: 1
+search:
+  momentum_lookback_weeks: {dist: choice, values: [4, 12, 26, 52]}

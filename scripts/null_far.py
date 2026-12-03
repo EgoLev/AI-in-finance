@@ -66,7 +66,9 @@ def build_root(root: Path, args, real: Path = HERE) -> None:
     shutil.copytree(real / "configs", root / "configs", dirs_exist_ok=True)
     (root / "docs").mkdir(exist_ok=True)
     shutil.copy2(real / "docs/DECISIONS.md", root / "docs/DECISIONS.md")
-    protocol = yaml.safe_load((real / "configs/protocol.yaml").read_text(encoding="utf-8"))
+    from aif import experiment
+    protocol_path = experiment.config_dir(root) / "protocol.yaml"
+    protocol = yaml.safe_load((experiment.config_dir(real) / "protocol.yaml").read_text(encoding="utf-8"))
     (root / "data").mkdir(exist_ok=True)
     shutil.copy2(real / protocol["data"]["zip"], root / protocol["data"]["zip"])
     protocol["ladder"]["order"] = list(LADDER)
@@ -81,7 +83,7 @@ def build_root(root: Path, args, real: Path = HERE) -> None:
         training["max_updates"] = int(args.max_updates)
     if args.patience is not None:
         training["patience"] = int(args.patience)
-    (root / "configs/protocol.yaml").write_text(yaml.safe_dump(protocol, sort_keys=False), encoding="utf-8")
+    protocol_path.write_text(yaml.safe_dump(protocol, sort_keys=False), encoding="utf-8")
 
 
 def _workers(value: str) -> int:
@@ -92,7 +94,8 @@ def _workers(value: str) -> int:
 
 def _restore(root: Path, snapshot: dict) -> None:
     """Back to the state after L1: drop L3's results and put back ladder.csv, trials.csv and DECISIONS.md."""
-    shutil.rmtree(root / "results/L3", ignore_errors=True)
+    from aif import experiment
+    shutil.rmtree(experiment.results_dir(root) / "L3", ignore_errors=True)
     for relative, content in snapshot.items():
         (root / relative).write_bytes(content)
 
@@ -107,13 +110,15 @@ def run_replicates(root: Path, args, workers: int) -> list[dict]:
     champion = ladder.selection("L1")
     reference = [float(v) for v in champion["fold_val_ce"]]
     keep_rule = ladder.protocol()["ladder"]["keep_rule"]
+    from aif import experiment
+    prefix = experiment.results_dir(root).relative_to(root).as_posix()
     snapshot = {name: (root / name).read_bytes()
-                for name in ("results/ladder.csv", "results/trials.csv", "docs/DECISIONS.md")}
+                for name in (f"{prefix}/ladder.csv", f"{prefix}/trials.csv", "docs/DECISIONS.md")}
     rows = []
     for r in range(args.replicates):
         seed = args.seed0 + r
         _restore(root, snapshot)
-        (root / "configs/L3.yaml").write_text(yaml.safe_dump(null_step_config(seed), sort_keys=False),
+        (experiment.config_dir(root) / "L3.yaml").write_text(yaml.safe_dump(null_step_config(seed), sort_keys=False),
                                               encoding="utf-8")
         tune.run_step("L3", workers=workers)
         row = ladder.decide("L3")
@@ -143,6 +148,7 @@ def summarize(rows: list[dict], keep_rule: dict) -> dict:
 def main(argv=None) -> dict:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--replicates", type=int, default=20)
+    parser.add_argument("--protocol", choices=["v1", "v2"], default="v1")
     parser.add_argument("--workers", default="auto", help="int or 'auto' (cpu_count - 2)")
     parser.add_argument("--seed0", type=int, default=1000, help="noise seed of replicate 0")
     parser.add_argument("--out", type=Path, default=None, help="CSV with one row per replicate")
@@ -153,11 +159,23 @@ def main(argv=None) -> dict:
     parser.add_argument("--stage1-seeds", default=None, help="comma-separated seeds")
     parser.add_argument("--stage2-seeds", default=None, help="comma-separated seeds")
     args = parser.parse_args(argv)
+    os.environ["AIF_PROTOCOL"] = args.protocol
+    os.environ.pop("AIF_DRY_CHAIN", None)
+    if args.protocol == "v2":
+        if args.max_updates is not None or args.patience is not None:
+            parser.error("v2 tunes fixed updates; --max-updates/--patience apply only to v1")
+        if args.out is None:
+            args.out = HERE / "results_iter2/null_far.csv"
     if args.replicates < 1:
         parser.error("--replicates must be positive")
     workers = _workers(args.workers)
 
     from aif import ladder
+
+    if args.protocol == "v2":
+        from aif import manifest, tune
+        tune.check_protocol_guard()
+        manifest.gate()  # bind the production namespace before publishing its null_far.csv
 
     original = ladder.ROOT
     with contextlib.ExitStack() as stack:

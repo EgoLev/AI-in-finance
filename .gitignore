@@ -9,6 +9,8 @@ pytest-cache-files-*/
 # generated outputs: raw per-fit data, dry runs, exported report
 results/**/raw/
 results/dryrun/
+results_iter2/**/raw/
+results_iter2/dryrun/
 notebooks/report.html
 
 # local run state (PID files, logs)

@@ -1,0 +1,6 @@
+step: L5
+kind: learn
+description: Retrain at selected rebalancing frequency
+patch: {strategy.rebalance_weeks: tuned}
+search:
+  rebalance_weeks: {dist: choice, values: [1, 2, 4]}

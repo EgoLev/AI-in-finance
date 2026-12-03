@@ -1,0 +1,5 @@
+step: L7
+kind: learn
+description: Broadcast market volatility and trend (MLP only)
+patch: {features.market_state: vol_trend}
+search: {}

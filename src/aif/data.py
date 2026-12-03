@@ -27,16 +27,21 @@ _WEEK = _PROTOCOL["calendar"]["week"]
 
 
 def load_daily(*, final: bool = False, start: str | None = None,
-               root: str | Path | None = None, protocol: dict | None = None) -> pd.DataFrame:
+               root: str | Path | None = None, indicative_2026: bool = False,
+               protocol: dict | None = None) -> pd.DataFrame:
     """Read the verified value-weighted table, admitting test rows only on opt-in."""
     config = _DATA if protocol is None else protocol["data"]
+    boundary = pd.Timestamp(config["test_end" if final is True else "development_end"])
+    if boundary > pd.Timestamp("2025-12-31"):
+        if not indicative_2026 or final is not True or boundary > pd.Timestamp("2026-09-30"):
+            raise ValueError("Post-2025 data requires the explicit indicative T26 evaluation")
     source = Path(root or _ROOT) / config["zip"]
     expected = ZIP_SHA256 if protocol is None else config["sha256"]
     with source.open("rb") as stream:
         if file_digest(stream, "sha256").hexdigest() != expected:
             raise ValueError("ZIP SHA-256 differs from the frozen protocol")
     lower = pd.Timestamp(start or config["warmup_start"]).strftime("%Y%m%d")
-    upper = pd.Timestamp(config["test_end" if final is True else "development_end"]).strftime("%Y%m%d")
+    upper = boundary.strftime("%Y%m%d")
     with ZipFile(source) as archive, archive.open(archive.namelist()[0]) as member:
         lines = TextIOWrapper(member, encoding="ascii")
         for line in lines:
@@ -142,7 +147,8 @@ def availability(daily: pd.DataFrame, calendar: pd.DataFrame, lookback_weeks_max
     return ready[:, None] & _complete(daily, first, end)
 
 
-def momentum(daily: pd.DataFrame, calendar: pd.DataFrame, lookback_weeks: int) -> np.ndarray:
+def momentum(daily: pd.DataFrame, calendar: pd.DataFrame, lookback_weeks: int,
+             skip_weeks: int = 0) -> np.ndarray:
     """Compounded return over the trailing calendar weeks through the signal close.
 
     The window is counted in calendar weeks (the same definition as `volatility`), so a week without
@@ -150,7 +156,13 @@ def momentum(daily: pd.DataFrame, calendar: pd.DataFrame, lookback_weeks: int) -
     """
     if lookback_weeks < 1:
         raise ValueError("Momentum lookback must be positive")
+    if skip_weeks < 0 or skip_weeks >= lookback_weeks:
+        raise ValueError("Skip must be nonnegative and shorter than the momentum span")
     first, end, ready = _feature_bounds(daily, calendar, lookback_weeks)
+    if skip_weeks:
+        # Exclude exactly the most recent calendar weeks, including the signal week.
+        cutoff = (calendar["signal"].dt.to_period(_WEEK) - (skip_weeks - 1)).dt.start_time
+        end = daily.index.searchsorted(cutoff)
     values = 1 + daily.to_numpy(dtype=np.float64)
     result = np.full((len(calendar), daily.shape[1]), np.nan)
     for i in np.flatnonzero(ready & (end > first)):
@@ -241,16 +253,35 @@ def build_dataset(daily: pd.DataFrame, calendar: pd.DataFrame, feature_spec: dic
     """
     features = {}
     windows = []
+    skip = int(feature_spec.get("skip_weeks", 0))
+    scaled = feature_spec.get("vol_scaled", False)
+    denominator = None
+    if scaled:
+        floor = feature_spec["volatility_floor"]
+        if not np.isfinite(floor) or floor <= 0:
+            raise ValueError("Volatility floor must be finite and positive")
+        window = feature_spec["volatility_window"]
+        denominator = np.maximum(volatility(daily, calendar, window), floor)
+        windows.append(window)
     for kind in ("momentum", "vol", "market_state"):
         for window in feature_spec.get(kind, []):
+            if kind == "momentum" and window <= skip:
+                continue
             windows.append(window)
             if kind == "market_state":
                 vol, ret = market_state(daily, calendar, window)
                 features[f"market_vol_{window}"] = vol
                 features[f"market_return_{window}"] = ret
             else:
-                compute = momentum if kind == "momentum" else volatility
-                features[f"{kind}_{window}"] = compute(daily, calendar, window)
+                if kind == "momentum":
+                    values = momentum(daily, calendar, window, skip)
+                    name = f"momentum_{window}" + (f"_skip{skip}" if skip else "")
+                    if scaled:
+                        values = values / denominator
+                        name += f"_over_vol{feature_spec['volatility_window']}"
+                    features[name] = values
+                else:
+                    features[f"{kind}_{window}"] = volatility(daily, calendar, window)
     mask = availability(daily, calendar, max(windows, default=1))
     gaps = mask & holding_gaps(daily, calendar)
     if gaps.any() and not allow_holding_gaps:

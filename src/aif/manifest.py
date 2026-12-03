@@ -20,7 +20,7 @@ class DirtyTree(RuntimeError):
 
 
 # Files whose content determines results (code, configuration, pins); the data is covered by its SHA-256.
-SOURCE_GLOBS = ("src/**/*.py", "run.py", "requirements.txt", "configs/*.yaml")
+SOURCE_GLOBS = ("src/**/*.py", "run.py", "requirements.txt", "configs/**/*.yaml", "scripts/null_far.py")
 BINDING = ("code_commit", "source_hash", "protocol_hash", "data_sha256", "python", "numpy", "pandas", "torch")
 
 
@@ -54,7 +54,7 @@ def current() -> dict:
     """The binding fields of the current checkout and environment, and their id."""
     p = ladder.protocol()
     fields = dict(code_commit=code_commit(), source_hash=source_hash(),
-                  protocol_hash=tune.protocol_hash(ladder.ROOT / "configs/protocol.yaml"),
+                  protocol_hash=tune.protocol_hash(ladder.protocol_path()),
                   data_sha256=p["data"]["sha256"], python=".".join(map(str, sys.version_info[:3])),
                   numpy=_version("numpy"), pandas=_version("pandas"), torch=_version("torch"))
     return dict(fields, manifest_id=identity(fields))
@@ -65,7 +65,7 @@ def identity(fields: dict) -> str:
 
 
 def path() -> Path:
-    return ladder.ROOT / "results/manifest.json"
+    return ladder.results_root() / "manifest.json"
 
 
 def _amended(manifest_id: str) -> bool:
@@ -84,7 +84,7 @@ def _amended(manifest_id: str) -> bool:
 
 def existing_results() -> list[str]:
     """Every real result file (anything under results/ except results/dryrun/ and the manifest itself)."""
-    results = ladder.ROOT / "results"
+    results = ladder.results_root()
     found = [f for f in sorted(results.rglob("*")) if f.is_file()
              and f.relative_to(results).parts[0] != "dryrun"
              and f.relative_to(results).as_posix() not in ("manifest.json", "manifest.json.tmp")]

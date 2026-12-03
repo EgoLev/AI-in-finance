@@ -45,3 +45,12 @@ For each step: estimate → run → review the standard outputs → keep/revert 
 
 ## Open decisions
 - Make the new project the default branch (rename plan agreed with the team) and tag.
+# Iteration 2 (2026-12-03)
+
+- [x] Freeze iteration1 with annotated tag `iter1-final`; retain `results/` unchanged.
+- [x] Implement explicit v2 schedule, features, nested ladder and result namespace.
+- [x] Add planted-signal nested generalisation checks for linear and small MLP policies.
+- [ ] Review implementation PR to `new_project`; run real v2 ladder only after review.
+- [ ] Generate and commit champion coefficients, start-year robustness and null FAR CSVs.
+- [ ] Execute secondary T and indicative T26 once with their separate confirmations/LOCKs.
+- [ ] Update report/presentation with v2 results and all prior-exposure disclosures.

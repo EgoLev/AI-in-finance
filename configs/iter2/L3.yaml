@@ -1,0 +1,5 @@
+step: L3
+kind: learn
+description: 52-week momentum excluding the latest four weeks, inherited scaling
+patch: {features.skip: 4}
+search: {}

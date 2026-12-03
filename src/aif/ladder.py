@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 
 from .data import load_protocol
+from . import experiment
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -32,20 +33,32 @@ NO_EFFECT = 1e-12  # largest weight difference that still counts as "no effect"
 
 def protocol():
     """The frozen protocol as a dict."""
-    return load_protocol(ROOT / "configs/protocol.yaml")
+    p = load_protocol(protocol_path())
+    if experiment.dry_chain():
+        p["tuning"].update(n_configs=2, shortlist=1, stage1_seeds=[0], stage2_seeds=[0])
+        p["tuning"]["common_search"]["updates"]["values"] = [3, 8]
+    return p
+
+
+def protocol_path():
+    return experiment.config_dir(ROOT) / "protocol.yaml"
+
+
+def results_root():
+    return experiment.results_dir(ROOT)
 
 
 def step_config(step):
     """Load configs/<step>.yaml; refuses steps that are not in the ladder."""
     if step not in protocol()["ladder"]["order"]:
         raise LadderError(f"Unknown ladder step {step!r}")
-    return load_protocol(ROOT / "configs" / f"{step}.yaml")
+    return load_protocol(experiment.config_dir(ROOT) / f"{step}.yaml")
 
 
 def directory(step, dry_run=False):
     """Output directory of a step (dry runs go to results/dryrun)."""
-    base = ROOT / "results"
-    return (base / "dryrun" if dry_run else base) / step
+    base = results_root()
+    return (base / "dryrun" if dry_run and not experiment.dry_chain() else base) / step
 
 
 def selection_sha256(step, dry_run=False):
@@ -97,7 +110,7 @@ def one_change_check(champion_spec: dict, challenger_spec: dict) -> None:
 
 def history():
     """Decisions so far (results/ladder.csv), empty before the first one."""
-    path = ROOT / "results/ladder.csv"
+    path = results_root() / "ladder.csv"
     return pd.read_csv(path, keep_default_na=False) if path.exists() else pd.DataFrame()
 
 
@@ -173,7 +186,7 @@ def _save(rows, row):
         rows = rows[rows.step != row["step"]]
     rows = pd.concat([rows, pd.DataFrame([row])], ignore_index=True)
     rows = rows.sort_values("step", key=lambda s: s.map(p["order"].index))
-    path = ROOT / "results/ladder.csv"
+    path = results_root() / "ladder.csv"
     tmp = path.with_suffix(".csv.tmp")
     rows.to_csv(tmp, index=False)
     _update_document(rows)
@@ -205,9 +218,13 @@ def record_not_applicable(step: str, reason: str) -> dict:
 
 
 def _update_document(rows):
+    if experiment.dry_chain():
+        return
     path = ROOT / "docs/DECISIONS.md"
     doc = path.read_text(encoding="utf-8")
     start, end = "<!-- LADDER-AUTO-START -->", "<!-- LADDER-AUTO-END -->"
+    if experiment.v2():
+        start, end = "<!-- ITER2-AUTO-START -->", "<!-- ITER2-AUTO-END -->"
     before, marker, rest = doc.partition(start)
     _, closing, after = rest.partition(end)
     if not marker or not closing:
@@ -313,7 +330,7 @@ def _plot(rows):
     ax.set(xticks=range(len(rows)), xticklabels=rows.step, ylabel="Mean outer annual net CE")
     ax.legend()
     fig.tight_layout()
-    output = ROOT / "results/ladder.png"
+    output = results_root() / "ladder.png"
     tmp = output.with_suffix(".png.tmp")
     fig.savefig(tmp, format="png")
     plt.close(fig)
