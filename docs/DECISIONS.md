@@ -44,7 +44,18 @@ Continuation of [Log.md](Log.md) (Matthieu's exploration phase, archive in [../n
 
 <!-- ITER2-AUTO-START -->
 
-No real v2 steps run yet.
+| Step | Compared with | Decision | Mean outer annual CE | Fold wins | Mean paired difference | Paired t |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| L0 |  | root | 0.0463633 | 0 | 0 | 0 |
+| L1 | L0 | root Regime-dependent: the edge changes sign without 2008 or 2020. | 0.0480639 | 3 | 0.00170063 | 0.845 |
+| L2 | L1 | kept | 0.0556578 | 4 | 0.00759385 | 2.69 |
+| L3 | L2 | reverted. L3 did not help after costs. | 0.0515166 | 1 | -0.00414121 | -1.71 |
+| L4 | L2 | reverted. L4 did not help after costs. | 0.0513125 | 1 | -0.00434526 | -1.7 |
+| L5 | L2 | reverted. L5 did not help after costs. | 0.0565484 | 2 | 0.000890603 | 0.545 |
+| L6 | L2 | reverted. L6 did not help after costs. | 0.051598 | 1 | -0.00405977 | -2.1 |
+| L7 | L2 | not applicable: no effect under a linear softmax model (features constant across industries cancel in the softmax). Not run. | 0.0556578 | 0 | 0 | 0 |
+| L8 | L2 | not applicable: a seed ensemble of a linear model is identical to one fit (linear fits do not depend on the seed). Not run. | 0.0556578 | 0 | 0 | 0 |
+| L9 | L2 | reverted. L9 did not help after costs. Regime-dependent: the edge changes sign without 2008 or 2020. | 0.0564684 | 4 | 0.000810606 | 0.586 |
 
 <!-- ITER2-AUTO-END -->
 

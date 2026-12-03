@@ -1,0 +1,13 @@
+{
+  "code_commit": "37b05815dc457560ce201f0325ca89cae6dbe127",
+  "source_hash": "059feea0e8823225d6906facd61473ddfcccaa750eb49392ab80dad60cc76109",
+  "protocol_hash": "a550cbf05ca0d48d189e09580f4c616a7d1a560a940ee0508a6d41fc3c64d0c5",
+  "data_sha256": "b9d36d571e968d71f7b03207e7fed6398554f953719b8c1bf3ee3ad8d00e7520",
+  "python": "3.12.14",
+  "numpy": "2.5.5",
+  "pandas": "3.1.1",
+  "torch": "2.15.0",
+  "manifest_id": "d62e07178e2d3b1de10fa43d650b578f16d025b80e793f2ceda0f65dbe519b4b",
+  "created": "2026-12-03T12:43:30.125196+00:00",
+  "history": []
+}
