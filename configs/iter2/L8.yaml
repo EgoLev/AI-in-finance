@@ -1,0 +1,5 @@
+step: L8
+kind: ensemble
+description: Average five MLP seeds before execution
+patch: {strategy.ensemble: 5}
+search: {}

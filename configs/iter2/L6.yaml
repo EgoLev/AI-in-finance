@@ -1,0 +1,9 @@
+step: L6
+kind: learn
+description: Small MLP model class (eight stratified cells)
+patch: {model.kind: mlp}
+search:
+  width: {dist: choice, values: [4, 8]}
+  depth: {dist: choice, values: [1]}
+  activation: {dist: choice, values: [tanh, leaky_relu]}
+  dropout: {dist: choice, values: [0.0, 0.1]}

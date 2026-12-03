@@ -564,6 +564,8 @@ def test_missing_torch_gives_the_guidance_message():
 
 
 def test_git_without_repository_or_binary(tmp_path, monkeypatch):
+    # Also isolated when pytest's basetemp is inside the checkout.
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path.parent))
     assert tune.git_commit(tmp_path) == "no-git"
     assert tune.git_stamp(tmp_path) == dict(git_commit="no-git", git_dirty="unknown")
     subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)

@@ -108,4 +108,32 @@ Keep `results/*/raw/` locally until the report computes PBO (probability of back
 
 ## Status
 
-Phase A and PR #4 (housekeeping + nested validation) merged into new_project; Phase B not started. See the roadmap.
+Iteration1 is complete: L1 champion, final reading "no out-of-sample edge". Tag `iter1-final` freezes `bd6ef6f`. Iteration2 is implemented on `iter2`, with a separate protocol/results namespace; no real v2 ladder or final evaluation has been run.
+
+## Iteration 2 commands
+
+Use `--protocol v2` explicitly. Legacy commands above describe iteration1. The full v2 specification and prior diagnostic/test exposure are in [PROTOCOL.md](docs/PROTOCOL.md) and [DECISIONS.md](docs/DECISIONS.md).
+
+```powershell
+.venv\Scripts\python -m pytest -q
+.venv\Scripts\python run.py --protocol v2 --all --dry-run --workers 1
+foreach ($step in @('L0','L1','L2','L3','L4','L5','L6','L7','L8','L9')) {
+    .venv\Scripts\python run.py --protocol v2 --step $step --estimate --workers 4
+}
+# REAL RUN: run only after reviewing the protocol and PR; not started by implementation.
+foreach ($step in @('L0','L1','L2','L3','L4','L5','L6','L7','L8','L9')) {
+    .venv\Scripts\python run.py --protocol v2 --step $step --workers 4
+    if ($LASTEXITCODE -ne 0) { throw "Step $step failed" }
+}
+.venv\Scripts\python run.py --protocol v2 --status
+.venv\Scripts\python run.py --protocol v2 --robustness --workers 4
+.venv\Scripts\python scripts/null_far.py --protocol v2 --replicates 20 --workers 4
+# T: secondary, already seen in iteration 1.
+.venv\Scripts\python run.py --protocol v2 --step T --final --confirm "RUN ITER2 T ALREADY SEEN" --workers 4
+# T26: indicative, low power; period previously parsed by the exploration notebook.
+.venv\Scripts\python run.py --protocol v2 --step T26 --final --confirm "RUN ITER2 T26 INDICATIVE" --workers 4
+```
+
+The mini dry run uses all five outer blocks, two draws, one seed, 3/8 updates and all21 overlay values. It writes only `results_iter2/dryrun/` and carries no real result or final evaluation. It exercises whichever branches its miniature champion permits; synthetic tests exercise both model classes. Estimates time three100-update development fits and extrapolate using the sampled update-count mean; they are advisory, especially before a real champion exists. The provisional shared parent can yield305 linear fits versus up to1055 with distinct fold-specific inheritance, or1051 MLP fits versus up to3301; rerun estimates after each real decision. `--robustness` is a separate set of report refits; it does not change the champion. `scripts/run.ps1` remains the v1 launcher; use the commands here for v2.
+
+Real output: `results_iter2/manifest.json`, `trials.csv`, `ladder.csv/png`, step tables and selections, `champion_coefficients.csv`, `start_year_robustness.csv`, `null_far.csv`, `final/` (T), `final_T26/`. Raw fitted models and weekly replay inputs are gitignored. Preserve raw files between commands: v2 evaluation replays them. Both final commands require a clean source tree and the bound manifest. A pre-metric interruption may resume with the same command plus `--resume-final`; after the metric flag or publication the LOCK is final. Commit generated scalar/coefficients outputs after the real run. The implementation cannot provide learned v2 coefficients before that run.

@@ -1,0 +1,5 @@
+step: L2
+kind: learn
+description: Replace single momentum with fixed 26-week momentum divided by trailing daily volatility
+patch: {features.scaling: vol_scaled}
+search: {}

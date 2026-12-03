@@ -33,3 +33,10 @@ Notes:
 - Gemini audit rounds on the new code: 6163e48 (D1-D7), abae97e (N1-N4), 5d3b6aa (final adversarial round, F1-F3 and P1-P6), together with Claude Code, 52920b0 (cleanliness and readiness), and 5e0c962 (nested validation confirmed; four pre-training fixes). The audited commit is named in each row, the fixes follow it. The wording "Codex and Gemini" in the first amendment of `docs/DECISIONS.md` predates this log.
 - Codex wrote implementation tasks A-C, took part in the exploratory and lecture audits of 0ba4f89 and reviewed the housekeeping PR. The audit reports of 0ba4f89 are kept in Egor's planning chat with Claude and are not stored in this repository. The folder `audit_reports/` next to the repository belongs to another project and is not evidence for this log.
 - Phases B (ladder runs), C (final test) and D (report, slides, submission) add their own rows. For each AI-assisted step record: date, tool and model, scope, who decided what, and how the output was verified.
+# Iteration 2 additions (2026-12-03)
+
+| Tool/session | Purpose | Human review and limits |
+| --- | --- | --- |
+| Gemini performance-diagnostics audit | Pre-v2 training/feature diagnosis; project-owner disclosure: approximately50 variants including vol-scaled momentum evaluated on2006-2020 outer selection folds across diagnostics | Diagnostic search disclosed in the amendment; no independent confirmation |
+| Codex performance-diagnostics audit | Development-only optimizer paths, fixed-update transfer, feature and dropout probes, synthetic generalisation and keep-rule power simulations | Linear optimization mostly converged; did not establish future profitability; no2021-25/2026 policy evaluation in this audit |
+| Codex v2 implementation | Implement user-prescribed fixed Adam/cosine/L2 schedule, isolated namespace, ladder, artifacts, final commands, tests/dry runs/estimates and PR | Owner clarified skip-inherited L4 drops4-week horizon; no real v2 step or final evaluation authorized during implementation; exact verification outcomes reported in PR |
