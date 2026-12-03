@@ -1,0 +1,4 @@
+scenario,weeks,edge,edge_bp,flips_sign,regime_dependent
+all weeks,778,-0.00686578304534307,-68.6578304534307,False,False
+without 2008,727,-0.006844231745042131,-68.44231745042131,False,False
+without 2020,727,-0.0101402766618214,-101.402766618214,False,False

@@ -1,0 +1,2 @@
+mean,lower_90,upper_90,share_nonpositive,ce_difference_5bp,verdict
+-0.0028638424780025908,-0.020555134446268098,0.015109475274488882,0.6104,-0.002780470521799472,no out-of-sample edge

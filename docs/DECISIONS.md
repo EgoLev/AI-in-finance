@@ -23,6 +23,21 @@ Continuation of [Log.md](Log.md) (Matthieu's exploration phase, archive in [../n
 ## Ladder decisions (written automatically by `ladder.py`)
 
 <!-- LADDER-AUTO-START -->
+
+| Step | Compared with | Decision | Mean outer annual CE | Fold wins | Mean paired difference | Paired t |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| L0 |  | root | 0.0463633 | 0 | 0 | 0 |
+| L1 | L0 | root Regime-dependent: the edge changes sign without 2008 or 2020. | 0.0476265 | 2 | 0.00126322 | 0.491 |
+| L2 | L1 | reverted. L2 did not help after costs. | 0.0471471 | 0 | -0.000479393 | -2.83 |
+| L3 | L1 | reverted. L3 did not help after costs. | 0.0266556 | 1 | -0.0209709 | -1.89 |
+| L4 | L1 | reverted. L4 did not help after costs. | 0.0407196 | 2 | -0.00690694 | -1.2 |
+| L5 | L1 | reverted. L5 did not help after costs. Regime-dependent: the edge changes sign without 2008 or 2020. | 0.0455765 | 2 | -0.00205005 | -0.789 |
+| L6 | L1 | reverted. L6 did not help after costs. | 0.0250846 | 2 | -0.0225419 | -1.38 |
+| L7 | L1 | not applicable: no effect under a linear softmax model (features constant across industries cancel in the softmax). Not run. | 0.0476265 | 0 | 0 | 0 |
+| L8 | L1 | reverted. L8 did not help after costs. | 0.0463786 | 1 | -0.0012479 | -0.46 |
+| L9 | L1 | not applicable: a seed ensemble of a linear model is identical to one fit (linear fits do not depend on the seed). Not run. | 0.0476265 | 0 | 0 | 0 |
+| L10 | L1 | reverted. L10 did not help after costs. | 0.0483148 | 2 | 0.000688258 | 1.2 |
+
 <!-- LADDER-AUTO-END -->
 
 ## Protocol amendments

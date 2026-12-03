@@ -1,0 +1,13 @@
+{
+  "status": "done",
+  "timestamp": "2026-12-02T22:48:08.075181+00:00",
+  "git_commit": "8a87fd53afc366c28441c2ac7986c9ada496c70f",
+  "git_dirty": false,
+  "champion_step": "L1",
+  "spec_hash": "d3a74407c0cdb7c5ea0f50ab0925048cbf7237cdfad0f3fad988eaab9e3a7f17",
+  "selection_sha256": "46c62e2438ad808159655acdee42bf67ff72c3e1d827cfdf082ebd68fda70e9f",
+  "manifest_id": "53acc5f9d7eec7f3f8ad3b04bc7e2e233649730c7228bb5fad4363024147ce7d",
+  "test_metrics_computed": true,
+  "attempts": 1,
+  "resumed_at": []
+}
