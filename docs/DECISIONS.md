@@ -116,7 +116,7 @@ Continuation of [Log.md](Log.md) (Matthieu's exploration phase, archive in [../n
   2. F3: keep iff the mean paired outer difference is at least 0.001 annual net CE (10 bp/yr), at least 3 of 5 paired folds are wins (difference > 1e-9), AND the paired t-statistic is at least `keep_rule.min_t_stat` = 1.0. The existing t-statistic convention of 0 for zero variance is unchanged. L1 remains the ungated root; the nested selection and outer refits are unchanged.
   3. Bookkeeping and consistency fixes without further protocol changes: F2 counts base draw IDs before `~` in `n_configs_step` and `n_configs_total`, with distinct tagged configurations reported separately as `n_candidates`; F4 makes zero-update inner overlay fits use weekly α = 1, consistent with the outer U = 0 rule.
 
-## Amendment: pre-registered reading of iteration-2 T and T26 (written before either was run)
+### Amendment: pre-registered reading of iteration-2 T and T26 (written before either was run)
 - Frozen champion: L2-33~c4612c (vol-scaled 26w momentum, linear, k=1, α=1; lr 0.00388, λ 0, 1000 updates). No change to model, hyperparameters, keep rule or reporting after T or T26 is seen; results are reported whatever they are.
 - Development result: L2 beats 1/N by +93 bp/yr CE on 2006–2020 (4/5 folds, t 2.37), but this re-measures an idea already seen in pre-v2 diagnostics (~+91 bp) and follows ~50 diagnostic variants + 371 (iter 1) + 321 (iter 2) draws. It is an exploratory finding, not an independent confirmation. At 5 bp, L2 ties the momentum top-tercile benchmark (+1.7 bp, t 0.02); its advantage is lower turnover and higher diversification.
 - T (2021–2025) is not independent for this champion: iteration 1 already showed 26w momentum top tercile at CE 11.30% vs 1/N 9.09% on this period, and L2 uses the same 26w momentum signal. A positive T result is therefore not confirmation.
@@ -124,3 +124,5 @@ Continuation of [Log.md](Log.md) (Matthieu's exploration phase, archive in [../n
 - Primary contrasts on T: L2 vs 1/N (existing verdict rules) and L2 vs momentum top tercile (descriptive: CE at 5 and 10 bp, turnover, effective N).
 - T26 (38 weeks): SE ≈ 240 bp, power < 10%; descriptive only, no verdict.
 - Disclosure: the 2-draw dry run scored the real outer folds before the code commit.
+- Null test (pre-T, development data only): a pure-noise feature added to L1 was accepted 0/20 times by the keep rule (FAR 0%, 95% Wilson [0%, 16.1%]; old rule wins>=3 & mean>0: 2/20). This shows the pipeline does not adopt noise; it does not measure selection bias from the research history.
+- Pre-T robustness: T-model β = 1.003 (outer folds 0.45–1.10). Mean outer CE by start year 1975/1985/1996: 5.56%/5.36%/5.57% vs 1/N 4.64%, 4/5 fold wins in each.
