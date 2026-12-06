@@ -1,6 +1,6 @@
 # Decisions
 
-Continuation of [Log.md](Log.md) (Matthieu's exploration phase, archive in [../notebooks/exploration/Code.ipynb](../notebooks/exploration/Code.ipynb)); the history of next steps is in [Summary_next_steps.md](Summary_next_steps.md). Planning lives in [ROADMAP.md](ROADMAP.md), the frozen rules in [PROTOCOL.md](PROTOCOL.md).
+Continuation of [Log.md](Log.md) (Matthieu's exploration phase, archive in [../notebooks/exploration/Code.ipynb](../notebooks/exploration/Code.ipynb)); the frozen rules are in [PROTOCOL.md](PROTOCOL.md).
 
 ## Phase A (setup), 2026-12-01
 
@@ -16,7 +16,7 @@ Continuation of [Log.md](Log.md) (Matthieu's exploration phase, archive in [../n
 - L1 is the root of the model line; 1/N (L0) is the floor shown in every table.
 - Linear models are seed-independent (zero initialisation, full batch): L1-L3 fit seed 0 only and copy the rows to the other seeds (`seed_replicated` in `results/trials.csv`). The protocol is unchanged; the fit counts are 250 per linear step (50 configurations x 5 folds, seed copies excluded) and 780 for an MLP step, see the amendment of 2026-12-01.
 - Dead units: a unit counts as dead only if its gradient is zero on all training inputs, i.e. relu with non-positive pre-activation everywhere. leaky_relu and tanh units are never dead; their negative-region share is reported as information only (`negative_share`).
-- `docs/ROADMAP.md` is the single planning document. The one-shot final test has a rehearsal mode (`python run.py --step T --rehearse`) that runs the whole final pipeline on the 2018-20 block of development data and writes only to the git-ignored `results/dryrun/final/`.
+- The one-shot final test has a rehearsal mode (`python run.py --step T --rehearse`) that runs the whole final pipeline on the 2018-20 block of development data and writes only to the git-ignored `results/dryrun/final/`.
 - Review round 1 (independent reviewer) fixed: resume with a changed config now raises `ResumeMismatch`; the protocol hash covers the step files; a failing worker cancels the queue after saving finished fits; a truncated last CSV row is repaired; `decide()` refuses when later steps are decided; LOCK has a `started`/`done` status and final outputs are written atomically.
 - Known limitations (accepted): a deterministic fit failure (`ValueError` from `fit`) aborts the step and needs an amendment; `git_commit` in `trials.csv` has no dirty flag (since added: `git_dirty`, see README); the estimate for L2-L10 needs the previous step to be decided (`--status` shows the budget of the root model until then). Measured wall time: `python run.py --step L1 --estimate` on the audit machine (16 logical CPUs, 5 workers) gave 255 fits and about 2.8 min (3.3 s per fit on the first, cold fits; 1.0-1.7 s warm), so L1 is about 1-3 min. Later steps scale with the number of fits (250 for a linear step, 780 for an MLP step); MLP steps and early start years take longer. Always read the estimate printed by the launcher; it asks for confirmation above 10 min.
 
