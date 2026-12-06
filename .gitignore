@@ -28,3 +28,17 @@ notebooks/report.html
 *.pfx
 *.jks
 *.keystore
+
+# raw numpy outputs anywhere
+*.npz
+
+# coverage
+.coverage
+htmlcov/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
