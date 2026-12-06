@@ -30,6 +30,8 @@ The review rounds recorded below are development and diagnostic checks, not inde
 
 ## Ladder decisions (written automatically by `ladder.py`)
 
+<!-- LADDER-AUTO-START -->
+
 | Step | Compared with | Decision                                                                                                                     | Mean outer annual CE | Fold wins | Mean paired difference | Paired t |
 | :--- | :------------ | :--------------------------------------------------------------------------------------------------------------------------- | -------------------: | --------: | ---------------------: | -------: |
 | L0   |               | root                                                                                                                         |            0.0463633 |         0 |                      0 |        0 |
@@ -44,7 +46,11 @@ The review rounds recorded below are development and diagnostic checks, not inde
 | L9   | L1            | not applicable: a seed ensemble of a linear model is identical to one fit (linear fits do not depend on the seed). Not run.  |            0.0476265 |         0 |                      0 |        0 |
 | L10  | L1            | reverted. L10 did not help after costs.                                                                                      |            0.0483148 |         2 |            0.000688258 |      1.2 |
 
+<!-- LADDER-AUTO-END -->
+
 ## Iteration 2 ladder decisions
+
+<!-- ITER2-AUTO-START -->
 
 | Step | Compared with | Decision                                                                                                                     | Mean outer annual CE | Fold wins | Mean paired difference | Paired t |
 | :--- | :------------ | :--------------------------------------------------------------------------------------------------------------------------- | -------------------: | --------: | ---------------------: | -------: |
@@ -58,6 +64,8 @@ The review rounds recorded below are development and diagnostic checks, not inde
 | L7   | L2            | not applicable: no effect under a linear softmax model (features constant across industries cancel in the softmax). Not run. |            0.0556578 |         0 |                      0 |        0 |
 | L8   | L2            | not applicable: a seed ensemble of a linear model is identical to one fit (linear fits do not depend on the seed). Not run.  |            0.0556578 |         0 |                      0 |        0 |
 | L9   | L2            | reverted. L9 did not help after costs. Regime-dependent: the edge changes sign without 2008 or 2020.                         |            0.0564684 |         4 |            0.000810606 |    0.586 |
+
+<!-- ITER2-AUTO-END -->
 
 ## Protocol amendments
 
